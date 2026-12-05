@@ -1,0 +1,258 @@
+{
+ "env": {
+  "python": "3.14.3",
+  "os": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD",
+  "cpu_count": 24,
+  "ram_gb_total": 31.9,
+  "ram_gb_available": 16.1,
+  "torch": "2.15.0+cu132",
+  "cuda": true,
+  "gpu": "NVIDIA GeForce RTX 3070",
+  "gpu_mem_gb": 8.0,
+  "pyro": null,
+  "statsmodels": null,
+  "scipy": "1.17.1",
+  "lightgbm": "4.6.0",
+  "numpyro": null,
+  "jax": null,
+  "ids": {
+   "jockeys": 331,
+   "horses": 39971,
+   "trainers": 369,
+   "rides": 317992,
+   "races": 23025,
+   "jockeys_200_rides_P1_and_P2": 91
+  },
+  "rows_by_cat": {
+   "S0": 317992,
+   "S1": 133179,
+   "S2": 596639,
+   "S3": 317336
+  },
+  "rows": 1365146,
+  "transitions_mb": 1018
+ },
+ "wall_seconds": {
+  "env": 3.7,
+  "perm": 6.2,
+  "switch": 8.2,
+  "ssm": 2.8,
+  "b0": 17.6,
+  "svi": 2003.5
+ },
+ "perm": {
+  "eligible_jockeys": 91,
+  "targets": 40,
+  "setup_seconds": 5.0,
+  "permutations": 20,
+  "seconds": 1.1,
+  "seconds_per_permutation": 0.056,
+  "extrapolated_1000_s": 56,
+  "extrapolated_fpr_200x1000_h": 3.1
+ },
+ "switch": {
+  "pairs_total_before_202506": 98989,
+  "monthly_cutoffs_in_scope": 64,
+  "pairs_this_month": 1563,
+  "seconds_one_month": 6.2,
+  "seconds_scale_setup": 2.2,
+  "seconds_regap": 0.04,
+  "seconds_fit": 4.0,
+  "extrapolated_all_months_min": 6.6
+ },
+ "ssm": {
+  "observations": 317329,
+  "horses": 39919,
+  "max_runs_per_horse": 82,
+  "cuda_float32": {
+   "seconds_likelihood": 0.122,
+   "seconds_likelihood_and_gradient": 0.429,
+   "loglik_per_obs": -0.401
+  },
+  "cpu_float64": {
+   "seconds_likelihood": 0.199,
+   "seconds_likelihood_and_gradient": 0.497,
+   "loglik_per_obs": -0.401
+  }
+ },
+ "b0": {
+  "eased_0.0": {
+   "horses": 2000,
+   "runs_per_horse": 8,
+   "eased_share": 0.0,
+   "iters": 1500,
+   "seconds_generate": 0.05,
+   "seconds_estimate": 10.0,
+   "corr_vc_measurement_only": 0.887,
+   "corr_W_measurement_only": 0.896
+  },
+  "eased_0.3": {
+   "horses": 2000,
+   "runs_per_horse": 8,
+   "eased_share": 0.3,
+   "iters": 1500,
+   "seconds_generate": 0.0,
+   "seconds_estimate": 7.4,
+   "corr_vc_measurement_only": 0.866,
+   "corr_W_measurement_only": 0.864
+  }
+ },
+ "svi": {
+  "device": "cuda",
+  "note": "PyTorch で 7.3 の模型と guide を直接書いたもの（Pyro 未導入）",
+  "epoch_b4096": {
+   "S0": {
+    "rows": 317992,
+    "P": 77,
+    "jockeys": 331,
+    "horses": 39971,
+    "batch": 4096,
+    "steps_per_epoch": 78,
+    "seconds_per_epoch": 1.33,
+    "ms_per_step": 16.99
+   },
+   "S1": {
+    "rows": 133179,
+    "P": 98,
+    "jockeys": 292,
+    "horses": 26351,
+    "batch": 4096,
+    "steps_per_epoch": 33,
+    "seconds_per_epoch": 0.51,
+    "ms_per_step": 15.53
+   },
+   "S2": {
+    "rows": 596639,
+    "P": 100,
+    "jockeys": 330,
+    "horses": 39923,
+    "batch": 4096,
+    "steps_per_epoch": 146,
+    "seconds_per_epoch": 2.62,
+    "ms_per_step": 17.95
+   },
+   "S3": {
+    "rows": 317336,
+    "P": 100,
+    "jockeys": 331,
+    "horses": 39919,
+    "batch": 4096,
+    "steps_per_epoch": 78,
+    "seconds_per_epoch": 1.27,
+    "ms_per_step": 16.22
+   }
+  },
+  "epoch_b16384": {
+   "S0": {
+    "rows": 317992,
+    "P": 77,
+    "jockeys": 331,
+    "horses": 39971,
+    "batch": 16384,
+    "steps_per_epoch": 20,
+    "seconds_per_epoch": 0.36,
+    "ms_per_step": 18.13
+   },
+   "S1": {
+    "rows": 133179,
+    "P": 98,
+    "jockeys": 292,
+    "horses": 26351,
+    "batch": 16384,
+    "steps_per_epoch": 9,
+    "seconds_per_epoch": 0.2,
+    "ms_per_step": 21.71
+   },
+   "S2": {
+    "rows": 596639,
+    "P": 100,
+    "jockeys": 330,
+    "horses": 39923,
+    "batch": 16384,
+    "steps_per_epoch": 37,
+    "seconds_per_epoch": 0.71,
+    "ms_per_step": 19.14
+   },
+   "S3": {
+    "rows": 317336,
+    "P": 100,
+    "jockeys": 331,
+    "horses": 39919,
+    "batch": 16384,
+    "steps_per_epoch": 20,
+    "seconds_per_epoch": 0.36,
+    "ms_per_step": 18.0
+   }
+  },
+  "converge_S1_b4096": {
+   "steps_to_tol": null,
+   "steps_run": 120000,
+   "epochs_to_tol": null,
+   "seconds": 1985.0,
+   "window_means": [
+    2.13081,
+    1.79832,
+    1.77833,
+    1.78721,
+    1.77769,
+    1.75149,
+    1.79446,
+    1.76364,
+    1.7882,
+    1.78435,
+    1.77702,
+    1.78316,
+    1.76238,
+    1.79138,
+    1.77215,
+    1.71955,
+    1.73567,
+    1.76527,
+    1.81007,
+    1.78242,
+    1.74024,
+    1.75959,
+    1.73478,
+    1.74271,
+    1.77854,
+    1.70271,
+    1.75993,
+    1.80498,
+    1.7703,
+    1.76035,
+    1.72141,
+    1.76207,
+    1.75265,
+    1.736,
+    1.762,
+    1.7608,
+    1.75221,
+    1.79238,
+    1.76746,
+    1.72539,
+    1.72874,
+    1.76239,
+    1.76758,
+    1.7299,
+    1.76462,
+    1.74999,
+    1.79038,
+    1.73446,
+    1.75011,
+    1.7618,
+    1.7448,
+    1.75178,
+    1.77203,
+    1.77841,
+    1.73659,
+    1.77268,
+    1.75124,
+    1.76711,
+    1.72511,
+    1.7411
+   ],
+   "batch": 4096
+  }
+ }
+}
