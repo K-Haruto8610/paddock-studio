@@ -1,0 +1,14 @@
+{
+ "kept": [
+  "fast_pace",
+  "longer",
+  "heavy",
+  "layoff"
+ ],
+ "dropped": [
+  "big_field",
+  "shorter"
+ ],
+ "registered": "outputs/v4/b_prereg.json B2_state_space.bucket_check",
+ "note": "written by figure_b2.py --build after the bucket check; fit_at / fit_model read this file"
+}
