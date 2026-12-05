@@ -158,7 +158,8 @@ def run_month(m, G=None):
     info['pace_chunk_starts'] = starts
     info['t_scales'] = round(time.time() - t0, 1)
     Dest = fi.Data(keep_runs, races, G['ageg'])
-    mdl = fi.fit_model(Dest, 'fit_at', None, cut, variants=('p',))
+    figure_model = G.get('figure_model', fi)
+    mdl = figure_model.fit_model(Dest, 'fit_at', None, cut, variants=('p',))
     o = mdl.apply(G['Dfull'], ('p',), smooth=False)
     fdf = fi.to_frame(G['Dfull'], {'at': o}, {'at': mdl})
     fdf = fdf[['RACE_CODE', 'UMABAN', 'figure_pre_p_at', 'figure_sd_p_at']].rename(columns={'figure_pre_p_at': 'figure_pre_p_public', 'figure_sd_p_at': 'figure_sd_p_public'})

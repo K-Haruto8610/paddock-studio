@@ -719,17 +719,59 @@ def timing():
     print('figure_index.fit_at(20240601, p) for comparison:', round(time.time() - t1, 1), 's', flush=True)
 
 
+def selection_truncation():
+    """Repeat the two B-1 perturbation checks using rows through the selection window only."""
+    runs = pd.read_pickle(OUT / 'runs.pkl')
+    races = pd.read_pickle(OUT / 'races.pkl')
+    runs = runs[runs.date <= SELECTION[1]]
+    races = races[races.date <= SELECTION[1]]
+    ageg = fi.load_ageg()
+    data = fi.Data(runs, races, ageg)
+    with (OUT / 'b2_models.pkl').open('rb') as saved:
+        models = pickle.load(saved)['models']
+    cutoffs_a = ['20230101', '20250101', '20250801']
+    cutoffs_b = ['20250801']
+    a = truncation_a(data, models, ('p',), cutoffs_a, runs, races, ageg)
+    print('selection-only truncation a done', flush=True)
+    variants = {system: ('p',) for system in SYSTEMS}
+    selection_models, selection_out = build_all(data, variants, load_kept())
+    b = truncation_b(data, variants, cutoffs_b, runs, races, ageg, selection_models)
+    saved_vs_refit = {}
+    for system, model in models.items():
+        saved = model.apply(data, ('p',))['fig_p']['figure_pre']
+        refit = selection_out[system]['fig_p']['figure_pre']
+        saved_vs_refit[system] = {
+            'bit_identical': bit_same(saved, refit),
+            'max_abs_diff': float(np.nanmax(np.abs(saved - refit))),
+            'missing_mask_identical': bool(np.array_equal(np.isnan(saved), np.isnan(refit))),
+        }
+    result = {
+        'registered': 'outputs/v4/b_prereg.json B2_state_space; outputs/v4/b1_prereg.json checks.leak',
+        'fit_end': {system: cut for system, (_, cut) in SYSTEMS.items()},
+        'max_source_date': data.max_source_date,
+        'provisional_operational_choices': 'repeat the original cutoff dates through the selection window only',
+        'truncation_a': a, 'truncation_b': b,
+        'saved_full_frame_fit_vs_selection_only_refit': saved_vs_refit,
+        'all_identical': all(item['all_identical'] for check in (a, b) for cutoff in check.values() for item in cutoff.values()),
+    }
+    (OUT / 'b2_truncation_selection.json').write_text(json.dumps(result, indent=1), encoding='utf-8')
+    print('selection-only truncation a and b:', result['all_identical'], flush=True)
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', action='store_true')
     ap.add_argument('--checks', action='store_true')
+    ap.add_argument('--selection-truncation', action='store_true')
     ap.add_argument('--time', action='store_true')
     args = ap.parse_args()
     if args.build:
         build()
     if args.checks:
         checks()
+    if args.selection_truncation:
+        selection_truncation()
     if args.time:
         timing()
 
