@@ -42,6 +42,19 @@ DV_FALLBACK = 'median of the estimated groups'  # race group without an estimate
 M2_SEED = 812                  # check_m2.py bootstrap seed
 BASELINE_NO_HISTORY = 'row dropped'   # B-4: no earlier last3 -> row not used (in both oracle and baseline MAE)
 A_ACC_CALIBRATION_SPEED = 17.0
+BOOTSTRAP_SEEDS = (42, 7)
+
+PROVISIONAL = dict(
+    population_effort=POP_EFFORT_FALLBACK, unseen_surface_mean_figure=UNSEEN_MEANFIG,
+    delta_v_fallback=DV_FALLBACK, delta_v_min_group_runs=30,
+    closing_without_history=BASELINE_NO_HISTORY,
+    v3_closing_reference='last five earlier starts, as in v3 pace_model past5_last3, applied to the v4 run history for comparison',
+    dash_calibration='match initial-acceleration loss over 400 m at 17 m/s, a_acc bounded to [2,60]',
+    solo_valid_effort_range=[0.5, 1.5], solo_min_observed_horses=5,
+    solo_s0_length='observed S0 segment geometry; race median for missing S0, then 600 m fallback',
+    corner_cap_b='negative of the fitted q99 slope per kg, as implemented in c217ccb; registration says slope and needs clarification',
+    identification_profile='log posterior drop with log W profiled, as implemented in c217ccb',
+)
 
 
 # ================================================================================================ data
@@ -200,18 +213,20 @@ def separability_real(est, th, w):
     return out
 
 
-def ident_summary(est):
+def identify(est):
     e = est.estimates()
-    post = est.posterior()
     prof = est.profile_u(est.th)
     pr = prof.cpu().numpy()
     act = (est.P.nrun > 0).cpu().numpy()
     cond = e['cond'].cpu().numpy()
-    return dict(share_not_separable_vc=float(e['flag_s'].cpu().numpy()[act].mean()), share_not_separable_W=float(e['flag_w'].cpu().numpy().mean()),
+    summary = dict(share_not_separable_vc=float(e['flag_s'].cpu().numpy()[act].mean()), share_not_separable_W=float(e['flag_w'].cpu().numpy().mean()),
                 abs_corr_vc_W_quantiles=np.quantile(np.abs(e['corr'].cpu().numpy()[act]), [.1, .25, .5, .75, .9]).tolist(),
                 fisher_cond_quantiles=np.quantile(cond, [.1, .25, .5, .75, .9, .99]).tolist(), share_cond_gt_1e3=float((cond > 1e3).mean()),
                 profile_offsets=[-0.3, -0.15, 0.15, 0.3], profile_median_drop=np.nanmedian(pr[act], axis=0).tolist(),
                 share_flat_profile=float(np.mean((pr[act][:, [0, 3]] < 2.0).all(1))))
+    per_horse = {key: e[key].detach().cpu().numpy() for key in ('corr', 'cond', 'flag_s', 'flag_w', 'sd_u', 'sd_w')}
+    per_horse.update(profile_drop=pr, profile_offsets=summary['profile_offsets'], active_surface=act)
+    return summary, per_horse
 
 
 def b3_real(w, smoke_races=None, log=None):
@@ -408,8 +423,12 @@ def gates(w, B, log=print, quiet=False):
     if quiet:
         res['M2_nan'] = int(t2[['pace', 'fb_actual', 'fb_pred', 'ratio']].isna().sum().sum())
     else:
-        res['M2'] = dict(pred=slope_ci(t2.pace.to_numpy(), t2.fb_pred.to_numpy()), actual=slope_ci(t2.pace.to_numpy(), t2.fb_actual.to_numpy()),
-                         target=0.22, tol=0.05)
+        pace = t2.pace.to_numpy()
+        res['M2'] = dict(pred=slope_ci(pace, t2.fb_pred.to_numpy()), actual=slope_ci(pace, t2.fb_actual.to_numpy()),
+                         target=0.22, tol=0.05, v3_reference_bootstrap_seed=M2_SEED,
+                         registered_intervals={seed: {key: slope_ci(pace, t2[col].to_numpy(), seed=seed)
+                                                       for key, col in [('pred', 'fb_pred'), ('actual', 'fb_actual')]}
+                                               for seed in BOOTSTRAP_SEEDS})
         res['M2']['pass'] = bool(0.17 <= res['M2']['pred']['slope'] <= 0.27)
         turf = t2[(t2.surface == 0) & (t2.distance > 1400) & (t2.kind != 'straight')]
         dirt = t2[t2.surface == 1]
@@ -419,10 +438,8 @@ def gates(w, B, log=print, quiet=False):
                                    pass_lt1=bool(dirt.ratio.mean() < 1)))
         res['M4']['pass'] = bool(res['M4']['turf_gt1400']['pass_gt1'] and res['M4']['dirt']['pass_lt1'])
     # ------------------------------------------------------------------------------ B-4
-    h = runs[runs.last3.notna()][['horse', 'date', 'last3', 'RACE_CODE']].sort_values(['horse', 'date'])
-    cs_ = h.groupby('horse').last3.cumsum() - h.last3
-    cn = h.groupby('horse').cumcount()
-    h['base'] = (cs_ / cn).where(cn > 0)
+    h = runs[runs.last3.notna()][['horse', 'date', 'last3', 'RACE_CODE']].copy()
+    h['base'] = previous_day_mean(h, 'last3')
     df = df.merge(h[['RACE_CODE', 'horse', 'base']], on=['RACE_CODE', 'horse'], how='left')
     rows4 = df[df.normal & df.last3.notna() & df.base.notna() & df.close_pred.notna()].copy()
     rows4['e_or'] = (rows4.close_pred - rows4.last3).abs()
@@ -432,19 +449,36 @@ def gates(w, B, log=print, quiet=False):
         res['B4_nan'] = int(rows4[['e_or', 'e_bl']].isna().sum().sum())
     else:
         rg = rows4.groupby('RACE_CODE')[['e_or', 'e_bl']].agg(['sum', 'count'])
-        rng = np.random.default_rng(M2_SEED)
-        diff = []
         sa, ca = rg[('e_or', 'sum')].to_numpy(), rg[('e_or', 'count')].to_numpy()
         sb = rg[('e_bl', 'sum')].to_numpy()
-        for _ in range(2000):
-            i = rng.integers(len(sa), size=len(sa))
-            diff.append(sa[i].sum() / ca[i].sum() - sb[i].sum() / ca[i].sum())
+        intervals = {}
+        for seed in BOOTSTRAP_SEEDS:
+            rng = np.random.default_rng(seed)
+            diff = []
+            for _ in range(2000):
+                i = rng.integers(len(sa), size=len(sa))
+                diff.append((sa[i] - sb[i]).sum() / ca[i].sum())
+            intervals[seed] = np.quantile(diff, [.025, .975]).tolist()
         res['B4'] = dict(mae_oracle=float(rows4.e_or.mean()), mae_past_runs_mean=float(rows4.e_bl.mean()),
-                         diff=float(rows4.e_or.mean() - rows4.e_bl.mean()), diff_ci95=np.quantile(diff, [.025, .975]).tolist(),
+                         diff=float(rows4.e_or.mean() - rows4.e_bl.mean()), diff_ci95_by_seed=intervals,
                          reference_v3_past_mean=1.168, reference_v20=0.786, pass_=bool(rows4.e_or.mean() < rows4.e_bl.mean()))
+        h5 = runs[['horse', 'date', 'last3', 'RACE_CODE']].sort_values(['horse', 'date'])
+        h5['base5'] = h5.groupby('horse').last3.transform(lambda s: s.shift().rolling(5, min_periods=1).mean())
+        same5 = rows4.merge(h5[['RACE_CODE', 'horse', 'base5']], on=['RACE_CODE', 'horse'], validate='one_to_one').dropna(subset=['base5'])
+        res['B4']['v3_last_five_reference'] = dict(rows=len(same5), mae_oracle=float(same5.e_or.mean()),
+                                                mae_past_runs_mean=float(same5.e_bl.mean()),
+                                                mae_past_five=float((same5.base5 - same5.last3).abs().mean()))
     # ------------------------------------------------------------------------------ B-3
     res['B3'] = b3_solo(w, B, ctx, a_acc, quiet)
     return res
+
+
+def previous_day_mean(rows, column):
+    """Use only nonmissing observations from dates strictly before each row."""
+    daily = rows.groupby(['horse', 'date'], sort=True)[column].agg(['sum', 'count'])
+    past = daily.groupby(level='horse').cumsum() - daily
+    mean = past['sum'] / past['count'].where(past['count'] > 0)
+    return mean.reindex(pd.MultiIndex.from_frame(rows[['horse', 'date']])).to_numpy()
 
 
 def effort_ratios(w, B):
@@ -477,11 +511,8 @@ def effort_ratios(w, B):
     ro['e1'] = (ro.l1 / ro.d1) / ro.vc
     ro.loc[~np.isfinite(ro.e0) | (ro.e0 < 0.5) | (ro.e0 > 1.5), 'e0'] = np.nan
     ro.loc[~np.isfinite(ro.e1) | (ro.e1 < 0.5) | (ro.e1 > 1.5), 'e1'] = np.nan
-    ro = ro.sort_values(['horse', 'date'])
     for c in ('e0', 'e1'):
-        cs_ = ro.groupby('horse')[c].cumsum() - ro[c].fillna(0)
-        cn = ro.groupby('horse')[c].transform(lambda x: x.notna().cumsum()) - ro[c].notna()
-        ro[c + '_prev'] = (cs_ / cn).where(cn > 0)
+        ro[c + '_prev'] = previous_day_mean(ro, c)
     return ro
 
 
@@ -627,19 +658,23 @@ def real():
     log = open(OUT / 'logs' / 'b3_real.log', 'a', encoding='utf-8')
     B = b3_real(w, log=log)
     est, P = B['est'], B['P']
-    ident = ident_summary(est)
+    ident, per_horse = identify(est)
     sep = separability_real(est, est.th, w)
     phi = est.phi_summary()
     tab = B['tab']
-    res = dict(fit_end=FIT_END, max_source_date=SEL_HI, figure_file=w.fig_file, figure_column=w.fig_col, kappa=dict(value=w.kappa, source=w.kappa_src),
+    max_fit_date = str(w.runs.loc[estimation_set(w), 'date'].max())
+    res = dict(fit_end=FIT_END, max_source_date=max_fit_date, figure_file=Path(w.fig_file).name, figure_column=w.fig_col, kappa=dict(value=w.kappa, source=w.kappa_src),
                s=0.0, rows=dict(horses=P.n_horses, runs=P.n_runs), timings=B['timings'], phi=phi, identification=ident, kappa_s_profiles=sep, corner_cap=B['cap'],
                delta_v_groups={str(k): v for k, v in B['dvg'].items()}, elevation_runs=int(P.meta['grad_avail'].sum()),
-               used=dict(b0=tab['b0'].tolist(), b1=tab['b1'].tolist(), muW=tab['muW'].tolist()), fit_hist=est.hist)
+               used=dict(b0=tab['b0'].tolist(), b1=tab['b1'].tolist(), muW=tab['muW'].tolist()), fit_hist=est.hist,
+               provisional_operational_choices=PROVISIONAL)
     pd.to_pickle(dict(phi=est.phi_summary(), tab={k: v for k, v in tab.items() if k != 'phi'}, dvg=B['dvg'], cap=B['cap'], kappa=w.kappa,
-                      th=est.th.cpu().numpy(), horses=P.meta['horse'], fit_end=FIT_END, max_source_date=SEL_HI), OUT / 'physics_params.pkl')
+                      th=est.th.cpu().numpy(), horses=P.meta['horse'], identification=per_horse,
+                      fit_end=FIT_END, max_source_date=max_fit_date), OUT / 'physics_params.pkl')
     (OUT / 'b3_real.json').write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding='utf-8')
     g = gates(w, B)
     (OUT / 'b_gates.json').write_text(json.dumps(dict(fit_end=FIT_END, max_source_date=SEL_HI, B2_B3_B4=g,
+                                                      provisional_operational_choices=PROVISIONAL,
                                                       B0='registered result: vc and W fail -> group level (see b0_recovery.json)'), ensure_ascii=False,
                                                  indent=1, default=float), encoding='utf-8')
     return res, g
