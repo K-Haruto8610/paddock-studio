@@ -1443,6 +1443,24 @@
    "family": "label",
    "pandas_dtype": "Int8",
    "missing_share": 0.23293625736734386
+  },
+  "figure_pre": {
+   "unit": "m/s 相当の指数（B1）",
+   "observed": "前日まで（その走の観測前の予測分布の平均）",
+   "source": "figure_index.py 変種 p（ペースのみ補正、F-24 により A は p）、公開系 figure_pre_p_public、RACE_CODE+UMABAN で結合",
+   "missing": "初出走などで欠損",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "figure_sd": {
+   "unit": "同上",
+   "observed": "前日まで（観測前の予測分布の標準偏差）",
+   "source": "figure_index.py 変種 p、公開系 figure_sd_p_public、RACE_CODE+UMABAN で結合",
+   "missing": "同上",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
   }
  },
  "transitions_meta": {
@@ -1747,7 +1765,9 @@
      "past_l4",
      "past_last3",
      "bw_prior",
-     "bw_prior_imputed"
+     "bw_prior_imputed",
+     "figure_pre",
+     "figure_sd"
     ],
     "action": [
      "d_rank",
@@ -1760,10 +1780,7 @@
     ]
    },
    "listed_but_absent": [],
-   "reserved_absent": [
-    "figure_pre",
-    "figure_sd"
-   ]
+   "reserved_absent": []
   },
   "corners_without_position": 0,
   "merged_points": {
@@ -1773,8 +1790,8 @@
   },
   "seconds": {
    "pace_expected": 0.0,
-   "build": 54.8,
-   "total": 58.7
+   "build": 52.4,
+   "total": 56.4
   },
   "check_start_states": {
    "races": 300,

@@ -350,7 +350,7 @@ RACE_COLS = ['distance', 'surface', 'venue', 'track', 'kind', 'going', 'cls', 'f
 INTERNAL = ['run', 'first_rank_end', 'first_gap_end', 'z_src']  # 組み立て用（表には入れない）
 
 
-def assemble(t, runs, races, hist, pace):
+def assemble(t, runs, races, hist, pace, fig=None):
     for k, v in RUN_COLS.items():
         t[k] = runs[v].to_numpy()[t.run]
     rc = races[RACE_COLS].reindex(t.RACE_CODE)
@@ -359,6 +359,12 @@ def assemble(t, runs, races, hist, pace):
     t['pace_expected'] = t.RACE_CODE.map(pace).astype(float)
     for c in hist.columns:
         t[c] = hist[c].to_numpy()[t.run]
+    if fig is not None:   # B1 の figure_pre（変種 p、公開系）。RACE_CODE + UMABAN だけで結合する（馬 ID で最新値を結合しない、6.2）
+        key = pd.MultiIndex.from_arrays([t.RACE_CODE, t.UMABAN.astype(int)])
+        f = fig.set_index(['RACE_CODE', 'UMABAN'])
+        assert f.index.is_unique, 'figure.pkl の RACE_CODE+UMABAN が重複'
+        t['figure_pre'] = f['figure_pre_p_public'].reindex(key).to_numpy()
+        t['figure_sd'] = f['figure_sd_p_public'].reindex(key).to_numpy()
     t['effort_proxy'] = effort_proxy(t, runs)
     t['ride_id'] = t.RACE_CODE + '-' + t.UMABAN.astype(int).map('{:02d}'.format)
     for name, band in LABEL_BANDS.items():
@@ -473,6 +479,8 @@ TSCHEMA = {
     'seg_grad': tcol('m/m（(終点の高さ − 始点の高さ) / 区間の長さ）', 'コース', 'elevation（app/courseData.ts の profiles）', '可用でない組み合わせは NaN'),
     'seg_grad_avail': tcol('0/1', 'コース', '6.1 の可用表（profiles がある 場 × コース）'),
     'rating_pre': tcol('レーティング', '前日まで', 'runs.rating_pre（rating_index）'),
+    'figure_pre': tcol('m/s 相当の指数（B1）', '前日まで（その走の観測前の予測分布の平均）', 'figure_index.py 変種 p（ペースのみ補正、F-24 により A は p）、公開系 figure_pre_p_public、RACE_CODE+UMABAN で結合', '初出走などで欠損'),
+    'figure_sd': tcol('同上', '前日まで（観測前の予測分布の標準偏差）', 'figure_index.py 変種 p、公開系 figure_sd_p_public、RACE_CODE+UMABAN で結合', '同上'),
     **{f'past_{k}{c}': tcol(u, '前日まで', f'同じ馬の過去走の {k}{c} の指数加重平均（α=0.2、v2.0 の past_* と同じ）', '過去走なしは NaN')
        for k, u in (('r', '正規化順位'), ('g', '馬身（GAP_LENGTHS）'), ('l', '併走群の中の位置')) for c in (1, 2, 3, 4)},
     'past_last3': tcol('秒', '前日まで', '同じ馬の過去走の上がり 3F の指数加重平均（α=0.2）', '過去走なしは NaN'),
@@ -520,7 +528,9 @@ def main():
     t, runs_sorted, info = build_rows(runs, races, widths, norms)
     first = t[t.seg_cat == 'S0'].set_index('run')[['first_rank_end', 'first_gap_end']]
     hist = history(runs_sorted, first)
-    table = assemble(t, runs_sorted, races, hist, pace)
+    fig = pd.read_pickle(OUT / 'figure.pkl')
+    assert str(fig.attrs['max_source_date']) == str(runs.date.max()) and fig.attrs['fit_end']['public'] == FIT_END, 'figure.pkl が古い。figure_index.py を実行し直す'
+    table = assemble(t, runs_sorted, races, hist, pace, fig[['RACE_CODE', 'UMABAN', 'figure_pre_p_public', 'figure_sd_p_public']])
     t_build = time.time() - t1
     fam = al.check(table.columns)
     s0 = table.seg_cat == 'S0'
