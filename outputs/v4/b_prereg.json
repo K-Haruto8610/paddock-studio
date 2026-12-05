@@ -1,6 +1,6 @@
 {
  "title": "v4 step 4 (B2-B5): checks, thresholds of 8.6 and operational definitions, fixed before any step-4 result",
- "registered": "2026-12-06 00:30 JST",
+ "registered": "2026-12-06 00:28 JST (commit 557cb55)",
  "registered_by": "implementation manager (Opus), from design 7.6/8.1-8.6/11 and the PR #2 instruction of 2026-12-05 14:43Z",
  "status_of_thresholds": "The 8.6 values are confirmed here as the thresholds of this step (they were 'initial values' in the design). Operational details the design does not fix are fixed below and listed as points for the owner and Muse. Changes only by the owner or Muse, dated, before the affected result exists.",
  "common": {
@@ -137,14 +137,19 @@
  "judgement": "8.6 is judged by the owner and Muse. The implementation stops when the materials are complete.",
  "amendments": [
   {
-   "when": "2026-12-06 00:45 JST, before any step-4 result",
+   "when": "2026-12-06 00:29 JST (commit 8d477a3), before any step-4 result",
    "by": "implementation manager (Opus)",
    "what": "tau_gamma: the registration named residuals of a public A1 null model, which does not exist (A2 null models are P1/P2 only). Replaced by the public A1 full fit with the state part and the jockey terms removed."
   },
   {
-   "when": "2026-12-06 01:00 JST, before any step-4 result",
+   "when": "2026-12-06 00:31 JST (commit 50bda70), before any step-4 result",
    "by": "implementation manager (Opus)",
    "what": "B3: corner cap a0 rule, lateral y = 0 and the point times fixed (the registration said the cap terms follow B4 but did not fix a0); B-0 generator corner cap values."
+  },
+  {
+   "when": "2026-12-06 00:33 JST",
+   "by": "implementation manager (Opus)",
+   "what": "timestamps corrected to the commit times (the first text had estimated times 00:30 / 00:45 / 01:00)"
   }
  ]
 }
