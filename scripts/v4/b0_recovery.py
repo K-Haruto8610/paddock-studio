@@ -41,6 +41,7 @@ FE_RANGE, FC_RANGE = (0.0, 0.045), (0.0, 0.025)   # provisional: early / cruise 
 U_BETA = (3.0, 2.0)            # provisional: U ~ Beta(3, 2) for eased runs
 FIG_PERF_SD = 0.35             # provisional: run-to-run sd of the performance the synthetic figure_pre is filtered from (m/s)
 N_RUNS = 8
+FIG_FLAT = False   # labelled sensitivity (--fig_flat): synthetic figure_pre constant per (horse, surface) = its mean; figdev = 0, meanfig unchanged
 
 
 def e2_noise_sd(runs, races):
@@ -241,6 +242,8 @@ def synth_fig(runs, gen, seed):
     cs_ = f.groupby(['h', 's']).perf.cumsum() - f.perf
     prec = 1 / SD_U ** 2 + f.n / FIG_PERF_SD ** 2
     f['fig'] = (cs_ / FIG_PERF_SD ** 2) / prec
+    if FIG_FLAT:
+        f['fig'] = f.groupby(['h', 's']).fig.transform('mean')
     return f.set_index(['RACE_CODE', 'UMABAN']).fig
 
 
@@ -476,6 +479,12 @@ def summarise(args):
     out['kappa'] = dict(value=ph.kappa_v3()[0], source=ph.kappa_v3()[1], other_seed=ph.kappa_v3()[2])
     p = OUT / 'b0_recovery.json'
     old = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+    if args.tag == 'figflat':
+        sens = old.get('sensitivity_fig_flat', {})
+        sens.update(out['table'])
+        old['sensitivity_fig_flat'] = sens
+        p.write_text(json.dumps(old, ensure_ascii=False, indent=1, default=float), encoding='utf-8')
+        return out
     tab = old.get('table', {})
     tab.update(out.pop('table'))
     old.update(out)
@@ -612,10 +621,12 @@ if __name__ == '__main__':
     ap.add_argument('--tag', default='main')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--w_median', type=float, default=120.0)
+    ap.add_argument('--fig_flat', action='store_true')
     a = ap.parse_args()
     a.shares = [float(x) if float(x) not in (0.0, 0.1, 0.2, 0.3) else float(x) for x in a.shares.split(',')]
     a.seeds = [int(x) for x in a.seeds.split(',')]
     LOGW_MU = float(np.log(a.w_median))
+    FIG_FLAT = bool(a.fig_flat)
     a.s = [float(x) for x in a.s.split(',')]
     if a.run:
         main_run(a)

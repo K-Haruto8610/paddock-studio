@@ -76,10 +76,11 @@ def course_arrays(venue, track, distance, steps_max):
 
 
 @torch.no_grad()
-def simulate(dist, steps, curv, sinth, present, vc, W, dv, glob, policy=None, target=None, bw=None, power=None):
+def simulate(dist, steps, curv, sinth, present, vc, W, dv, glob, policy=None, target=None, bw=None, power=None, init=None, j0=None):
     """Runs of B races x H horses in 25 m steps. dist [B], steps [B] (long), curv/sinth [B,S], present [B,H], vc/W/dv [B,H].
     policy: dict fe, fc, U [B,H] (U = 1: spent run) -> early effort / cruise as vc (1 + f), the kick where the reserve (planned
     U W) just lasts at vc + dv to the post. target: [B,H,S] imposed target speed (oracle path) instead of the policy.
+    init = dict(v, E, t) [B,H] and j0 [B] (first step to simulate): start from a given state (oracle path: the state at the 600 m mark).
     Energy (8.4): dE = -[(v - vc)+ + lam g sin v] dt (1 - s sheltered) + kappa (vc - v)+ dt, E <= W; a horse with E <= 0 cannot
     exceed vc. Corner cap v^2 k <= a0 - b (bw - 480) (y = 0). Returns t [B,H,S+1] (time at each 25 m mark)."""
     B, H = vc.shape
@@ -93,10 +94,14 @@ def simulate(dist, steps, curv, sinth, present, vc, W, dv, glob, policy=None, ta
     bwv = torch.full((B, H), 480.0, device=dev) if bw is None else bw
     a_lat = (g['a0'] - g['b'] * (bwv - 480.0)).clamp(min=0.5)
     pw = torch.ones(B, H, device=dev) if power is None else power
+    if init is not None:
+        v, E, t = init['v'].clone(), init['E'].clone(), init['t'].clone()
     ts = [t]
     vtop = vc + dv
     for j in range(S):
         active = (j < steps)[:, None] & present
+        if j0 is not None:
+            active = active & (j >= j0)[:, None]
         x = (j + 0.5) * DX
         k = curv[:, j][:, None]
         sn = sinth[:, j][:, None]
@@ -175,7 +180,7 @@ def lead_at(race_lead, D, pos):
     return np.interp(pos, np.r_[0.0, marks], np.r_[0.0, race_lead])
 
 
-def build_points(trans, runs, races, scale=None, fig=None):
+def build_points(trans, runs, races, scale=None, fig=None, return_pts=False):
     """Observed point times per run from the transitions rows (6.3), registration point_times:
     start 0; corner = leader's cumulative time at the corner position + the horse's gap seconds; 600 m mark = t600; finish = soha;
     all times x scale (T_adj / T of the run). trans needs RACE_CODE, UMABAN, seg_from, seg_to, dist_remaining, seg_len, gap_start,
@@ -262,6 +267,8 @@ def build_points(trans, runs, races, scale=None, fig=None):
         out['fig'] = fig.reindex(mir).to_numpy(float)
     # gradient per segment (0 where not acquired, flag kept)
     out['grad'], out['grad_avail'] = segment_gradients(out)
+    if return_pts:
+        return out, pts
     return out
 
 
@@ -383,18 +390,41 @@ def lognorm(x, m, sd):
     return -0.5 * ((x - m) / sd) ** 2 - torch.log(sd) - 0.5 * LOG2PI
 
 
+def consume(seg_len, seg_dt, ok_in, vc, W, grad, shel, waku_c, loss0, loss1, lam, kappa, s, seg_mask=None):
+    """Consumption C of a run from its segment speeds (8.3): per segment [(v - vc)+ - kappa (vc - v)+ + lam g sin v] dt (1 - s shelter),
+    the running reserve capped at W (E_0 = W, E_k = min(W, E_k-1 - cost_k)), C = W - E_end. The first segment's time is reduced by the
+    start loss loss0 + loss1 * waku_c. vc, W [R]. Returns (C, v [R,K] segment speeds, ok [R,K] used segments)."""
+    vc2 = vc[:, None]
+    loss = loss0 + loss1 * waku_c
+    dt0 = torch.maximum(seg_dt[:, 0] - loss, 0.5 * seg_dt[:, 0])
+    dt = torch.cat([dt0[:, None], seg_dt[:, 1:]], 1)
+    dt = torch.where(ok_in, dt, torch.ones_like(dt))
+    v = seg_len / dt
+    ok = ok_in & (v > 8) & (v < 25)
+    if seg_mask is not None:
+        ok = ok & seg_mask
+    slope = lam * G * grad * v
+    cost = (relu_t(v - vc2) - kappa * relu_t(vc2 - v) + slope) * dt * (1 - s * shel)
+    cost = torch.where(ok, cost, torch.zeros_like(cost))
+    E = W
+    for k in range(KMAX):
+        E = smin(W, E - cost[:, k])
+    return W - E, v, ok
+
+
 class Estimator:
     """Per-horse MAP of theta_h = (u_h,turf, u_h,dirt, log W_h) + Laplace, alternating with the global parameters phi."""
 
-    NAMES = ['loss0', 'loss1', 'eta0', 'eta1', 'eta2', 'logsig', 'au', 'bu', 'b0', 'b1', 'logsd_vc', 'muW', 'logsdW']
+    NAMES = ['lam', 'loss0', 'loss1', 'eta0', 'eta1', 'eta2', 'logsig', 'au', 'bu', 'b0', 'b1', 'logsd_vc', 'muW', 'logsdW']
 
     def __init__(self, P, kappa, s=0.0, lam=0.0, free=None, device=DEV):
         self.P, self.kappa, self.s, self.lam = P, float(kappa), float(s), float(lam)
         self.dev = device
-        d = dict(loss0=[1.3], loss1=[0.0], eta0=[0.0], eta1=[1.0], eta2=[0.0], logsig=[math.log(5.0)], au=[1.85], bu=[0.54],
+        d = dict(lam=[float(lam)], loss0=[1.3], loss1=[0.0], eta0=[0.0], eta1=[1.0], eta2=[0.0], logsig=[math.log(5.0)], au=[1.85], bu=[0.54],
                  b0=[0.0, 0.0], b1=[0.5, 0.5], logsd_vc=[math.log(0.3)] * 2, muW=[math.log(100.0)] * 12, logsdW=[math.log(0.5)])
         self.phi = {k: torch.tensor(v, dtype=torch.float64, device=device, requires_grad=True) for k, v in d.items()}
-        self.free = set(self.NAMES) if free is None else set(free)
+        self.free = (set(self.NAMES) - {'lam'}) if free is None else set(free)
+        self.seg_mask = None   # optional [R,K] bool: segments to use (oracle path: up to the 600 m mark)
         self.act = (P.nrun > 0).to(torch.float64)   # [H,2]
         self.has = torch.cat([self.act, torch.ones(P.n_horses, 1, dtype=torch.float64, device=device)], 1)
 
@@ -405,22 +435,11 @@ class Estimator:
 
     def consumption(self, th, phi):
         P = self.P
-        vc = self.vc_run(th)[:, None]
+        vc = self.vc_run(th)
         W = torch.exp(th[P.hid, 2])
-        dt = P.seg_dt.clone()
-        loss = phi['loss0'][0] + phi['loss1'][0] * P.waku_c
-        dt0 = torch.maximum(dt[:, 0] - loss, 0.5 * dt[:, 0])
-        dt = torch.cat([dt0[:, None], dt[:, 1:]], 1)
-        dt = torch.where(P.ok, dt, torch.ones_like(dt))
-        v = P.seg_len / dt
-        ok = P.ok & (v > 8) & (v < 25)
-        slope = self.lam * G * P.grad * v
-        cost = (relu_t(v - vc) - self.kappa * relu_t(vc - v) + slope) * dt * (1 - self.s * P.shel)
-        cost = torch.where(ok, cost, torch.zeros_like(cost))
-        E = W
-        for k in range(KMAX):
-            E = smin(W, E - cost[:, k])
-        return W - E, W
+        C, _, _ = consume(P.seg_len, P.seg_dt, P.ok, vc, W, P.grad, P.shel, P.waku_c, phi['loss0'][0], phi['loss1'][0], phi['lam'][0],
+                          self.kappa, self.s, self.seg_mask)
+        return C, W
 
     def logp_runs(self, th, phi):
         P = self.P
@@ -632,7 +651,7 @@ class Estimator:
         return dict(loss0=float(p['loss0'][0]), loss1=float(p['loss1'][0]), eta=[float(p['eta0'][0]), float(p['eta1'][0]), float(p['eta2'][0])],
                     sigma=float(np.exp(p['logsig'][0])), a_u=float(1 + np.log1p(np.exp(p['au'][0]))), b_u=float(1 + np.log1p(np.exp(p['bu'][0]))),
                     b0=p['b0'].tolist(), b1=p['b1'].tolist(), sd_vc=np.exp(p['logsd_vc']).tolist(), muW=p['muW'].tolist(),
-                    sd_logW=float(np.exp(p['logsdW'][0])), kappa=self.kappa, s=self.s, lam=self.lam)
+                    sd_logW=float(np.exp(p['logsdW'][0])), kappa=self.kappa, s=self.s, lam=float(p['lam'][0]))
 
 
 def delta_v_groups(P, est, u, finish_gap_lt=1.0, q=0.95, min_runs=30, boot=300, seed=0):
