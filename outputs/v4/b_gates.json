@@ -1,0 +1,146 @@
+{
+ "fit_end": "20250601",
+ "max_source_date": "20250831",
+ "B2_B3_B4": {
+  "a_acc": 59.999999972991645,
+  "a_acc_start_loss_check": 1.4705924987792969,
+  "start_loss_est": -0.13991854561472433,
+  "dv_groups": 23,
+  "runs_oracle": 11875,
+  "races_oracle": 902,
+  "seconds_oracle": 0.825810432434082,
+  "M2_races": 892,
+  "M2": {
+   "pred": {
+    "slope": -0.0009224313965860004,
+    "lo": -0.01518626219254501,
+    "hi": 0.013083020609224661,
+    "races": 884
+   },
+   "actual": {
+    "slope": -0.2812226856155739,
+    "lo": -0.36530036660928444,
+    "hi": -0.19841702915165116,
+    "races": 884
+   },
+   "target": 0.22,
+   "tol": 0.05,
+   "v3_reference_bootstrap_seed": 812,
+   "registered_intervals": {
+    "42": {
+     "pred": {
+      "slope": -0.0009224313965860004,
+      "lo": -0.01574435292028709,
+      "hi": 0.012887247492266362,
+      "races": 884
+     },
+     "actual": {
+      "slope": -0.2812226856155739,
+      "lo": -0.36560253456506525,
+      "hi": -0.19786603552519527,
+      "races": 884
+     }
+    },
+    "7": {
+     "pred": {
+      "slope": -0.0009224313965860004,
+      "lo": -0.015036048677128105,
+      "hi": 0.013048490609656418,
+      "races": 884
+     },
+     "actual": {
+      "slope": -0.2812226856155739,
+      "lo": -0.3726633546211768,
+      "hi": -0.19607966972106888,
+      "races": 884
+     }
+    }
+   },
+   "pass": false
+  },
+  "M4": {
+   "turf_gt1400": {
+    "n": 335,
+    "mean_ratio": 1.050188669100308,
+    "actual_mean_ratio": 1.023770551372069,
+    "pass_gt1": true
+   },
+   "dirt": {
+    "n": 379,
+    "mean_ratio": 0.9925180458564411,
+    "actual_mean_ratio": 0.9636608895410955,
+    "pass_lt1": true
+   },
+   "pass": true
+  },
+  "B4_rows": 10578,
+  "B4": {
+   "mae_oracle": 1.9009742595270516,
+   "mae_past_runs_mean": 1.4305801060528198,
+   "diff": 0.47039415347423175,
+   "diff_ci95_by_seed": {
+    "42": [
+     0.40125376672065693,
+     0.5387691267627209
+    ],
+    "7": [
+     0.4022493278562753,
+     0.5393790145388349
+    ]
+   },
+   "reference_v3_past_mean": 1.168,
+   "reference_v20": 0.786,
+   "pass_": false,
+   "v3_last_five_reference": {
+    "rows": 10578,
+    "mae_oracle": 1.9009742595270516,
+    "mae_past_runs_mean": 1.4305801060528198,
+    "mae_past_five": 1.4139843700762589
+   }
+  },
+  "B3": {
+   "corner1": {
+    "races": 436,
+    "median_sim_lengths": 15.649999999999999,
+    "median_actual_lengths": 8.1,
+    "ratio": 1.9320987654320987,
+    "pass_": false,
+    "v3_s4_reference": 8.2
+   },
+   "corner2": {
+    "races": 436,
+    "median_sim_lengths": 19.35,
+    "median_actual_lengths": 8.4,
+    "ratio": 2.303571428571429,
+    "pass_": false,
+    "v3_s4_reference": 8.0
+   },
+   "pass": false,
+   "effort_population": {
+    "S0": 0.9608679516101193,
+    "S1": 0.9523255593189779,
+    "runs_without_earlier_S0": 366,
+    "runs_without_earlier_S1": 878,
+    "runs": 5552
+   }
+  }
+ },
+ "provisional_operational_choices": {
+  "population_effort": "population mean over the estimation-window runs",
+  "unseen_surface_mean_figure": "figure_pre_t itself",
+  "delta_v_fallback": "median of the estimated groups",
+  "delta_v_min_group_runs": 30,
+  "closing_without_history": "row dropped",
+  "v3_closing_reference": "last five earlier starts, as in v3 pace_model past5_last3, applied to the v4 run history for comparison",
+  "dash_calibration": "match initial-acceleration loss over 400 m at 17 m/s, a_acc bounded to [2,60]",
+  "solo_valid_effort_range": [
+   0.5,
+   1.5
+  ],
+  "solo_min_observed_horses": 5,
+  "solo_s0_length": "observed S0 segment geometry; race median for missing S0, then 600 m fallback",
+  "corner_cap_b": "negative of the fitted q99 slope per kg, as implemented in c217ccb; registration says slope and needs clarification",
+  "identification_profile": "log posterior drop with log W profiled, as implemented in c217ccb"
+ },
+ "B0": "registered result: vc and W fail -> group level (see b0_recovery.json)"
+}
