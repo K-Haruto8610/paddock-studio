@@ -1,0 +1,78 @@
+{
+ "title": "v4 phase A: thresholds and targets fixed before any A1-A3 result (design 7.7)",
+ "registered": "2026-12-05 11:35 JST",
+ "registered_by": "implementation manager (Opus), from design 7.7 initial values and PR #2 decisions 1-8",
+ "status": "fixed; no A1-A3 result existed when this was written. Changes only by the owner/Muse, recorded with date, before the result they affect is seen",
+ "windows": {
+  "public_fit_end": "20250601",
+  "P1": ["20200101", "20231231"],
+  "P2": ["20240101", "20250531"],
+  "selection": ["20250601", "20250831"],
+  "report_window_used": false,
+  "seeds": [42, 7]
+ },
+ "targets": {
+  "classes": ["S0", "S1", "S2", "S3"],
+  "per_class": ["alpha", "beta_cell_1", "beta_cell_2", "beta_cell_3", "beta_cell_4", "beta_cell_5", "beta_cell_6", "beta_cell_7", "beta_cell_8", "beta_cell_9"],
+  "list": "4 classes x {alpha, beta for each of the 9 cells} = 40 targets; all are judged, multiplicity controlled by the max statistic",
+  "cells_S1_S3": "rank_start tercile (front/mid/back) x pace_actual_z tercile (fast/average/slow) = 9 cells",
+  "cells_S0": "pace_expected tercile (fast/average/slow) x waku band (inner WAKUBAN 1-3 / middle 4-5 / outer 6-8) = 9 cells; S0 rows without pace_expected are left out of S0 cells (decision 1)",
+  "tercile_boundaries": "per scale system (6.2): public = rows of that class before 20250601; P1/P2 = rows of that class inside the period"
+ },
+ "jockey_signal": {
+  "rule": "signal present if, for at least one target, conditions C1, C2 and C3 all hold",
+  "C1_reproducibility_7_4_2": {
+   "statistic": "Spearman correlation, between P1 and P2 (each estimated with in-period scales), of the target's jockey effect over jockeys with >= 200 rides (all classes counted) in both periods",
+   "estimator_real_and_permuted": "empirical Bayes, jockey intercept and cell effects estimated jointly with the count-weighted sum-to-zero constraint, shrinkage tau_alpha and tau_beta re-estimated by moments in every permutation, on the residuals of the per-period null model (no jockey term; horse effect + state/context/ability part)",
+   "robustification": "residuals clipped at +/- sigma_hat * t_{nu_hat}(0.995), sigma_hat and nu_hat the null model's Student-t scale and degrees of freedom; same clipping for real data and permutations",
+   "permutation": "unit = ride (all sections of one horse in one race move together); jockey labels permuted among rides within (race day, venue, class); 1,000 permutations",
+   "threshold": "rho >= 0.30 AND rho > 95th percentile of the permutation distribution of the maximum over all 40 targets",
+   "requires": "the false-positive check below passed"
+  },
+  "false_positive_check": {
+   "data": "200 synthetic datasets from the null model fitted once on the real data (Student-t noise with its sigma and nu, real design matrix, jockey effect 0); no refit of the null model (decision 5)",
+   "replicate_positive": "maximum statistic over the 40 targets > 95th percentile of that replicate's own 1,000-permutation null (the 0.30 floor is not applied here)",
+   "pass": "number of positive replicates in [4, 16] = central 95% interval of Binomial(200, 0.05)",
+   "on_fail": "switch to the refit diagnostic at that point and report (decision 5)"
+  },
+  "C2_predictive_gain_7_4_3": {
+   "fit": "A1 model, public scales, rows before 20250601",
+   "compare": "the same fitted model with the jockey AND horse terms set to 0 (design text)",
+   "scope": "alpha target: all selection-window rows of the class; beta target: selection-window rows of the class in that cell",
+   "metrics": "action MAE (d_gap, all classes) and discrete-label log loss (ordinal logit, +/-0.2 s band, S1-S3 only; S0 has no labels, decision 2)",
+   "bootstrap": "race-level paired bootstrap, 2,000 resamples",
+   "threshold": "for every applicable metric: improvement > 0 in both seeds and the 95% bootstrap interval excludes 0 in both seeds",
+   "diagnostic_not_judged": "the same with only the jockey term set to 0"
+  },
+  "C3_jockey_change_7_4_4": {
+   "pairs": "consecutive runs of the same horse with a different jockey, same surface, distance within +/-200 m, second run before 20250901; control = consecutive pairs without a change",
+   "cutoff": "first day of the month of run 1; every component (state-part coefficients by closed-form spline ridge, shrinkage, standardisation, scales incl. E2 widths, mark norms and terciles, expected pace via pace_expect.fit_at, jockey effects from the EB sufficient statistics) uses data before the cutoff; horses of the pairs whose run 1 is in that month are removed from every component",
+   "prediction_i_judged": "run-1-time prediction: run 2's pre-race conditions given, ability columns as of run 1",
+   "prediction_ii_reference": "just-before-run-2 prediction, ability columns may include run 1's result; recorded only",
+   "outcome_y": "per pair: mean over run 2's rows in the target scope of (d_gap - state-part prediction) minus the same mean over run 1's rows in scope (pairs with no row in scope in either run are dropped for that target)",
+   "predictor_x": "alpha target: alpha_new - alpha_old; beta target: (alpha+beta_cell)_new - (alpha+beta_cell)_old",
+   "statistic": "OLS slope of y on x with intercept",
+   "threshold": "slope > 0 and its horse-level block bootstrap 95% interval (2,000 resamples) excludes 0"
+  }
+ },
+ "plan_response": {
+  "rule": "response present if R1 and R2 both hold",
+  "R1_order_likelihood_7_5_a": "selection-window log-likelihood of the first observation point's top-5 order under the A3 Plackett-Luce improves on the null (theta = 0, s = 0, same stochastic PL) in both seeds, and the race-level paired bootstrap 95% interval (2,000 resamples) excludes 0 in both seeds",
+  "R2_leader": "leader-probability log loss and leader hit rate both better than the null in both seeds (point estimates)",
+  "leader_definition": "leader set = horses ranked first at the first observation point (abreast leaders share rank 1); probability = sum of PL first-choice probabilities over the set, floored at 1e-3 and renormalised over the field; hit = the model's most probable horse is in the set",
+  "ties": "abreast horses within the top 5 share a rank; PL likelihood for a tied group uses the Breslow form prod_i exp(u_i) / (sum over remaining exp(u))^|group|",
+  "recorded_not_judged": "score statistic of the likelihood ratio before the selection window; s variance posterior; Spearman of s between P1 and P2 with null from 1,000 score-based parametric bootstrap draws without refitting (decision 8; at most 200 if a refit becomes necessary)"
+ },
+ "branch_table_7_7": {
+  "signal_yes_response_yes": "chapter 9 as written",
+  "signal_no_response_yes": "policy = population + horse style only; plan layer kept",
+  "signal_yes_response_no": "jockey hierarchy kept; plan layer = null model",
+  "signal_no_response_no": "stop before the simulator; owner decides on B1/B2 as v2.0 feature experiments"
+ },
+ "a1_checks_recorded": [
+  "SVI stopping rule of decision 7 (fixed evaluation batch ELBO change < 1e-3 over 5,000 steps, jockey-effect rank correlation >= 0.995 to the previous checkpoint, tau change < 1%, cap 20,000 steps)",
+  "rank stability of jockey effects across 3 inits: Spearman >= 0.95 (pass condition, design 7.3)",
+  "NUTS vs SVI on a ~50-jockey model: tau posterior sd within +/-20% of NUTS, otherwise change the guide as 7.3 says",
+  "explained variance of the jockey term on the design matrix; correlation of jockey effects with the mean ability of ridden horses; LightGBM baseline gap"
+ ]
+}
