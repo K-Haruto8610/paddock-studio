@@ -21,8 +21,9 @@ FAMILIES = {
         'dist_remaining',    # 残り距離
         'seg_len',           # 区間の長さ
         'pace_actual',       # 実測のペース（始点より手前の標識までの先頭の累積時刻 − コース標準）
+        'pace_actual_z',     # 実測のペースを標識ごとの中央値・IQR で標準化した値（判断 4。3 分位はこれで作る）
         'pace_mark',         # その標識の位置（スタートからの m）
-        'pace_expected',     # 予想のペース（v2.0 のペースモデルの事前の値）
+        'pace_expected',     # 予想のペース（全レース版のペース期待 pe_public、pace_expect.py）
         'effort_proxy',      # 自分の先行努力の代理（始点の秒差 − 過去走の同区分の平均）
         'past_first_rank',   # 過去走のスタイル（S0 の状態）：最初の観測点の正規化順位の指数加重平均
         'past_lead_rate',    # 過去走のスタイル：最初の観測点で先頭だった割合
@@ -30,6 +31,7 @@ FAMILIES = {
     ],
     # 文脈
     'context': ['distance', 'surface', 'venue', 'track', 'kind', 'going', 'cls', 'field', 'waku', 'minarai',
+                'weight', 'age', 'sex', 'blinker',   # 判断 3：斤量・年齢・性・ブリンカー（そのレースでの着用）。発走前に分かる
                 'seg_max_curv', 'seg_grad', 'seg_grad_avail'],
     # 能力（前日まで）
     'ability': ['rating_pre'] + [f'past_{k}{c}' for k in 'rgl' for c in (1, 2, 3, 4)] + ['past_last3', 'bw_prior', 'bw_prior_imputed'],

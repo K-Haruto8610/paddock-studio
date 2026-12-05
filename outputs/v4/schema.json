@@ -90,6 +90,15 @@
    "pandas_dtype": "object",
    "missing_share": 0.0
   },
+  "early3": {
+   "dtype": "float",
+   "unit": "秒（先頭の前半 3F）",
+   "missing": "ZENHAN_3F が 300〜450（0.1 秒）の外は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.ZENHAN_3F / 10（pace_model.load_frame と同じ規則。そのレース自身の特徴量には使わない）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.044039087947882735
+  },
   "complete": {
    "dtype": "bool",
    "unit": "",
@@ -1030,6 +1039,15 @@
    "pandas_dtype": "float32",
    "missing_share": 0.23677906978447727
   },
+  "pace_actual_z": {
+   "unit": "標識ごとの IQR を 1 とした値（正 = 遅い）",
+   "observed": "始点以前の最後の 200m 標識",
+   "source": "（先頭の累積時刻 − 中央値）/ IQR。中央値・IQR は（場・コース・距離・標識の番号）ごと（公開系、締切より前）。その key が 10 レース未満なら（芝ダ・距離・標識の番号）ごと",
+   "missing": "S0・ラップ欠け・始点以前に標識なし・IQR が 0 か欠けは NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.23677906978447727
+  },
   "pace_mark": {
    "unit": "m（スタートから）",
    "observed": "同上",
@@ -1041,12 +1059,12 @@
   },
   "pace_expected": {
    "unit": "秒（前半 3F − コース標準、負 = 速い）",
-   "observed": "発走前（v2.0 の事前の値）",
-   "source": "pace_model.forward_pace（締切前）と締切前で学習したペースモデル（締切以降）",
-   "missing": "v2.0 の学習フレームにないレース（名前がきれいでないレース）と forward_pace の最初の区画は NaN",
+   "observed": "発走前（前の走だけで作った予想）",
+   "source": "pace_expect.py の pe_public（全レース版のペース期待、6.2 の公開系）",
+   "missing": "最初の区画（2020 年前半のレース）は NaN。S0 のセル判定ではこの行を除く",
    "family": "state",
    "pandas_dtype": "float32",
-   "missing_share": 0.760002226868042
+   "missing_share": 0.09907218715067839
   },
   "effort_proxy": {
    "unit": "秒",
@@ -1169,6 +1187,42 @@
    "unit": "見習いの区分 0〜4・9",
    "observed": "発走前",
    "source": "KISHU_MINARAI_CODE",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "weight": {
+   "unit": "kg（斤量）",
+   "observed": "発走前",
+   "source": "runs.weight（FUTAN_JURYO / 10）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "age": {
+   "unit": "歳",
+   "observed": "発走前",
+   "source": "runs.age（BAREI）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "sex": {
+   "unit": "1 牡 / 2 牝 / 3 騸",
+   "observed": "発走前",
+   "source": "runs.sex（SEIBETSU_CODE）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "blinker": {
+   "unit": "0/1（そのレースでの着用）",
+   "observed": "発走前",
+   "source": "runs.blinker（BLINKER_SHIYO_KUBUN、欠損は 0）",
    "missing": "なし",
    "family": "context",
    "pandas_dtype": "int64",
@@ -1367,28 +1421,28 @@
    "unit": "+1 前進（d_gap < −0.2）／ 0 維持 ／ −1 後退（d_gap > 0.2）",
    "observed": "終点（その走の結果）",
    "source": "d_gap",
-   "missing": "なし",
+   "missing": "S0 は欠損（pd.NA、Int8）。S0 に離散ラベルは作らない",
    "family": "label",
-   "pandas_dtype": "int8",
-   "missing_share": 0.0
+   "pandas_dtype": "Int8",
+   "missing_share": 0.23293625736734386
   },
   "act_01": {
    "unit": "+1 前進（d_gap < −0.1）／ 0 維持 ／ −1 後退（d_gap > 0.1）",
    "observed": "終点（その走の結果）",
    "source": "d_gap",
-   "missing": "なし",
+   "missing": "S0 は欠損（pd.NA、Int8）。S0 に離散ラベルは作らない",
    "family": "label",
-   "pandas_dtype": "int8",
-   "missing_share": 0.0
+   "pandas_dtype": "Int8",
+   "missing_share": 0.23293625736734386
   },
   "act_03": {
    "unit": "+1 前進（d_gap < −0.3）／ 0 維持 ／ −1 後退（d_gap > 0.3）",
    "observed": "終点（その走の結果）",
    "source": "d_gap",
-   "missing": "なし",
+   "missing": "S0 は欠損（pd.NA、Int8）。S0 に離散ラベルは作らない",
    "family": "label",
-   "pandas_dtype": "int8",
-   "missing_share": 0.0
+   "pandas_dtype": "Int8",
+   "missing_share": 0.23293625736734386
   }
  },
  "transitions_meta": {
@@ -1492,22 +1546,109 @@
    }
   },
   "pace_expected": {
-   "today": "20261205",
-   "fit_end": "20250601",
-   "chunk_starts": [
-    "20200105",
-    "20200905",
-    "20210509",
-    "20220115",
-    "20220919",
-    "20230527",
-    "20240127",
-    "20240929"
-   ],
-   "pace_oof": "forward",
-   "races_before": 4206,
-   "races_after": 1359,
-   "rows_share": 0.23999777313195805
+   "source": "outputs/v4/pace_expect.pkl pe_public",
+   "fit_end": {
+    "public": "20250601",
+    "P1": "20240101",
+    "P2": "20250601"
+   },
+   "periods": {
+    "P1": [
+     "20200101",
+     "20240101"
+    ],
+    "P2": [
+     "20240101",
+     "20250601"
+    ]
+   },
+   "chunk_starts": {
+    "public": [
+     "20200105",
+     "20200905",
+     "20210509",
+     "20220115",
+     "20220919",
+     "20230527",
+     "20240127",
+     "20240929"
+    ],
+    "P1": [
+     "20200105",
+     "20200628",
+     "20201227",
+     "20210704",
+     "20220108",
+     "20220709",
+     "20230107",
+     "20230708"
+    ],
+    "P2": [
+     "20240106",
+     "20240309",
+     "20240512",
+     "20240720",
+     "20240921",
+     "20241123",
+     "20250126",
+     "20250330"
+    ]
+   },
+   "max_source_date": "20261129",
+   "chunks": 8,
+   "rows_share": 0.9009278128493217,
+   "s0_rows_without_pace_expected": 31704,
+   "s0_share_without_pace_expected": 0.09970062139928049,
+   "s0_coverage_by_year": {
+    "2020": {
+     "rows": 46518,
+     "with_pace_expected": 14814,
+     "share": 0.3185
+    },
+    "2021": {
+     "rows": 46123,
+     "with_pace_expected": 46123,
+     "share": 1.0
+    },
+    "2022": {
+     "rows": 45591,
+     "with_pace_expected": 45591,
+     "share": 1.0
+    },
+    "2023": {
+     "rows": 45994,
+     "with_pace_expected": 45994,
+     "share": 1.0
+    },
+    "2024": {
+     "rows": 45551,
+     "with_pace_expected": 45551,
+     "share": 1.0
+    },
+    "2025": {
+     "rows": 46270,
+     "with_pace_expected": 46270,
+     "share": 1.0
+    },
+    "2026": {
+     "rows": 41945,
+     "with_pace_expected": 41945,
+     "share": 1.0
+    }
+   }
+  },
+  "pace_actual_z": {
+   "nan_rows": 323238,
+   "nan_rows_s1_s3": 5246,
+   "nan_rows_s1_s3_with_pace_actual": 0,
+   "nan_rows_s1_s3_without_pace_actual": 5246,
+   "scale_source_rows_s1_s3": {
+    "course_mark": 1038413,
+    "none": 5246,
+    "surface_distance_mark": 2071,
+    "surface_distance_mark_under_10_races": 1424
+   },
+   "min_races_per_key": 10
   },
   "segments_per_race": {
    "2": 156,
@@ -1563,6 +1704,7 @@
      "dist_remaining",
      "seg_len",
      "pace_actual",
+     "pace_actual_z",
      "pace_mark",
      "pace_expected",
      "effort_proxy",
@@ -1581,6 +1723,10 @@
      "field",
      "waku",
      "minarai",
+     "weight",
+     "age",
+     "sex",
+     "blinker",
      "seg_max_curv",
      "seg_grad",
      "seg_grad_avail"
@@ -1627,8 +1773,8 @@
   },
   "seconds": {
    "pace_expected": 0.0,
-   "build": 51.1,
-   "total": 53.3
+   "build": 54.8,
+   "total": 58.7
   },
   "check_start_states": {
    "races": 300,

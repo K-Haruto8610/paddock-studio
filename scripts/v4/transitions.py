@@ -2,8 +2,9 @@
 
   python -I scripts/v4/transitions.py [--check]     -> outputs/v4/transitions.pkl、outputs/v4/schema.json の transitions の節
 
-入力は scripts/v4/data.py の outputs/v4/runs.pkl・races.pkl。DB は、予想のペース（v2.0 のペースモデルの事前の値）を v2.0 の
-手順で作るときだけ読み取り専用で読む（pace_model.load_frame。結果は outputs/v4/pace_expected.pkl に保存して使い回す）。
+入力は scripts/v4/data.py の outputs/v4/runs.pkl・races.pkl と、scripts/v4/pace_expect.py の outputs/v4/pace_expect.pkl
+（全レース版のペース期待。予想のペース pace_expected は公開系の pe_public）。DB は読まない。v2.0 の forward_pace
+（outputs/v4/pace_expected.pkl、名前のきれいなレースだけ）は表に使わない（相関の確認用）。
 
 1 行 ＝ 1 頭 × 1 区間。区間は 6.3 の重ならない隣接区間：観測点（発馬、各観測角、残り 600m 地点、ゴール）をスタートからの
 距離で並べ、隣り合う 2 点の間を区間とする。50m 以内の観測点は 1 点にまとめる。区分は終点で決める（S0 最初の区間、
@@ -22,7 +23,10 @@ S3 ゴールで終わる区間、S2 終点がゴール前 1,000m 以内の区間
   その馬の状態は始点までの自分の観測だけ。他馬との関係は、始点で**その馬より先に通過した馬**（同じ地点の秒差が厳密に小さい馬）
   だけから作る（前の馬との差、前 0.3 秒以内の頭数）。後ろの馬との差はひとつ前の観測点の値。実測のペースは先頭の累積時刻の
   うち始点以前の標識までだけ（始点より先の標識は使わない）で、同じ（場・コース・距離）の標識ごとの中央値（公開系の締切より前）
-  との差。予想のペースは別の列。S0 は専用の構成：実測の位置とペースの列は空で、状態は枠・頭数・予想のペース・過去走のスタイル
+  との差。pace_actual_z はこれを同じ標識ごとの IQR で割ったもの（判断 4：標識の位置が 3 分位の境界に混ざらないように、
+  中央値と IQR は（場・コース・距離・標識の番号）ごと、その key が締切より前に 10 レース未満なら（芝ダ・距離・標識の番号）ごと）。
+  予想のペースは別の列。S0 は専用の構成：実測の位置とペースの列は空で、状態は枠・頭数・予想のペース・過去走のスタイル。
+  S0 の行動は最初の観測点の秒差の水準で、離散ラベル act_* は S1〜S3 だけ（S0 は欠損）
 """
 import argparse
 import json
@@ -53,7 +57,8 @@ SEPS = ['()', '', ',', '-', '=']
 SEP_COL = {'()': 'ab', '': 'none', ',': 'comma', '-': 'dash', '=': 'eq'}
 HISTORY_ALPHA = pm.HISTORY_ALPHA  # 0.2（v2.0 の past_* と同じ）
 STATE_LOOP = ['rank_start', 'gap_start', 'gap_ahead', 'n_ahead_03', 'gap_behind_prev', 'lane_start', 'dist_remaining',
-              'seg_len', 'pace_actual', 'pace_mark']
+              'seg_len', 'pace_actual', 'pace_actual_z', 'pace_mark']
+Z_MIN_RACES = 10          # 判断 4：標識ごとの尺度の key に必要なレース数（締切より前）
 
 
 # ------------------------------------------------------------------------------------------------ 尺度（公開系）
@@ -76,19 +81,27 @@ def e2_widths(runs, races, fit_end):
 
 
 def mark_norms(races, fit_end):
-    """（場・コース・距離）ごとの、先頭の累積時刻の標識ごとの中央値（締切より前）。無ければ（芝ダ・距離）。"""
+    """（場・コース・距離）ごとの、先頭の累積時刻の標識ごとの中央値（締切より前）。無ければ（芝ダ・距離）。
+    あわせて判断 4 の尺度（標識ごとの中央値と IQR とレース数）を exact / loose の 2 つの辞書で持つ。
+    戻り値は（exact、loose、z_exact、z_loose）。z_* の値は（中央値の配列、IQR の配列、レース数）。"""
     tr = races[(races.date < fit_end) & races.lead.notna()]
-    exact, loose = {}, {}
+    exact, loose, z_exact, z_loose = {}, {}, {}, {}
     for key, g in tr.groupby(['venue', 'track', 'distance']):
-        exact[key] = np.nanmedian(np.vstack(g.lead.to_numpy()), axis=0)
+        m = np.vstack(g.lead.to_numpy())
+        exact[key] = np.nanmedian(m, axis=0)
+        z_exact[key] = (exact[key], np.subtract(*np.nanpercentile(m, [75, 25], axis=0)), len(g))
     for key, g in tr.groupby(['surface', 'distance']):
-        loose[key] = np.nanmedian(np.vstack(g.lead.to_numpy()), axis=0)
-    return exact, loose
+        m = np.vstack(g.lead.to_numpy())
+        loose[key] = np.nanmedian(m, axis=0)
+        z_loose[key] = (loose[key], np.subtract(*np.nanpercentile(m, [75, 25], axis=0)), len(g))
+    return exact, loose, z_exact, z_loose
 
 
 # ------------------------------------------------------------------------------------------------ 予想のペース（v2.0）
 def v20_pace(today_s, fit_end):
-    """v2.0 のペースモデルの事前の値（pace_model のレビュー済みの手順そのまま。v2.0 の生成経路は変えない）：
+    """【遷移表では使わない。outputs/v4/pace_expected.pkl（相関の確認用）を作り直すときのためだけに残す。表の予想のペースは
+    pace_expect.py の pe_public（判断 1）】
+    v2.0 のペースモデルの事前の値（pace_model のレビュー済みの手順そのまま。v2.0 の生成経路は変えない）：
     締切より前のレースは forward_pace（開催日の 8 区画、各区画を前の区画だけで学習したモデルで予想。最初の区画は値なし）、
     締切以降のレースは締切より前の完全なレースで学習したペースモデルの予想。v2.0 の学習フレームは名前のきれいなレースだけ
     なので、それ以外のレースは値なし（NaN）。単位は秒（前半 3F − コース標準、負が速い）。"""
@@ -173,23 +186,34 @@ def relations(gap):
 
 
 def leader_pace(race, pos, norms):
-    """始点以前の最後の 200m 標識での先頭の累積時刻 − 標識ごとのコース標準（秒）と、その標識の位置。無ければ NaN。"""
+    """始点以前の最後の 200m 標識での先頭の累積時刻 − 標識ごとのコース標準（秒）と、その標識の位置、標準化した値 pace_actual_z、
+    z の尺度の出所（0 = （場・コース・距離・標識）、1 = （芝ダ・距離・標識）、2 = 1 だが締切より前が 10 レース未満、NaN = 尺度なし）。
+    無ければ NaN。z ＝（累積時刻 − 中央値）/ IQR。IQR が 0 か欠けるときは NaN。"""
     lead = race.lead
     if lead is None or (isinstance(lead, float) and np.isnan(lead)):
-        return np.nan, np.nan
+        return np.nan, np.nan, np.nan, np.nan
     D = float(race.distance)
     first = D - 200 * (len(lead) - 1)
     marks = first + 200 * np.arange(len(lead))
     j = int(np.searchsorted(marks, pos + 1e-6)) - 1
     if j < 0:
-        return np.nan, np.nan
-    exact, loose = norms
+        return np.nan, np.nan, np.nan, np.nan
+    exact, loose, z_exact, z_loose = norms
     std = exact.get((race.venue, race.track, race.distance))
     if std is None:
         std = loose.get((race.surface, race.distance))
+    z, src = np.nan, np.nan
+    zs = z_exact.get((race.venue, race.track, race.distance))
+    if zs is not None and zs[2] >= Z_MIN_RACES:
+        src = 0.0
+    else:
+        zs = z_loose.get((race.surface, race.distance))
+        src = np.nan if zs is None else (1.0 if zs[2] >= Z_MIN_RACES else 2.0)
+    if zs is not None and len(zs[0]) == len(lead) and np.isfinite(zs[1][j]) and zs[1][j] > 0:
+        z = float((lead[j] - zs[0][j]) / zs[1][j])
     if std is None or len(std) != len(lead):
-        return np.nan, float(marks[j])
-    return float(lead[j] - std[j]), float(marks[j])
+        return np.nan, float(marks[j]), z, src
+    return float(lead[j] - std[j]), float(marks[j]), z, src
 
 
 def race_sections(x, race, pts, rc, norms):
@@ -213,13 +237,15 @@ def race_sections(x, race, pts, rc, norms):
         if i == 0:   # S0：実測の位置とペースは無い
             row.update({'rank_start': np.full(k, np.nan), 'gap_start': np.zeros(k), 'gap_ahead': np.full(k, np.nan),
                         'n_ahead_03': np.full(k, np.nan), 'gap_behind_prev': np.full(k, np.nan), 'lane_start': np.full(k, np.nan),
-                        'pace_actual': np.full(k, np.nan), 'pace_mark': np.full(k, np.nan)})
+                        'pace_actual': np.full(k, np.nan), 'pace_actual_z': np.full(k, np.nan), 'pace_mark': np.full(k, np.nan),
+                        'z_src': np.full(k, np.nan)})
         else:
             ga, nn, _ = rel[i]
             gb = rel[i - 1][2] if i - 1 > 0 else np.full(len(x), np.nan)   # ひとつ前の観測点（発馬なら無し）
-            pa, pmk = leader_pace(race, s['pos'], norms)
+            pa, pmk, pz, zsrc = leader_pace(race, s['pos'], norms)
             row.update({'rank_start': s['rank'][ok], 'gap_start': s['gap'][ok], 'gap_ahead': ga[ok], 'n_ahead_03': nn[ok],
-                        'gap_behind_prev': gb[ok], 'lane_start': s['lane'][ok], 'pace_actual': np.full(k, pa), 'pace_mark': np.full(k, pmk)})
+                        'gap_behind_prev': gb[ok], 'lane_start': s['lane'][ok], 'pace_actual': np.full(k, pa), 'pace_actual_z': np.full(k, pz),
+                        'pace_mark': np.full(k, pmk), 'z_src': np.full(k, zsrc)})
         row['d_gap'] = e['gap'][ok] - row['gap_start']
         row['d_rank'] = e['rank'][ok] - row['rank_start']
         x0, x1 = s['pos'], e['pos']
@@ -318,9 +344,10 @@ def effort_proxy(t, runs):
 
 # ------------------------------------------------------------------------------------------------ 組み立て
 RUN_COLS = {'horse': 'horse', 'jockey': 'jockey', 'trainer': 'trainer', 'date': 'date', 'waku': 'waku', 'minarai': 'minarai',
+            'weight': 'weight', 'age': 'age', 'sex': 'sex', 'blinker': 'blinker',   # 判断 3（発走前に分かる）
             'rating_pre': 'rating_pre', 'bw_prior': 'bw_prior', 'bw_prior_imputed': 'bw_prior_imputed'}
 RACE_COLS = ['distance', 'surface', 'venue', 'track', 'kind', 'going', 'cls', 'field']
-INTERNAL = ['run', 'first_rank_end', 'first_gap_end']  # 組み立て用（表には入れない）
+INTERNAL = ['run', 'first_rank_end', 'first_gap_end', 'z_src']  # 組み立て用（表には入れない）
 
 
 def assemble(t, runs, races, hist, pace):
@@ -335,7 +362,8 @@ def assemble(t, runs, races, hist, pace):
     t['effort_proxy'] = effort_proxy(t, runs)
     t['ride_id'] = t.RACE_CODE + '-' + t.UMABAN.astype(int).map('{:02d}'.format)
     for name, band in LABEL_BANDS.items():
-        t[name] = np.select([t.d_gap < -band, t.d_gap > band], [1, -1], 0).astype(np.int8)
+        lab = pd.Series(np.select([t.d_gap < -band, t.d_gap > band], [1, -1], 0), index=t.index).astype('Int8')
+        t[name] = lab.mask(t.seg_cat == 'S0')   # 判断 2：S0 に離散ラベルは作らない（欠損）
     t = t.drop(columns=INTERNAL)
     order = [c for fam in al.FAMILIES.values() for c in fam if c in t.columns]
     t = t[order + [c for c in t.columns if c not in order]].copy()   # 許可リストにない列は残したまま検査で止める
@@ -427,8 +455,9 @@ TSCHEMA = {
     'lane_start': tcol('併走群の中の位置（0 = 最内、補助）', S, 'l{c}', '角以外・S0 は NaN'),
     'dist_remaining': tcol('m', S, '距離 − 始点の位置'), 'seg_len': tcol('m', S, '終点の位置 − 始点の位置'),
     'pace_actual': tcol('秒（正 = 遅い）', '始点以前の最後の 200m 標識', '先頭の累積時刻 − （場・コース・距離）の標識ごとの中央値（公開系）', 'S0・ラップ欠け・始点以前に標識なしは NaN'),
+    'pace_actual_z': tcol('標識ごとの IQR を 1 とした値（正 = 遅い）', '始点以前の最後の 200m 標識', '（先頭の累積時刻 − 中央値）/ IQR。中央値・IQR は（場・コース・距離・標識の番号）ごと（公開系、締切より前）。その key が 10 レース未満なら（芝ダ・距離・標識の番号）ごと', 'S0・ラップ欠け・始点以前に標識なし・IQR が 0 か欠けは NaN'),
     'pace_mark': tcol('m（スタートから）', '同上', 'pace_actual を測った標識の位置', '同上'),
-    'pace_expected': tcol('秒（前半 3F − コース標準、負 = 速い）', '発走前（v2.0 の事前の値）', 'pace_model.forward_pace（締切前）と締切前で学習したペースモデル（締切以降）', 'v2.0 の学習フレームにないレース（名前がきれいでないレース）と forward_pace の最初の区画は NaN'),
+    'pace_expected': tcol('秒（前半 3F − コース標準、負 = 速い）', '発走前（前の走だけで作った予想）', 'pace_expect.py の pe_public（全レース版のペース期待、6.2 の公開系）', '最初の区画（2020 年前半のレース）は NaN。S0 のセル判定ではこの行を除く'),
     'effort_proxy': tcol('秒', S + '＋前日まで', 'gap_start − 同じ馬の過去走の同じ区分の gap_start の平均', 'S0・同じ区分の過去走なしは NaN'),
     'past_first_rank': tcol('正規化順位', '前日まで', '過去走の最初の観測点の順位の指数加重平均（α=0.2）', '過去走なしは NaN'),
     'past_lead_rate': tcol('割合', '前日まで', '過去走で最初の観測点の秒差が 0（先頭）だった割合', '過去走なしは NaN'),
@@ -437,6 +466,9 @@ TSCHEMA = {
     'track': tcol('TRACK_CODE', '発走前', 'races'), 'kind': tcol('turf / outer / dirt / straight', '発走前', 'courses.kind_of'),
     'going': tcol('1〜4', '発走前（当日の発表）', 'races', '1〜4 以外は NaN'), 'cls': tcol('0〜7', '発走前', 'pace_model.class_level'),
     'field': tcol('頭', '発走前', 'SHUSSO_TOSU'), 'waku': tcol('枠番', '発走前', 'WAKUBAN'), 'minarai': tcol('見習いの区分 0〜4・9', '発走前', 'KISHU_MINARAI_CODE'),
+    'weight': tcol('kg（斤量）', '発走前', 'runs.weight（FUTAN_JURYO / 10）'), 'age': tcol('歳', '発走前', 'runs.age（BAREI）'),
+    'sex': tcol('1 牡 / 2 牝 / 3 騸', '発走前', 'runs.sex（SEIBETSU_CODE）'),
+    'blinker': tcol('0/1（そのレースでの着用）', '発走前', 'runs.blinker（BLINKER_SHIYO_KUBUN、欠損は 0）'),
     'seg_max_curv': tcol('1/m（内柵の曲率の絶対値の最大）', 'コース', 'courses.race_course の 10m ごとの turn / 10'),
     'seg_grad': tcol('m/m（(終点の高さ − 始点の高さ) / 区間の長さ）', 'コース', 'elevation（app/courseData.ts の profiles）', '可用でない組み合わせは NaN'),
     'seg_grad_avail': tcol('0/1', 'コース', '6.1 の可用表（profiles がある 場 × コース）'),
@@ -448,7 +480,7 @@ TSCHEMA = {
     'bw_prior_imputed': tcol('0/1', '前日まで', 'runs.bw_prior_imputed'),
     'd_rank': tcol('正規化順位の差（終点 − 始点）', '終点（その走の結果）', 'rank の差', 'S0 は NaN（発馬に順位は無い）'),
     'd_gap': tcol('秒差の差（終点 − 始点、負 = 先頭に近づいた）', '終点（その走の結果）', 'gap の差（S0 は終点の秒差そのもの）'),
-    **{k: tcol(f'+1 前進（d_gap < −{b}）／ 0 維持 ／ −1 後退（d_gap > {b}）', '終点（その走の結果）', 'd_gap') for k, b in LABEL_BANDS.items()},
+    **{k: tcol(f'+1 前進（d_gap < −{b}）／ 0 維持 ／ −1 後退（d_gap > {b}）', '終点（その走の結果）', 'd_gap', 'S0 は欠損（pd.NA、Int8）。S0 に離散ラベルは作らない') for k, b in LABEL_BANDS.items()},
 }
 
 
@@ -480,7 +512,9 @@ def main():
     norms = mark_norms(races, FIT_END)
     print('記号の秒（角ごと）:', {c: {s or 'none': round(v, 4) for s, v in w['seconds'].items()} for c, w in widths.items()}, flush=True)
     t_pace = time.time()
-    pace = v20_pace(today_s, FIT_END)
+    pe = pd.read_pickle(OUT / 'pace_expect.pkl')   # pace_expect.py（全レース版のペース期待）。無ければ先にそれを実行する
+    assert pe.attrs['fit_end']['public'] == FIT_END and pe.attrs['max_source_date'] == str(runs.date.max()), 'pace_expect.pkl が古い。pace_expect.py を実行し直す'
+    pace = pe.pe_public
     t_pace = time.time() - t_pace
     t1 = time.time()
     t, runs_sorted, info = build_rows(runs, races, widths, norms)
@@ -489,13 +523,28 @@ def main():
     table = assemble(t, runs_sorted, races, hist, pace)
     t_build = time.time() - t1
     fam = al.check(table.columns)
+    s0 = table.seg_cat == 'S0'
+    s0_year = table[s0].pace_expected.notna().groupby(table[s0].date.str[:4]).agg(['size', 'sum'])
+    s13 = t[t.seg_cat != 'S0']
+    z_missing = table.pace_actual_z.isna()
     max_src = str(runs.date.max())
     by_cat = table.groupby('seg_cat', observed=True).size().to_dict()
     meta = {'fit_end': FIT_END, 'max_source_date': max_src, 'today': today_s, 'rows': int(len(table)), 'rows_by_cat': by_cat,
             'races': int(table.RACE_CODE.nunique()), 'rides': int(table.ride_id.nunique()), 'horses': int(table.horse.nunique()),
             'jockeys': int(table.jockey.nunique()), 'trainers': int(table.trainer.nunique()),
             'rows_by_year_cat': table.groupby([table.date.str[:4], 'seg_cat']).size().unstack().fillna(0).astype(int).to_dict(),
-            'widths': widths, 'pace_expected': {**pace.attrs, 'rows_share': float(table.pace_expected.notna().mean())},
+            'widths': widths,
+            'pace_expected': {'source': 'outputs/v4/pace_expect.pkl pe_public', **{k: v for k, v in pe.attrs.items() if k != 'features'},
+                              'rows_share': float(table.pace_expected.notna().mean()),
+                              's0_rows_without_pace_expected': int((s0 & table.pace_expected.isna()).sum()),
+                              's0_share_without_pace_expected': float(table[s0].pace_expected.isna().mean()),
+                              's0_coverage_by_year': {y: {'rows': int(r['size']), 'with_pace_expected': int(r['sum']), 'share': round(float(r['sum'] / r['size']), 4)}
+                                                      for y, r in s0_year.iterrows()}},
+            'pace_actual_z': {'nan_rows': int(z_missing.sum()), 'nan_rows_s1_s3': int(z_missing[table.seg_cat != 'S0'].sum()),
+                              'nan_rows_s1_s3_with_pace_actual': int((z_missing & table.pace_actual.notna()).sum()),
+                              'nan_rows_s1_s3_without_pace_actual': int((z_missing & table.pace_actual.isna() & (table.seg_cat != 'S0')).sum()),
+                              'scale_source_rows_s1_s3': {k: int(v) for k, v in s13.z_src.map({0.0: 'course_mark', 1.0: 'surface_distance_mark', 2.0: 'surface_distance_mark_under_10_races'}).fillna('none').value_counts().items()},
+                              'min_races_per_key': Z_MIN_RACES},
             'segments_per_race': table.groupby('RACE_CODE').seg_no.max().add(1).value_counts().sort_index().to_dict(),
             'seg_from_to': {' '.join(k): int(v) for k, v in table.groupby(['seg_cat', 'seg_from', 'seg_to']).size().sort_values(ascending=False).head(30).items()},
             'allowlist': fam, **info, 'seconds': {'pace_expected': round(t_pace, 1), 'build': round(t_build, 1), 'total': round(time.time() - t0, 1)}}
