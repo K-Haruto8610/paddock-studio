@@ -6,6 +6,8 @@
 2. 名前の型（BATAI 馬体重、ZOGEN 増減、CHOKYO 調教師、KISHU 騎手、KOHAN 上がり 3F・4F、KYAKUSHITSU 脚質判定）に当たる列について、2020 年以降の JRA 平地
    （v3 と同じ絞り込み）での年度別の有効率（空白・0 以外）、値の範囲、多い値の上位（異常コードの見当用）
 3. 馬体重の候補列ごとに、各走について「前日以前の直近の有効値」が取れる割合（年度別）
+4. 計測値の列（馬体重・上がり、MEASURED）は、全桁 9 の値（999 など）を異常コードとして年度別の割合を出し、それを除いた
+   有効率と、馬体重は異常コードを除いた「前日以前の直近の有効値」の割合も出す（_excl_anomaly）
 SELECT と SHOW だけを使い、DB には書き込まない。認証は既存の設定（build_forecasts.settings）をメモリー内で使う。
 """
 import json
@@ -21,6 +23,7 @@ from build_forecasts import settings  # noqa: E402
 
 OUT = ROOT / 'outputs' / 'v4'
 PATTERNS = ('BATAI', 'ZOGEN', 'CHOKYO', 'KISHU', 'KOHAN', 'KYAKUSHITSU')
+MEASURED = ('BATAI', 'KOHAN')  # 計測値の列：全桁 9 は異常コード
 WHERE = """r.KAISAI_NEN BETWEEN '2020' AND '2026' AND r.KEIBAJO_CODE BETWEEN '01' AND '10'
            AND r.TRACK_CODE BETWEEN '10' AND '29'"""
 
@@ -33,6 +36,22 @@ def columns(q, table):
 def valid(s):
     t = s.astype(str).str.strip()
     return t.ne('') & t.ne('None') & ~t.str.fullmatch(r'0+')
+
+
+def anomaly(s):
+    return s.astype(str).str.strip().str.fullmatch(r'9+')
+
+
+def prior_rate(d, ok, n):
+    """同じ馬の、日付が厳密に前の走に有効値が 1 つでもあるか（年度別の割合）。"""
+    v = d[n].where(ok)
+    prev = v.groupby([d.KETTO_TOROKU_BANGO, d.date]).transform('first')
+    day_last = prev.groupby([d.KETTO_TOROKU_BANGO, d.date]).first()
+    carried = day_last.groupby(level=0).shift(1)
+    carried = carried.groupby(level=0).ffill()
+    has_prev = pd.Series(carried.notna().to_numpy(), index=day_last.index)
+    has = pd.MultiIndex.from_arrays([d.KETTO_TOROKU_BANGO, d.date]).map(has_prev)
+    return pd.Series(has, index=d.index).groupby(d.KAISAI_NEN).mean().round(4).to_dict()
 
 
 def main():
@@ -68,14 +87,17 @@ def main():
                 st['range_valid'] = [float(num[ok].min()), float(num[ok].max())] if ok.any() else None
             if 'BATAI' in n.upper():
                 # 前日以前の直近の有効値：同じ馬の、日付が厳密に前の走の有効値が 1 つでもあるか
-                v = d[n].where(ok)
-                prev = v.groupby([d.KETTO_TOROKU_BANGO, d.date]).transform('first')
-                day_last = prev.groupby([d.KETTO_TOROKU_BANGO, d.date]).first()
-                carried = day_last.groupby(level=0).shift(1)
-                carried = carried.groupby(level=0).ffill()
-                has_prev = pd.Series(carried.notna().to_numpy(), index=day_last.index)
-                has = pd.MultiIndex.from_arrays([d.KETTO_TOROKU_BANGO, d.date]).map(has_prev)
-                st['prior_value_rate_by_year'] = pd.Series(has, index=d.index).groupby(d.KAISAI_NEN).mean().round(4).to_dict()
+                st['prior_value_rate_by_year'] = prior_rate(d, ok, n)
+            if any(p in n.upper() for p in MEASURED):
+                bad = anomaly(d[n])
+                ok2 = ok & ~bad
+                st['anomaly_by_year'] = bad.groupby(d.KAISAI_NEN).mean().round(4).to_dict()
+                st['anomaly_values'] = d[n][bad].astype(str).str.strip().value_counts().to_dict()
+                st['valid_excl_anomaly_by_year'] = ok2.groupby(d.KAISAI_NEN).mean().round(4).to_dict()
+                if ok2.any():
+                    st['range_valid_excl_anomaly'] = [float(num[ok2].min()), float(num[ok2].max())]
+                if 'BATAI' in n.upper():
+                    st['prior_value_rate_excl_anomaly_by_year'] = prior_rate(d, ok2, n)
             stats[n] = st
     if len(d) and {'KISHU_CODE', 'KISHUMEI_RYAKUSHO'} <= set(d.columns):
         k = d[['KISHU_CODE', 'KISHUMEI_RYAKUSHO']].astype(str).apply(lambda c: c.str.strip())
@@ -90,6 +112,11 @@ def main():
     print('候補列:', cand)
     for n, st in stats.items():
         print(n, '有効率', st['valid_by_year'], '前日以前の直近値', st.get('prior_value_rate_by_year', '-'))
+        if 'anomaly_by_year' in st:
+            print('  異常コード', st['anomaly_values'], '割合', st['anomaly_by_year'])
+            print('  異常コードを除く有効率', st['valid_excl_anomaly_by_year'], '範囲', st.get('range_valid_excl_anomaly'))
+            if 'prior_value_rate_excl_anomaly_by_year' in st:
+                print('  異常コードを除く前日以前の直近値', st['prior_value_rate_excl_anomaly_by_year'])
     print('->', OUT / 'columns.json')
 
 
