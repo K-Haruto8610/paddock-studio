@@ -1,0 +1,132 @@
+{
+ "title": "v4 step 4 (B2-B5): checks, thresholds of 8.6 and operational definitions, fixed before any step-4 result",
+ "registered": "2026-12-06 00:30 JST",
+ "registered_by": "implementation manager (Opus), from design 7.6/8.1-8.6/11 and the PR #2 instruction of 2026-12-05 14:43Z",
+ "status_of_thresholds": "The 8.6 values are confirmed here as the thresholds of this step (they were 'initial values' in the design). Operational details the design does not fix are fixed below and listed as points for the owner and Muse. Changes only by the owner or Muse, dated, before the affected result exists.",
+ "common": {
+  "systems": "public = every scale from data before 20250601; P1 = 20200101-20231231, P2 = 20240101-20250531 (figure only, as B1). B3/B4 estimation on rows before 20250601; evaluation on the selection window 20250601-20250831. The report window (Sep-Dec 2025) is not read.",
+  "seeds": [42, 7],
+  "bootstrap": "2,000 resamples per seed; race-level unless stated; horse-level block bootstrap where one horse contributes rows to many races (B4)",
+  "untouched": "public/data, models/ and the v2.0 generation path are not touched",
+  "outputs_carry": "fit_end and max_source_date in every artefact"
+ },
+ "B2_state_space": {
+  "model": "design 8.2 final form, one model for B1+B2. State per horse: a_t (random walk with delta(age, rest) and process variance q, as B1) and b_h in R^6 (time-invariant, no process noise, b_h,c ~ N(0, tau_b,c) from the horse's first run). Observation F_adj,t = a_t + x_t theta + z_t b_h + eps, eps ~ N(0, r).",
+  "F_adj": "variant p (pace-only correction; coefficients per system exactly as B1) is the main form; variant u (no correction) is fitted the same way for F-24 only",
+  "x_t_global_theta": {
+   "dist_change": "(distance - distance of the horse's previous run) / 400; previous run = any earlier run, observed or not; 0 at the first run",
+   "going_x_surface": "six dummies: turf yaya/heavy/bad, dirt yaya/heavy/bad (going codes 2/3/4), good = base",
+   "field": "(field - 14) / 4",
+   "class": "dummies for cls 1..7, cls 0 = base"
+  },
+  "z_t_buckets": {
+   "big_field": "field >= 16",
+   "fast_pace": "pace = early3 - course norm of the system (B1 Scales.norm) <= the system's lower tercile of pace among its base races of the same surface; pace missing -> 0",
+   "longer": "distance - previous distance >= +200",
+   "shorter": "distance - previous distance <= -200",
+   "heavy": "going in {3, 4}",
+   "layoff": "days since the previous run (any run) >= 112; first run -> 0"
+  },
+  "parameters": "d0, d_age2..5p, d_long, log q, log r, mu0, log P0 (as B1), theta (15), log tau_b,c (6): maximum of the Kalman marginal likelihood per system (L-BFGS, float64), observations dated < cut, likelihood contributions from lo on (as B1)",
+  "stored_per_run": {
+   "figure_pre / figure_sd": "predictive mean / sd of a_t before observing t (after delta). Joined by RACE_CODE+UMABAN only",
+   "b_pre_<bucket>": "predictive mean of b_h,c before observing t (pre-race information)",
+   "nofeat_ctx": "x_t theta + z_t b_pre (uses the realised fast_pace bucket: a result of the race, never a feature)",
+   "rho0": "F_adj - figure_pre (before observation, before context removal)",
+   "rho": "F_adj - figure_pre - x_t theta - z_t b_pre = the run's performance level (hakki-do)",
+   "rho_plus": "F_adj - the filtered (a_t + x_t theta + z_t b_h) after updating on t; not used for the performance spread",
+   "rule": "rho0, rho, rho_plus are results of that run: never features of that run"
+  },
+  "bucket_check": "public system, variant p, selection window. For bucket c: runs in bucket c whose horse has >= 1 earlier observed run in bucket c. y = rho0 - x_t theta (the global context removed, so the check is about the horse-specific part), x = b_pre_c; OLS with intercept; race-level bootstrap. Keep the bucket if the slope > 0 and its 95% interval excludes 0 in both seeds; otherwise tau_b,c := 0. One refit with the kept buckets; the check is not repeated on the refit. Report n, slope, intervals and the slope against 1.",
+  "final_model": "the refit with the kept buckets, for all three systems; every check below uses it",
+  "B-1_on_final": "identical definitions to outputs/v4/b1_prereg.json (leak on the same 3 selection-window races via pick_targets, truncation (a) at 20230101/20250101/20250801/20260301, truncation (b) at 20250801/20260101, predictive partial correlation > 0 in both seeds, not worse than the EWMA of the same F_adj), applied to variant p of the final model",
+  "F-24": "variant p vs variant u of the final model (same kept buckets). Front-runners: lead rate >= 0.5 from runs before the evaluated run (>= 1 earlier run with a first observed corner). Targets: the run's uncorrected F and rating_index perf. Rule per target: the 95% interval of (p - u) partial correlation given rating_pre does not lie entirely below 0, both seeds. Pass = both targets. Lead-rate correlations recorded as in B1.",
+  "F-24_handling_agreed_in_advance": "Muse 2026-12-05 (PR #2): perf is the decisive target, the F target is pace-contaminated. So: F fails and perf passes -> keep variant p, record the F result (as B1). perf fails -> stop and report for judgement; the implementer does not change the variant.",
+  "record_only": [
+   "predictive partial correlation of the final p minus B1 restricted p on the same rows (bootstrap)",
+   "signs of theta_dist_change, d_long and the rest slopes against the F0 measurements (8.2 'also look'); not a pass condition",
+   "tau_b,c and theta of each system"
+  ]
+ },
+ "tau_gamma": "Hand-over from phase A. Re-estimate tau_gamma per segment S0-S3 with the moment (empirical Bayes) estimator A2 used for tau_alpha, on the residuals of the public A1 null model, rides as units and horses as groups. Phase C takes min(mean-field SVI tau_gamma of A1, this moment estimate) per segment. Both recorded.",
+ "A_recheck_7_6": {
+  "what": "Replace figure_pre / figure_sd in the phase-A pipeline by the B2 final model, variant p (public in the transitions table and C2, P1/P2 in the A2 period tables, the monthly fit for C3), and recompute C1, C2, C3 with the definitions of outputs/v4/a_prereg.json unchanged (same scripts, seeds, stopping rule, 1,000 permutations, max-statistic threshold, 0.30 floor, bootstrap 2,000).",
+  "not_rerun": {
+   "false_positive_check": "not rerun: the procedure (permutation + EB + max statistic) is unchanged, only the ability column changes (about 3 h if the owner or Muse want it)",
+   "A3_R1_R2": "not rerun: scripts/v4/plan_signal.py does not use figure_pre (it reads the style columns of transitions.pkl), so R1/R2 cannot change"
+  },
+  "conclusion_unchanged": "The 7.7 rule gives the same branch: jockey signal 'yes' (some target passes C1, C2 and C3) with plan response 'no'. The set of passing targets is recorded against {S0 alpha, S2 alpha, S3 alpha}. If the branch changes, report and stop for judgement (the B steps that do not depend on A continue)."
+ },
+ "B4_course_shape": {
+  "order": "before the physics layer; decides whether the two crossed terms of 8.4 enter with calibrated coefficients or start at 0",
+  "corner_x_bodyweight": {
+   "rows": "transitions rows of S1 and S2, date < 20250601, bw_prior_imputed false, seg_max_curv not missing",
+   "residual": "e = d_gap - posterior-mean prediction of the public A1 full fit of the segment (outputs/v4/a1_fit_S1_full.pt, a1_fit_S2_full.pt; alpha, beta, gamma included)",
+   "models": "(i) pooled OLS e ~ 1 + curv + bw_c + curv x bw_c; (ii) within-horse: horse fixed effects, e ~ curv + curv x bw_c. curv = seg_max_curv (1/m), bw_c = (bw_prior - 480) / 50",
+   "inference": "horse-level block bootstrap, both seeds; S1, S2 and S1+S2",
+   "hypothesis_sign": "positive (a heavier horse loses more gap through a tighter turn)",
+   "measured_if": "model (ii) on S1+S2: hypothesised sign and 95% interval excluding 0 in both seeds -> b (a_lat = a0 - b (bw - 480)) is calibrated; otherwise b = 0"
+  },
+  "slope_x_power": {
+   "races": "date < 20250601, elevation available for (venue, kind) per scripts/v4/elevation.py (not-acquired combinations and straight courses excluded; recorded as 'not acquired', not as flat)",
+   "up600": "total climb over the last 600 m of the race path (sum of positive height steps on a 10 m grid) / 600",
+   "runs": "normal finishers with last3 and t600, bw_prior not imputed",
+   "residual": "e = last3 residual from a within-race OLS of last3 on gap600 (t600 - min t600 of the race) and figure_pre (B1 variant p, public); race fixed effects",
+   "models": "(i) e ~ bw_c + up600 x bw_c (race effects already removed); (ii) horse fixed effects, e ~ up600 x bw_c",
+   "inference": "horse-level block bootstrap, both seeds",
+   "hypothesis_sign": "negative (a heavier, more powerful horse closes relatively faster on a steeper climb)",
+   "measured_if": "model (ii): hypothesised sign and 95% interval excluding 0 in both seeds -> beta_w of the log p prior is calibrated (8.4); otherwise beta_w = 0 and log p_i = 0 (the slope acceleration term acts the same on every horse)"
+  },
+  "gi_laps": "reference 3 of 8.4 is not run: the per-horse GI laps are a separate track not yet acquired"
+ },
+ "B5_observation_model": "fixed, not learnt (R6): seconds -> passing symbol -> lengths with the E2-calibrated widths per corner (public system); finish 1 s = 5.7 lengths; lateral position geometric reference only. Unit checks (round trips) only; nothing judged.",
+ "B3_physics_operational": {
+  "data": "public estimation: normal runs dated < 20250601 with t600 and soha valid; observation points from the 6.3 segments of transitions.pkl (start, observed corners with gap seconds, 600 m mark, finish); a corner time = leader's cumulative time at that point (interpolated from the 200 m marks) + the horse's gap seconds",
+  "condition_normalisation": "every observed time of a run is scaled by T_adj / T of B1 (day clock only). Course shape is left to the physics terms (corner cap, slope); surfaces are handled by vc per surface",
+  "vc": "per horse and surface: vc_h,s,t = vc_h,s + (figure_pre_t - mean figure_pre of the horse's runs on s) (the figure trajectory correction of 8.3, figure_pre = B2 final variant p public); prior vc_h,s ~ N(b0_s + b1_s * mean figure_pre_h,s, sigma_vc,s^2), hyperparameters by empirical Bayes",
+  "W": "per horse; prior log W_h ~ N(mu_W[distance band x class group], sigma_W^2); distance band of the horse's median distance (<=1400, 1401-1800, 1801-2200, >2200), class group of its highest class (cls 0-1 / 2-3 / 4+)",
+  "delta_v": "group level (class group x surface x distance band of the race): the 0.95 quantile of (speed over the last 600 m - vc_h,s,t) over runs with finish_gap < 1.0, after the vc estimation (one pass). Per-horse only if B-0 recovers it (branch rule)",
+  "kappa": "fixed at the v3 learnt recovery of the S2_gwe model if its checkpoint is available, else 0.03 (v3 S1 report); the value used is recorded",
+  "shelter_s": "0 in estimation; tested for separability in B-0 (true s in {0, 0.2}) and by profile likelihood on real data; estimated only if separable",
+  "lambda_h": "one global value, estimated on runs whose (venue, kind) has elevation; gradient 0 elsewhere with the 'not acquired' flag",
+  "dash": "global start-time loss + a waku slope, estimated globally",
+  "C": "design 8.3 formula with the running reserve capped at W segment by segment (E_0 = W, E_k = min(W, E_k-1 - cost_k), C = W - E_end)",
+  "density": "design 8.3 mixture; U ~ Beta(a_u, b_u) global; 16-point Gauss-Legendre quadrature; logit pi = eta0 + eta1 [finish_gap >= 1.0] + eta2 (normalised rank drop from the last observed corner to the finish); own-result covariates for past-run estimation only",
+  "fitting": "per-horse MAP of (vc_h,s, log W_h) with a Laplace approximation (posterior sd, correlation, Fisher condition number), alternating with the global parameters (eta, a_u, b_u, sigma, lambda_h, dash, prior hyperparameters) on the summed Laplace marginal likelihood; batched on the GPU",
+  "identification": "per horse: profile likelihood of vc (W maximised), posterior correlation of (vc, W), Fisher condition number. |corr| > 0.9 -> 'not separable': prior means used; share recorded. kappa and s checked against W the same way (8.3)",
+  "steps": "simulator integrates physics every 25 m; policy decisions every 200 m (C, not this step)"
+ },
+ "B-0_recovery": {
+  "synthetic_fields": "real race shells: each synthetic race copies a real race dated < 20250601 (venue, track, distance, field size, which corners and marks are observed, t600 missing pattern) and is filled with synthetic horses; each synthetic horse runs 8 races drawn from real horses' schedules",
+  "true_parameters": "drawn from fixed data-free distributions: vc_h,s = condition par speed + N(0, 0.3^2) m/s; log W ~ N(log 120 m, 0.5^2); delta_v per group from {0.6, 0.9, 1.2} m/s; kappa = the fixed value; s in {0 (main), 0.2 (sensitivity)}; lambda_h and p only if B4 puts the terms in",
+  "generation": "25 m steps with a solo policy: early effort and cruise as fractions over vc drawn per run, the kick where the reserve just lasts at vc + delta_v to the post (spent runs) or where U W lasts (eased runs, U ~ Beta fixed); leader marks = minimum over the field at the 200 m marks",
+  "observation_form": "reduced to the real form before estimation: t600, last3, finish, leader marks, passing strings (gap seconds -> symbols with the E2 widths, with symbol-mismatch noise of the E2 size per corner, 0.13-0.26 s) -> back to seconds by B5; missing patterns copied from the real shell",
+  "eased_shares": "0, 10, 20, 30 % (design) and the real-data share: runs with finish_gap >= 1.0 among normal runs before 20250601 = 55.3 % (249,097 runs, counted at registration). The design's condition 'at the share expected in real data' is applied at 55.3 % because the design grid stops at 30 % (point for the owner and Muse)",
+  "repeats": "5 synthetic sets per share (seeds 0-4); metrics on the pooled sets",
+  "metrics_per_parameter": {
+   "slope": "OLS of estimate on truth: 0.8 to 1.25",
+   "bias_both_directions": "|mean(est - true)| <= 10 % overall AND in the lower and upper thirds of the true values (shrinkage shows as opposite biases at the two ends). Relative to mean(true) for W and delta_v; for vc relative to sd(true deviation from par), since 10 % of a 15 m/s speed is not a meaningful bar (point for the owner and Muse)",
+   "rmse": "<= 0.6 x the prior sd",
+   "coverage": "90 % credible interval covers the truth in 0.80 to 0.95 of cases"
+  },
+  "W_rule": "W reported for every eased share; the conditions must hold at the real-data share (55.3 %)",
+  "branch": "corr(est, true) >= 0.8 and all metrics pass -> per-horse estimate; 0.6-0.8 -> per-horse values used in C only as prior means with a wider spread; < 0.6 -> fixed at group level (delta_v, kappa, s, p defaults)"
+ },
+ "B-2_mechanism": {
+  "oracle_path": "selection-window races with leader marks and t600: each horse's actual times at the observation points up to and including the 600 m mark are imposed; its reserve at the 600 m mark is computed from its actual segment speeds with its estimated vc, W (kappa, s, lambda_h as estimated/fixed); the last 600 m is run by the physics layer at 25 m steps all-out (target vc + delta_v, capped by the reserve as in v3, corner cap and slope as B4 decides)",
+  "M2": "slope of fb on pace with the scripts/v3/check_m2.py definitions (pace = leader time at 600 m from the start - usual time of the course; fb = front-third minus back-third mean closing against the race median, thirds at the last recorded corner) using the predicted closing. Pass: 0.22 +/- 0.05 (0.17 to 0.27). The selection window's actual slope is also recorded",
+  "M4": "per race: first-half time = leader's actual time at half distance; second-half time = predicted first finish time - that. Pass: mean speed ratio (second/first half) > 1 on turf races over 1400 m and < 1 on dirt races",
+  "gi_laps": "reference only; not run while the per-horse GI laps are not acquired"
+ },
+ "B-3_early_spread": {
+  "runs": "selection-window races with corner 1 and corner 2 observed. Each horse runs alone from the gate with its own early effort = mean over its earlier runs (date < race) of (S0 mean speed / vc_h,s,t); after S0 it cruises at its earlier mean S1 ratio; no earlier run -> population mean effort; dash global + waku",
+  "statistic": "at corners 1 and 2: solo-run times at the corner position -> seconds behind the fastest solo horse -> lengths by B5; the 80% horse = rank ceil(0.8 n) in that order; its lengths behind the first; median over races. Actual: the same statistic from the real passing strings converted by the same B5 lengths on the same races (v3 S4 recorded 8.2 / 8.0)",
+  "pass": "both corners: |median_sim / median_actual - 1| <= 0.20"
+ },
+ "B-4_closing": {
+  "rows": "selection-window normal finishers with valid last3 in the B-2 oracle-path races",
+  "pass": "oracle-path closing MAE < the past-runs-mean baseline (mean of the horse's earlier last3, v3 definition; v3 recorded 1.168 s) recomputed on the same rows; 1.168 and v2.0 0.786 are reported as reference"
+ },
+ "B-5_course_shape": "record the B4 crossed slopes and 95% intervals (both models, both seeds) as the material for including the terms or starting at 0",
+ "judgement": "8.6 is judged by the owner and Muse. The implementation stops when the materials are complete."
+}
