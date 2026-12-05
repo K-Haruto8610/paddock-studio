@@ -1,0 +1,1188 @@
+{
+ "columns": {
+  "umagoto_race_joho": [
+   {
+    "name": "INSERT_TIMESTAMP",
+    "type": "char(19)"
+   },
+   {
+    "name": "UPDATE_TIMESTAMP",
+    "type": "char(19)"
+   },
+   {
+    "name": "RECORD_SHUBETSU_ID",
+    "type": "char(2)"
+   },
+   {
+    "name": "DATA_KUBUN",
+    "type": "char(1)"
+   },
+   {
+    "name": "DATA_SAKUSEI_NENGAPPI",
+    "type": "char(8)"
+   },
+   {
+    "name": "RACE_CODE",
+    "type": "char(16)"
+   },
+   {
+    "name": "KAISAI_NEN",
+    "type": "char(4)"
+   },
+   {
+    "name": "KAISAI_GAPPI",
+    "type": "char(4)"
+   },
+   {
+    "name": "KEIBAJO_CODE",
+    "type": "char(2)"
+   },
+   {
+    "name": "KAISAI_KAIJI",
+    "type": "char(2)"
+   },
+   {
+    "name": "KAISAI_NICHIJI",
+    "type": "char(2)"
+   },
+   {
+    "name": "RACE_BANGO",
+    "type": "char(2)"
+   },
+   {
+    "name": "WAKUBAN",
+    "type": "char(1)"
+   },
+   {
+    "name": "UMABAN",
+    "type": "char(2)"
+   },
+   {
+    "name": "KETTO_TOROKU_BANGO",
+    "type": "char(10)"
+   },
+   {
+    "name": "BAMEI",
+    "type": "varchar(36)"
+   },
+   {
+    "name": "UMAKIGO_CODE",
+    "type": "char(2)"
+   },
+   {
+    "name": "SEIBETSU_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "HINSHU_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "MOSHOKU_CODE",
+    "type": "char(2)"
+   },
+   {
+    "name": "BAREI",
+    "type": "char(2)"
+   },
+   {
+    "name": "TOZAI_SHOZOKU_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "CHOKYOSHI_CODE",
+    "type": "char(5)"
+   },
+   {
+    "name": "CHOKYOSHIMEI_RYAKUSHO",
+    "type": "varchar(8)"
+   },
+   {
+    "name": "BANUSHI_CODE",
+    "type": "char(6)"
+   },
+   {
+    "name": "BANUSHIMEI_HOJINKAKU_NASHI",
+    "type": "varchar(64)"
+   },
+   {
+    "name": "FUKUSHOKU_HYOJI",
+    "type": "varchar(60)"
+   },
+   {
+    "name": "FUTAN_JURYO",
+    "type": "char(3)"
+   },
+   {
+    "name": "HENKOMAE_FUTAN_JURYO",
+    "type": "char(3)"
+   },
+   {
+    "name": "BLINKER_SHIYO_KUBUN",
+    "type": "char(1)"
+   },
+   {
+    "name": "KISHU_CODE",
+    "type": "char(5)"
+   },
+   {
+    "name": "HENKOMAE_KISHU_CODE",
+    "type": "char(5)"
+   },
+   {
+    "name": "KISHUMEI_RYAKUSHO",
+    "type": "varchar(8)"
+   },
+   {
+    "name": "HENKOMAE_KISHUMEI_RYAKUSHO",
+    "type": "varchar(8)"
+   },
+   {
+    "name": "KISHU_MINARAI_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "HENKOMAE_KISHU_MINARAI_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "BATAIJU",
+    "type": "char(3)"
+   },
+   {
+    "name": "ZOGEN_FUGO",
+    "type": "char(1)"
+   },
+   {
+    "name": "ZOGEN_SA",
+    "type": "char(3)"
+   },
+   {
+    "name": "IJO_KUBUN_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "NYUSEN_JUNI",
+    "type": "char(2)"
+   },
+   {
+    "name": "KAKUTEI_CHAKUJUN",
+    "type": "char(2)"
+   },
+   {
+    "name": "DOCHAKU_KUBUN",
+    "type": "char(1)"
+   },
+   {
+    "name": "DOCHAKU_TOSU",
+    "type": "char(1)"
+   },
+   {
+    "name": "SOHA_TIME",
+    "type": "char(4)"
+   },
+   {
+    "name": "CHAKUSA_CODE1",
+    "type": "char(3)"
+   },
+   {
+    "name": "CHAKUSA_CODE2",
+    "type": "char(3)"
+   },
+   {
+    "name": "CHAKUSA_CODE3",
+    "type": "char(3)"
+   },
+   {
+    "name": "CORNER1_JUNI",
+    "type": "char(2)"
+   },
+   {
+    "name": "CORNER2_JUNI",
+    "type": "char(2)"
+   },
+   {
+    "name": "CORNER3_JUNI",
+    "type": "char(2)"
+   },
+   {
+    "name": "CORNER4_JUNI",
+    "type": "char(2)"
+   },
+   {
+    "name": "TANSHO_ODDS",
+    "type": "char(4)"
+   },
+   {
+    "name": "TANSHO_NINKIJUN",
+    "type": "char(2)"
+   },
+   {
+    "name": "KAKUTOKU_HONSHOKIN",
+    "type": "char(8)"
+   },
+   {
+    "name": "KAKUTOKU_FUKASHOKIN",
+    "type": "char(8)"
+   },
+   {
+    "name": "KOHAN_4F",
+    "type": "char(3)"
+   },
+   {
+    "name": "KOHAN_3F",
+    "type": "char(3)"
+   },
+   {
+    "name": "AITE1_KETTO_TOROKU_BANGO",
+    "type": "char(10)"
+   },
+   {
+    "name": "AITE1_BAMEI",
+    "type": "varchar(36)"
+   },
+   {
+    "name": "AITE2_KETTO_TOROKU_BANGO",
+    "type": "char(10)"
+   },
+   {
+    "name": "AITE2_BAMEI",
+    "type": "varchar(36)"
+   },
+   {
+    "name": "AITE3_KETTO_TOROKU_BANGO",
+    "type": "char(10)"
+   },
+   {
+    "name": "AITE3_BAMEI",
+    "type": "varchar(36)"
+   },
+   {
+    "name": "TIME_SA",
+    "type": "char(4)"
+   },
+   {
+    "name": "RECORD_KOSHIN_KUBUN",
+    "type": "char(1)"
+   },
+   {
+    "name": "MINING_KUBUN",
+    "type": "char(1)"
+   },
+   {
+    "name": "MINING_YOSO_SOHA_TIME",
+    "type": "char(5)"
+   },
+   {
+    "name": "MINING_YOSO_GOSA_PLUS",
+    "type": "char(4)"
+   },
+   {
+    "name": "MINING_YOSO_GOSA_MINUS",
+    "type": "char(4)"
+   },
+   {
+    "name": "MINING_YOSO_JUNI",
+    "type": "char(2)"
+   },
+   {
+    "name": "KYAKUSHITSU_HANTEI",
+    "type": "char(1)"
+   }
+  ],
+  "race_shosai": [
+   {
+    "name": "INSERT_TIMESTAMP",
+    "type": "char(19)"
+   },
+   {
+    "name": "UPDATE_TIMESTAMP",
+    "type": "char(19)"
+   },
+   {
+    "name": "RECORD_SHUBETSU_ID",
+    "type": "char(2)"
+   },
+   {
+    "name": "DATA_KUBUN",
+    "type": "char(1)"
+   },
+   {
+    "name": "DATA_SAKUSEI_NENGAPPI",
+    "type": "char(8)"
+   },
+   {
+    "name": "RACE_CODE",
+    "type": "char(16)"
+   },
+   {
+    "name": "KAISAI_NEN",
+    "type": "char(4)"
+   },
+   {
+    "name": "KAISAI_GAPPI",
+    "type": "char(4)"
+   },
+   {
+    "name": "KEIBAJO_CODE",
+    "type": "char(2)"
+   },
+   {
+    "name": "KAISAI_KAI",
+    "type": "char(2)"
+   },
+   {
+    "name": "KAISAI_NICHIME",
+    "type": "char(2)"
+   },
+   {
+    "name": "RACE_BANGO",
+    "type": "char(2)"
+   },
+   {
+    "name": "YOBI_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "TOKUBETSU_KYOSO_BANGO",
+    "type": "char(4)"
+   },
+   {
+    "name": "KYOSOMEI_HONDAI",
+    "type": "varchar(60)"
+   },
+   {
+    "name": "KYOSOMEI_FUKUDAI",
+    "type": "varchar(60)"
+   },
+   {
+    "name": "KYOSOMEI_KAKKONAI",
+    "type": "varchar(60)"
+   },
+   {
+    "name": "KYOSOMEI_HONDAI_ENG",
+    "type": "varchar(120)"
+   },
+   {
+    "name": "KYOSOMEI_FUKUDAI_ENG",
+    "type": "varchar(120)"
+   },
+   {
+    "name": "KYOSOMEI_KAKKONAI_ENG",
+    "type": "varchar(120)"
+   },
+   {
+    "name": "KYOSOMEI_RYAKUSHO_10",
+    "type": "varchar(20)"
+   },
+   {
+    "name": "KYOSOMEI_RYAKUSHO_6",
+    "type": "varchar(12)"
+   },
+   {
+    "name": "KYOSOMEI_RYAKUSHO_3",
+    "type": "varchar(6)"
+   },
+   {
+    "name": "KYOSOMEI_KUBUN",
+    "type": "char(1)"
+   },
+   {
+    "name": "JUSHO_KAIJI",
+    "type": "char(3)"
+   },
+   {
+    "name": "GRADE_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "HENKOMAE_GRADE_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "KYOSO_SHUBETSU_CODE",
+    "type": "char(2)"
+   },
+   {
+    "name": "KYOSO_KIGO_CODE",
+    "type": "char(3)"
+   },
+   {
+    "name": "JURYO_SHUBETSU_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "KYOSO_JOKEN_CODE_2SAI",
+    "type": "char(3)"
+   },
+   {
+    "name": "KYOSO_JOKEN_CODE_3SAI",
+    "type": "char(3)"
+   },
+   {
+    "name": "KYOSO_JOKEN_CODE_4SAI",
+    "type": "char(3)"
+   },
+   {
+    "name": "KYOSO_JOKEN_CODE_5SAI_IJO",
+    "type": "char(3)"
+   },
+   {
+    "name": "KYOSO_JOKEN_CODE_SAIJAKUNEN",
+    "type": "char(3)"
+   },
+   {
+    "name": "KYOSO_JOKEN_MEISHO",
+    "type": "varchar(60)"
+   },
+   {
+    "name": "KYORI",
+    "type": "char(4)"
+   },
+   {
+    "name": "HENKOMAE_KYORI",
+    "type": "char(4)"
+   },
+   {
+    "name": "TRACK_CODE",
+    "type": "char(2)"
+   },
+   {
+    "name": "HENKOMAE_TRACK_CODE",
+    "type": "char(2)"
+   },
+   {
+    "name": "COURSE_KUBUN",
+    "type": "char(2)"
+   },
+   {
+    "name": "HENKOMAE_COURSE_KUBUN",
+    "type": "char(2)"
+   },
+   {
+    "name": "HONSHOKIN1",
+    "type": "char(8)"
+   },
+   {
+    "name": "HONSHOKIN2",
+    "type": "char(8)"
+   },
+   {
+    "name": "HONSHOKIN3",
+    "type": "char(8)"
+   },
+   {
+    "name": "HONSHOKIN4",
+    "type": "char(8)"
+   },
+   {
+    "name": "HONSHOKIN5",
+    "type": "char(8)"
+   },
+   {
+    "name": "HONSHOKIN6",
+    "type": "char(8)"
+   },
+   {
+    "name": "HONSHOKIN7",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_HONSHOKIN1",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_HONSHOKIN2",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_HONSHOKIN3",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_HONSHOKIN4",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_HONSHOKIN5",
+    "type": "char(8)"
+   },
+   {
+    "name": "FUKASHOKIN1",
+    "type": "char(8)"
+   },
+   {
+    "name": "FUKASHOKIN2",
+    "type": "char(8)"
+   },
+   {
+    "name": "FUKASHOKIN3",
+    "type": "char(8)"
+   },
+   {
+    "name": "FUKASHOKIN4",
+    "type": "char(8)"
+   },
+   {
+    "name": "FUKASHOKIN5",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_FUKASHOKIN1",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_FUKASHOKIN2",
+    "type": "char(8)"
+   },
+   {
+    "name": "HENKOMAE_FUKASHOKIN3",
+    "type": "char(8)"
+   },
+   {
+    "name": "HASSO_JIKOKU",
+    "type": "char(4)"
+   },
+   {
+    "name": "HENKOMAE_HASSO_JIKOKU",
+    "type": "char(4)"
+   },
+   {
+    "name": "TOROKU_TOSU",
+    "type": "char(2)"
+   },
+   {
+    "name": "SHUSSO_TOSU",
+    "type": "char(2)"
+   },
+   {
+    "name": "NYUSEN_TOSU",
+    "type": "char(2)"
+   },
+   {
+    "name": "TENKO_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "SHIBA_BABAJOTAI_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "DIRT_BABAJOTAI_CODE",
+    "type": "char(1)"
+   },
+   {
+    "name": "LAP_TIME1",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME2",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME3",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME4",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME5",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME6",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME7",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME8",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME9",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME10",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME11",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME12",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME13",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME14",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME15",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME16",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME17",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME18",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME19",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME20",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME21",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME22",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME23",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME24",
+    "type": "char(3)"
+   },
+   {
+    "name": "LAP_TIME25",
+    "type": "char(3)"
+   },
+   {
+    "name": "SHOGAI_MILE_TIME",
+    "type": "char(4)"
+   },
+   {
+    "name": "ZENHAN_3F",
+    "type": "char(3)"
+   },
+   {
+    "name": "ZENHAN_4F",
+    "type": "char(3)"
+   },
+   {
+    "name": "KOHAN_3F",
+    "type": "char(3)"
+   },
+   {
+    "name": "KOHAN_4F",
+    "type": "char(3)"
+   },
+   {
+    "name": "CORNER1",
+    "type": "char(1)"
+   },
+   {
+    "name": "SHUKAISU1",
+    "type": "char(1)"
+   },
+   {
+    "name": "KAKU_TSUKA_JUNI1",
+    "type": "varchar(70)"
+   },
+   {
+    "name": "CORNER2",
+    "type": "char(1)"
+   },
+   {
+    "name": "SHUKAISU2",
+    "type": "char(1)"
+   },
+   {
+    "name": "KAKU_TSUKA_JUNI2",
+    "type": "varchar(70)"
+   },
+   {
+    "name": "CORNER3",
+    "type": "char(1)"
+   },
+   {
+    "name": "SHUKAISU3",
+    "type": "char(1)"
+   },
+   {
+    "name": "KAKU_TSUKA_JUNI3",
+    "type": "varchar(70)"
+   },
+   {
+    "name": "CORNER4",
+    "type": "char(1)"
+   },
+   {
+    "name": "SHUKAISU4",
+    "type": "char(1)"
+   },
+   {
+    "name": "KAKU_TSUKA_JUNI4",
+    "type": "varchar(70)"
+   },
+   {
+    "name": "RECORD_KOSHIN_KUBUN",
+    "type": "char(1)"
+   }
+  ]
+ },
+ "candidates": [
+  "CHOKYOSHI_CODE",
+  "CHOKYOSHIMEI_RYAKUSHO",
+  "KISHU_CODE",
+  "HENKOMAE_KISHU_CODE",
+  "KISHUMEI_RYAKUSHO",
+  "HENKOMAE_KISHUMEI_RYAKUSHO",
+  "KISHU_MINARAI_CODE",
+  "HENKOMAE_KISHU_MINARAI_CODE",
+  "BATAIJU",
+  "ZOGEN_FUGO",
+  "ZOGEN_SA"
+ ],
+ "stats": {
+  "CHOKYOSHI_CODE": {
+   "valid_by_year": {
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 1.0,
+   "top_values": {
+    "01075": 3486,
+    "01110": 3084,
+    "01086": 2701,
+    "01157": 2591,
+    "01158": 2329,
+    "01023": 2317,
+    "01105": 2244,
+    "01038": 2234,
+    "01161": 2232,
+    "01106": 2220,
+    "01039": 2219,
+    "01092": 2204,
+    "01099": 2187,
+    "01071": 2154,
+    "01028": 2045
+   },
+   "range_valid": [
+    359.0,
+    5797.0
+   ]
+  },
+  "CHOKYOSHIMEI_RYAKUSHO": {
+   "valid_by_year": {
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 0.0,
+   "top_values": {
+    "矢作芳人": 3486,
+    "清水久詞": 3084,
+    "斎藤誠": 2701,
+    "杉山晴紀": 2591,
+    "寺島良": 2329,
+    "伊藤圭三": 2317,
+    "須貝尚介": 2244,
+    "手塚貴久": 2234,
+    "武英智": 2232,
+    "牧光二": 2220,
+    "中竹和也": 2219,
+    "松永幹夫": 2204,
+    "本田優": 2187,
+    "池江泰寿": 2154,
+    "西園正都": 2045
+   }
+  },
+  "KISHU_CODE": {
+   "valid_by_year": {
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 1.0,
+   "top_values": {
+    "01126": 6011,
+    "01091": 5969,
+    "00732": 5641,
+    "01174": 5561,
+    "01157": 5534,
+    "01170": 5391,
+    "05386": 4922,
+    "01171": 4918,
+    "01179": 4876,
+    "01180": 4825,
+    "01163": 4757,
+    "01018": 4564,
+    "05339": 4509,
+    "01122": 4328,
+    "01162": 4281
+   },
+   "range_valid": [
+    409.0,
+    5698.0
+   ]
+  },
+  "HENKOMAE_KISHU_CODE": {
+   "valid_by_year": {
+    "2020": 0.0051,
+    "2021": 0.003,
+    "2022": 0.0043,
+    "2023": 0.0032,
+    "2024": 0.0058,
+    "2025": 0.0067,
+    "2026": 0.0045
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 1.0,
+   "top_values": {
+    "00000": 319662,
+    "01174": 80,
+    "01122": 48,
+    "01018": 47,
+    "01126": 45,
+    "01162": 38,
+    "01179": 38,
+    "01170": 36,
+    "01178": 33,
+    "01180": 33,
+    "01075": 32,
+    "01213": 32,
+    "05203": 31,
+    "01184": 31,
+    "01197": 30
+   },
+   "range_valid": [
+    422.0,
+    5695.0
+   ]
+  },
+  "KISHUMEI_RYAKUSHO": {
+   "valid_by_year": {
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 0.0,
+   "top_values": {
+    "松山弘平": 6011,
+    "丹内祐次": 5969,
+    "幸英明": 5641,
+    "岩田望来": 5561,
+    "鮫島克駿": 5534,
+    "横山武史": 5391,
+    "戸崎圭太": 4922,
+    "西村淳也": 4918,
+    "菅原明良": 4876,
+    "団野大成": 4825,
+    "坂井瑠星": 4757,
+    "和田竜二": 4564,
+    "ルメール": 4509,
+    "三浦皇成": 4328,
+    "木幡巧也": 4281
+   }
+  },
+  "HENKOMAE_KISHUMEI_RYAKUSHO": {
+   "valid_by_year": {
+    "2020": 0.0051,
+    "2021": 0.003,
+    "2022": 0.0043,
+    "2023": 0.0032,
+    "2024": 0.0058,
+    "2025": 0.0067,
+    "2026": 0.0045
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 0.0,
+   "top_values": {
+    "": 319662,
+    "岩田望来": 80,
+    "三浦皇成": 48,
+    "和田竜二": 47,
+    "松山弘平": 45,
+    "木幡巧也": 38,
+    "菅原明良": 38,
+    "横山武史": 36,
+    "斎藤新": 33,
+    "団野大成": 33,
+    "田辺裕信": 32,
+    "高杉吏麒": 32,
+    "岩田康誠": 31,
+    "原優介": 31,
+    "佐々木大": 30
+   }
+  },
+  "KISHU_MINARAI_CODE": {
+   "valid_by_year": {
+    "2020": 0.155,
+    "2021": 0.1741,
+    "2022": 0.1762,
+    "2023": 0.1971,
+    "2024": 0.2035,
+    "2025": 0.1783,
+    "2026": 0.1507
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 1.0,
+   "top_values": {
+    "0": 264460,
+    "3": 24897,
+    "1": 15469,
+    "2": 8277,
+    "4": 4530,
+    "9": 3531
+   },
+   "range_valid": [
+    1.0,
+    9.0
+   ]
+  },
+  "HENKOMAE_KISHU_MINARAI_CODE": {
+   "valid_by_year": {
+    "2020": 0.001,
+    "2021": 0.0002,
+    "2022": 0.0008,
+    "2023": 0.0007,
+    "2024": 0.0011,
+    "2025": 0.0015,
+    "2026": 0.001
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 1.0,
+   "top_values": {
+    "0": 320871,
+    "3": 93,
+    "1": 86,
+    "2": 44,
+    "4": 41,
+    "9": 29
+   },
+   "range_valid": [
+    1.0,
+    9.0
+   ]
+  },
+  "BATAIJU": {
+   "valid_by_year": {
+    "2020": 0.9958,
+    "2021": 0.9983,
+    "2022": 0.9987,
+    "2023": 0.9984,
+    "2024": 0.9982,
+    "2025": 0.9954,
+    "2026": 0.9708
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 0.9953606257239292,
+   "top_values": {
+    "470": 8710,
+    "472": 8393,
+    "468": 8232,
+    "460": 8210,
+    "466": 8186,
+    "474": 8164,
+    "476": 8147,
+    "480": 8049,
+    "478": 7980,
+    "462": 7911,
+    "464": 7831,
+    "482": 7649,
+    "484": 7390,
+    "456": 7284,
+    "458": 7276
+   },
+   "range_valid": [
+    336.0,
+    999.0
+   ],
+   "prior_value_rate_by_year": {
+    "2020": 0.7551,
+    "2021": 0.8971,
+    "2022": 0.8966,
+    "2023": 0.8958,
+    "2024": 0.8922,
+    "2025": 0.8924,
+    "2026": 0.8951
+   }
+  },
+  "ZOGEN_FUGO": {
+   "valid_by_year": {
+    "2020": 0.7549,
+    "2021": 0.7603,
+    "2022": 0.7564,
+    "2023": 0.7573,
+    "2024": 0.7527,
+    "2025": 0.7512,
+    "2026": 0.7374
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 0.0,
+   "top_values": {
+    "+": 124413,
+    "-": 117429,
+    "": 79322
+   }
+  },
+  "ZOGEN_SA": {
+   "valid_by_year": {
+    "2020": 0.755,
+    "2021": 0.7605,
+    "2022": 0.757,
+    "2023": 0.7579,
+    "2024": 0.7534,
+    "2025": 0.752,
+    "2026": 0.7379
+   },
+   "rows_by_year": {
+    "2020": 46861,
+    "2021": 46328,
+    "2022": 45810,
+    "2023": 46212,
+    "2024": 45827,
+    "2025": 46657,
+    "2026": 43469
+   },
+   "numeric_share": 0.8915943256404828,
+   "top_values": {
+    "002": 73056,
+    "004": 57477,
+    "000": 44335,
+    "006": 39984,
+    "": 34816,
+    "008": 25591,
+    "010": 16944,
+    "012": 9803,
+    "014": 6230,
+    "016": 3696,
+    "018": 2393,
+    "020": 1320,
+    "022": 858,
+    "001": 658,
+    "003": 539
+   },
+   "range_valid": [
+    1.0,
+    999.0
+   ]
+  }
+ }
+}
