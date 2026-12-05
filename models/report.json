@@ -19,10 +19,10 @@
   "trainingEnd": "2025-08-31",
   "validation": "2025-09〜12",
   "inferenceTrainingEnd": "2025-12-31",
-  "rows": 82584,
-  "races": 6115,
-  "historyRows": 84827,
-  "excludedRows": 235518,
+  "rows": 82823,
+  "races": 6131,
+  "historyRows": 85099,
+  "excludedRows": 236065,
   "metrics": {
     "c1": {
       "mae": 0.21404814000620717,
@@ -56,5 +56,5 @@
     "2025年9〜12月を時系列検証に使用。掲載する2026年の対象レース結果は学習に含めない。",
     "欠損・文字化け・出走頭数の不一致を検出したレースは掲載対象外。"
   ],
-  "publishedRaces": 18
+  "publishedRaces": 19
 }
