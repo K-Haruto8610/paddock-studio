@@ -5,7 +5,10 @@
  "status_of_thresholds": "The 8.6 values are confirmed here as the thresholds of this step (they were 'initial values' in the design). Operational details the design does not fix are fixed below and listed as points for the owner and Muse. Changes only by the owner or Muse, dated, before the affected result exists.",
  "common": {
   "systems": "public = every scale from data before 20250601; P1 = 20200101-20231231, P2 = 20240101-20250531 (figure only, as B1). B3/B4 estimation on rows before 20250601; evaluation on the selection window 20250601-20250831. The report window (Sep-Dec 2025) is not read.",
-  "seeds": [42, 7],
+  "seeds": [
+   42,
+   7
+  ],
   "bootstrap": "2,000 resamples per seed; race-level unless stated; horse-level block bootstrap where one horse contributes rows to many races (B4)",
   "untouched": "public/data, models/ and the v2.0 generation path are not touched",
   "outputs_carry": "fit_end and max_source_date in every artefact"
@@ -48,7 +51,7 @@
    "tau_b,c and theta of each system"
   ]
  },
- "tau_gamma": "Hand-over from phase A. Re-estimate tau_gamma per segment S0-S3 with the moment (empirical Bayes) estimator A2 used for tau_alpha, on the residuals of the public A1 null model, rides as units and horses as groups. Phase C takes min(mean-field SVI tau_gamma of A1, this moment estimate) per segment. Both recorded.",
+ "tau_gamma": "Hand-over from phase A. Re-estimate tau_gamma per segment S0-S3 with the moment (empirical Bayes) estimator A2 used for tau_alpha (scripts/v4/a2_eb.py, intercept part), with horses in place of jockeys: residuals r = y - state part (f+g+h) - jockey terms (alpha+beta) of the public A1 full fit of the segment (outputs/v4/a1_fit_S*_full.pt, posterior means), rows dated < 20250601, ride means as units, horses as groups. Phase C takes min(mean-field SVI tau_gamma of A1, this moment estimate) per segment. Both recorded.",
  "A_recheck_7_6": {
   "what": "Replace figure_pre / figure_sd in the phase-A pipeline by the B2 final model, variant p (public in the transitions table and C2, P1/P2 in the A2 period tables, the monthly fit for C3), and recompute C1, C2, C3 with the definitions of outputs/v4/a_prereg.json unchanged (same scripts, seeds, stopping rule, 1,000 permutations, max-statistic threshold, 0.30 floor, bootstrap 2,000).",
   "not_rerun": {
@@ -128,5 +131,12 @@
   "pass": "oracle-path closing MAE < the past-runs-mean baseline (mean of the horse's earlier last3, v3 definition; v3 recorded 1.168 s) recomputed on the same rows; 1.168 and v2.0 0.786 are reported as reference"
  },
  "B-5_course_shape": "record the B4 crossed slopes and 95% intervals (both models, both seeds) as the material for including the terms or starting at 0",
- "judgement": "8.6 is judged by the owner and Muse. The implementation stops when the materials are complete."
+ "judgement": "8.6 is judged by the owner and Muse. The implementation stops when the materials are complete.",
+ "amendments": [
+  {
+   "when": "2026-12-06 00:45 JST, before any step-4 result",
+   "by": "implementation manager (Opus)",
+   "what": "tau_gamma: the registration named residuals of a public A1 null model, which does not exist (A2 null models are P1/P2 only). Replaced by the public A1 full fit with the state part and the jockey terms removed."
+  }
+ ]
 }
