@@ -1,0 +1,28 @@
+{
+ "title": "v4 step 2 (B1, figure_pre): checks fixed before any B1 result (design 8.1, B-1 in 8.6)",
+ "registered": "2026-12-05 11:50 JST",
+ "registered_by": "implementation manager (Opus), from design 8.1/8.2/8.6 and PR #2",
+ "scope": "B1 = restricted state-space model of 8.2 (no b_h, no theta), as the owner allowed for this step. When 8.2 is extended (B2), phase A must be re-checked with the extended figure_pre (7.6, 8.2).",
+ "systems": {
+  "public": "every scale (par, class par for the day clock, pace-correction coefficients, q, r, delta, first-start prior) from data before 20250601",
+  "P1": "the same scales estimated from P1 (20200101-20231231) data only",
+  "P2": "the same scales estimated from P2 (20240101-20250531) data only",
+  "history": "the filter runs over each horse's whole earlier history in every system; only the scales differ (7.2: rebuilt with in-period scales)"
+ },
+ "operational_definitions": {
+  "par_key": "winning time median by (venue, track, distance) if >= 4 races before the cut, else (surface, distance); no class split",
+  "day_variant": "T_adj = T - clock_full/100 * class par seconds (context_index.day_clock / par_times with norm_end = the system's cut, base races restricted to the system's period for P1/P2); clock_full missing -> correction 0 and a flag",
+  "first_position": "normalised rank at the first observed corner (first non-missing of r1..r4); front <= 1/3 < middle <= 2/3 < back",
+  "pace_correction": "within-horse (horse fixed effects) OLS of F on pace x position bucket (3 slopes), pace = early3 - course norm of the same system; F_adj = F - fitted pace terms",
+  "delta": "delta(age, rest) = d0 + d_age[age group 2 / 3 / 4 / 5+] * rest_days/30 + d_long * 1[rest_days >= 112]",
+  "first_start_prior": "a_0 ~ N(mu0, P0), one mu0 and P0 per system",
+  "observation_noise": "Gaussian (8.2), no clipping",
+  "figure_pre": "mean of a_t given runs strictly before t, after delta; figure_sd = its standard deviation; joined by RACE_CODE+UMABAN. Filtered-after-previous-run, updated-at-t and smoothed values stored under other names and never used as features"
+ },
+ "checks": {
+  "leak": "rows on/after the target day = 0 and target-race rows = 0 in every fit frame (the retro_gi leakCheck fields); truncation invariance: (a) with the fitted scales held fixed, perturbing all data on/after any date d leaves figure_pre of rows on/before d bit-identical; (b) full pipeline (scales refitted) with d >= 20250601 leaves rows on/before d bit-identical",
+  "predictive": "selection window (20250601-20250831) runs with F_adj: partial Pearson correlation of figure_pre with F_adj given rating_pre (both residualised on rating_pre by OLS) > 0 with race-level bootstrap 95% interval (2,000 resamples, seeds 42 and 7) excluding 0 in both seeds; and not worse than the EWMA version (alpha 0.2 of the horse's earlier F_adj): the 95% interval of (figure_pre - EWMA) does not lie entirely below 0 in either seed",
+  "style_leak_F24": "figure_pre with and without the pace correction; common targets: next run's uncorrected F and next run's rating_index perf; front-runners = lead rate >= 0.5 from runs before the evaluated run only (lead = first observed corner rank 0, i.e. ranked first); coefficients from data before 20250601, evaluation on the selection window; pass if, on front-runners, for both targets the 95% interval of (corrected - uncorrected) partial correlation given rating_pre does not lie entirely below 0 in either seed; record the correlation of F_adj and figure_pre with the lead rate before and after the correction. On fail: rebuild with the pace-only correction (no position split) and report both (8.1)",
+  "reference_not_judged": "v2.0 + figure_pre under E0 is not run in this step (8.1 reference); v2.0 untouched"
+ }
+}
