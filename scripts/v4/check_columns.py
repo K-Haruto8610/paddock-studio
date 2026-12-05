@@ -3,7 +3,7 @@
   python -I scripts/v4/check_columns.py            -> outputs/v4/columns.json と画面の要約
 
 1. SHOW COLUMNS FROM umagoto_race_joho / race_shosai（全列の名前と型）
-2. 名前の型（BATAI 馬体重、ZOGEN 増減、CHOKYO 調教師、KISHU 騎手）に当たる列について、2020 年以降の JRA 平地
+2. 名前の型（BATAI 馬体重、ZOGEN 増減、CHOKYO 調教師、KISHU 騎手、KOHAN 上がり 3F・4F、KYAKUSHITSU 脚質判定）に当たる列について、2020 年以降の JRA 平地
    （v3 と同じ絞り込み）での年度別の有効率（空白・0 以外）、値の範囲、多い値の上位（異常コードの見当用）
 3. 馬体重の候補列ごとに、各走について「前日以前の直近の有効値」が取れる割合（年度別）
 SELECT と SHOW だけを使い、DB には書き込まない。認証は既存の設定（build_forecasts.settings）をメモリー内で使う。
@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from build_forecasts import settings  # noqa: E402
 
 OUT = ROOT / 'outputs' / 'v4'
-PATTERNS = ('BATAI', 'ZOGEN', 'CHOKYO', 'KISHU')
+PATTERNS = ('BATAI', 'ZOGEN', 'CHOKYO', 'KISHU', 'KOHAN', 'KYAKUSHITSU')
 WHERE = """r.KAISAI_NEN BETWEEN '2020' AND '2026' AND r.KEIBAJO_CODE BETWEEN '01' AND '10'
            AND r.TRACK_CODE BETWEEN '10' AND '29'"""
 
@@ -77,6 +77,13 @@ def main():
                 has = pd.MultiIndex.from_arrays([d.KETTO_TOROKU_BANGO, d.date]).map(has_prev)
                 st['prior_value_rate_by_year'] = pd.Series(has, index=d.index).groupby(d.KAISAI_NEN).mean().round(4).to_dict()
             stats[n] = st
+    if len(d) and {'KISHU_CODE', 'KISHUMEI_RYAKUSHO'} <= set(d.columns):
+        k = d[['KISHU_CODE', 'KISHUMEI_RYAKUSHO']].astype(str).apply(lambda c: c.str.strip())
+        out['jockey_code_names'] = {
+            'codes_with_several_names': int((k.groupby('KISHU_CODE').KISHUMEI_RYAKUSHO.nunique() > 1).sum()),
+            'names_with_several_codes': int((k.groupby('KISHUMEI_RYAKUSHO').KISHU_CODE.nunique() > 1).sum()),
+            'codes': int(k.KISHU_CODE.nunique()), 'names': int(k.KISHUMEI_RYAKUSHO.nunique())}
+        print('騎手コードと名前:', out['jockey_code_names'])
     out['stats'] = stats
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'columns.json').write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
