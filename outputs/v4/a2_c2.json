@@ -1,0 +1,3917 @@
+{
+ "written": "2026-12-05T17:25:04+09:00",
+ "registered": {
+  "fit": "A1 model, public scales, rows before 20250601",
+  "compare": "the same fitted model with the jockey AND horse terms set to 0 (design text)",
+  "scope": "alpha target: all selection-window rows of the class; beta target: selection-window rows of the class in that cell",
+  "metrics": "action MAE (d_gap, all classes) and discrete-label log loss (ordinal logit, +/-0.2 s band, S1-S3 only; S0 has no labels, decision 2)",
+  "bootstrap": "race-level paired bootstrap, 2,000 resamples",
+  "threshold": "for every applicable metric: improvement > 0 in both seeds and the 95% bootstrap interval excludes 0 in both seeds",
+  "diagnostic_not_judged": "the same with only the jockey term set to 0"
+ },
+ "selection_window": [
+  "20250601",
+  "20250831"
+ ],
+ "seeds": [
+  42,
+  7
+ ],
+ "rows_by_class": {
+  "S0": 11996,
+  "S1": 5580,
+  "S2": 21562,
+  "S3": 11964
+ },
+ "fits": {
+  "S0|t|42": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1936.3,
+   "seed": 42,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 249628
+  },
+  "S0|t|7": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1978.8,
+   "seed": 7,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 249628
+  },
+  "S1|t|42": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1815.4,
+   "seed": 42,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 104700
+  },
+  "S1|ordinal|42": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 692.3,
+   "seed": 42,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 104700
+  },
+  "S1|t|7": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 2074.1,
+   "seed": 7,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 104700
+  },
+  "S1|ordinal|7": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 2034.0,
+   "seed": 7,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 104700
+  },
+  "S2|t|42": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1865.4,
+   "seed": 42,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 468820
+  },
+  "S2|ordinal|42": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1871.3,
+   "seed": 42,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 468820
+  },
+  "S2|t|7": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1895.2,
+   "seed": 7,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 468820
+  },
+  "S2|ordinal|7": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 714.6,
+   "seed": 7,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 468820
+  },
+  "S3|t|42": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1872.6,
+   "seed": 42,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 249104
+  },
+  "S3|ordinal|42": {
+   "steps": 19000,
+   "stop": "rule",
+   "seconds": 1837.1,
+   "seed": 42,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 249104
+  },
+  "S3|t|7": {
+   "steps": 20000,
+   "stop": "cap",
+   "seconds": 1904.8,
+   "seed": 7,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 249104
+  },
+  "S3|ordinal|7": {
+   "steps": 19000,
+   "stop": "rule",
+   "seconds": 695.1,
+   "seed": 7,
+   "fit_end": "20250601",
+   "max_source_date": "20261129",
+   "rows": 249104
+  }
+ },
+ "targets": {
+  "S0:alpha": {
+   "42": {
+    "rows_in_scope": 11996,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.006823258812952847,
+      "ci95": [
+       0.005509534115027065,
+       0.00818895131784005
+      ],
+      "rows": 11996,
+      "races": 908,
+      "ok": true
+     }
+    },
+    "mae_null": 0.3781670082914284,
+    "mae_full": 0.3713437494784756,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0036135255423454127,
+      "ci95": [
+       0.002430722497575827,
+       0.004846684009535541
+      ],
+      "rows": 11996,
+      "races": 908,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 11996,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.007393909375713616,
+      "ci95": [
+       0.005975512760204146,
+       0.008771269366297137
+      ],
+      "rows": 11996,
+      "races": 908,
+      "ok": true
+     }
+    },
+    "mae_null": 0.37841791179391054,
+    "mae_full": 0.37102400241819694,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.003511989853553621,
+      "ci95": [
+       0.00230939525725567,
+       0.004782100569381982
+      ],
+      "rows": 11996,
+      "races": 908,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S0:beta_cell_1": {
+   "42": {
+    "rows_in_scope": 1290,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.010227591322027435,
+      "ci95": [
+       0.005735864231008529,
+       0.014681915213287221
+      ],
+      "rows": 1290,
+      "races": 255,
+      "ok": true
+     }
+    },
+    "mae_null": 0.3703828674069671,
+    "mae_full": 0.36015527608493964,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.005454344198454258,
+      "ci95": [
+       0.0015009528090108096,
+       0.009254403081996727
+      ],
+      "rows": 1290,
+      "races": 255,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1290,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.010865524611905101,
+      "ci95": [
+       0.006447559380137493,
+       0.015492295367463915
+      ],
+      "rows": 1290,
+      "races": 255,
+      "ok": true
+     }
+    },
+    "mae_null": 0.37048229095778723,
+    "mae_full": 0.35961676634588213,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.005161141339949397,
+      "ci95": [
+       0.0015559136530841227,
+       0.008836557951511016
+      ],
+      "rows": 1290,
+      "races": 255,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S0:beta_cell_2": {
+   "42": {
+    "rows_in_scope": 980,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.009652546243932175,
+      "ci95": [
+       0.004732839355211844,
+       0.014635617578072217
+      ],
+      "rows": 980,
+      "races": 255,
+      "ok": true
+     }
+    },
+    "mae_null": 0.3573413365976695,
+    "mae_full": 0.34768879035373734,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0023662692848212866,
+      "ci95": [
+       -0.0015723580043881776,
+       0.006478257935926391
+      ],
+      "rows": 980,
+      "races": 255,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 980,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.011262890367711685,
+      "ci95": [
+       0.006266519438834662,
+       0.016110948581509934
+      ],
+      "rows": 980,
+      "races": 255,
+      "ok": true
+     }
+    },
+    "mae_null": 0.3583247347639836,
+    "mae_full": 0.34706184439627186,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.002459277750506085,
+      "ci95": [
+       -0.0017251074219620044,
+       0.006573447520704369
+      ],
+      "rows": 980,
+      "races": 255,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S0:beta_cell_3": {
+   "42": {
+    "rows_in_scope": 1613,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.006457856459117576,
+      "ci95": [
+       0.0030353831112151053,
+       0.01003361313089734
+      ],
+      "rows": 1613,
+      "races": 255,
+      "ok": true
+     }
+    },
+    "mae_null": 0.38083476893793183,
+    "mae_full": 0.37437691247881427,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0008206450169206229,
+      "ci95": [
+       -0.0022053277732283186,
+       0.0038776887937956887
+      ],
+      "rows": 1613,
+      "races": 255,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1613,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0075137012035361335,
+      "ci95": [
+       0.004125790043699429,
+       0.011190597051991987
+      ],
+      "rows": 1613,
+      "races": 255,
+      "ok": true
+     }
+    },
+    "mae_null": 0.38132598955514485,
+    "mae_full": 0.37381228835160873,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0006751320780972591,
+      "ci95": [
+       -0.0021745509017654643,
+       0.003608180782681824
+      ],
+      "rows": 1613,
+      "races": 255,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S0:beta_cell_4": {
+   "42": {
+    "rows_in_scope": 1369,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.007721108941591248,
+      "ci95": [
+       0.0038163940248981806,
+       0.011644655922179108
+      ],
+      "rows": 1369,
+      "races": 311,
+      "ok": true
+     }
+    },
+    "mae_null": 0.3910647676720225,
+    "mae_full": 0.38334365873043125,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.004389194445106302,
+      "ci95": [
+       0.0010896015189335157,
+       0.0078995849726073
+      ],
+      "rows": 1369,
+      "races": 311,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1369,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.008052924005729687,
+      "ci95": [
+       0.004063640370411436,
+       0.012307101694831747
+      ],
+      "rows": 1369,
+      "races": 311,
+      "ok": true
+     }
+    },
+    "mae_null": 0.3907387090684986,
+    "mae_full": 0.38268578506276896,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.004146685004724125,
+      "ci95": [
+       0.0006853715021513395,
+       0.007721811977037139
+      ],
+      "rows": 1369,
+      "races": 311,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S0:beta_cell_5": {
+   "42": {
+    "rows_in_scope": 1131,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.01088335340518165,
+      "ci95": [
+       0.006768081042406678,
+       0.015249184898552016
+      ],
+      "rows": 1131,
+      "races": 311,
+      "ok": true
+     }
+    },
+    "mae_null": 0.37863776176034825,
+    "mae_full": 0.3677544083551666,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.008073406218230777,
+      "ci95": [
+       0.004362498166671895,
+       0.01183892712715445
+      ],
+      "rows": 1131,
+      "races": 311,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1131,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.011332112386395329,
+      "ci95": [
+       0.007295822392099677,
+       0.015583262622319067
+      ],
+      "rows": 1131,
+      "races": 311,
+      "ok": true
+     }
+    },
+    "mae_null": 0.37913921226399017,
+    "mae_full": 0.3678070998775948,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.007736991540566712,
+      "ci95": [
+       0.004251297041079216,
+       0.011184708326936736
+      ],
+      "rows": 1131,
+      "races": 311,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S0:beta_cell_6": {
+   "42": {
+    "rows_in_scope": 1842,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.005742046081063608,
+      "ci95": [
+       0.002799139130694565,
+       0.008847599705581077
+      ],
+      "rows": 1842,
+      "races": 311,
+      "ok": true
+     }
+    },
+    "mae_null": 0.36518607275048826,
+    "mae_full": 0.35944402666942465,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0026613825721813855,
+      "ci95": [
+       -7.671119083408253e-06,
+       0.005530895914020622
+      ],
+      "rows": 1842,
+      "races": 311,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1842,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.006281779412621072,
+      "ci95": [
+       0.002919655374031315,
+       0.009456428063842785
+      ],
+      "rows": 1842,
+      "races": 311,
+      "ok": true
+     }
+    },
+    "mae_null": 0.36611178435433767,
+    "mae_full": 0.3598300049417166,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0025300399838146894,
+      "ci95": [
+       -0.00047553733463904103,
+       0.0053435301669344515
+      ],
+      "rows": 1842,
+      "races": 311,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S0:beta_cell_7": {
+   "42": {
+    "rows_in_scope": 1223,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.004139427428430012,
+      "ci95": [
+       0.00016594945977297873,
+       0.008160899801068615
+      ],
+      "rows": 1223,
+      "races": 342,
+      "ok": true
+     }
+    },
+    "mae_null": 0.39143872678467206,
+    "mae_full": 0.3872992993562421,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0041079436530125305,
+      "ci95": [
+       0.0003508191090247532,
+       0.007894647813677071
+      ],
+      "rows": 1223,
+      "races": 342,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1223,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.004076697353428978,
+      "ci95": [
+       -0.0001677968154926989,
+       0.00819074776029193
+      ],
+      "rows": 1223,
+      "races": 342,
+      "ok": false
+     }
+    },
+    "mae_null": 0.39158050874697437,
+    "mae_full": 0.3875038113935454,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00411229933827555,
+      "ci95": [
+       3.225312435749205e-05,
+       0.00787527314792926
+      ],
+      "rows": 1223,
+      "races": 342,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S0:beta_cell_8": {
+   "42": {
+    "rows_in_scope": 929,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.002912740983067439,
+      "ci95": [
+       -0.0014993402633211364,
+       0.007348378191741205
+      ],
+      "rows": 929,
+      "races": 342,
+      "ok": false
+     }
+    },
+    "mae_null": 0.3880320447261482,
+    "mae_full": 0.3851193037430808,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.002678073186337631,
+      "ci95": [
+       -0.0014667223320011579,
+       0.007193294054202367
+      ],
+      "rows": 929,
+      "races": 342,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 929,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.003289223439586464,
+      "ci95": [
+       -0.0013520621766062346,
+       0.007869089345875253
+      ],
+      "rows": 929,
+      "races": 342,
+      "ok": false
+     }
+    },
+    "mae_null": 0.3881145121967791,
+    "mae_full": 0.38482528875719263,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.002862722038986127,
+      "ci95": [
+       -0.0015135435316711789,
+       0.007244204013983486
+      ],
+      "rows": 929,
+      "races": 342,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S0:beta_cell_9": {
+   "42": {
+    "rows_in_scope": 1619,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0046680829433596,
+      "ci95": [
+       0.0014416099706829751,
+       0.007875781500143422
+      ],
+      "rows": 1619,
+      "races": 334,
+      "ok": true
+     }
+    },
+    "mae_null": 0.38216521707090184,
+    "mae_full": 0.37749713412754227,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0031593963401371967,
+      "ci95": [
+       9.007274112877542e-05,
+       0.006240042150445672
+      ],
+      "rows": 1619,
+      "races": 334,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1619,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.004984544984877819,
+      "ci95": [
+       0.0016184939040135952,
+       0.008279217445046179
+      ],
+      "rows": 1619,
+      "races": 334,
+      "ok": true
+     }
+    },
+    "mae_null": 0.3815781721609994,
+    "mae_full": 0.37659362717612155,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0032096256938008816,
+      "ci95": [
+       6.366285290012053e-05,
+       0.006046014510824774
+      ],
+      "rows": 1619,
+      "races": 334,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S1:alpha": {
+   "42": {
+    "rows_in_scope": 5580,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 9.976771153384517e-05,
+      "ci95": [
+       2.7691208898323234e-05,
+       0.00017447204499005973
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0019350795122030388,
+      "ci95": [
+       0.0007144984856780589,
+       0.0032032464762695263
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     }
+    },
+    "mae_null": 0.1183676091461293,
+    "mae_full": 0.11826784143459546,
+    "logloss_null": 0.5798145532608032,
+    "logloss_full": 0.5778794884681702,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 9.738800334848274e-05,
+      "ci95": [
+       2.675064918858778e-05,
+       0.00017126951094370083
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0018768627797403643,
+      "ci95": [
+       0.0007023212071847142,
+       0.0030911657436209624
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 5580,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00011251777785082106,
+      "ci95": [
+       3.624608811270321e-05,
+       0.00018544965460758338
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0019101000173972072,
+      "ci95": [
+       0.0006763017042885321,
+       0.0031749823731236585
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     }
+    },
+    "mae_null": 0.1182028385815623,
+    "mae_full": 0.11809032080371148,
+    "logloss_null": 0.5795608758926392,
+    "logloss_full": 0.577650785446167,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0001114409156160592,
+      "ci95": [
+       3.5901206712571824e-05,
+       0.00018441898294531523
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.00183977245429938,
+      "ci95": [
+       0.0006479099944906982,
+       0.003063403629516079
+      ],
+      "rows": 5580,
+      "races": 436,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S1:beta_cell_1": {
+   "42": {
+    "rows_in_scope": 487,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00015191641802240013,
+      "ci95": [
+       -0.00011946891507290295,
+       0.00041299525475850865
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.00018356394718804642,
+      "ci95": [
+       -0.0024822403207298152,
+       0.0028514508428686357
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     }
+    },
+    "mae_null": 0.0752524922564184,
+    "mae_full": 0.07510057583839601,
+    "logloss_null": 0.3766723871231079,
+    "logloss_full": 0.3764888048171997,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00014237340362530988,
+      "ci95": [
+       -0.000127511655904035,
+       0.0004020121394360956
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0001374387643175693,
+      "ci95": [
+       -0.0024480828518614606,
+       0.002699505958401904
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 487,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00022417299634525055,
+      "ci95": [
+       -5.3447847563016866e-05,
+       0.0004995817320823586
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.00019556736799236196,
+      "ci95": [
+       -0.0024413432901379145,
+       0.0028137336109044404
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     }
+    },
+    "mae_null": 0.07435320173205397,
+    "mae_full": 0.07412902873570873,
+    "logloss_null": 0.37630823254585266,
+    "logloss_full": 0.3761126697063446,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00021522651389053568,
+      "ci95": [
+       -6.157658675668174e-05,
+       0.0004910384172508883
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.00020100668960038642,
+      "ci95": [
+       -0.002266173173755695,
+       0.0026273304063436287
+      ],
+      "rows": 487,
+      "races": 111,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S1:beta_cell_2": {
+   "42": {
+    "rows_in_scope": 782,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -4.122614790831552e-05,
+      "ci95": [
+       -0.00024223312043830116,
+       0.00016662782981200023
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00021763683280066762,
+      "ci95": [
+       -0.001719563893245309,
+       0.0013996361052868978
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     }
+    },
+    "mae_null": 0.06485405417663892,
+    "mae_full": 0.06489528032454724,
+    "logloss_null": 0.3026970326900482,
+    "logloss_full": 0.30291464924812317,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -4.805711717537047e-05,
+      "ci95": [
+       -0.0002489346819462587,
+       0.0001555906800741218
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -8.603038690279207e-06,
+      "ci95": [
+       -0.0015342836908521596,
+       0.0016169371961379628
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 782,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -2.4424862171321704e-05,
+      "ci95": [
+       -0.00023554792936850537,
+       0.00017316017604543076
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00024248617689322938,
+      "ci95": [
+       -0.0016309066404376286,
+       0.0013277895116075827
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     }
+    },
+    "mae_null": 0.0643625111720712,
+    "mae_full": 0.06438693603424252,
+    "logloss_null": 0.302667498588562,
+    "logloss_full": 0.3029100000858307,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -2.318934501804657e-05,
+      "ci95": [
+       -0.00023527689587199662,
+       0.00017307747070245113
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 1.1676260272560218e-05,
+      "ci95": [
+       -0.0013897460895357211,
+       0.0016037390290774521
+      ],
+      "rows": 782,
+      "races": 177,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S1:beta_cell_3": {
+   "42": {
+    "rows_in_scope": 561,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -4.823636649844258e-06,
+      "ci95": [
+       -0.00022423070699557348,
+       0.00022135309444140978
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.000478117011235147,
+      "ci95": [
+       -0.001640830740232195,
+       0.0008935042505669361
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     }
+    },
+    "mae_null": 0.05648793562934393,
+    "mae_full": 0.05649275926599377,
+    "logloss_null": 0.26843854784965515,
+    "logloss_full": 0.26891669631004333,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -7.896809824705024e-07,
+      "ci95": [
+       -0.00022133706856664672,
+       0.00022280235585443546
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.0003204420076122046,
+      "ci95": [
+       -0.0014095694018020067,
+       0.0009742552484732199
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 561,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -4.557692040124851e-06,
+      "ci95": [
+       -0.00023511990739153292,
+       0.00024729832755573646
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.0005193785125134038,
+      "ci95": [
+       -0.0016382626089659475,
+       0.0007897581535386522
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     }
+    },
+    "mae_null": 0.05657418428747532,
+    "mae_full": 0.05657874197951544,
+    "logloss_null": 0.2684146761894226,
+    "logloss_full": 0.2689340114593506,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 4.797128345418901e-07,
+      "ci95": [
+       -0.0002286771955991458,
+       0.0002485426951315417
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.0003387547644276882,
+      "ci95": [
+       -0.00139576790321518,
+       0.0009073790101056593
+      ],
+      "rows": 561,
+      "races": 148,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S1:beta_cell_4": {
+   "42": {
+    "rows_in_scope": 513,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -9.553679263805399e-05,
+      "ci95": [
+       -0.00035997527425160223,
+       0.00017084673782851188
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00016699896918402778,
+      "ci95": [
+       -0.004300858262326387,
+       0.004127644012831082
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     }
+    },
+    "mae_null": 0.154622735682396,
+    "mae_full": 0.15471827247503406,
+    "logloss_null": 0.7520655393600464,
+    "logloss_full": 0.752232551574707,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -9.55564630795445e-05,
+      "ci95": [
+       -0.0003620325783318849,
+       0.00017362582349929328
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00020567413426746865,
+      "ci95": [
+       -0.004345244293619734,
+       0.00413376385539926
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 513,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -9.695651727856988e-05,
+      "ci95": [
+       -0.00037123735514326897,
+       0.00018789054467885545
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -9.743697926779704e-05,
+      "ci95": [
+       -0.004172946145719877,
+       0.004203040856248686
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     }
+    },
+    "mae_null": 0.15503714378086952,
+    "mae_full": 0.15513410029814811,
+    "logloss_null": 0.7521700859069824,
+    "logloss_full": 0.7522675395011902,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -9.672748339057789e-05,
+      "ci95": [
+       -0.0003739724179574268,
+       0.00019017705058598725
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00015891597517284965,
+      "ci95": [
+       -0.004173557130676512,
+       0.004185921829758267
+      ],
+      "rows": 513,
+      "races": 111,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S1:beta_cell_5": {
+   "42": {
+    "rows_in_scope": 781,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00011402450921297164,
+      "ci95": [
+       -0.0001009135185240456,
+       0.0003162256931410838
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.001989214582113542,
+      "ci95": [
+       -0.0014230421276338646,
+       0.005422648708737944
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     }
+    },
+    "mae_null": 0.12184271549182335,
+    "mae_full": 0.12172869098261037,
+    "logloss_null": 0.6150766015052795,
+    "logloss_full": 0.6130874156951904,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0001265337126883697,
+      "ci95": [
+       -8.596140971714652e-05,
+       0.00032810055070482187
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0018959475845747203,
+      "ci95": [
+       -0.0015155388745948667,
+       0.005316089446600758
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 781,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 9.089626872923378e-05,
+      "ci95": [
+       -0.00012093457882122128,
+       0.00031080728447282477
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0019280402211617875,
+      "ci95": [
+       -0.0013881408243952027,
+       0.005207236027624335
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     }
+    },
+    "mae_null": 0.12185606546401882,
+    "mae_full": 0.12176516919528958,
+    "logloss_null": 0.6152019500732422,
+    "logloss_full": 0.6132739186286926,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00010140174616389674,
+      "ci95": [
+       -0.00011103030334745206,
+       0.00032114635358425375
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0018339833285225492,
+      "ci95": [
+       -0.0014203751543263054,
+       0.00503308352224502
+      ],
+      "rows": 781,
+      "races": 177,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S1:beta_cell_6": {
+   "42": {
+    "rows_in_scope": 564,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00021936885655735532,
+      "ci95": [
+       -1.02138495697157e-05,
+       0.0004631716374727152
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0003090378240490636,
+      "ci95": [
+       -0.0020726251795481084,
+       0.0028349107629484925
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     }
+    },
+    "mae_null": 0.1005642647974321,
+    "mae_full": 0.10034489594087476,
+    "logloss_null": 0.46088629961013794,
+    "logloss_full": 0.4605773389339447,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00021018699412352299,
+      "ci95": [
+       -2.2444572429862036e-05,
+       0.0004542587877616674
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0001821101557278464,
+      "ci95": [
+       -0.0022044953175264477,
+       0.0026388126072238146
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 564,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00020566331908193083,
+      "ci95": [
+       -4.244749887682548e-05,
+       0.0004489467438786654
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0004202503684564685,
+      "ci95": [
+       -0.001988176957267177,
+       0.0029024770297959475
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     }
+    },
+    "mae_null": 0.10075316643014183,
+    "mae_full": 0.10054750311105991,
+    "logloss_null": 0.46098077297210693,
+    "logloss_full": 0.46056053042411804,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00019336296040593673,
+      "ci95": [
+       -5.2576378908754476e-05,
+       0.00043882002326118224
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0002626334944515364,
+      "ci95": [
+       -0.0020666736702831656,
+       0.0026300902787056092
+      ],
+      "rows": 564,
+      "races": 147,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S1:beta_cell_7": {
+   "42": {
+    "rows_in_scope": 520,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0004365888940285983,
+      "ci95": [
+       0.00020437849198360797,
+       0.0006685078678495139
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.009063574213248033,
+      "ci95": [
+       0.004525032742316541,
+       0.013901786642043088
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     }
+    },
+    "mae_null": 0.18730698690459785,
+    "mae_full": 0.18687039801056926,
+    "logloss_null": 0.895231306552887,
+    "logloss_full": 0.8861677050590515,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00043121413100030064,
+      "ci95": [
+       0.0001915352327360933,
+       0.0006669247299040712
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.008798516942904545,
+      "ci95": [
+       0.004301096909911807,
+       0.01347421265624308
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 520,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0005046608601332991,
+      "ci95": [
+       0.0002605804812596099,
+       0.0007450605801892099
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.009012089784328754,
+      "ci95": [
+       0.004777374271659031,
+       0.01355210257786094
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     }
+    },
+    "mae_null": 0.18698560806526354,
+    "mae_full": 0.18648094720513025,
+    "logloss_null": 0.8932896852493286,
+    "logloss_full": 0.8842776417732239,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0004990579754191388,
+      "ci95": [
+       0.00025441642929909897,
+       0.0007410890082724601
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.008699600513164815,
+      "ci95": [
+       0.004450143787723321,
+       0.013174196839558354
+      ],
+      "rows": 520,
+      "races": 111,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S1:beta_cell_8": {
+   "42": {
+    "rows_in_scope": 792,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 9.470964059893058e-05,
+      "ci95": [
+       -8.927660736006971e-05,
+       0.00028908107121056257
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.00423135676167228,
+      "ci95": [
+       0.000716146180464869,
+       0.007726356181731952
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": true
+     }
+    },
+    "mae_null": 0.16847931340422898,
+    "mae_full": 0.16838460376363004,
+    "logloss_null": 0.8489267230033875,
+    "logloss_full": 0.8446952700614929,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 9.058291634390098e-05,
+      "ci95": [
+       -9.458205687640068e-05,
+       0.0002856973783768748
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.003994352588749895,
+      "ci95": [
+       0.000505827537555777,
+       0.00742054895069266
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 792,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 9.94649508816156e-05,
+      "ci95": [
+       -0.00011455923580487062,
+       0.00030219928996675364
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.004060121196689028,
+      "ci95": [
+       0.0006812571970512475,
+       0.007475214879929896
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": true
+     }
+    },
+    "mae_null": 0.16793649724391485,
+    "mae_full": 0.16783703229303323,
+    "logloss_null": 0.848292350769043,
+    "logloss_full": 0.8442322611808777,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 9.935937550560057e-05,
+      "ci95": [
+       -0.00011318887457384129,
+       0.0003041410638556597
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0037338869138197465,
+      "ci95": [
+       0.00039213277808547263,
+       0.00711675315801566
+      ],
+      "rows": 792,
+      "races": 177,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S1:beta_cell_9": {
+   "42": {
+    "rows_in_scope": 580,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 8.941789687453601e-05,
+      "ci95": [
+       -0.00014325455335639857,
+       0.0003216247166671544
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0024832191138431945,
+      "ci95": [
+       -0.000470848032746917,
+       0.005662533799570848
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     }
+    },
+    "mae_null": 0.1369027139583742,
+    "mae_full": 0.13681329606149967,
+    "logloss_null": 0.690737783908844,
+    "logloss_full": 0.6882546544075012,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 8.240007100225896e-05,
+      "ci95": [
+       -0.000144449028557856,
+       0.00031052227355607653
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0023720116450868804,
+      "ci95": [
+       -0.0005226147905180154,
+       0.005493731270401784
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 580,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00010670476861472205,
+      "ci95": [
+       -0.00013791783790479938,
+       0.0003511452495082552
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0024989210326096106,
+      "ci95": [
+       -0.0006221562687649789,
+       0.005720950074793478
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     }
+    },
+    "mae_null": 0.13711306750874427,
+    "mae_full": 0.13700636274012956,
+    "logloss_null": 0.6909204125404358,
+    "logloss_full": 0.6884214282035828,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00010009810123255319,
+      "ci95": [
+       -0.00014151018674615762,
+       0.00034261218810832986
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.002360306114986025,
+      "ci95": [
+       -0.0006315392743163573,
+       0.005421441875875055
+      ],
+      "rows": 580,
+      "races": 147,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S2:alpha": {
+   "42": {
+    "rows_in_scope": 21562,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.000246700728878542,
+      "ci95": [
+       0.00012597753154775285,
+       0.00036505732453770174
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0019329468733569309,
+      "ci95": [
+       0.0009257969421021416,
+       0.0029651512945368685
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     }
+    },
+    "mae_null": 0.188884943405558,
+    "mae_full": 0.18863824267667945,
+    "logloss_null": 0.805048942565918,
+    "logloss_full": 0.8031160235404968,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00024688401413391155,
+      "ci95": [
+       0.00012615331225218333,
+       0.0003650618620864097
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0018232715405180307,
+      "ci95": [
+       0.0008570456734933834,
+       0.0027903205447644126
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 21562,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00028893979580835296,
+      "ci95": [
+       0.00017165053066232048,
+       0.00041387251600781723
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.001988257202784987,
+      "ci95": [
+       0.001020554233374089,
+       0.0030711895671432328
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     }
+    },
+    "mae_null": 0.18872405719563248,
+    "mae_full": 0.18843511739982413,
+    "logloss_null": 0.8054170608520508,
+    "logloss_full": 0.8034287691116333,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.000288849442322436,
+      "ci95": [
+       0.00017086668599637444,
+       0.0004128828668447152
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.00188414423112557,
+      "ci95": [
+       0.0009417048139564978,
+       0.0029291452128895074
+      ],
+      "rows": 21562,
+      "races": 898,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S2:beta_cell_1": {
+   "42": {
+    "rows_in_scope": 2551,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -0.00010363279149365917,
+      "ci95": [
+       -0.00039717062132682123,
+       0.00020068740091447917
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.001185705595416492,
+      "ci95": [
+       -0.0024406943333496376,
+       0.0002317561396243735
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     }
+    },
+    "mae_null": 0.12406752637805124,
+    "mae_full": 0.12417115916954491,
+    "logloss_null": 0.5893856883049011,
+    "logloss_full": 0.5905714631080627,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -9.605016419464385e-05,
+      "ci95": [
+       -0.0003867808742589852,
+       0.00020656090287789574
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00010337230505918998,
+      "ci95": [
+       -0.0012934279704426978,
+       0.0012467321027704798
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2551,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -2.5259987589936333e-05,
+      "ci95": [
+       -0.00033065843096465785,
+       0.0002772219337878234
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.001181347890724532,
+      "ci95": [
+       -0.0025857550830107397,
+       0.00011401537872158446
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     }
+    },
+    "mae_null": 0.12410258021157912,
+    "mae_full": 0.12412784019916907,
+    "logloss_null": 0.5898851156234741,
+    "logloss_full": 0.5910664796829224,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -1.7715594535390983e-05,
+      "ci95": [
+       -0.00032117795034712637,
+       0.0002822397743995069
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -9.712608409180262e-05,
+      "ci95": [
+       -0.0014032799712191443,
+       0.0011681499500245207
+      ],
+      "rows": 2551,
+      "races": 379,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S2:beta_cell_2": {
+   "42": {
+    "rows_in_scope": 2375,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 8.003018500427349e-06,
+      "ci95": [
+       -0.0002875941135197143,
+       0.0003056596074074784
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00200479793548584,
+      "ci95": [
+       -0.0031623488449627184,
+       -0.000847931904458701
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     }
+    },
+    "mae_null": 0.10324447591131435,
+    "mae_full": 0.10323647289281393,
+    "logloss_null": 0.5499420166015625,
+    "logloss_full": 0.5519468784332275,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 5.347117275385627e-06,
+      "ci95": [
+       -0.0002912856187158431,
+       0.00030457032622234573
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.0008996436972367136,
+      "ci95": [
+       -0.0020045800238203313,
+       0.00022256432782375755
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2375,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 2.0246547927327858e-06,
+      "ci95": [
+       -0.0002678441235466043,
+       0.0002939485231029404
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.002004650216353567,
+      "ci95": [
+       -0.0032103878150479535,
+       -0.0008375254159883265
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     }
+    },
+    "mae_null": 0.10319730589726198,
+    "mae_full": 0.10319528124246924,
+    "logloss_null": 0.5499597787857056,
+    "logloss_full": 0.5519644618034363,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -7.122436225855429e-07,
+      "ci95": [
+       -0.00027181428228508875,
+       0.0002882726643882125
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.0009114119881077817,
+      "ci95": [
+       -0.002078162702071479,
+       0.00021370612801798017
+      ],
+      "rows": 2375,
+      "races": 394,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S2:beta_cell_3": {
+   "42": {
+    "rows_in_scope": 2133,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0003273802651181799,
+      "ci95": [
+       -9.72140994016967e-06,
+       0.000656099820881773
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 9.177427475183042e-05,
+      "ci95": [
+       -0.001294846673771846,
+       0.0015491155200190168
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": false
+     }
+    },
+    "mae_null": 0.09986558541145692,
+    "mae_full": 0.09953820514633874,
+    "logloss_null": 0.5306268930435181,
+    "logloss_full": 0.530535101890564,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00033478356792510366,
+      "ci95": [
+       -4.863760664614996e-06,
+       0.0006672876148521448
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0013644040273602892,
+      "ci95": [
+       -9.426744383216485e-06,
+       0.0027628685006141503
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2133,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00039407044658346904,
+      "ci95": [
+       6.123015783011524e-05,
+       0.0007391658431031752
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0001593930476493138,
+      "ci95": [
+       -0.0011717494631159403,
+       0.0015930923597775794
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": false
+     }
+    },
+    "mae_null": 0.09922085284090136,
+    "mae_full": 0.09882678239431789,
+    "logloss_null": 0.5308718681335449,
+    "logloss_full": 0.5307124853134155,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00040050036915312504,
+      "ci95": [
+       6.532066394411233e-05,
+       0.000749453872040384
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0014084522790099555,
+      "ci95": [
+       9.249384730051072e-05,
+       0.0027854893774543602
+      ],
+      "rows": 2133,
+      "races": 361,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S2:beta_cell_4": {
+   "42": {
+    "rows_in_scope": 2618,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -6.790076666684684e-05,
+      "ci95": [
+       -0.000396194832754617,
+       0.00029996791659847295
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -7.386422503349706e-06,
+      "ci95": [
+       -0.002502336092929124,
+       0.002595920782606815
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     }
+    },
+    "mae_null": 0.19814185163737333,
+    "mae_full": 0.19820975240404018,
+    "logloss_null": 0.8353781700134277,
+    "logloss_full": 0.8353856205940247,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -6.864123450469497e-05,
+      "ci95": [
+       -0.0003963082896206882,
+       0.0003012458353667972
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.00010365917083413843,
+      "ci95": [
+       -0.0024375628184714823,
+       0.0026242791291236816
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2618,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": -5.996330985031732e-05,
+      "ci95": [
+       -0.00042897314859558937,
+       0.0002931700211952797
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 5.545991354083359e-05,
+      "ci95": [
+       -0.002476561578527507,
+       0.00283426084396602
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     }
+    },
+    "mae_null": 0.1977144045014813,
+    "mae_full": 0.19777436781133162,
+    "logloss_null": 0.8359714150428772,
+    "logloss_full": 0.8359160423278809,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -5.9939233761982376e-05,
+      "ci95": [
+       -0.00042898106518850454,
+       0.000292797975315477
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.00018974749344373315,
+      "ci95": [
+       -0.002342649074588616,
+       0.0028512563570107286
+      ],
+      "rows": 2618,
+      "races": 379,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S2:beta_cell_5": {
+   "42": {
+    "rows_in_scope": 2386,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.000417455055394659,
+      "ci95": [
+       6.378994698706196e-05,
+       0.0007897220024096184
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0031048873344191163,
+      "ci95": [
+       -0.0001568993854181756,
+       0.006361847496590594
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": false
+     }
+    },
+    "mae_null": 0.19142839805068954,
+    "mae_full": 0.19101094299529486,
+    "logloss_null": 0.8486109375953674,
+    "logloss_full": 0.8455060720443726,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00041518106780951645,
+      "ci95": [
+       6.128339194125253e-05,
+       0.0007877666088200631
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.002697773471362233,
+      "ci95": [
+       -0.00042092451733114487,
+       0.005848294339074326
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2386,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00041833788354100746,
+      "ci95": [
+       5.072193124315841e-05,
+       0.0008012232034575935
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.00322316078608114,
+      "ci95": [
+       -0.00014504598517709724,
+       0.006843576343609637
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": false
+     }
+    },
+    "mae_null": 0.1912122995099843,
+    "mae_full": 0.1907939616264433,
+    "logloss_null": 0.8492724895477295,
+    "logloss_full": 0.8460493087768555,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00041540068180900526,
+      "ci95": [
+       4.599430092996103e-05,
+       0.0007984936026785372
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.002832854183801362,
+      "ci95": [
+       -0.0005473711922496989,
+       0.006367326067277175
+      ],
+      "rows": 2386,
+      "races": 394,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S2:beta_cell_6": {
+   "42": {
+    "rows_in_scope": 2135,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0006324395801785897,
+      "ci95": [
+       0.000238405162823193,
+       0.0010158108775381812
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0029523791976499895,
+      "ci95": [
+       8.52197575355803e-05,
+       0.005802533064060914
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     }
+    },
+    "mae_null": 0.17788802309479748,
+    "mae_full": 0.1772555835146189,
+    "logloss_null": 0.8105156421661377,
+    "logloss_full": 0.8075632452964783,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0006337065418928426,
+      "ci95": [
+       0.00024088006395737006,
+       0.0010200577777354448
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0030922097400424074,
+      "ci95": [
+       0.0004233482231420024,
+       0.0058381365509571626
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2135,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0007092127653992551,
+      "ci95": [
+       0.0003106118106007607,
+       0.0010976460101681908
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.00304273107291943,
+      "ci95": [
+       1.0476919037867309e-05,
+       0.0059950852322724684
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     }
+    },
+    "mae_null": 0.17802441907439803,
+    "mae_full": 0.17731520630899877,
+    "logloss_null": 0.811237096786499,
+    "logloss_full": 0.8081943392753601,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.000708310529254993,
+      "ci95": [
+       0.0003099096184605749,
+       0.00109752412279165
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0031540138660046757,
+      "ci95": [
+       0.000282094524757276,
+       0.005913131546268957
+      ],
+      "rows": 2135,
+      "races": 361,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S2:beta_cell_7": {
+   "42": {
+    "rows_in_scope": 2647,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00011013555900555443,
+      "ci95": [
+       -0.00027523138206839447,
+       0.0005130758436462965
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0048941832738054174,
+      "ci95": [
+       0.0014744948844499697,
+       0.008469970412514124
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": true
+     }
+    },
+    "mae_null": 0.26457931577596616,
+    "mae_full": 0.2644691802169606,
+    "logloss_null": 0.9988734722137451,
+    "logloss_full": 0.9939793348312378,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00010523635771498595,
+      "ci95": [
+       -0.00028229651408689135,
+       0.0005074016933477447
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.002734788012675713,
+      "ci95": [
+       -0.0005392285015475702,
+       0.006205298341105943
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2647,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00014400900461460127,
+      "ci95": [
+       -0.00025178034044018066,
+       0.0005484156054461243
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.004806598267737181,
+      "ci95": [
+       0.001323591974625285,
+       0.008468510501709173
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": true
+     }
+    },
+    "mae_null": 0.2644573127646777,
+    "mae_full": 0.2643133037600631,
+    "logloss_null": 0.9987292289733887,
+    "logloss_full": 0.9939224720001221,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0001391653239355916,
+      "ci95": [
+       -0.0002591691468741631,
+       0.0005468451056722592
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0027161073270364666,
+      "ci95": [
+       -0.0005683229565010167,
+       0.006150664210619583
+      ],
+      "rows": 2647,
+      "races": 379,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S2:beta_cell_8": {
+   "42": {
+    "rows_in_scope": 2411,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0006250468582395072,
+      "ci95": [
+       0.0002531371051699868,
+       0.0010060758778841254
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.00619316991064767,
+      "ci95": [
+       0.0023733996984349323,
+       0.010381456913284752
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     }
+    },
+    "mae_null": 0.27016433588051425,
+    "mae_full": 0.26953928902227475,
+    "logloss_null": 1.0437198877334595,
+    "logloss_full": 1.0375267267227173,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0006227283324629697,
+      "ci95": [
+       0.0002502562988425194,
+       0.0010035345390918477
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.004995592893381328,
+      "ci95": [
+       0.0011946552781836066,
+       0.009090488295417698
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2411,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.000688629815383697,
+      "ci95": [
+       0.00027621843469705754,
+       0.0010805545016399627
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.006361635578761502,
+      "ci95": [
+       0.002394817848263246,
+       0.010588329284924097
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     }
+    },
+    "mae_null": 0.2702060211907544,
+    "mae_full": 0.2695173913753707,
+    "logloss_null": 1.0442759990692139,
+    "logloss_full": 1.0379143953323364,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0006856214162079363,
+      "ci95": [
+       0.00027455556360885544,
+       0.0010770673289478441
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0051553437246024385,
+      "ci95": [
+       0.0013834330769734759,
+       0.009179151239712358
+      ],
+      "rows": 2411,
+      "races": 394,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S2:beta_cell_9": {
+   "42": {
+    "rows_in_scope": 2172,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00036143119863444993,
+      "ci95": [
+       -6.429115889034854e-05,
+       0.0007874452397095045
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.003582453804560568,
+      "ci95": [
+       -0.00039728840070313277,
+       0.0075518908888225125
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     }
+    },
+    "mae_null": 0.2579043157382633,
+    "mae_full": 0.25754288453962887,
+    "logloss_null": 1.0135809183120728,
+    "logloss_full": 1.0099985599517822,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0003606751281516172,
+      "ci95": [
+       -6.826290221212144e-05,
+       0.0007866188349887615
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0028801149316475096,
+      "ci95": [
+       -0.0011195604494471873,
+       0.006858230079012749
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 2172,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00042550471509908124,
+      "ci95": [
+       -3.3520481566180905e-05,
+       0.0008548424277321415
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.003686376752993898,
+      "ci95": [
+       -0.0001346994315925703,
+       0.007480304899888472
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     }
+    },
+    "mae_null": 0.25760822002662054,
+    "mae_full": 0.2571827153115215,
+    "logloss_null": 1.0139265060424805,
+    "logloss_full": 1.010240077972412,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0004253081479856212,
+      "ci95": [
+       -3.104303321829075e-05,
+       0.0008540992739902838
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0029773646845562903,
+      "ci95": [
+       -0.0008815419366783988,
+       0.006685655492408538
+      ],
+      "rows": 2172,
+      "races": 361,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S3:alpha": {
+   "42": {
+    "rows_in_scope": 11964,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.005895529336319547,
+      "ci95": [
+       0.0038281484849745162,
+       0.008076133091335251
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.00840464396765303,
+      "ci95": [
+       0.005250422412916193,
+       0.011554734808982453
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     }
+    },
+    "mae_null": 0.6989857720045,
+    "mae_full": 0.6930902426681804,
+    "logloss_null": 0.877581775188446,
+    "logloss_full": 0.8691772222518921,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0028312538738410583,
+      "ci95": [
+       0.0010117961697441848,
+       0.004684017027858302
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.008866994267759894,
+      "ci95": [
+       0.005639339873505763,
+       0.01192118892619975
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 11964,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.005520267513104903,
+      "ci95": [
+       0.003439263839957492,
+       0.007524868031826379
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.00893926758982991,
+      "ci95": [
+       0.005604587640712153,
+       0.012089138651364932
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     }
+    },
+    "mae_null": 0.6987493258426961,
+    "mae_full": 0.6932290583295911,
+    "logloss_null": 0.8781038522720337,
+    "logloss_full": 0.8691646456718445,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.002836123630478958,
+      "ci95": [
+       0.0010716035874512126,
+       0.004532779603060867
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.009439759870629293,
+      "ci95": [
+       0.006223674300711816,
+       0.01269784780874819
+      ],
+      "rows": 11964,
+      "races": 908,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S3:beta_cell_1": {
+   "42": {
+    "rows_in_scope": 1609,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.004054099878715467,
+      "ci95": [
+       -0.0012920415767450526,
+       0.009081406738498164
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.0002743727379959514,
+      "ci95": [
+       -0.007007869843064109,
+       0.005982956856952269
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     }
+    },
+    "mae_null": 0.6608471676873028,
+    "mae_full": 0.6567930678085873,
+    "logloss_null": 0.8688064217567444,
+    "logloss_full": 0.8690807819366455,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -3.0619006131783205e-05,
+      "ci95": [
+       -0.0045479520572878716,
+       0.00443396006853528
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0012989790266237323,
+      "ci95": [
+       -0.004989365755836327,
+       0.007430172667329392
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1609,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.003443171684772026,
+      "ci95": [
+       -0.0015570586040018273,
+       0.008547830434654373
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00015122072529244528,
+      "ci95": [
+       -0.006642211306237273,
+       0.006106472665991385
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     }
+    },
+    "mae_null": 0.6608532569345841,
+    "mae_full": 0.657410085249812,
+    "logloss_null": 0.8684045672416687,
+    "logloss_full": 0.8685558438301086,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -6.406505116376728e-05,
+      "ci95": [
+       -0.004575380287682662,
+       0.004228310579709117
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0015973402447697538,
+      "ci95": [
+       -0.004989803419216093,
+       0.007730095843546216
+      ],
+      "rows": 1609,
+      "races": 349,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S3:beta_cell_2": {
+   "42": {
+    "rows_in_scope": 1306,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.008389047656410088,
+      "ci95": [
+       0.0029529743380375495,
+       0.01400701615291598
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0030235222798941875,
+      "ci95": [
+       -0.0037108625307163785,
+       0.00930947085369689
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": false
+     }
+    },
+    "mae_null": 0.597015477730561,
+    "mae_full": 0.5886264300741509,
+    "logloss_null": 0.8467193245887756,
+    "logloss_full": 0.8436957597732544,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0035538102528798804,
+      "ci95": [
+       -0.0013720247729850329,
+       0.008592625664628845
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0046135503884296505,
+      "ci95": [
+       -0.0017822127411860165,
+       0.010718321819046578
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1306,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.007845889833960543,
+      "ci95": [
+       0.0024711340095503404,
+       0.01334276799630357
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0033680150373788923,
+      "ci95": [
+       -0.0030933917690107206,
+       0.009960174028084483
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": false
+     }
+    },
+    "mae_null": 0.5974480665583046,
+    "mae_full": 0.589602176724344,
+    "logloss_null": 0.8468583822250366,
+    "logloss_full": 0.8434903621673584,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0036009066142473414,
+      "ci95": [
+       -0.001112794208348329,
+       0.008524610295473736
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.004961223459900977,
+      "ci95": [
+       -0.0013533978053647236,
+       0.011230399791989195
+      ],
+      "rows": 1306,
+      "races": 291,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S3:beta_cell_3": {
+   "42": {
+    "rows_in_scope": 1080,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.010982247614703266,
+      "ci95": [
+       0.004597418569549973,
+       0.017494735259463788
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0104703469408883,
+      "ci95": [
+       0.0019383641275615105,
+       0.018512739312121197
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     }
+    },
+    "mae_null": 0.6008337596021496,
+    "mae_full": 0.5898515119874463,
+    "logloss_null": 0.8901745676994324,
+    "logloss_full": 0.8797042369842529,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.008246861364036535,
+      "ci95": [
+       0.0021486178916811788,
+       0.014622412741871291
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.011780770950847202,
+      "ci95": [
+       0.003472541115622338,
+       0.01958124469172738
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1080,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.010629784816679873,
+      "ci95": [
+       0.00467245361708512,
+       0.01695857906238937
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.010565776847026967,
+      "ci95": [
+       0.0024434976823015007,
+       0.018715566511125905
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     }
+    },
+    "mae_null": 0.6003866693457692,
+    "mae_full": 0.5897568845290894,
+    "logloss_null": 0.8901607990264893,
+    "logloss_full": 0.8795949816703796,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.008193025199741695,
+      "ci95": [
+       0.0023133778846020454,
+       0.014251121724443254
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0119384515064734,
+      "ci95": [
+       0.003968815045418463,
+       0.019907593312483134
+      ],
+      "rows": 1080,
+      "races": 268,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S3:beta_cell_4": {
+   "42": {
+    "rows_in_scope": 1586,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.001594483307102539,
+      "ci95": [
+       -0.00398299733248219,
+       0.006882292257551329
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": -0.00034867221440222645,
+      "ci95": [
+       -0.008675736227895017,
+       0.007679445105913019
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     }
+    },
+    "mae_null": 0.6354421709432694,
+    "mae_full": 0.6338476876361668,
+    "logloss_null": 0.9409202933311462,
+    "logloss_full": 0.9412689208984375,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -0.0006084693422538673,
+      "ci95": [
+       -0.00493236951455271,
+       0.0037459576933697087
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.0016602870044010736,
+      "ci95": [
+       -0.005970385451203078,
+       0.009446801218029783
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1586,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0013980571757006713,
+      "ci95": [
+       -0.003708734790266861,
+       0.006301273838894155
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 9.908020721858868e-05,
+      "ci95": [
+       -0.0083990743597175,
+       0.008451786190792999
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     }
+    },
+    "mae_null": 0.6347928737225481,
+    "mae_full": 0.6333948165468475,
+    "logloss_null": 0.941238522529602,
+    "logloss_full": 0.9411394596099854,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": -0.0004551461929261472,
+      "ci95": [
+       -0.004663470838238881,
+       0.003650119242862518
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.002142638982770422,
+      "ci95": [
+       -0.005909190943246434,
+       0.010379733221840652
+      ],
+      "rows": 1586,
+      "races": 348,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S3:beta_cell_5": {
+   "42": {
+    "rows_in_scope": 1250,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.009907605325174543,
+      "ci95": [
+       0.0037676736293054723,
+       0.01599722874231466
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.018487490940093994,
+      "ci95": [
+       0.009413381609757458,
+       0.027582347119678715
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": true
+     }
+    },
+    "mae_null": 0.658216742463992,
+    "mae_full": 0.6483091371388174,
+    "logloss_null": 0.8989224433898926,
+    "logloss_full": 0.8804349899291992,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.005455965156876482,
+      "ci95": [
+       -7.455632248519456e-05,
+       0.011024301669312434
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.01779048080444336,
+      "ci95": [
+       0.00870675133107856,
+       0.027165974489323234
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1250,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.009093945152527901,
+      "ci95": [
+       0.0033592220192203465,
+       0.015060246744157171
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.019076918411254883,
+      "ci95": [
+       0.00949203598709772,
+       0.028711575841511017
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": true
+     }
+    },
+    "mae_null": 0.6577546364072012,
+    "mae_full": 0.6486606912546733,
+    "logloss_null": 0.8996840119361877,
+    "logloss_full": 0.880607008934021,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.005259200892882654,
+      "ci95": [
+       5.2613261341909016e-05,
+       0.010392724540203983
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.018519930458068847,
+      "ci95": [
+       0.008817588073348464,
+       0.02775585589887863
+      ],
+      "rows": 1250,
+      "races": 289,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S3:beta_cell_6": {
+   "42": {
+    "rows_in_scope": 1090,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.011296982229142579,
+      "ci95": [
+       0.004685503823798755,
+       0.017447807553068767
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.0127016798071905,
+      "ci95": [
+       0.0027349567601095996,
+       0.023253894247270635
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     }
+    },
+    "mae_null": 0.695078330274368,
+    "mae_full": 0.6837813480452254,
+    "logloss_null": 0.8756794333457947,
+    "logloss_full": 0.8629777431488037,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.007688274472757508,
+      "ci95": [
+       0.0017561658544447958,
+       0.013255932826077592
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.012532478625621271,
+      "ci95": [
+       0.002669514154896166,
+       0.022964027276266993
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1090,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.010652474463178237,
+      "ci95": [
+       0.004083899154644818,
+       0.016635785066400822
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.013239605273675481,
+      "ci95": [
+       0.0028973519491827175,
+       0.023944281198429132
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     }
+    },
+    "mae_null": 0.6944676216673575,
+    "mae_full": 0.6838151472041794,
+    "logloss_null": 0.8762928247451782,
+    "logloss_full": 0.8630531430244446,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.007480214101314724,
+      "ci95": [
+       0.0014630174819629277,
+       0.01307398726543021
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     },
+     "label_logloss": {
+      "improvement": 0.013059004512401896,
+      "ci95": [
+       0.0028867114679636163,
+       0.02342342159319476
+      ],
+      "rows": 1090,
+      "races": 267,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": true
+  },
+  "S3:beta_cell_7": {
+   "42": {
+    "rows_in_scope": 1616,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0038063581523151407,
+      "ci95": [
+       -0.0013665466873880527,
+       0.008967377805384327
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.007914640156939478,
+      "ci95": [
+       -0.0004448701558312921,
+       0.0167031216542917
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     }
+    },
+    "mae_null": 0.7438708291986739,
+    "mae_full": 0.7400644710463588,
+    "logloss_null": 0.914612889289856,
+    "logloss_full": 0.9066981673240662,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00021149680534368224,
+      "ci95": [
+       -0.004337301979274256,
+       0.004575912526967585
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.005928097384991032,
+      "ci95": [
+       -0.0033394089838048873,
+       0.014979301665770219
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1616,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0035135630975498006,
+      "ci95": [
+       -0.0016033366855433614,
+       0.008499594476449343
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.00850693704468189,
+      "ci95": [
+       -0.00020252828173125814,
+       0.017281258342917962
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     }
+    },
+    "mae_null": 0.7429714615609893,
+    "mae_full": 0.7394578984634395,
+    "logloss_null": 0.9148846864700317,
+    "logloss_full": 0.9063777923583984,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.00021967920866419743,
+      "ci95": [
+       -0.004304276291297855,
+       0.004757997351640714
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.006484055946959127,
+      "ci95": [
+       -0.0023017920762381863,
+       0.015615649519833246
+      ],
+      "rows": 1616,
+      "races": 349,
+      "ok": false
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S3:beta_cell_8": {
+   "42": {
+    "rows_in_scope": 1329,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.005657804588834187,
+      "ci95": [
+       -0.00015185927764355413,
+       0.011625699526014329
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.017040400508653856,
+      "ci95": [
+       0.008297417560974987,
+       0.02549224113824098
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": true
+     }
+    },
+    "mae_null": 0.7918392286772235,
+    "mae_full": 0.7861814240883893,
+    "logloss_null": 0.8551545143127441,
+    "logloss_full": 0.8381142020225525,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.003950016490717388,
+      "ci95": [
+       -0.0012289401828355765,
+       0.009054762331439953
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.015782779280272885,
+      "ci95": [
+       0.0066651054145737,
+       0.024004525124200114
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1329,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.005485612076536897,
+      "ci95": [
+       -0.0003595459114334992,
+       0.0112453016459273
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.018106736842629784,
+      "ci95": [
+       0.008936104206368417,
+       0.02724302836717134
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": true
+     }
+    },
+    "mae_null": 0.7917525035053585,
+    "mae_full": 0.7862668914288217,
+    "logloss_null": 0.8570573329925537,
+    "logloss_full": 0.8389505743980408,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.003960793699393476,
+      "ci95": [
+       -0.001291033448121506,
+       0.009038032177989486
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.016791981445209166,
+      "ci95": [
+       0.007296822305276208,
+       0.025891201191172483
+      ],
+      "rows": 1329,
+      "races": 291,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": false
+  },
+  "S3:beta_cell_9": {
+   "42": {
+    "rows_in_scope": 1098,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.00027028936951061563,
+      "ci95": [
+       -0.006514725040919945,
+       0.006716274867184806
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.012659362539350443,
+      "ci95": [
+       0.001955718949663971,
+       0.022911738993265224
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": true
+     }
+    },
+    "mae_null": 0.9363322614520676,
+    "mae_full": 0.936061972082557,
+    "logloss_null": 0.7735130190849304,
+    "logloss_full": 0.7608537077903748,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0004990955062790728,
+      "ci95": [
+       -0.005233290023709127,
+       0.006380861184512102
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.01471702713783973,
+      "ci95": [
+       0.004010004648977085,
+       0.02553844538965104
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": true
+     }
+    }
+   },
+   "7": {
+    "rows_in_scope": 1098,
+    "judged_null_both_terms_0": {
+     "MAE": {
+      "improvement": 0.0005585372124578382,
+      "ci95": [
+       -0.005352441926664483,
+       0.006981377828698944
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.013786450326985566,
+      "ci95": [
+       0.002878358425131018,
+       0.024018954201773052
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": true
+     }
+    },
+    "mae_null": 0.9371710439564033,
+    "mae_full": 0.9366125067439455,
+    "logloss_null": 0.7749998569488525,
+    "logloss_full": 0.761213481426239,
+    "diagnostic_no_jockey_term": {
+     "MAE": {
+      "improvement": 0.0007820978836010219,
+      "ci95": [
+       -0.0048642306564257035,
+       0.0067651656103812135
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": false
+     },
+     "label_logloss": {
+      "improvement": 0.015862522772318245,
+      "ci95": [
+       0.004386507954964012,
+       0.026653785110702526
+      ],
+      "rows": 1098,
+      "races": 266,
+      "ok": true
+     }
+    }
+   },
+   "C2_pass": false
+  }
+ },
+ "seconds": 10.0
+}
