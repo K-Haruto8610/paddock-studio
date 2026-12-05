@@ -97,11 +97,14 @@
   "density": "design 8.3 mixture; U ~ Beta(a_u, b_u) global; 16-point Gauss-Legendre quadrature; logit pi = eta0 + eta1 [finish_gap >= 1.0] + eta2 (normalised rank drop from the last observed corner to the finish); own-result covariates for past-run estimation only",
   "fitting": "per-horse MAP of (vc_h,s, log W_h) with a Laplace approximation (posterior sd, correlation, Fisher condition number), alternating with the global parameters (eta, a_u, b_u, sigma, lambda_h, dash, prior hyperparameters) on the summed Laplace marginal likelihood; batched on the GPU",
   "identification": "per horse: profile likelihood of vc (W maximised), posterior correlation of (vc, W), Fisher condition number. |corr| > 0.9 -> 'not separable': prior means used; share recorded. kappa and s checked against W the same way (8.3)",
-  "steps": "simulator integrates physics every 25 m; policy decisions every 200 m (C, not this step)"
+  "steps": "simulator integrates physics every 25 m; policy decisions every 200 m (C, not this step)",
+  "corner_cap": "a_lat = a0 - b (bw_prior - 480) (8.4). a0 := the 0.99 quantile, over S1/S2 segments with seg_max_curv > 0 of runs dated < 20250601 (piecewise-constant segment speed from the observed times), of v_seg^2 x seg_max_curv / (1 + y k) with y = 0. b from B4 (0 unless B4 says calibrate; if calibrated, b is the slope of the same 0.99 quantile on bw_c by quantile regression). The segment mean speed through a turn is at most the turn speed, so this cap is conservative (binds rarely); recorded.",
+  "lateral": "y = 0 (inside path) in every B run (B-0, B-2, B-3, B-4); lateral policy belongs to phase C",
+  "point_times": "per run: start 0; observed corners: leader's cumulative time at the corner position (interpolated from the 200 m marks) + the horse's gap seconds (transitions.pkl, E2 widths, public); 600 m mark: t600; finish: soha. Points merged within 50 m as 6.3"
  },
  "B-0_recovery": {
   "synthetic_fields": "real race shells: each synthetic race copies a real race dated < 20250601 (venue, track, distance, field size, which corners and marks are observed, t600 missing pattern) and is filled with synthetic horses; each synthetic horse runs 8 races drawn from real horses' schedules",
-  "true_parameters": "drawn from fixed data-free distributions: vc_h,s = condition par speed + N(0, 0.3^2) m/s; log W ~ N(log 120 m, 0.5^2); delta_v per group from {0.6, 0.9, 1.2} m/s; kappa = the fixed value; s in {0 (main), 0.2 (sensitivity)}; lambda_h and p only if B4 puts the terms in",
+  "true_parameters": "drawn from fixed data-free distributions: vc_h,s = condition par speed + N(0, 0.3^2) m/s; log W ~ N(log 120 m, 0.5^2); delta_v per group from {0.6, 0.9, 1.2} m/s; kappa = the fixed value; s in {0 (main), 0.2 (sensitivity)}; lambda_h and p only if B4 puts the terms in; corner cap in generation: a0 = 3.0 m/s^2, b = 0, y = 0 (data-free)",
   "generation": "25 m steps with a solo policy: early effort and cruise as fractions over vc drawn per run, the kick where the reserve just lasts at vc + delta_v to the post (spent runs) or where U W lasts (eased runs, U ~ Beta fixed); leader marks = minimum over the field at the 200 m marks",
   "observation_form": "reduced to the real form before estimation: t600, last3, finish, leader marks, passing strings (gap seconds -> symbols with the E2 widths, with symbol-mismatch noise of the E2 size per corner, 0.13-0.26 s) -> back to seconds by B5; missing patterns copied from the real shell",
   "eased_shares": "0, 10, 20, 30 % (design) and the real-data share: runs with finish_gap >= 1.0 among normal runs before 20250601 = 55.3 % (249,097 runs, counted at registration). The design's condition 'at the share expected in real data' is applied at 55.3 % because the design grid stops at 30 % (point for the owner and Muse)",
@@ -137,6 +140,11 @@
    "when": "2026-12-06 00:45 JST, before any step-4 result",
    "by": "implementation manager (Opus)",
    "what": "tau_gamma: the registration named residuals of a public A1 null model, which does not exist (A2 null models are P1/P2 only). Replaced by the public A1 full fit with the state part and the jockey terms removed."
+  },
+  {
+   "when": "2026-12-06 01:00 JST, before any step-4 result",
+   "by": "implementation manager (Opus)",
+   "what": "B3: corner cap a0 rule, lateral y = 0 and the point times fixed (the registration said the cap terms follow B4 but did not fix a0); B-0 generator corner cap values."
   }
  ]
 }
