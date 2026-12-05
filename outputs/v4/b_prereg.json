@@ -160,6 +160,16 @@
    "when": "2026-12-06 (after the B-0 result, commit 0d73bef; before any B-2/B-3/B-4 or real-data B3 result)",
    "by": "implementation manager (Opus)",
    "what": "Reading of the B-0 branch '< 0.6 -> fixed at group level' for vc and W, which the registration did not spell out (it listed only delta_v, kappa, s, p). vc and W both fell to this branch (corr 0.24-0.37 and about 0). In real-data B3 and in B-2/B-3/B-4 the values used are the hierarchical prior means, the same values the identification rule uses for 'not separable' horses: vc_h,s,t = par speed + b0_s + b1_s * mean figure_pre_h,s + (figure_pre_t - mean figure_pre_h,s), with b0_s, b1_s from the empirical-Bayes fit; W_h = exp(mu_W[distance band x class group]). The per-horse MAP values are still estimated and recorded, and are not used. delta_v stays at group level (registered default), kappa fixed at 0.0758 (v3 S2_gwe seed 42), s = 0 (B-0 profiles: neither separable from W). Also fixed now: the synthetic figure_pre of B-0 (cumulative posterior mean of earlier noisy performances, implementer's provisional choice) is not changed; a 'flat figure' run (figure_pre constant per horse and surface, so the trajectory correction is 0 while the prior information is the same) is added as a labelled sensitivity only and does not change the B-0 outcome."
+  },
+  {
+   "when": "written 2026-12-06 04:30 JST (after the real-data run); the decision itself was made before c217ccb (02:27), in the manager's instruction to the implementer, before any real-data result",
+   "by": "implementation manager (Opus)",
+   "what": "Corner cap sign: b := minus the slope of the 0.99-quantile regression of v_seg^2 * seg_max_curv on (bw_prior - 480), so that a_lat = a0 - b (bw - 480) reproduces the fitted quantile line in its own direction; a0 = the plain 0.99 quantile (as registered). The registration's words 'b is the slope' did not fix the sign convention. Values: a0 3.0283, slope +0.000628 per kg, b -0.000628 (heavier horses get a cap higher by 0.03 m/s^2 per 50 kg, about 1 %)."
+  },
+  {
+   "when": "2026-12-06 04:30 JST, after the B-2 result",
+   "by": "implementation manager (Opus)",
+   "what": "Record only, no change to any threshold or verdict: the B-2 M2 band '0.17 to 0.27' was written as a positive number, but with the scripts/v3/check_m2.py definitions the slope of fb on pace is negative when a fast pace stops the front (v3 recorded actual -0.322; the selection window here -0.281). The design's 0.22 is a magnitude. Under either reading (signed 0.17..0.27, or -0.27..-0.17) the predicted slope -0.0009 [-0.016, 0.013] fails."
   }
  ]
 }
