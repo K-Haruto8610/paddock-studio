@@ -61,6 +61,7 @@ def main():
     ap.add_argument('--races', type=int, default=300)
     ap.add_argument('--K', type=int, default=200)
     ap.add_argument('--iters', type=int, default=6)
+    ap.add_argument('--init', help='start from this calib json (P2: outputs/v4/c/calib_s<seed>_preP2.json) instead of 1.0 / 0')
     a = ap.parse_args()
     t0 = time.time()
     sim = sm.Sim('sel', a.seed, calib=False, noise={c: 1.0 for c in cc.CLASSES}, m2_k=0.0, rho_scale=1.0)
@@ -73,6 +74,9 @@ def main():
     noise = {c: 1.0 for c in cc.CLASSES}
     m2k = 0.0
     rs = 1.0
+    if a.init:
+        ini = json.loads(Path(a.init).read_text(encoding='utf-8'))
+        noise, m2k, rs = dict(ini['noise']), ini['m2_k'], ini['rho_scale']
     m2t = ce.m2_actual(races, r4, '20230601', cc.WINDOWS['sel']['fit_end'])
     print('M2 target', m2t, flush=True)
     hist = []
@@ -101,7 +105,7 @@ def main():
     hl, cov_l = coverage_h(dist, r4i, 'last3')
     out = {'seed': a.seed, 'window': 'sel', 'races': len(codes), 'K': a.K, 'm2_target': m2t, 'noise': noise, 'm2_k': m2k, 'rho_scale': rs, 'h': {'rank': hr, 'last3': hl},
            'coverage_at_h': {'rank': cov_r[hr], 'last3': cov_l[hl]}, 'coverage_curve': {'rank': cov_r, 'last3': cov_l}, 'history': hist,
-           'note': 'tuned on selection-window races only (2025-06..08); the report window is not read'}
+           'note': 'tuned on selection-window races only (2025-06..08); the report window is not read', 'init': a.init, 'p2_late': sim.pace.late}
     (cc.OUT / f'calib_s{a.seed}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding='utf-8')
     print('h', out['h'], out['coverage_at_h'], f'{time.time() - t0:.0f}s')
 

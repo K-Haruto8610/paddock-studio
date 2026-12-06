@@ -219,6 +219,7 @@ class PaceModel:
                           'corr': float(np.corrcoef(g.pe, g.P)[0, 1])}
         self.info = {'c': self.c, 'a': {f'{k[0]}_{k[1]}': v for k, v in self.a.items()}, 's': {f'{k[0]}_{k[1]}': v for k, v in self.s.items()},
                      'before': before, 'races': int(d.code.nunique())}
+        self.late = None
 
     def _std(self, r):
         exact, loose, _, _ = self.norms
@@ -227,7 +228,7 @@ class PaceModel:
             std = loose.get((r.surface, r.distance))
         return std
 
-    def lead(self, race, pe, K, rng, sample):
+    def lead(self, race, pe, K, rng, sample, le=np.nan):
         """(K, marks) の先頭の累積時刻と (K,) の P。"""
         std = self._std(race)
         D = float(race.distance)
@@ -243,7 +244,76 @@ class PaceModel:
         a = np.array([self.a[(sf, b)] for b in bins])
         s = np.array([self.s[(sf, b)] for b in bins])
         lead = std[None, :] + P[:, None] * a[None, :] + Z[:, None] * s[None, :]
-        return np.maximum.accumulate(lead, axis=1), P
+        lead = np.maximum.accumulate(lead, axis=1)
+        return self.late_adjust(race, lead, P, le, rng, sample), P
+
+    # 論点 P2（オーナーの回答「P2 を採る」2026-12-06）：先頭の終盤の時計に v2.0 の上がりの予想（レース平均）を事前として入れる（C-p1 の後半版）。
+    # L = 先頭の最後の 600m の時計 − コース標準の最後の 600m、x = v2.0 の上がりの予想のレース平均 − 同じ標準。L = d0 + d1·x + d2·P + sd·e。
+    # 係数は選定期間（2025-06〜08）の v2.0 の予想（outputs/v3/v20_sel_seed<seed>.pkl、締切前で学習した v2.0）のあるレースで 1 回だけ当てる。
+    # 本ごとに、600m の標識より後ろの先頭の時刻を、残りの距離の割合で比例してずらし、最後の 600m を L に合わせる（600m までの時計は C-p1 のまま）。
+    # v2.0 の予想の無いレース（le が NaN）は P2 なしの元の時計
+    def late_point(self, race, lead_row):
+        D = float(race.distance)
+        m = lead_marks(D)
+        std = self._std(race)
+        if std is None or len(std) != len(m) or D <= 600 or len(lead_row) != len(m):
+            return None
+        j = int(np.flatnonzero(np.isclose(m, D - 600.0))[0])
+        std_late = float(std[-1] - std[j])
+        return j, std_late, float(lead_row[-1] - lead_row[j]) - std_late
+
+    def fit_late(self, races, le):
+        rows = []
+        for code, v in le.items():
+            if code not in races.index or np.isnan(v):
+                continue
+            r = races.loc[code]
+            if not isinstance(r.lead, np.ndarray) and not isinstance(r.lead, list):
+                continue
+            lp = self.late_point(r, np.asarray(r.lead, float))
+            std = self._std(r)
+            if lp is None:
+                continue
+            j, std_late, L = lp
+            P = time_at(np.asarray(r.lead, float), float(r.distance), 600.0) - time_at(std, float(r.distance), 600.0)
+            rows.append((code, int(r.surface), v - std_late, P, L))
+        d = pd.DataFrame(rows, columns=['code', 'surface', 'x', 'P', 'L']).dropna()
+        X = np.c_[np.ones(len(d)), d.x, d.P]
+        coef, *_ = np.linalg.lstsq(X, d.L.to_numpy(), rcond=None)
+        res = d.L.to_numpy() - X @ coef
+        # 比べる物：P2 なしの元の時計が持つ L の期待（a_b·P の和の差）。同じレースでの残差の sd
+        base = []
+        for code, sf, P in zip(d.code, d.surface, d.P):
+            r = races.loc[code]
+            D = float(r.distance)
+            m = lead_marks(D)
+            bins = np.minimum((m / D * self.BINS).astype(int), self.BINS - 1)
+            a = np.array([self.a[(sf, b)] for b in bins])
+            j = int(np.flatnonzero(np.isclose(m, D - 600.0))[0])
+            base.append(P * (a[-1] - a[j]))
+        base_res = d.L.to_numpy() - np.array(base)
+        self.late = {'d0': float(coef[0]), 'd1': float(coef[1]), 'd2': float(coef[2]), 'sd': float(res.std(ddof=3)), 'races': int(len(d)),
+                     'corr_x': float(np.corrcoef(d.x, d.L)[0, 1]), 'sd_L': float(d.L.std()), 'sd_without_p2': float(base_res.std()),
+                     'bias_without_p2': float(base_res.mean()), 'mae_without_p2': float(np.abs(base_res).mean()), 'mae_with_p2': float(np.abs(res).mean())}
+        self.info['late'] = self.late
+        return self.late
+
+    def late_adjust(self, race, lead, P, le, rng, sample):
+        if self.late is None or le is None or np.isnan(le):
+            return lead
+        lp = self.late_point(race, lead[0])
+        if lp is None:
+            return lead
+        j, std_late, _ = lp
+        L = self.late['d0'] + self.late['d1'] * (le - std_late) + self.late['d2'] * P
+        if sample:
+            L = L + self.late['sd'] * rng.standard_normal(len(P))
+        cur = lead[:, -1] - lead[:, j] - std_late
+        m = lead_marks(float(race.distance))
+        w = (m[j:] - m[j]) / 600.0
+        lead = lead.copy()
+        lead[:, j:] += (L - cur)[:, None] * w[None, :]
+        return np.maximum.accumulate(lead, axis=1)
 
     def actual(self, race, lead, x):
         """leader_pace と同じ：x 以前の最後の標識での (累積時刻 − 標準、標識の位置、z)。lead は (K, marks)。"""
@@ -337,8 +407,17 @@ def lanes(gap, habit, prev=None):
 
 
 # ------------------------------------------------------------------------------------------------ 1 レース
+def v20_late3(window, seed):
+    """v2.0 の上がりの予想のレース平均（秒）。v3 が保存した v2.0 の窓の予想（締切前で学習）。seed の版が無ければ 42。"""
+    p = cc.ROOT / 'outputs' / 'v3' / f'v20_{window}_seed{seed}.pkl'
+    if not p.exists():
+        p = cc.ROOT / 'outputs' / 'v3' / f'v20_{window}_seed42.pkl'
+    b = pd.read_pickle(p)
+    return b.groupby('RACE_CODE').last3.mean()
+
+
 class Sim:
-    def __init__(self, window, seed, t=None, races=None, pol=None, noise=None, m2_k=None, calib=True, rho_scale=None):
+    def __init__(self, window, seed, t=None, races=None, pol=None, noise=None, m2_k=None, calib=True, rho_scale=None, p2=True):
         """noise・m2_k を省くと、選定期間の較正（outputs/v4/c/calib_s<seed>.json、c_calibrate.py）を使う。無ければ 1.0・0。"""
         self.window, self.seed = window, seed
         cal = {}
@@ -355,6 +434,13 @@ class Sim:
         self.pol = load_policies(window, seed) if pol is None else pol
         self.tmpl = course_templates(self.t, self.races, self.fit_end)
         self.pace = PaceModel(self.races, self.t, self.fit_end)
+        # 論点 P2：v2.0 の上がりの予想のレース平均（RACE_CODE → 秒）。係数は選定期間の v2.0 の予想で当てる（どの窓でも同じ）。
+        # 予想する窓の v2.0 の予想は outputs/v3/v20_<window>_seed<seed>.pkl（sel・rep）。公開の出馬表のレースは呼ぶ側が late_prior に足す
+        self.late_prior = pd.Series(dtype=float)
+        if p2:
+            self.pace.fit_late(self.races, v20_late3('sel', seed))
+            if window in ('sel', 'rep'):
+                self.late_prior = v20_late3(window, seed)
         self.pgm = past_gap_means(self.t)
         ab = cc.ability_table()
         self.ab = ab.set_index(['RACE_CODE', 'UMABAN'])
@@ -410,7 +496,7 @@ class Sim:
             fig_pre, b_fast, fsd = f.fig_pre_ctx.to_numpy(), f.b_fast.fillna(0).to_numpy(), f.figure_sd.to_numpy()
             n_obs = f.n_obs.to_numpy(float)
         pe = float(f.pace_expected.iloc[0]) if pe_override is None else pe_override
-        lead, P = self.pace.lead(race, pe, K, rng, sample)
+        lead, P = self.pace.lead(race, pe, K, rng, sample, le=float(self.late_prior.get(code, np.nan)))
         fast = (P <= (self.thr['dirt'] if race.surface == 1 else self.thr['turf'])).astype(float)
         fig_pre = np.clip(fig_pre, *self.fig_clip)
         ov = np.array([h in self.overseas_first.index and self.overseas_first[h] < race.date for h in horses])
@@ -709,6 +795,7 @@ def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None):
     model = {'name': 'Paddock展開予想モデル', 'version': VERSION, 'trainingEnd': '2025-12-31', 'validation': '2025-09〜12', 'intervals': intervals,
              'kind': 'v4 simulator (docs/race-simulator-v4-c.md)', 'samples': K, 'calibration': sim.calib.get('noise'), 'm2_k': sim.m2_k, 'rho_scale': sim.rho_scale,
              'rangeHalfWidth': sim.h, 'notes': NOTES, 'skipped': skipped,
+             'p2Late': {**(sim.pace.late or {}), 'appliedTo': [c for c in races if not np.isnan(float(sim.late_prior.get(c, np.nan)))]} if sim.pace.late else None,
              'v4Pace': {'giBands': list(gi_bands), 'giRaces': n_gi, 'bands': [-0.35, 0.2], 'rule': 'GⅠ は締切前の GⅠ の予想のペースの 3 分位点（v2.0 と同じ決め方）'}}
     pace = {'schema': 'paddock.pace-forecast/v1', 'revision': '1.1', 'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%S'), 'model': model,
             'units': {'gap': '馬身（先頭から）', 'lane': '併走群の中の位置（0=内側、幾何の参考）', 'last3': '秒'}, 'races': races}

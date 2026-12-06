@@ -210,6 +210,8 @@ def main():
     ap.add_argument('--K', type=int, default=400)
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--out', default=str(cc.OUT / 'public'))
+    ap.add_argument('--forecasts', help='forecasts.json to take the races from (default public/data/forecasts.json)')
+    ap.add_argument('--v20-pace', help='v2.0 pace_forecasts.json of the same races: its last3 race mean is the P2 prior of the leader late clock')
     a = ap.parse_args()
     t0 = time.time()
     if a.cmd == 'check':
@@ -217,15 +219,20 @@ def main():
         (cc.OUT / 'card_check.json').write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
         print('ok' if not any(r['mismatch'] for r in rep.values()) else 'MISMATCH', f'{time.time() - t0:.0f}s')
         return
-    fc = json.loads((cc.ROOT / 'public' / 'data' / 'forecasts.json').read_text(encoding='utf-8'))
+    fpath = Path(a.forecasts) if a.forecasts else cc.ROOT / 'public' / 'data' / 'forecasts.json'
+    fc = json.loads(fpath.read_text(encoding='utf-8'))
     ov = overseas_first(a.today)
     print('horses with overseas runs', len(ov), flush=True)
     sim = sm.Sim('pub', a.seed)
+    if a.v20_pace:      # 論点 P2：v2.0 の上がりの予想のレース平均
+        v2 = json.loads(Path(a.v20_pace).read_text(encoding='utf-8'))['races']
+        sim.late_prior = pd.Series({k: float(np.mean([h['last3'] for h in r['horses'].values()])) for k, r in v2.items()})
+        print('P2 prior', sim.late_prior.round(2).to_dict(), 'late fit', sim.pace.late, flush=True)
     have = set(sim.t.RACE_CODE.unique())
     want = [r['id'] for r in fc['races'] if r['id'] not in have]
     fl = fields(a.today, want) if want else {}
     print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
-    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), fields=fl)
+    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl)
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 
