@@ -91,6 +91,7 @@ def ability_rows(runs, races, codes):
     fast[D.orig] = Z[:, 1]
     s = '_p_public'
     a = pd.DataFrame({'RACE_CODE': fig.RACE_CODE, 'UMABAN': fig.UMABAN.astype(int), 'figure_pre': fig['figure_pre' + s], 'figure_sd': fig['figure_sd' + s],
+                      'n_obs': fig['n_obs_before' + s],
                       'ctx': fig['nofeat_ctx' + s], 'b_fast': fig['b_pre_fast_pace' + s], 'fast_actual': fast})
     a = a[a.RACE_CODE.isin(codes)].copy()
     a['fig_mean'] = a.figure_pre + a.ctx
@@ -144,11 +145,27 @@ def fields(today_s, codes=None, blank=()):
         for c in h.columns:
             f[c] = h[c].to_numpy()
         a = ab.reindex(key)
-        for c in ('fig_pre_ctx', 'b_fast', 'figure_sd', 'fig_mean'):
+        for c in ('fig_pre_ctx', 'b_fast', 'figure_sd', 'fig_mean', 'n_obs'):
             f[c] = a[c].to_numpy()
         f.attrs['race'] = races.loc[code]
         out[code] = f
     return out
+
+
+def overseas_first(today_s):
+    """馬ごとの最初の海外の走の日（DB の JV-Data の海外の記録：KEIBAJO_CODE が英字、DATA_KUBUN B。着順の入った走、today より前）。
+    outputs/v4/c/overseas_first.pkl に書く（Sim が読む。論点 P11 の規則）。地方の走（場コード 30〜）は数えない。"""
+    import pymysql
+    c = pymysql.connect(**dd.settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
+    with c.cursor() as q:
+        q.execute("""SELECT u.KETTO_TOROKU_BANGO h, MIN(CONCAT(r.KAISAI_NEN,r.KAISAI_GAPPI)) first FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
+          WHERE r.KEIBAJO_CODE REGEXP '^[A-Z]' AND u.KAKUTEI_CHAKUJUN NOT IN ('00', '') AND CONCAT(r.KAISAI_NEN,r.KAISAI_GAPPI) < %s
+          GROUP BY u.KETTO_TOROKU_BANGO""", (today_s,))
+        o = pd.DataFrame(q.fetchall())
+    c.close()
+    s = pd.Series(o['first'].to_numpy(), index=o.h.str.strip().to_numpy(), name='first_overseas')
+    s.to_pickle(cc.OUT / 'overseas_first.pkl')
+    return s
 
 
 def check(today_s, codes):
@@ -201,6 +218,8 @@ def main():
         print('ok' if not any(r['mismatch'] for r in rep.values()) else 'MISMATCH', f'{time.time() - t0:.0f}s')
         return
     fc = json.loads((cc.ROOT / 'public' / 'data' / 'forecasts.json').read_text(encoding='utf-8'))
+    ov = overseas_first(a.today)
+    print('horses with overseas runs', len(ov), flush=True)
     sim = sm.Sim('pub', a.seed)
     have = set(sim.t.RACE_CODE.unique())
     want = [r['id'] for r in fc['races'] if r['id'] not in have]

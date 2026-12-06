@@ -366,6 +366,13 @@ class Sim:
         self.rho_pool = rho[(rho >= lo) & (rho <= hi)]
         self.rho_scale = cal.get('rho_scale', 1.0) if rho_scale is None else rho_scale
         self.fig_clip = tuple(np.quantile(ab[ab.date < self.fit_end].fig_mean.dropna(), FIG_CLIP))
+        # 海外の走のある、JRA の出走が無い馬（論点 P11、オーナーの回答「そのレースの平均」2026-12-06）：B2 の状態の初期値は JRA の初出走の
+        # 水準なので、そのレースの JRA の出走がある馬の fig_pre_ctx の平均で置く。必要な表：B2 の観測前の走の数（figure_b2.pkl）と、
+        # 馬ごとの最初の海外の走の日（c_card.py が DB から作る overseas_first.pkl。無ければこの規則は効かない）
+        fb2 = pd.read_pickle(cc.OUT4 / 'figure_b2.pkl')
+        self.n_obs = pd.Series(fb2.n_obs_before_p_public.to_numpy(), index=pd.MultiIndex.from_arrays([fb2.RACE_CODE, fb2.UMABAN.astype(int)]))
+        op = cc.OUT / 'overseas_first.pkl'
+        self.overseas_first = pd.read_pickle(op) if op.exists() else pd.Series(dtype=object)
         self.thr = ab.attrs['fast_threshold']
         self.noise, self.m2_k = noise, m2_k
         self.substeps = True          # 200m 標識ごとに状態を作り直す（False は観測点の区間を 1 歩で進める。確認用）
@@ -398,16 +405,28 @@ class Sim:
         if field is None:
             abk = self.ab.reindex(pd.MultiIndex.from_arrays([[code] * n, nums]))
             fig_pre, b_fast, fsd = abk.fig_pre_ctx.to_numpy(), abk.b_fast.fillna(0).to_numpy(), abk.figure_sd.to_numpy()
+            n_obs = self.n_obs.reindex(pd.MultiIndex.from_arrays([[code] * n, nums])).to_numpy(float)
         else:
             fig_pre, b_fast, fsd = f.fig_pre_ctx.to_numpy(), f.b_fast.fillna(0).to_numpy(), f.figure_sd.to_numpy()
+            n_obs = f.n_obs.to_numpy(float)
         pe = float(f.pace_expected.iloc[0]) if pe_override is None else pe_override
         lead, P = self.pace.lead(race, pe, K, rng, sample)
         fast = (P <= (self.thr['dirt'] if race.surface == 1 else self.thr['turf'])).astype(float)
         fig_pre = np.clip(fig_pre, *self.fig_clip)
+        ov = np.array([h in self.overseas_first.index and self.overseas_first[h] < race.date for h in horses])
+        field_avg = (n_obs == 0) & ov
+        known = n_obs > 0
+        if field_avg.any() and known.any():
+            fig_pre = fig_pre.copy()
+            fig_pre[field_avg] = fig_pre[known].mean()
+        else:
+            field_avg = np.zeros(n, bool)
         fig = fig_pre[None, :] + fast[:, None] * b_fast[None, :]
         rho = self.rho_scale * rng.choice(self.rho_pool, size=(K, n)) if sample else np.zeros((K, n))
         pmean = lookup_past_mean(self.pgm, horses, race.date)
         base = f[STATIC].copy()
+        if field_avg.any():      # 論点 P11：レーティング（能力の列のもう 1 つ。見たことの無い馬は 0 ＝ 初出走の水準）も同じ馬の平均で置く
+            base.loc[field_avg, 'rating_pre'] = float(np.nanmean(base.rating_pre.to_numpy(float)[known]))
         base['pace_expected'] = pe
         base['figure_sd'] = fsd
         for c in DYN:
@@ -463,7 +482,8 @@ class Sim:
             at_point[i] = gap.copy()
         res = {'code': code, 'race': race, 'D': D, 'K': K, 'nums': nums, 'horses': horses, 'jockeys': jockeys, 'points': pts,
                'gap': {pts[i + 1][0]: at_point[i] for i in at_point}, 'lane': {pts[i][0]: lane_at[i] for i in lane_at},
-               'lead': lead, 'P': P, 'marks': marks, 'mark_gap': at_mark, 'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')}}
+               'lead': lead, 'P': P, 'marks': marks, 'mark_gap': at_mark, 'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')},
+               'field_avg': nums[field_avg].tolist()}
         return self._finish(res)
 
     def _noise(self, cls, K, n, rng, sample):
@@ -595,7 +615,8 @@ def race_json(res, k=None, h=None, bands=(-0.35, 0.2)):
                    'q': [round(float(v), 2) for v in np.quantile(res['P'], [.25, .5, .75])]}}
     return {'corners': corners, 'horses': horses, 'pace': pace,
             'v4': {'samples': int(res['K']), 'runShown': int(k), 'runP': round(float(res['P'][k]), 2), 'marks': [float(x) for x in res['marks']],
-                   'points': [[kd, float(p)] for kd, p in res['points']], 'template': res['template']}}
+                   'points': [[kd, float(p)] for kd, p in res['points']], 'template': res['template'],
+                   'fieldAverageAbility': [int(x) for x in res.get('field_avg', [])]}}
 
 
 # ------------------------------------------------------------------------------------------------ 公開形式
@@ -607,6 +628,7 @@ NOTES = ['v4 シミュレーター：発馬からゴールまで 200m 刻みで�
          '前半のペースは v2.0 のペースモデルの予想を先頭の時計に当てる。速い流れで前が止まる関係（ペース 1 秒あたり前後の上がり差、学習期間の実測 −0.26 秒）に合うよう、最後の区間に応答を足す。',
          f'サンプル（1 レース 1,000 本）の分布から範囲と確率を作り、表示する馬は平均の並びに最も近い 1 本（それ自体が 1 回の走り）。範囲は 2025 年 6〜8 月で表示上の被覆率が 50% になるよう合わせる。',
          '角の馬身は秒差を通過順の記号（角ごとの実測の幅）に直して JRA の記号の馬身に、ゴールは 1 秒 = 5.7 馬身。内外は併走群の中の位置（過去走の内外の癖による幾何の参考）。',
+         'JRA の出走が無く海外の走がある馬は、能力（figure の予測平均とレーティング）をそのレースの JRA の出走がある馬の平均で置く（v4.fieldAverageAbility の馬番）。',
          'オッズ・人気・払戻・馬体重の増減・対象レースの結果は使わない。']
 
 
