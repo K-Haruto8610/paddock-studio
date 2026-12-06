@@ -1,0 +1,214 @@
+"""v4 フェーズ C：出馬表の経路（結果のまだ無いレースの発走前の列を作る。PR #2 の論点 P1、オーナーの回答「出馬表の経路を先に作る」）。
+
+  python -I scripts/v4/c_card.py check   --today 20261130 --race 2026112905050811 [--race ...]   出走済みのレースの結果を消して作り、遷移表・能力表と照合
+  python -I scripts/v4/c_card.py publish --today 20261130 [--K 400] [--seed 42]                  公開中の forecasts.json のレースを、出馬表のレースも含めて v4 で出す
+
+遷移表・能力表（transitions.pkl・ability.pkl）は結果の出たレースしか持たない（DB の出馬表は SHUSSO_TOSU が 00 で、data.build の
+頭数の条件で落ちる）。ここでは表を作り直さず、同じ関数を出馬表の行を足した走の表に当てて、そのレースの発走前の列だけを作る：
+  1. 走の表：data.load（DB は読むだけ）の行のうち出馬表のレースの SHUSSO_TOSU を行の数に置き換え、data.build・data.extend・
+     rating_index.ratings をそのまま通す（出馬表の行は結果が空なので、着順・時計・通過は欠け）
+  2. 能力：公開系の B2 最終形（b2_models.pkl、凍結）を figure_index.Data に当てる（ability_table と同じ列）。観測前の予測平均なので、
+     その走より前の走だけで決まる
+  3. 予想のペース：pace_expect.fit_at（公開系の締切 2025-06-01 より前の全レースで学習、pe_public の tail と同じ）で予想
+  4. 過去走の列：その馬たちの過去走のレースだけ transitions.build_rows を通し（最初の観測点の順位・秒差）、transitions.history
+  5. 発走前の列の表：transitions.assemble の S0 の行と同じ列（STATIC・past_l*・能力の列）。attrs['race'] にレースの行
+check は、出走済みのレースの結果の列（着順・時計・上がり・通過・ラップ・前半 3F・馬体重）を DB の行で空にしてから同じ手順で作り、
+遷移表の S0 の行・能力表と一致するか確かめる（出馬表の経路が結果を読まないことと、表と同じ値を作ることの確認）。
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
+import c_common as cc  # noqa: E402
+import data as dd  # noqa: E402
+import figure_b2 as fb  # noqa: E402
+import figure_index as fi  # noqa: E402
+import pace_expect as pe  # noqa: E402
+import rating_index as ri  # noqa: E402
+import simulator as sm  # noqa: E402
+import transitions as tr  # noqa: E402
+
+# DB の出馬表の行の値（2026112905050812 で確かめた形）
+RESULT_COLS = {'KAKUTEI_CHAKUJUN': '00', 'SOHA_TIME': '0000', 'TIME_SA': '0000', 'KOHAN_3F': '000', 'BATAIJU': '', 'ZENHAN_3F': '000',
+               **{f'CORNER{c}_JUNI': '00' for c in (1, 2, 3, 4)}, **{f'CORNER{c}': '0' for c in (1, 2, 3, 4)},
+               **{f'KAKU_TSUKA_JUNI{c}': ' ' * 70 for c in (1, 2, 3, 4)}, **{f'LAP_TIME{i}': '000' for i in range(1, 26)}, 'SHUSSO_TOSU': '00'}
+
+
+def card_codes(rows):
+    """出馬表のレース（SHUSSO_TOSU が 00 で、着順が 1 頭も入っていない）。"""
+    f = rows.groupby('RACE_CODE').agg(field=('SHUSSO_TOSU', 'first'), fin=('KAKUTEI_CHAKUJUN', lambda s: s.map(dd.number).fillna(0).max()))
+    return f[(f.field.map(dd.number).fillna(0) == 0) & (f.fin == 0)].index.tolist()
+
+
+def blank_results(rows, codes):
+    """出走済みのレースを出馬表と同じ形にする（check 用）：結果の列を空、頭数を 00。"""
+    rows = rows.copy()
+    m = rows.RACE_CODE.isin(codes)
+    for c, v in RESULT_COLS.items():
+        rows.loc[m, c] = v
+    return rows
+
+
+def run_tables(today_s, targets, blank=()):
+    """対象の出馬表のレースの行を含む走の表とレースの表（data.main と同じ手順。対象のレースは頭数を行の数に置き換える）。
+    DB には結果の入っていない出馬表のレースがほかにもある（中止の開催日、結果の未登録の日。2026-11-30 時点で 108 レース）。
+    それらは data.build と同じく落とす（足すと、その馬の過去走の窓に結果の無い走が入り、表と値がずれる。check で確かめた）。"""
+    all_rows = dd.load(today_s)
+    if blank:
+        all_rows = blank_results(all_rows, list(blank))
+    cards = [c for c in card_codes(all_rows) if c in set(targets)]
+    for code in cards:
+        m = all_rows.RACE_CODE == code
+        all_rows.loc[m, 'SHUSSO_TOSU'] = f'{int(m.sum()):02d}'
+    races, runs, rows = dd.build(all_rows.copy())
+    races, runs, _ = dd.extend(all_rows, rows, races, runs)
+    rr = ri.load_runs(today_s)
+    if blank:
+        rr.loc[rr.RACE_CODE.isin(list(blank)), 'KAKUTEI_CHAKUJUN'] = 0
+    rt = ri.ratings(rr)
+    runs = runs.merge(rt[['RACE_CODE', 'UMABAN', 'rating_pre']], on=['RACE_CODE', 'UMABAN'], how='left')
+    runs = runs[list(dd.RUNS_SCHEMA)]
+    return races, runs, cards
+
+
+def ability_rows(runs, races, codes):
+    """公開系の B2 最終形を当てた、対象レースの能力の列（c_common.ability_table と同じ定義。fast_actual は出馬表では 0）。"""
+    mdl = cc._main_pickle(cc.OUT4 / 'b2_models.pkl')['models']['public']
+    D = fi.Data(runs, races, fi.load_ageg())
+    o = mdl.apply(D, ('p',))
+    fig = fb.to_frame(D, {'public': o}, {'public': mdl})
+    q = mdl.scales.quantities(D)
+    _, Z = fb.covariates(D, mdl.thr, q['pace'])
+    fast = np.empty(len(Z))
+    fast[D.orig] = Z[:, 1]
+    s = '_p_public'
+    a = pd.DataFrame({'RACE_CODE': fig.RACE_CODE, 'UMABAN': fig.UMABAN.astype(int), 'figure_pre': fig['figure_pre' + s], 'figure_sd': fig['figure_sd' + s],
+                      'ctx': fig['nofeat_ctx' + s], 'b_fast': fig['b_pre_fast_pace' + s], 'fast_actual': fast})
+    a = a[a.RACE_CODE.isin(codes)].copy()
+    a['fig_mean'] = a.figure_pre + a.ctx
+    a['fig_pre_ctx'] = a.fig_mean - a.fast_actual * a.b_fast
+    return a.set_index(['RACE_CODE', 'UMABAN'])
+
+
+def pace_rows(runs, races, codes):
+    """予想のペース（pe_public の tail と同じ：2025-06-01 より前の全レースで学習）。"""
+    S = pe.load_source(runs, races)
+    fit = pe.fit_at(S, pe.PUBLIC_CUT, '00000000')
+    return pe.predict(fit, codes)
+
+
+def history_rows(runs, races, codes):
+    """対象レースの馬の過去走の列（transitions.history）。最初の観測点はその馬たちが走ったレースだけ build_rows で作る。"""
+    horses = set(runs[runs.RACE_CODE.isin(codes)].horse)
+    involved = set(runs[runs.horse.isin(horses)].RACE_CODE)
+    sub = runs[runs.RACE_CODE.isin(involved)]
+    widths = tr.e2_widths(runs, races, tr.FIT_END)
+    norms = tr.mark_norms(races, tr.FIT_END)
+    past = [c for c in races.index if c in involved and c not in set(codes)]
+    t, rs, _ = tr.build_rows(sub, races, widths, norms, races_subset=past)
+    first = t[t.seg_cat == 'S0'].set_index('run')[['first_rank_end', 'first_gap_end']]
+    first = first[~first.index.duplicated()]
+    h = tr.history(rs, first)
+    h['RACE_CODE'], h['UMABAN'] = rs.RACE_CODE.to_numpy(), rs.UMABAN.astype(int).to_numpy()
+    return h[h.RACE_CODE.isin(codes)].set_index(['RACE_CODE', 'UMABAN']), rs
+
+
+def fields(today_s, codes=None, blank=()):
+    """{RACE_CODE: 発走前の列の表}（codes：DB に出馬表のあるレース）。"""
+    races, runs, cards = run_tables(today_s, codes, blank)
+    missing = [c for c in codes if c not in cards]
+    if missing:
+        raise ValueError(f'出馬表（結果の無い行）が DB に無いレース：{missing}')
+    ab = ability_rows(runs, races, codes)
+    pace = pace_rows(runs, races, codes)
+    hist, _ = history_rows(runs, races, codes)
+    out = {}
+    for code in codes:
+        x = runs[runs.RACE_CODE == code].sort_values('UMABAN').reset_index(drop=True)
+        key = pd.MultiIndex.from_arrays([[code] * len(x), x.UMABAN.astype(int)])
+        f = pd.DataFrame({'RACE_CODE': code, 'UMABAN': x.UMABAN.astype(int)})
+        for k, v in tr.RUN_COLS.items():
+            f[k] = x[v].to_numpy()
+        for k in tr.RACE_COLS:
+            f[k] = races.loc[code, k]
+        f['pace_expected'] = float(pace[code])
+        h = hist.reindex(key)
+        for c in h.columns:
+            f[c] = h[c].to_numpy()
+        a = ab.reindex(key)
+        for c in ('fig_pre_ctx', 'b_fast', 'figure_sd', 'fig_mean'):
+            f[c] = a[c].to_numpy()
+        f.attrs['race'] = races.loc[code]
+        out[code] = f
+    return out
+
+
+def check(today_s, codes):
+    """出走済みのレースの結果を消して出馬表の経路で作り、遷移表の S0 の行・能力表と比べる。"""
+    got = fields(today_s, codes, blank=codes)
+    t = cc.policy_table()
+    ab = cc.ability_table().set_index(['RACE_CODE', 'UMABAN'])
+    pace_tab = pd.read_pickle(cc.OUT4 / 'pace_expect.pkl').pe_public
+    rep = {}
+    for code in codes:
+        f = got[code]
+        ref = sm.field_rows(t, code)
+        cols = [c for c in sm.STATIC + [f'past_l{c}' for c in (1, 2, 3, 4)] if c not in ('figure_sd',)]
+        diff = {}
+        for c in cols:
+            a, b = f[c].to_numpy(), ref[c].to_numpy()
+            if a.dtype.kind in 'fiu' or b.dtype.kind in 'fiu':
+                a, b = a.astype(float), b.astype(float)
+                ok = np.isclose(a, b, rtol=1e-4, atol=1e-4, equal_nan=True)
+            else:
+                ok = a.astype(str) == b.astype(str)
+            if not ok.all():
+                diff[c] = {'card': a[~ok].tolist()[:4], 'table': b[~ok].tolist()[:4]}
+        key = pd.MultiIndex.from_arrays([[code] * len(f), f.UMABAN])
+        for c in ('fig_pre_ctx', 'b_fast', 'figure_sd'):
+            b = ab[c].reindex(key).to_numpy(float)
+            ok = np.isclose(f[c].to_numpy(float), b, rtol=1e-5, atol=1e-6, equal_nan=True)
+            if not ok.all():
+                diff[c] = {'card': f[c].to_numpy()[~ok].tolist()[:4], 'table': b[~ok].tolist()[:4]}
+        rep[code] = {'rows': len(f), 'columns_checked': len(cols) + 3, 'pace_card': float(f.pace_expected.iloc[0]), 'pace_table': float(pace_tab.get(code, np.nan)),
+                     'mismatch': diff}
+        print(code, json.dumps(rep[code], ensure_ascii=False, default=str), flush=True)
+    return rep
+
+
+def main():
+    sys.stdout.reconfigure(encoding='utf-8')
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['check', 'publish'])
+    ap.add_argument('--today', required=True)
+    ap.add_argument('--race', action='append', default=[])
+    ap.add_argument('--K', type=int, default=400)
+    ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--out', default=str(cc.OUT / 'public'))
+    a = ap.parse_args()
+    t0 = time.time()
+    if a.cmd == 'check':
+        rep = check(a.today, a.race)
+        (cc.OUT / 'card_check.json').write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
+        print('ok' if not any(r['mismatch'] for r in rep.values()) else 'MISMATCH', f'{time.time() - t0:.0f}s')
+        return
+    fc = json.loads((cc.ROOT / 'public' / 'data' / 'forecasts.json').read_text(encoding='utf-8'))
+    sim = sm.Sim('pub', a.seed)
+    have = set(sim.t.RACE_CODE.unique())
+    want = [r['id'] for r in fc['races'] if r['id'] not in have]
+    fl = fields(a.today, want) if want else {}
+    print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
+    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), fields=fl)
+    print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
+
+
+if __name__ == '__main__':
+    main()
