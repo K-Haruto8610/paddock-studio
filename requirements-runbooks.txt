@@ -1,0 +1,5 @@
+# Issue #3〜#6 の取り込み・測定用（docs/runbooks/）。v2.0 の生成経路の requirements.txt とは分ける。確認日 2026-12-08
+pdfplumber==0.11.11       # #3 各馬ラップ PDF、#6 クッション値 PDF の表の読み取り
+pypdfium2==5.15.2         # PDF を画像にして目視確認する
+opencv-python==4.11.0.86  # #5 放送映像（vision/requirements.txt と同じ版）
+pyarrow==26.0.1           # #5・#6 の parquet 保存

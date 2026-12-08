@@ -51,3 +51,6 @@ __pycache__/
 
 # Blender backup files
 *.blend1
+
+# Python virtual environment (docs/runbooks/README.md)
+/.venv/
