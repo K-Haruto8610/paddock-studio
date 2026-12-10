@@ -216,6 +216,161 @@ def m2_actual(races, r4, start, end):
     return {'slope': float(np.polyfit(P[ok], F[ok], 1)[0]), 'races': int(ok.sum()), 'start': start, 'end': end}
 
 
+# ------------------------------------------------------------------------------------------------ Issue #10 段階1：隊列長の原因の切り分け
+LEN_VEC = np.array([om.LENGTHS[s] for s in SEPS])
+RATIO_BAR = 1.15          # Issue #10：L_sim/L_obs・L_det/L_obs の境
+MARG_BAND = (0.95, 1.05)  # Issue #10：L_marg/L_obs が実測の ±5% 内
+
+
+def l80_lengths(gap, corner, k80):
+    """秒差の行列 (K, n) → 各行の 80% 位置（順位 k80、0 始まり）の馬の先頭からの馬身（記号の馬身、B5、rule='nearest'）。
+    run_codes の gl80 と同じ変換（om.seconds_to_lengths）を行ごとに回さずに計算する（順に並べた隣との差 → 記号 → 馬身の累積）。"""
+    g = np.sort(np.atleast_2d(np.asarray(gap, float)), axis=1)
+    if k80 == 0:
+        return np.zeros(g.shape[0])
+    idx = om.step_to_symbol_index(np.diff(g, axis=1)[:, :k80], corner, rule='nearest')
+    return LEN_VEC[idx].sum(1)
+
+
+def diagnose(window, seed, K=1000, K_det=64, limit=None):
+    """L_det・L_sim・L_marg・L_obs をレースごと・時点ごと（S0〜S2 の終わる角、S3 の終わり＝ゴール）に出す。
+    L は sanity_from と同じ物差し：80% 位置（順位 ⌈0.8n⌉）の馬の先頭からの馬身。ゴールは秒差 × 5.7 馬身。
+      L_sim  = K 本のサンプル（公開と同じ較正、乱数は run_codes と同じ [seed, j]）の各サンプルの L の中央値
+      L_marg = 馬ごとにサンプル間の中央値の秒差を取り、それを並べた 1 本の隊列の L
+      L_det  = 遷移の雑音の倍率 0・rho_scale 0 の K_det 本の L の中央値（γ の幅とペースの残差は残る、Issue の定義）
+      L_det1 = 既存の決定的モード simulate(K=1, sample=False)（γ の幅・ペースの残差も 0、参考）
+      L_obs  = 実測（通過順表記の記号の馬身、outputs/v4/runs.pkl。sanity_from と同じく 8 割以上の馬が通過したレースだけ）"""
+    import time
+    import simulator as sm
+    t0 = time.time()
+    sim = sm.Sim(window, seed)
+    det = sm.Sim(window, seed, t=sim.t, races=sim.races, pol=sim.pol, noise={c: 0.0 for c in cc.CLASSES}, rho_scale=0.0)
+    r4 = v4_runs()
+    act = actual_runs()
+    codes = sm.window_codes(sim, window)
+    if limit:
+        codes = codes[:limit]
+    print(f'{window} s{seed}: {len(codes)} races, K={K}, K_det={K_det}, loaded in {time.time() - t0:.0f}s', flush=True)
+    rows = []
+    for j, code in enumerate(codes):
+        res = sim.simulate(code, K=K, rng=np.random.default_rng([seed, j]))
+        if res is None:
+            continue
+        rd = det.simulate(code, K=K_det, rng=np.random.default_rng([seed, j]))
+        r1 = sim.simulate(code, K=1, sample=False)
+        n = len(res['nums'])
+        k80 = int(np.ceil(0.8 * n)) - 1
+        D = res['D']
+        pts = res['points']
+        stage = {}
+        for i in range(1, len(pts)):
+            kind, pos = pts[i]
+            stage[kind] = 'S0' if i == 1 else ('S3' if kind.endswith('goal') else ('S2' if D - pos <= sm.tr.LATE_M else 'S1'))
+        base = {'race': code, 'n': n, 'K': K, 'P_med': float(np.median(res['P'])), 'pe': float(res['pe']),
+                'surface': int(res['race'].surface), 'distance': D}
+        for c, kind in sm.corner_of(res).items():
+            al = actual_lengths(r4, code, c)
+            al = al[al.index.isin(res['nums'])].dropna()
+            if len(al) < n * 0.8:
+                continue
+            ls = l80_lengths(res['gap'][kind], c, k80)
+            rows.append({**base, 'point': f'c{c}', 'corner': c, 'stage': stage[kind], 'first_point': kind == pts[1][0],
+                         'L_obs': float(np.sort(al.to_numpy())[min(k80, len(al) - 1)]),
+                         'L_sim': float(np.median(ls)),
+                         'L_marg': float(l80_lengths(np.median(res['gap'][kind], 0), c, k80)[0]),
+                         'L_det': float(np.median(l80_lengths(rd['gap'][kind], c, k80))),
+                         'L_det1': float(l80_lengths(r1['gap'][kind], c, k80)[0])})
+        # S3 の終わり（ゴール）：秒差 × 5.7 馬身。実測は正常に完走した馬の着差（秒）
+        a = act.reindex(pd.MultiIndex.from_arrays([[code] * n, res['nums']]))
+        ok = (a.normal.fillna(False) & a.finish_gap.notna()).to_numpy(bool)
+        if ok.sum() >= n * 0.8:
+            fin = lambda T: np.sort(T - T.min(1, keepdims=True), axis=1)[:, k80] * om.LENGTHS_PER_SECOND  # noqa: E731
+            fg = np.sort(a.finish_gap.to_numpy(float)[ok])
+            rows.append({**base, 'point': 'goal', 'corner': 0, 'stage': 'S3', 'first_point': False,
+                         'L_obs': float(fg[min(k80, len(fg) - 1)] * om.LENGTHS_PER_SECOND),
+                         'L_sim': float(np.median(fin(res['T']))),
+                         'L_marg': float(fin(np.median(res['T'] - res['T'].min(1, keepdims=True), 0)[None, :])[0]),
+                         'L_det': float(np.median(fin(rd['T']))), 'L_det1': float(fin(r1['T'])[0])})
+        if j % 100 == 0:
+            print(f'{j} {len(codes)} {time.time() - t0:.0f}s', flush=True)
+    df = pd.DataFrame(rows)
+    tag = '' if not limit else f'_n{limit}'
+    df.to_csv(cc.OUT / f'diagnose_{window}_s{seed}{tag}_rows.csv', index=False)
+    out = {'window': window, 'seed': seed, 'K': K, 'K_det': K_det, 'races': int(df.race.nunique()), 'calib': sim.calib.get('noise'),
+           'rho_scale': sim.rho_scale, 'm2_k': sim.m2_k, 'p2': bool(sim.pace.late), 'summary': diagnose_summary(df),
+           'seconds': round(time.time() - t0, 1)}
+    out['branch'] = diagnose_branch(out['summary'])
+    p = cc.OUT / f'diagnose_{window}_s{seed}{tag}.json'
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding='utf-8')
+    print(json.dumps({k: out[k] for k in ('races', 'branch')}, ensure_ascii=False, default=float), flush=True)
+    return out
+
+
+def _ratios(g):
+    o = float(g.L_obs.median())
+    d = {'races': int(len(g)), 'L_obs': o}
+    for k in ('L_det', 'L_det1', 'L_sim', 'L_marg'):
+        d[k] = float(g[k].median())
+        d[f'{k}/obs'] = d[k] / o if o > 0 else float('nan')
+    return d
+
+
+def diagnose_summary(df):
+    """窓の中央値どうしの比（sanity_from の ratio_samples と同じ作り方）。判定は 1・2 角＝S0 の終わる地点（'S0_c12'）。"""
+    s = {'S0_c12': _ratios(df[df.first_point & df.corner.isin([1, 2])])}
+    for (pt, st), g in df.groupby(['point', 'stage']):
+        s[f'{pt}_{st}'] = _ratios(g)
+    for pt, g in df.groupby('point'):
+        s[pt] = _ratios(g)
+    # ペースの帯（そのサンプルの走らせたペース P の中央値の 4 分位、速い = 小さい）での 1・2 角の S0 の終わり
+    f = df[df.first_point & df.corner.isin([1, 2])]
+    if len(f) >= 8:
+        q = f.P_med.quantile([.25, .75])
+        s['S0_c12_fast25'] = _ratios(f[f.P_med <= q.iloc[0]])
+        s['S0_c12_slow25'] = _ratios(f[f.P_med >= q.iloc[1]])
+    return s
+
+
+def diagnose_branch(s):
+    r = s['S0_c12']
+    sim_hi, det_hi = r['L_sim/obs'] >= RATIO_BAR, r['L_det/obs'] >= RATIO_BAR
+    marg_in = MARG_BAND[0] <= r['L_marg/obs'] <= MARG_BAND[1]
+    if not sim_hi and not det_hi:
+        b = 'small'            # 膨張は小さい：変更なしで記録・終了（オーナー決定 2026-12-09）
+    elif sim_hi and det_hi:
+        b = 'both'             # 較正ずれと独立サンプリングの重なり：止めて報告（P10 と同じ論点）
+    elif det_hi:
+        b = 'calibration'      # 較正ずれが主因：凝集項に進まず、遷移期待値・雑音較正の修正を起案して止める
+    elif marg_in:
+        b = 'independence'     # 独立サンプリングの膨張が主因：報告して止め、了承の後に段階2
+    else:
+        b = 'none_of_above'    # どれにも当たらない：止めて報告
+    return {'branch': b, 'L_sim/obs': r['L_sim/obs'], 'L_det/obs': r['L_det/obs'], 'L_marg/obs': r['L_marg/obs'], 'races': r['races']}
+
+
+def diagnose_table():
+    """4 本（窓 × シード）の診断を markdown の表にする（docs/race-simulator-v4-cohesion.md に貼る）。"""
+    lines = []
+    keys = ['S0_c12', 'S0_c12_fast25', 'S0_c12_slow25', 'c1', 'c2', 'c3', 'c4', 'goal']
+    for window in ('sel', 'rep'):
+        for seed in cc.SEEDS:
+            p = cc.OUT / f'diagnose_{window}_s{seed}.json'
+            if not p.exists():
+                continue
+            d = json.loads(p.read_text(encoding='utf-8'))
+            lines.append(f'\n**{window} seed {seed}**（{d["races"]} レース、K={d["K"]}、K_det={d["K_det"]}、分岐 `{d["branch"]["branch"]}`）\n')
+            lines.append('| 地点 | レース | L_obs | L_det | L_det1 | L_sim | L_marg | L_det/obs | L_det1/obs | L_sim/obs | L_marg/obs |')
+            lines.append('|---|---|---|---|---|---|---|---|---|---|---|')
+            extra = sorted(k for k in d['summary'] if k not in keys and '_' in k and not k.startswith('S0'))
+            for k in keys + extra:
+                if k not in d['summary']:
+                    continue
+                r = d['summary'][k]
+                lines.append(f'| {k} | {r["races"]} | {r["L_obs"]:.2f} | {r["L_det"]:.2f} | {r["L_det1"]:.2f} | {r["L_sim"]:.2f} | {r["L_marg"]:.2f} | '
+                             f'{r["L_det/obs"]:.3f} | {r["L_det1/obs"]:.3f} | {r["L_sim/obs"]:.3f} | {r["L_marg/obs"]:.3f} |')
+    return '\n'.join(lines)
+
+
 # ------------------------------------------------------------------------------------------------ v2.0 との比較（記録）
 def lead_sets(r4, code):
     x = r4[r4.RACE_CODE == code]
@@ -332,13 +487,22 @@ def compare(window, tag=''):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['sanity', 'compare'])
+    ap.add_argument('cmd', choices=['sanity', 'compare', 'diagnose', 'diagnose-table'])
     ap.add_argument('--name')
     ap.add_argument('--window', default='rep')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--K', type=int, default=1000)
+    ap.add_argument('--K-det', type=int, default=64)
+    ap.add_argument('--limit', type=int, help='先頭の N レースだけ（動作確認用、出力名に _n<N>）')
     a = ap.parse_args()
     if a.cmd == 'sanity':
         print(json.dumps(sanity(a.name), ensure_ascii=False, indent=1, default=float))
+    elif a.cmd == 'diagnose':
+        diagnose(a.window, a.seed, a.K, a.K_det, a.limit)
+    elif a.cmd == 'diagnose-table':
+        sys.stdout.reconfigure(encoding='utf-8')
+        print(diagnose_table())
     else:
         compare(a.window, a.tag)
 
