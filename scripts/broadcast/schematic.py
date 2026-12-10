@@ -35,7 +35,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.stdout.reconfigure(encoding='utf-8')
 
-LAYOUT = json.loads((HERE / 'layouts.json').read_text(encoding='utf-8'))
+BASE_LAYOUT = json.loads((HERE / 'layouts.json').read_text(encoding='utf-8'))
+LAYOUT = dict(BASE_LAYOUT, variant='standard')      # set_layout(code) で映像ごとに差し替える
+RACES = ROOT / 'data' / 'laps-broadcast' / 'races.json'
+REF_TEMPLATES = ('2026112905050812', '2026120607040211')   # 手ラベル（disc_labels.csv）から字形を作ったレース（JC 18 頭・CC 16 頭）
 LABELS = HERE / 'disc_labels.csv'
 OFFICIAL = ROOT / 'data' / 'laps-official'
 OUT_DATA = ROOT / 'data' / 'laps-broadcast'
@@ -106,10 +109,60 @@ def official(code):
     return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
 
 
+# ------------------------------------------------------------------------------------------------ layout（映像ごとの配置）
+def mirrored(L):
+    """左右反転の配置（2026-12-11 確認）：右回りのコース（中山・阪神・京都）の映像では、時計が左上、コース図が左下、
+    上位 3 頭の表示が右下に来て、模式図の窓・時計・後端の張り付き位置が標準（JC・CC）の左右反転になる。"""
+    W = L['frame_size'][0]
+    m = json.loads(json.dumps(L))
+    m['band'].update(x0=W - L['band']['x1'], x1=W - L['band']['x0'])
+    m['clock'].update(x0=W - L['clock']['x1'], x1=W - L['clock']['x0'])
+    m['rear_pin_x'] = [W - L['rear_pin_x'][1], W - L['rear_pin_x'][0]]
+    m['variant'] = 'mirrored'
+    return m
+
+
+def detect_variant(code, samples=40):
+    """時計の数字（白い数字＋黒い縁取り）が右上と左上のどちらに出るかで決める。"""
+    cap = cv2.VideoCapture(str(video_path(code)))
+    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    std, mir = 0, 0
+    M = mirrored(BASE_LAYOUT)
+    for k in range(1, samples):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(n * k / samples))
+        ok, f = cap.read()
+        if not ok:
+            continue
+        std += int(clock_mask(f, BASE_LAYOUT['clock']).sum())
+        mir += int(clock_mask(f, M['clock']).sum())
+    cap.release()
+    return {'variant': 'mirrored' if mir > 2 * std else 'standard', 'clock_pixels_standard': std, 'clock_pixels_mirrored': mir}
+
+
+def set_layout(code):
+    global LAYOUT
+    p = work(code) / 'layout.json'
+    if p.exists():
+        v = json.loads(p.read_text(encoding='utf-8'))
+    else:
+        v = detect_variant(code)
+        p.write_text(json.dumps(v), encoding='utf-8')
+    LAYOUT = mirrored(BASE_LAYOUT) if v['variant'] == 'mirrored' else dict(BASE_LAYOUT, variant='standard')
+    return v
+
+
+def race_meta(code):
+    """台帳 data/laps-broadcast/races.json（scripts/broadcast/race_index.py が DB から作る）の 1 レース。"""
+    for r in json.loads(RACES.read_text(encoding='utf-8'))['races']:
+        if r['race_code'] == code:
+            return r
+    raise SystemExit(f'{code}: 台帳 {RACES.name} に無い（race_index.py に足す）')
+
+
 # ------------------------------------------------------------------------------------------------ clock
-def clock_mask(f):
+def clock_mask(f, c=None):
     """時計の数字（白または黄の地に黒の縁取り）。縁取りの近くの明るい画素だけを取り、背景の白（柵・空・ロゴの透かし）を外す。"""
-    c = LAYOUT['clock']
+    c = LAYOUT['clock'] if c is None else c
     h = cv2.cvtColor(f[c['y0']:c['y1'], c['x0']:c['x1']], cv2.COLOR_BGR2HSV)
     white = (h[..., 2] > 190) & ((h[..., 1] < 70) | ((h[..., 0] > 20) & (h[..., 0] < 40)))
     black = (h[..., 2] < 70).astype(np.uint8)
@@ -166,11 +219,16 @@ def fit_t0(code):
             e10 = n + phase
             break
     if e10 is None:
-        raise SystemExit(f'{code}: 9→10 秒の切り替わりが見つからない')
+        # 整数の秒は決められない。位相だけ返し、整数は cmd_laps が先頭の表示の遅れで決める（lag_anchor）
+        t0p = float(np.median(regular - np.round(regular - phase)))
+        return {'t0_video_sec': round(t0p, 4), 'method': 'clock_digit_changes (phase only; 9→10 width jump not found)',
+                'integer_found': False, 'n_events': int(len(regular)),
+                'resid_sd_sec': round(float(np.std(regular - np.round(regular - phase) - t0p)), 4),
+                'resid_median_abs_sec': round(float(np.median(np.abs(regular - np.round(regular - phase) - t0p))), 4)}
     k = np.round(regular - e10).astype(int) + 10
     t0s = regular - k
     t0 = float(np.median(t0s))
-    return {'t0_video_sec': round(t0, 4), 'method': 'clock_digit_changes (phase: 1-s events; integer: 9→10 width jump)',
+    return {'t0_video_sec': round(t0, 4), 'method': 'clock_digit_changes (phase: 1-s events; integer: 9→10 width jump)', 'integer_found': True,
             'ten_sec_event_video_sec': round(float(e10), 4), 'n_events': int(len(regular)),
             'resid_sd_sec': round(float(np.std(t0s)), 4), 'resid_median_abs_sec': round(float(np.median(np.abs(t0s - t0))), 4)}
 
@@ -220,6 +278,58 @@ def cmd_templates(a):
     for i in info:
         if not i['hough']:
             print('  円の補正なし（ラベル座標のまま）:', i)
+
+
+def waku_colours(T):
+    """字形（枠色の地に数字）の地の色と数字の色（2 群の k-means、多い方が地）。"""
+    px = T.reshape(-1, 3).astype(np.float32)
+    _, lab, cen = cv2.kmeans(px, 2, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 0.1), 5, cv2.KMEANS_PP_CENTERS)
+    big = int(np.bincount(lab.ravel(), minlength=2).argmax())
+    return cen[big], cen[1 - big]
+
+
+def recolour(T, src, dst):
+    """数字の形はそのまま、地と数字の色を枠の色に塗り替える（α = 地 → 数字の向きへの射影）。"""
+    (bs, gs), (bt, gt) = src, dst
+    d = gs - bs
+    a = np.clip(((T - bs) @ d) / float(d @ d), 0, 1)[..., None]
+    return (bt + a * (gt - bt)).astype(np.float32)
+
+
+def cmd_templates_ref(a):
+    """手ラベルの無いレースの字形：JC（18 頭）・CC（16 頭）の字形から、同じ馬番・同じ枠色のものを使う。
+    無い組（15 頭立ての偶数番など）は、同じ馬番の字形の数字の形を、その枠の色（参照の同じ枠の字形の地・数字の色）に塗り替えて作る。"""
+    code = a.code
+    meta = race_meta(code)
+    target = {h['number']: h['waku'] for h in meta['horses']}
+    refs, colours = [], {}
+    for rc in REF_TEMPLATES:
+        z = np.load(work(rc) / 'templates.npz')
+        wk = {h['number']: h['waku'] for h in race_meta(rc)['horses']}
+        r = {int(n): (wk[int(n)], T.astype(np.float32)) for n, T in zip(z['numbers'], z['templates'])}
+        refs.append((rc, r))
+        for n, (w, T) in r.items():
+            colours.setdefault(w, []).append(waku_colours(T))
+    col = {w: (np.mean([c[0] for c in v], 0), np.mean([c[1] for c in v], 0)) for w, v in colours.items()}
+    nums, temps, src = sorted(target), [], {}
+    for n in nums:
+        w = target[n]
+        hit = next(((rc, r[n][1]) for rc, r in refs if n in r and r[n][0] == w), None)
+        if hit:
+            temps.append(hit[1])
+            src[n] = f'{hit[0]}:{n}'
+            continue
+        rc, r = next((rc, r) for rc, r in refs if n in r)
+        ws, T = r[n]
+        temps.append(recolour(T, col[ws], col[w]))
+        src[n] = f'recoloured {rc}:{n} waku {ws}->{w}'
+    w_, h_ = LAYOUT['template_wh']
+    arr = np.stack(temps)
+    np.savez(work(code) / 'templates.npz', numbers=np.array(nums), templates=arr)
+    (work(code) / 'templates_source.json').write_text(json.dumps(src, ensure_ascii=False, indent=1), encoding='utf-8')
+    sheet = np.hstack([cv2.resize(np.clip(t, 0, 255).astype(np.uint8), (w_ * 3, h_ * 3), interpolation=cv2.INTER_NEAREST) for t in arr])
+    cv2.imwrite(str(work(code) / 'templates.png'), sheet)
+    print(f'{code}: 字形 {len(nums)} 頭（塗り替え {sum(1 for v in src.values() if v.startswith("recoloured"))}）')
 
 
 # ------------------------------------------------------------------------------------------------ track
@@ -486,24 +596,33 @@ def crossing(th, xh, tm, xm, win=0.3, extrap=0.5):
     return float(tc), flags, float(np.interp(tc, t, xhs))
 
 
+LAG_BAND = (0.9, 1.9)    # 先頭の表示の遅れの許す帯（JC・CC の標識ごとの共通のずれ 1.2〜1.65 秒、検証 2026-12-10）
+LAG_REF = 1.35
+THIN_EARLY_M = 400       # オーナー決定（2026-12-10、Issue #5）：発走から 400m までの標識で、測れた馬が半数未満なら欠けにする
+THIN_SHARE = 0.5
+
+
 def cmd_laps(a):
+    """標識線とマーカーの交差 → 通過時刻・区間。距離と先頭のハロン（標識の名前付け用）は台帳（DB の LAP_TIME）から。
+
+    手順2 の規則（2026-12-10 オーナー決定）：
+    - 発走から 400m までの標識で測れた馬が半数未満なら、その標識は全馬欠け（thin_early_post）。カメラ切替直後で標識線が途切れる区間
+    - 発走からの区間（segments_200m_sec[0]）は表示の遅れをそのまま含むので null（start_segment）
+    - 後端に張り付いた馬（先頭から窓の長さ以上離れた馬）は null（rear_pinned）
+    """
     import pandas as pd
     code = a.code
-    off = official(code)
-    if off is None:
-        raise SystemExit('この段階では公式 JSON のあるレース（距離・先頭のハロン）だけを扱う')
-    D = off['distance']
-    leader = off['official_leader_splits_200m']       # = DB race_shosai.LAP_TIME（T1 で一致を確認済み）
+    meta = race_meta(code)
+    D = meta['distance']
+    leader = meta['leader_splits_200m']
     first = D % 200 or 200
     posts = [first + 200 * j for j in range(len(leader) - 1)]   # 発走からの距離（ゴールは除く）
     lead_cum = list(accumulate(leader))[:-1]
     clk = fit_t0(code)
-    t0 = clk['t0_video_sec']
     df = pd.read_csv(work(code) / 'detections.csv.gz')
     tracks = json.loads((work(code) / 'markers.json').read_text(encoding='utf-8'))
-    bx0, bx1 = LAYOUT['band']['x0'], LAYOUT['band']['x1']
-    nums = sorted(df.number.unique().tolist())
-    found = {}
+    nums = sorted(h['number'] for h in meta['horses'])
+    cross = []
     for m in tracks:
         tm, xm = np.array(m['t']), np.array(m['x'])
         res = {}
@@ -512,27 +631,62 @@ def cmd_laps(a):
             c = crossing(g.t_video.values, g.x_px.values, tm, xm)
             if c:
                 res[n] = c
-        if len(res) < max(3, len(nums) // 3):
-            continue
-        t_first = min(v[0] for v in res.values()) - t0
-        j = int(np.argmin([abs(c - t_first) for c in lead_cum]))
-        if abs(lead_cum[j] - t_first) > 3.0:
-            continue
-        if j in found and len(found[j]['res']) >= len(res):
-            continue
-        found[j] = {'res': res, 'track': m, 't_first_race': t_first}
-    horses = []
-    gaps = []
+        if len(res) >= max(3, len(nums) // 3):
+            cross.append((m, res))
+
+    def name_posts(t0):
+        found = {}
+        for m, res in cross:
+            t_first = min(v[0] for v in res.values()) - t0
+            j = int(np.argmin([abs(c - t_first) for c in lead_cum]))
+            if abs(lead_cum[j] - t_first) > 3.0:
+                continue
+            if j in found and len(found[j]['res']) >= len(res):
+                continue
+            found[j] = {'res': res, 'track': m, 't_first_race': t_first}
+        lags = [f['t_first_race'] - lead_cum[j] for j, f in found.items()]
+        return found, (float(np.median(lags)) if lags else None)
+
+    t0 = clk['t0_video_sec']
+    found, lag = name_posts(t0)
+    clk['display_lag_median_sec'] = None if lag is None else round(lag, 3)
+    if not clk.get('integer_found') or lag is None or not LAG_BAND[0] <= lag <= LAG_BAND[1]:
+        # 整数の秒を、先頭の表示の遅れ（最初に通過した馬 − DB の先頭の累計）が JC・CC の帯に入るように選ぶ
+        best = None
+        for k in range(-20, 21):
+            f2, lg = name_posts(t0 + k)
+            if lg is None or not LAG_BAND[0] <= lg <= LAG_BAND[1]:
+                continue
+            sc = (len(f2), -abs(lg - LAG_REF))
+            if best is None or sc > best[0]:
+                best = (sc, k, f2, lg)
+        if best is None:
+            raise SystemExit(f'{code}: 発走の整数の秒を決められない（時計の 9→10 も、表示の遅れの帯 {LAG_BAND} も）')
+        _, k, found, lag = best
+        clk.update(t0_video_sec=round(t0 + k, 4), integer_found=False, method=clk['method'] + f'; integer: lag_anchor (shift {k:+d} s)',
+                   display_lag_median_sec=round(lag, 3))
+        t0 = t0 + k
+    # 標識ごとに、張り付きを除いて測れた馬
+    ok = {}
+    for j in range(len(posts)):
+        r = found.get(j, {}).get('res', {})
+        ok[j] = {n: v for n, v in r.items() if LAYOUT['rear_pin_x'][0] < v[2] < LAYOUT['rear_pin_x'][1]}
+    thin = [j for j in range(len(posts)) if posts[j] <= THIN_EARLY_M and j in found and len(ok[j]) < THIN_SHARE * len(nums)]
+    horses, gaps = [], []
     for n in nums:
         passing, flags = [], []
         for j, p in enumerate(posts):
             v = found.get(j, {}).get('res', {}).get(n)
+            if j in thin:
+                passing.append(None)
+                gaps.append({'number': n, 'post_m': p, 'reason': 'thin_early_post', 'measured': len(ok[j])})
+                continue
             if v is None:
                 passing.append(None)
                 gaps.append({'number': n, 'post_m': p, 'reason': 'no_marker_track' if j not in found else 'no_crossing'})
                 continue
             tc, fl, xc = v
-            if xc >= LAYOUT['rear_pin_x'][1] or xc <= LAYOUT['rear_pin_x'][0]:
+            if n not in ok[j]:
                 # 窓の後端に張り付いた馬（先頭から窓の長さ以上離れた馬）は図上の位置が距離を表さない
                 passing.append(None)
                 gaps.append({'number': n, 'post_m': p, 'reason': 'rear_pinned', 'x_px': round(xc, 1)})
@@ -540,32 +694,38 @@ def cmd_laps(a):
             passing.append(round(tc - t0, 3))
             if fl:
                 flags.append({'post_m': p, 'flags': fl, 'x_px': round(xc, 1)})
-        seg = []
-        for j in range(len(posts)):
-            prev = 0.0 if j == 0 else passing[j - 1]
-            seg.append(None if passing[j] is None or prev is None else round(passing[j] - prev, 3))
+        seg = [None]       # 発走からの区間：表示の遅れを含むので使わない
+        for j in range(1, len(posts)):
+            seg.append(None if passing[j] is None or passing[j - 1] is None else round(passing[j] - passing[j - 1], 3))
         seg.append(None)   # ゴールの区間：模式図はゴール前に消える
         horses.append({'number': int(n), 'passing_sec': passing, 'segments_200m_sec': seg, 'flags': flags})
-    meta = video_meta(code)
+    meta_v = video_meta(code)
     out = {
-        'race_code': code, 'race': off['race'], 'date': off['date'], 'course': off['course'], 'distance': D,
+        'race_code': code, 'race': meta['race'], 'date': meta['date'], 'course': meta['course'], 'distance': D,
         'source': 'broadcast_schematic',
-        'source_video': {k: meta[k] for k in ('file', 'sha256', 'width', 'height', 'fps', 'frames', 'duration_sec')},
-        'source_video_url': a.url,
-        'layout_version': LAYOUT['version'],
+        'source_note': '放送映像の隊列模式図から測った値（公式の各馬ラップではない）。data/laps-official とは出典を分けて扱うこと',
+        'source_video': {k: meta_v[k] for k in ('file', 'sha256', 'width', 'height', 'fps', 'frames', 'duration_sec')},
+        'source_video_url': a.url or meta['video_url'],
+        'layout_version': LAYOUT['version'], 'layout_variant': LAYOUT['variant'],
         'method': 'marker_line_crossing',
         't0': clk,
         'posts_from_start_m': posts,
-        'leader_splits_source': 'data/laps-official の official_leader_splits_200m（= DB の LAP_TIME）。標識の名前付けだけに使う',
-        'calibration': 'none（交差の時刻は図の座標の単調な写像によらない）',
-        'segment_note': 'segments_200m_sec[j] = passing_sec[j] − passing_sec[j−1]（j=0 は発走から）。最後（ゴール）の区間は null：模式図がゴール前に消える',
+        'leader_splits_source': '台帳 data/laps-broadcast/races.json の leader_splits_200m（DB の LAP_TIME）。標識の名前付けだけに使う',
+        'calibration': 'none（交差の時刻は図の座標の単調な写像によらない。標識ごとの表示の遅れは passing_sec に残り、区間では打ち消し合う）',
+        'passing_note': 'passing_sec は時計の発走からの秒で、模式図の表示の遅れ（JC・CC で全馬共通に 1.2〜1.65 秒）を含む',
+        'segment_note': ('segments_200m_sec[j] = passing_sec[j] − passing_sec[j−1]。[0]（発走から最初の標識）は表示の遅れを含むので null、'
+                         '最後（ゴール）は模式図がゴール前に消えるので null'),
+        'rules': {'thin_early_post': f'発走から {THIN_EARLY_M}m までの標識で測れた馬が {THIN_SHARE:.0%} 未満なら全馬 null',
+                  'rear_pinned': f'交差の x が {LAYOUT["rear_pin_x"]} の外（窓の後端に張り付き）なら null'},
+        'thin_posts_m': [posts[j] for j in thin],
         'horses': horses, 'gaps': gaps,
-        'read_rate': read_rate(df, meta, nums),
+        'read_rate': read_rate(df, meta_v, nums),
         'extracted_by': 'scripts/broadcast/schematic.py', 'extracted_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
     }
     OUT_DATA.mkdir(parents=True, exist_ok=True)
     (OUT_DATA / f'{code}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
-    print(f'{code}: t0 {t0:.3f}（時計の事象 {clk["n_events"]}、SD {clk["resid_sd_sec"]}）、名前の付いた標識 {sorted(posts[j] for j in found)}')
+    print(f'{code}: t0 {t0:.3f}（時計の事象 {clk["n_events"]}、SD {clk["resid_sd_sec"]}）、名前の付いた標識 {sorted(posts[j] for j in found)}'
+          f'、薄い標識 {[posts[j] for j in thin]}')
     print(f'  通過時刻の欠け {len(gaps)} / {len(posts) * len(nums)}')
 
 
@@ -656,8 +816,99 @@ def cmd_evaluate(a):
             f'ゴールの着順一致 ≥ {CRITERIA["order"]:.0%} → 評価できない（模式図がゴール前に消える）\n',
             f'共通のずれを除いた馬ごとの残差（読み取りの誤差）：SD {fmt(r.std())}、最大 {fmt(np.abs(r).max())} 秒\n']
     DOCS.mkdir(parents=True, exist_ok=True)
-    (DOCS / 'validation-tables.md').write_text('\n'.join(head + lines) + '\n', encoding='utf-8')
+    (DOCS / a.out).write_text('\n'.join(head + lines) + '\n', encoding='utf-8')
     print('\n'.join(head + lines))
+
+
+# ------------------------------------------------------------------------------------------------ summary（手順2 の確認）
+# 最後の直線の長さ（m、JRA 公表値）。4 角の順位と比べる標識 = 発走からの距離が「距離 − 直線」に最も近い標識
+STRAIGHT_M = {('東京', '芝'): 525.9, ('東京', 'ダート'): 501.6, ('中山', '芝'): 310.0, ('中山', 'ダート'): 308.0,
+              ('阪神', '芝内'): 356.5, ('阪神', '芝外'): 473.6, ('阪神', 'ダート'): 352.7, ('京都', '芝内'): 328.4,
+              ('京都', '芝外'): 403.7, ('京都', 'ダート'): 329.1, ('中京', '芝'): 412.5, ('中京', 'ダート'): 410.7}
+
+
+def straight_m(meta):
+    v, s = meta['venue'], meta['surface']
+    if s == '芝' and v in ('阪神', '京都'):
+        s = '芝外' if meta['track_code'] in (12, 18) else '芝内'
+    return STRAIGHT_M[(v, s)]
+
+
+def cmd_summary(a):
+    """手順2 の確認表 docs/laps-broadcast/<out>（生成物）。各馬の真値（公式の各馬ラップ）が無いレースでの代わりの確認：
+
+    - 先頭の区間：各標識を最初に通過した馬の時刻の差（標識 j−1 → j）と、DB の先頭のハロン（LAP_TIME、公式記録）の差
+    - 表示の遅れ：最初に通過した馬の通過時刻 − DB の先頭の累計（JC・CC では全馬共通に 1.2〜1.65 秒）
+    - 最後に測れた標識（半数以上の馬が測れた最後の標識）の順位と、DB の 4 角の順位・着順の Kendall τ（参考。地点が違う）
+    - 区間の値の範囲：10.0〜14.5 秒の外の区間の数
+    """
+    import pandas as pd
+    from scipy.stats import kendalltau
+    rows, lines = [], []
+    lead_err_all = []
+    for code in a.codes:
+        b = json.loads((OUT_DATA / f'{code}.json').read_text(encoding='utf-8'))
+        meta = race_meta(code)
+        posts = b['posts_from_start_m']
+        P, N = len(posts), len(b['horses'])
+        cum = list(accumulate(meta['leader_splits_200m']))[:-1]
+        firsts = [min((h['passing_sec'][j] for h in b['horses'] if h['passing_sec'][j] is not None), default=None) for j in range(P)]
+        counts = [sum(h['passing_sec'][j] is not None for h in b['horses']) for j in range(P)]
+        lag = [f - cum[j] if f is not None else None for j, f in enumerate(firsts)]
+        lerr = []
+        for j in range(1, P):
+            if firsts[j] is not None and firsts[j - 1] is not None and counts[j] >= N / 2 and counts[j - 1] >= N / 2:
+                lerr.append(firsts[j] - firsts[j - 1] - meta['leader_splits_200m'][j])
+        lead_err_all += lerr
+        segs = [x for h in b['horses'] for x in h['segments_200m_sec'] if x is not None]
+        out_rng = sum(1 for x in segs if not 10.0 <= x <= 14.5)
+        jl = max((j for j in range(P) if counts[j] >= N / 2), default=None)
+        info = {h['number']: h for h in meta['horses']}
+        tau4 = tauf = pm1 = None
+        nlast = n4 = 0
+        j4 = int(np.argmin([abs(p - (meta['distance'] - straight_m(meta))) for p in posts]))
+        m4 = {h['number']: h['passing_sec'][j4] for h in b['horses'] if h['passing_sec'][j4] is not None}
+        ks = [n for n in m4 if info[n]['corners'][3]]
+        n4 = len(ks)
+        if len(ks) >= 3:
+            tau4 = kendalltau([m4[n] for n in ks], [info[n]['corners'][3] for n in ks])[0]
+            r1 = pd.Series({n: m4[n] for n in ks}).rank()
+            r2 = pd.Series({n: info[n]['corners'][3] for n in ks}).rank()
+            pm1 = float(((r1 - r2).abs() <= 1).mean())
+        if jl is not None:
+            ms = {h['number']: h['passing_sec'][jl] for h in b['horses'] if h['passing_sec'][jl] is not None}
+            nlast = len(ms)
+            kf = [n for n in ms if info[n]['finish']]
+            if len(kf) >= 3:
+                tauf = kendalltau([ms[n] for n in kf], [info[n]['finish'] for n in kf])[0]
+        g = pd.DataFrame(b['gaps'])
+        reasons = g.reason.value_counts().to_dict() if len(g) else {}
+        lg = [x for x in lag if x is not None]
+        rows.append({'race': meta['race'], 'code': code, 'course': meta['course'], 'variant': b.get('layout_variant'), 'runners': N,
+                     'posts': P, 'named': sum(1 for c in counts if c), 'thin': b.get('thin_posts_m'), 'cells': P * N,
+                     'missing': len(g), 'reasons': reasons, 't0_sd': b['t0']['resid_sd_sec'], 'read_rate': b['read_rate'].get('rate'),
+                     'lag_mean': np.mean(lg) if lg else None, 'lag_sd': np.std(lg) if len(lg) > 1 else None,
+                     'lead_n': len(lerr), 'lead_mean': np.mean(lerr) if lerr else None, 'lead_sd': np.std(lerr) if len(lerr) > 1 else None,
+                     'lead_max': np.abs(lerr).max() if lerr else None, 'segs': len(segs), 'out_range': out_rng,
+                     'last_post': posts[jl] if jl is not None else None, 'nlast': nlast, 'post4': posts[j4], 'n4': n4,
+                     'tau4': tau4, 'pm1_4': pm1, 'tauf': tauf})
+    L = [f'# 模式図ラップ：手順2 の確認表（生成物：`schematic.py summary`、{datetime.now():%Y-%m-%d}）\n',
+         '各馬の真値が無いレースの代わりの確認。先頭の区間 = 各標識を最初に通過した馬の時刻の差 − DB の先頭のハロン（公式記録）。'
+         '表示の遅れ = 最初に通過した馬の通過時刻 − DB の先頭の累計。τ 4 角 = 直線の入口（距離 − 直線の長さ）に最も近い標識の通過順と DB の 4 角の順位、'
+         'τ 着順 = 最後に半数以上を測れた標識の通過順と着順（どちらも地点が少し違うので参考）。\n',
+         '| レース | コース | 配置 | 頭数 | 標識 | 名前の付いた標識 | 薄い標識 | 欠け / セル | 欠けの理由 | 読み取り率 | t0 SD | 表示の遅れ 平均（SD） | '
+         '先頭の区間 n | 平均 | SD | 最大 | 区間の数 | 範囲外 | 直線の入口の標識（頭数） | τ 4 角 | ±1（4 角） | 最後の標識（頭数） | τ 着順 |',
+         '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for r in rows:
+        L.append(f"| {r['race']} | {r['course']} | {r['variant']} | {r['runners']} | {r['posts']} | {r['named']} | {r['thin'] or '—'} | "
+                 f"{r['missing']} / {r['cells']} | {'、'.join(f'{k} {v}' for k, v in r['reasons'].items())} | {r['read_rate']} | {r['t0_sd']} | "
+                 f"{fmt(r['lag_mean'])}（{fmt(r['lag_sd'])}） | {r['lead_n']} | {fmt(r['lead_mean'])} | {fmt(r['lead_sd'])} | {fmt(r['lead_max'])} | "
+                 f"{r['segs']} | {r['out_range']} | {r['post4']} m（{r['n4']}） | {fmt(r['tau4'])} | {fmt(r['pm1_4'])} | {r['last_post']} m（{r['nlast']}） | {fmt(r['tauf'])} |")
+    e = np.array(lead_err_all)
+    L.append(f'\n全レースの先頭の区間の誤差：n={len(e)}、平均 {fmt(e.mean())}、SD {fmt(e.std())}、最大 {fmt(np.abs(e).max())} 秒')
+    (DOCS / a.out).write_text('\n'.join(L) + '\n', encoding='utf-8')
+    pd.to_pickle(rows, work('_eval') / 'summary_rows.pkl')
+    print('\n'.join(L))
 
 
 def fmt(v):
@@ -667,7 +918,7 @@ def fmt(v):
 def main():
     p = argparse.ArgumentParser()
     sp = p.add_subparsers(dest='cmd', required=True)
-    for name in ('clock', 'templates', 'track', 'lines'):
+    for name in ('clock', 'templates', 'templates-ref', 'track', 'lines', 'layout'):
         q = sp.add_parser(name)
         q.add_argument('code')
     q = sp.add_parser('assign')
@@ -677,9 +928,17 @@ def main():
     q.add_argument('--url', default=None)
     q = sp.add_parser('evaluate')
     q.add_argument('codes', nargs='+')
+    q.add_argument('--out', default='validation-tables.md')
+    q = sp.add_parser('summary')
+    q.add_argument('codes', nargs='+')
+    q.add_argument('--out', default='step2-tables.md')
     a = p.parse_args()
-    {'clock': cmd_clock, 'templates': cmd_templates, 'track': cmd_track, 'assign': lambda a: assign(a.code), 'lines': cmd_lines,
-     'laps': cmd_laps, 'evaluate': cmd_evaluate}[a.cmd](a)
+    if getattr(a, 'code', None):
+        v = set_layout(a.code)
+        print(f'{a.code}: 配置 {v["variant"]}')
+    {'clock': cmd_clock, 'templates': cmd_templates, 'templates-ref': cmd_templates_ref, 'track': cmd_track,
+     'assign': lambda a: assign(a.code), 'lines': cmd_lines, 'layout': lambda a: None,
+     'laps': cmd_laps, 'evaluate': cmd_evaluate, 'summary': cmd_summary}[a.cmd](a)
 
 
 if __name__ == '__main__':
