@@ -1,0 +1,92 @@
+{
+  "race_code": "2026112905050812",
+  "reader": "reader-B",
+  "read_at": "2026-12-12T02:49:14+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 26.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 2, "id_basis": "number"}, {"number": 3, "id_basis": "number"},
+       {"number": 15, "id_basis": "number"}, {"number": 4, "id_basis": "number"},
+       {"number": 10, "id_basis": "number"}, {"number": 6, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 4, "outer": 15, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 6, "outer": 10, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "High camera in the infield (horses right to left, inner rail between camera and horses, stands beyond at 21-23 s). Crops 1100-1920 x 330-620 and tighter; checked 25, 25.5, 26.5. #4's head lies over #15's hindquarters (#4 ~0.7 L behind) and #6's blazed head over #10's hindquarters (#6 ~0.7 L behind). Mid: small, dark horses overlapping."},
+    {"race_sec": 43.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 3, "id_basis": "number"}, {"number": 15, "id_basis": "number"},
+       {"number": 4, "id_basis": "number"}, {"number": 10, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 4, "outer": 15, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Lower half of the split screen (tracking camera in the infield, rail in the foreground, horses right to left). #4's head is in front of #15's jockey's leg and rump; #4 ~0.5 L behind #15. Same at 42 and 44. #3 is >1 L ahead and #10 ~1 L behind, so no pair."},
+    {"race_sec": 50.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 10, "id_basis": "number"}, {"number": 6, "id_basis": "number"},
+       {"number": 14, "id_basis": "cap_silks"}, {"number": 8, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 6, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Same tracking camera as 43. #6's head is over #10's hindquarters (#6 ~0.6 L behind). #8's head is over #14's shoulder and cloth (#8 ~0.3 L behind). #14 (orange cap, green with pink sash) and #8 (blue cap, royal blue): numbers read at 51-52 in the same shot."},
+    {"race_sec": 55.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 14, "id_basis": "number"}, {"number": 8, "id_basis": "number"},
+       {"number": 17, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Same tracking camera (third frame from it). #8's head hides #14's rump; #8 ~0.8 L behind. #17 is about 1 L behind #8 and overlaps only its tail, so no pair. The red-cap horse at the right edge (#5/#6) is not used."},
+    {"race_sec": 79.0, "shot": "other", "camera": "front",
+     "identified": [
+       {"number": 2, "id_basis": "cap_silks"}, {"number": 3, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "cap_silks"}, {"number": 15, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"}, {"number": 11, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 3, "outer": 4, "basis": "abreast", "confidence": "mid"},
+       {"inner": 4, "outer": 15, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Back straight from the front (telephoto); the inner rail with the 12 pole is on the right and the dirt course lies beyond it, so inner = screen right. Front row left to right: #15 (orange cap, purple/white), #4 (black cap, red/black, yellow-striped sleeves; #7's cap is bright blue), #3 (dark cap, pink sleeves, white noseband). Cap sizes are equal and hooves about level at 78-80, but in a telephoto view, so mid."},
+    {"race_sec": 83.0, "shot": "corner", "camera": "outside",
+     "identified": [
+       {"number": 12, "id_basis": "cap_silks"}, {"number": 13, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"}, {"number": 7, "id_basis": "cap_silks"},
+       {"number": 9, "id_basis": "cap_silks"}, {"number": 1, "id_basis": "cap_silks"},
+       {"number": 17, "id_basis": "cap_silks"}, {"number": 5, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 13, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 7, "outer": 16, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 9, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 17, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Horses left to right, inner rail beyond them with the dirt course behind it, so the camera is outside (nearer = outer). The shot is oblique, so only pairs where the hider is abreast or behind are written. Grey #12 hides #13's head (abreast). #16 hides #7's head (#7 level or slightly ahead); #7 = blue cap with red/black silks and yellow-striped sleeves, seen at 81.5-82.5 beside #16. #9 (lime cap, green, red epaulettes) hides #1's chest (#9 ~0.3 L behind). #17 hides #5's cloth (#17 ~0.4 L behind). #5 is mid: red cap, yellow sleeves with thin dark stripes and no blue hoop, tracked 82-83 between #17 and #14; #6 (blue sleeve hoop) was further ahead at 81.5-82."},
+    {"race_sec": 102.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 2, "id_basis": "cap_silks"}, {"number": 3, "id_basis": "number"},
+       {"number": 15, "id_basis": "cap_silks"}, {"number": 4, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"}, {"number": 6, "id_basis": "number"},
+       {"number": 14, "id_basis": "cap_silks"}, {"number": 8, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 4, "outer": 15, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 6, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Infield camera: the inner rail with the 6 pole is in the foreground and horses run right to left. #4's head covers #15's jockey's legs (#4 ~0.6 L behind). #6's head and neck cover #10's rump (#6 ~0.85 L behind; the dark neck replaces the chestnut rump). #8's head cuts #14's cloth (#8 ~0.85 L behind). #15 (orange cap, purple) was checked at 101/103. #3 hides the rear part of #15 but is in front, so not written."},
+    {"race_sec": 112.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 10, "id_basis": "cap_silks"}, {"number": 15, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "cap_silks"}, {"number": 6, "id_basis": "cap_silks"},
+       {"number": 3, "id_basis": "cap_silks"}, {"number": 2, "id_basis": "cap_silks"},
+       {"number": 13, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 15, "outer": 10, "basis": "abreast", "confidence": "mid"},
+       {"inner": 4, "outer": 15, "basis": "abreast", "confidence": "mid"},
+       {"inner": 6, "outer": 4, "basis": "abreast", "confidence": "mid"},
+       {"inner": 3, "outer": 6, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "4th corner seen from the front, from a raised camera; the inner rail curves on the right, so inner = screen right. The front row, left to right, is #10 (lime cap, purple, chestnut), #15 (orange cap, white sleeves with green hoop), #4 (black cap), #6 (red cap, blue sleeve hoop, blazed horse; the second red cap behind is #5) and #3 (dark cap, pink). Their hoof lines are within ~40 px of each other, and the order is the same at 111.5 and 112.5. Mid because of the front view on a bend. #2 leads alone near the rail, and #14 (far left) is not used."}
+  ],
+  "note": "reader-B, independent second reading of the coordinator's 8 frames under v2.1. All frames gave pairs, 19 in total (8 high, 11 mid). The relations repeat across frames and cameras: #4 inside #15 (26, 43, 79, 102, 112), #6 inside #10 (26, 50, 102), #8 inside #14 (50, 55, 102). 43, 50 and 55 are one tracking camera. No on_rail entries: contact with the rail was never clear. Horses not used: the red cap at the right edge at 55 (#5/#6), the far-left orange/yellow cap at 112 (#14 or #9, unsure), and the rear-pack horses at 79 and 112 (depth unclear in front views)."
+}
