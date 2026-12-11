@@ -1,0 +1,384 @@
+{
+ "race_code": "2025082404030211",
+ "race": "第45回新潟２歳ステークス (GIII)",
+ "date": "2025-08-24",
+ "course": "新潟 芝1600m・良",
+ "distance": 1600,
+ "source": "broadcast_schematic",
+ "source_note": "放送映像の隊列模式図から測った値（公式の各馬ラップではない）。data/laps-official とは出典を分けて扱うこと",
+ "source_video": {
+  "file": "2025082404030211.mp4",
+  "sha256": "0bd10884feec0c0e551eed32c20b54a69e31517f331e75b0c8b7f77e4520c2e9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 29.97002997002997,
+  "frames": 3538,
+  "duration_sec": 118.051
+ },
+ "source_video_url": "https://www.youtube.com/watch?v=bPwK_RC-16c",
+ "layout_version": 1,
+ "layout_variant": "standard",
+ "method": "marker_line_crossing",
+ "t0": {
+  "t0_video_sec": 8.2769,
+  "method": "clock_digit_changes (phase: 1-s events; integer: 9→10 width jump)",
+  "integer_found": true,
+  "ten_sec_event_video_sec": 18.2737,
+  "n_events": 79,
+  "resid_sd_sec": 0.0249,
+  "resid_median_abs_sec": 0.0094,
+  "display_lag_median_sec": 1.297
+ },
+ "posts_from_start_m": [
+  200,
+  400,
+  600,
+  800,
+  1000,
+  1200,
+  1400
+ ],
+ "leader_splits_source": "台帳 data/laps-broadcast/races.json の leader_splits_200m（DB の LAP_TIME）。標識の名前付けだけに使う",
+ "calibration": "none（交差の時刻は図の座標の単調な写像によらない。標識ごとの表示の遅れは passing_sec に残り、区間では打ち消し合う）",
+ "passing_note": "passing_sec は時計の発走からの秒で、模式図の表示の遅れ（JC・CC で全馬共通に 1.2〜1.65 秒）を含む",
+ "segment_note": "segments_200m_sec[j] = passing_sec[j] − passing_sec[j−1]。[0]（発走から最初の標識）は表示の遅れを含むので null、最後（ゴール）は模式図がゴール前に消えるので null",
+ "rules": {
+  "thin_early_post": "発走から 400m までの標識で測れた馬が 50% 未満なら全馬 null",
+  "rear_pinned": "交差の x が [655, 1442] の外（窓の後端に張り付き）なら null"
+ },
+ "thin_posts_m": [],
+ "horses": [
+  {
+   "number": 1,
+   "passing_sec": [
+    14.772,
+    26.325,
+    38.02,
+    null,
+    62.574,
+    null,
+    null
+   ],
+   "segments_200m_sec": [
+    null,
+    11.553,
+    11.695,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 2,
+   "passing_sec": [
+    14.323,
+    25.625,
+    37.434,
+    null,
+    61.811,
+    72.852,
+    84.148
+   ],
+   "segments_200m_sec": [
+    null,
+    11.302,
+    11.809,
+    null,
+    null,
+    11.041,
+    11.296,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 3,
+   "passing_sec": [
+    null,
+    25.805,
+    37.788,
+    null,
+    62.236,
+    72.983,
+    83.811
+   ],
+   "segments_200m_sec": [
+    null,
+    null,
+    11.983,
+    null,
+    null,
+    10.747,
+    10.828,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 4,
+   "passing_sec": [
+    14.635,
+    26.149,
+    38.137,
+    null,
+    null,
+    73.553,
+    84.224
+   ],
+   "segments_200m_sec": [
+    null,
+    11.514,
+    11.988,
+    null,
+    null,
+    null,
+    10.671,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 5,
+   "passing_sec": [
+    14.409,
+    25.763,
+    null,
+    null,
+    62.457,
+    null,
+    84.43
+   ],
+   "segments_200m_sec": [
+    null,
+    11.354,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 6,
+   "passing_sec": [
+    14.015,
+    25.324,
+    36.997,
+    null,
+    60.915,
+    72.168,
+    83.754
+   ],
+   "segments_200m_sec": [
+    null,
+    11.309,
+    11.673,
+    null,
+    null,
+    11.253,
+    11.586,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 7,
+   "passing_sec": [
+    14.488,
+    26.09,
+    38.015,
+    50.706,
+    null,
+    73.478,
+    84.366
+   ],
+   "segments_200m_sec": [
+    null,
+    11.602,
+    11.925,
+    12.691,
+    null,
+    null,
+    10.888,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 8,
+   "passing_sec": [
+    14.359,
+    25.905,
+    37.9,
+    50.522,
+    62.576,
+    73.404,
+    84.186
+   ],
+   "segments_200m_sec": [
+    null,
+    11.546,
+    11.995,
+    12.622,
+    12.054,
+    10.828,
+    10.782,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 9,
+   "passing_sec": [
+    14.218,
+    null,
+    37.219,
+    null,
+    61.27,
+    72.263,
+    83.176
+   ],
+   "segments_200m_sec": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    10.993,
+    10.913,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 10,
+   "passing_sec": [
+    14.167,
+    25.561,
+    37.469,
+    null,
+    62.149,
+    73.044,
+    83.951
+   ],
+   "segments_200m_sec": [
+    null,
+    11.394,
+    11.908,
+    null,
+    null,
+    10.895,
+    10.907,
+    null
+   ],
+   "flags": []
+  }
+ ],
+ "gaps": [
+  {
+   "number": 1,
+   "post_m": 800,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 1,
+   "post_m": 1200,
+   "reason": "rear_pinned",
+   "x_px": 625.0
+  },
+  {
+   "number": 1,
+   "post_m": 1400,
+   "reason": "rear_pinned",
+   "x_px": 611.0
+  },
+  {
+   "number": 2,
+   "post_m": 800,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 3,
+   "post_m": 200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 3,
+   "post_m": 800,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 4,
+   "post_m": 800,
+   "reason": "rear_pinned",
+   "x_px": 640.0
+  },
+  {
+   "number": 4,
+   "post_m": 1000,
+   "reason": "rear_pinned",
+   "x_px": 612.0
+  },
+  {
+   "number": 5,
+   "post_m": 600,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 5,
+   "post_m": 800,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 5,
+   "post_m": 1200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 6,
+   "post_m": 800,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 7,
+   "post_m": 1000,
+   "reason": "rear_pinned",
+   "x_px": 626.7
+  },
+  {
+   "number": 9,
+   "post_m": 400,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 9,
+   "post_m": 800,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 10,
+   "post_m": 800,
+   "reason": "no_crossing"
+  }
+ ],
+ "read_rate": {
+  "visible_frames": [
+   584,
+   2947
+  ],
+  "visible_sec": [
+   19.49,
+   98.33
+  ],
+  "detections_per_frame_mean": 9.44,
+  "runners": 10,
+  "rate": 0.944
+ },
+ "extracted_by": "scripts/broadcast/schematic.py",
+ "extracted_at": "2026-12-11T03:11:00+00:00"
+}

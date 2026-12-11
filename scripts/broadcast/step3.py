@@ -35,7 +35,9 @@ JS_RUNTIME = os.environ.get('YTDLP_JS', 'node')
 FORMAT = '137/bv*[height=1080][ext=mp4]/bv*[height<=1080]'
 PY = [sys.executable, '-I', str(HERE / 'schematic.py')]
 lock = threading.Lock()
-dl_slots = threading.Semaphore(2)
+dl_slots = threading.Semaphore(int(os.environ.get('STEP3_DL_SLOTS', '1')))   # 同時の取得（2 本では bot の確認で断られた）
+DL_GAP_SEC = float(os.environ.get('STEP3_DL_GAP_SEC', '30'))
+BOT_BACKOFF_SEC = float(os.environ.get('STEP3_BOT_BACKOFF_SEC', '900'))
 
 
 def video_dir():
@@ -87,10 +89,13 @@ def one(code, keep):
                                        capture_output=True, text=True, encoding='utf-8', errors='replace')
                     if r.returncode == 0 and tmp.exists():
                         break
-                    time.sleep(20 * (attempt + 1))
+                    out = r.stdout + r.stderr
+                    # 2026-12-11：連続で取ると YouTube が「bot でないことの確認」を求めて断る（67 本が失敗）。長く待ってから取り直す
+                    time.sleep(BOT_BACKOFF_SEC if ('not a bot' in out or 'cookies' in out) else 20 * (attempt + 1))
                 else:
                     raise RuntimeError(f'download: {(r.stdout + r.stderr)[-2000:]}')
                 tmp.rename(mp4)
+                time.sleep(DL_GAP_SEC)       # 取得の間を空ける
         size = mp4.stat().st_size
         for a in (['clock', code], ['templates-ref', code], ['track', code]):
             step(code, a)
