@@ -4,7 +4,8 @@
   python -I scripts/broadcast/lateral_ref.py card <RACE_CODE> ...        出馬表（馬番・枠・帽子の色・馬名・騎手・服色）。DB に繋がる python で
   py -3.10 -I scripts/broadcast/lateral_ref.py sheet <RACE_CODE> ...     候補の時刻（レースの時計で 2 秒ごと）の縮小一覧
   py -3.10 -I scripts/broadcast/lateral_ref.py crop <RACE_CODE> <秒> [x0 y0 x1 y1]   原寸の切り出し（秒 = レースの時計）
-  py -3.10 -I scripts/broadcast/lateral_ref.py score <RACE_CODE> ...     読み取り（data/laps-broadcast/lateral-ref/<CODE>.json）と模式図の比較
+  py -3.10 -I scripts/broadcast/lateral_ref.py score <RACE_CODE> ...     読み取りの内外の組（手順書 v2、data/laps-broadcast/lateral-ref/<CODE>.json）と模式図の比較
+  py -3.10 -I scripts/broadcast/lateral_ref.py readers <RACE_CODE> ...   二重読み（<CODE>.json と <CODE>.reader-B.json）の読み手どうしの一致
 
 **盲検**：一覧と切り出しは、画面の下（y ≥ 830、1080p。模式図・先頭 3 頭の表示・標識の文字がある帯）を必ず黒く塗る。読み取る人は
 模式図の追跡結果（outputs/broadcast/<CODE>/ の detections 等、data/laps-broadcast/<CODE>.json、docs/laps-broadcast/）を開かない。
@@ -27,8 +28,6 @@ BAND_Y = 830            # これより下を黒く塗る（模式図の丸の中
 STEP_SEC = 2.0          # 候補の間隔（レースの時計）
 START_SEC = 3.0
 CAP = {1: '白', 2: '黒', 3: '赤', 4: '青', 5: '黄', 6: '緑', 7: '橙', 8: '桃'}
-CLEAR_HW = 1.0          # はっきりした組：読み取りの横位置の差が 1 馬幅以上
-TAU_MIN_N = 3
 
 
 def race(code):
@@ -158,9 +157,9 @@ def schematic_at(d, t_video, fps, half=0.25):
 
 
 def cmd_score(codes):
+    """手順書 v2：読み取りの組（内・外）ごとに、模式図の外らしさの差（外 − 内）の符号が正なら一致（0 は 0.5）。"""
     import numpy as np
     import pandas as pd
-    from scipy.stats import kendalltau
     sys.path.insert(0, str(HERE))
     import lateral as lt
     rows, frames = [], []
@@ -170,22 +169,24 @@ def cmd_score(codes):
             print(f'{code}: 読み取りが無い')
             continue
         ref = json.loads(p.read_text(encoding='utf-8'))
+        assert ref.get('protocol') == 'v2', f'{code}: 手順書 v2 の読み取りではない'
         m = meas(code)
         t0, lag = m['t0']['t0_video_sec'], m['t0']['display_lag_median_sec']
         d, segs, meta, turn, fps = lt.lateral_frame(code)
         for fr in ref['frames']:
             out, pin = schematic_at(d, t0 + fr['race_sec'] + lag, fps)
-            hs = [h for h in fr['horses'] if h.get('lateral_hw') is not None]
-            for h in hs:
-                rows.append({'race_code': code, 'race_sec': fr['race_sec'], 'shot': fr['shot'], 'number': h['number'],
-                             'id_basis': h['id_basis'], 'confidence': h.get('confidence'), 'lateral_hw': float(h['lateral_hw']),
-                             'out_px': float(out.get(h['number'], np.nan)), 'pinned': bool(pin.get(h['number'], False)),
-                             'reader': ref.get('reader')})
-            frames.append({'race_code': code, 'race_sec': fr['race_sec'], 'shot': fr['shot'], 'n_identified': len(hs),
-                           'n_unidentified': fr.get('unidentified_visible'), 'field': meta['field']})
-    r = pd.DataFrame(rows)
-    f = pd.DataFrame(frames)
-    res = summarize(r, f, kendalltau)
+            for q in fr.get('pairs', []):
+                oi, oo = out.get(q['inner'], np.nan), out.get(q['outer'], np.nan)
+                diff = oo - oi
+                rows.append({'race_code': code, 'race_sec': fr['race_sec'], 'shot': fr['shot'], 'camera': fr.get('camera'),
+                             'inner': q['inner'], 'outer': q['outer'], 'basis': q['basis'], 'confidence': q['confidence'],
+                             'out_inner': float(oi), 'out_outer': float(oo), 'diff_px': float(diff),
+                             'pinned': bool(pin.get(q['inner'], False) or pin.get(q['outer'], False)),
+                             'agree': np.nan if np.isnan(diff) else (1.0 if diff > 0 else (0.5 if diff == 0 else 0.0))})
+            frames.append({'race_code': code, 'race_sec': fr['race_sec'], 'shot': fr['shot'], 'camera': fr.get('camera'),
+                           'n_identified': len(fr.get('identified', [])), 'n_pairs': len(fr.get('pairs', [])), 'field': meta['field']})
+    r, f = pd.DataFrame(rows), pd.DataFrame(frames)
+    res = summarize(r, f)
     WORK.mkdir(parents=True, exist_ok=True)
     r.to_csv(WORK / 'score_rows.csv', index=False)
     (WORK / 'score.json').write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding='utf-8')
@@ -193,69 +194,76 @@ def cmd_score(codes):
     return r, f, res
 
 
-def pairs(g):
+def summarize(r, f, n_boot=2000, n_perm=2000, seed=0):
     import numpy as np
-    out = []
-    v = g[g.out_px.notna()].reset_index(drop=True)
-    for i in range(len(v)):
-        for j in range(i + 1, len(v)):
-            dl = v.lateral_hw[j] - v.lateral_hw[i]
-            if abs(dl) >= CLEAR_HW:
-                do = v.out_px[j] - v.out_px[i]
-                out.append(1.0 if np.sign(do) == np.sign(dl) else (0.5 if do == 0 else 0.0))
-    return out
-
-
-def summarize(r, f, kendalltau, n_perm=2000, seed=0):
-    import numpy as np
+    import pandas as pd
     rng = np.random.default_rng(seed)
-    per_frame, agree_by_race = [], {}
-    for (code, s), g in r.groupby(['race_code', 'race_sec']):
-        v = g[g.out_px.notna()]
-        tau = float(kendalltau(v.lateral_hw, v.out_px)[0]) if len(v) >= TAU_MIN_N and v.lateral_hw.nunique() > 1 else np.nan
-        pr = pairs(g)
-        per_frame.append({'race_code': code, 'race_sec': s, 'shot': g.shot.iloc[0], 'n': len(v), 'tau': tau, 'clear_pairs': len(pr),
-                          'agree': float(np.mean(pr)) if pr else np.nan})
-        agree_by_race.setdefault(code, []).extend(pr)
-    pf = __import__('pandas').DataFrame(per_frame)
-    allp = [x for v in agree_by_race.values() for x in v]
-    codes = [c for c, v in agree_by_race.items() if v]
-    boots = []
-    for _ in range(2000):
-        pick = rng.choice(codes, len(codes))
-        xs = [x for c in pick for x in agree_by_race[c]]
-        boots.append(np.mean(xs))
-    # 置換の帰無：フレームの中で模式図の値を馬の間で入れ替える
+    v = r[r.agree.notna()]
+    by_code = {c: g.agree.to_numpy() for c, g in v.groupby('race_code')}
+    codes = list(by_code)
+    boots = [np.mean(np.concatenate([by_code[c] for c in rng.choice(codes, len(codes))])) for _ in range(n_boot)] if codes else []
+    # 置換の帰無：フレームの中で、模式図の外らしさを読み取りに出てくる馬の間で入れ替える
     null = []
-    groups = [g for _, g in r[r.out_px.notna()].groupby(['race_code', 'race_sec'])]
+    fr = [g for _, g in v.groupby(['race_code', 'race_sec'])]
     for _ in range(n_perm):
         xs = []
-        for g in groups:
-            gg = g.copy()
-            gg['out_px'] = rng.permutation(gg.out_px.to_numpy())
-            xs += pairs(gg)
+        for g in fr:
+            nums = sorted(set(g.inner) | set(g.outer))
+            base = {**dict(zip(g.inner, g.out_inner)), **dict(zip(g.outer, g.out_outer))}
+            vals = dict(zip(nums, rng.permutation(np.array([base[n] for n in nums]))))
+            dd = np.array([vals[o] - vals[i] for i, o in zip(g.inner, g.outer)])
+            xs += list(np.where(dd > 0, 1.0, np.where(dd == 0, 0.5, 0.0)))
         null.append(np.mean(xs) if xs else np.nan)
-    ok = r.out_px.notna()
-    slope = float(np.polyfit(r.lateral_hw[ok], r.out_px[ok], 1)[0]) if ok.sum() > 3 else np.nan
-    pooled = {'races': int(r.race_code.nunique()), 'frames': int(len(pf)), 'horses_read': int(len(r)),
-              'horses_with_schematic': int(ok.sum()), 'clear_pairs': len(allp),
-              'agree_pooled': float(np.mean(allp)) if allp else np.nan,
-              'agree_ci95': [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))] if allp else None,
-              'null_agree_median': float(np.nanmedian(null)), 'null_agree_p95': float(np.nanpercentile(null, 95)),
-              'tau_median': float(pf.tau.median()), 'tau_q1': float(pf.tau.quantile(.25)), 'tau_q3': float(pf.tau.quantile(.75)),
-              'slope_px_per_hw': slope,
-              'identified_share_median': float((f.n_identified / f.field).median()) if len(f) else np.nan}
-    by_race = {c: {'clear_pairs': len(v), 'agree': float(np.mean(v)) if v else np.nan,
-                   'tau_median': float(pf[pf.race_code == c].tau.median()),
-                   'frames': int((pf.race_code == c).sum()),
-                   'ever_identified': int(r[r.race_code == c].number.nunique()),
-                   'field': int(f[f.race_code == c].field.iloc[0])} for c, v in agree_by_race.items()}
-    by_shot = {s: {'frames': int(len(g)), 'tau_median': float(g.tau.median()),
-                   'agree': float(np.average(g.agree.dropna(), weights=g.clear_pairs[g.agree.notna()])) if g.clear_pairs.sum() else np.nan,
-                   'clear_pairs': int(g.clear_pairs.sum())} for s, g in pf.groupby('shot')}
-    return {'pooled': pooled, 'by_race': by_race, 'by_shot': by_shot, 'per_frame': per_frame}
+
+    def agg(g):
+        return {'pairs': int(len(g)), 'agree': float(g.agree.mean()) if len(g) else None}
+    pooled = {'races': int(r.race_code.nunique()) if len(r) else 0, 'frames': int(len(f)), 'pairs_read': int(len(r)),
+              'pairs_with_schematic': int(len(v)), 'agree_pooled': float(v.agree.mean()) if len(v) else None,
+              'agree_ci95': [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))] if boots else None,
+              'agree_high_only': agg(v[v.confidence == 'high'])['agree'],
+              'null_agree_median': float(np.nanmedian(null)) if null else None,
+              'null_agree_p95': float(np.nanpercentile(null, 95)) if null else None,
+              'identified_share_median': float((f.n_identified / f.field).median()) if len(f) else None}
+    return {'pooled': pooled,
+            'by_race': {c: agg(g) | {'frames': int((f.race_code == c).sum())} for c, g in v.groupby('race_code')},
+            'by_basis': {b: agg(g) for b, g in v.groupby('basis')},
+            'by_camera': {b: agg(g) for b, g in v.groupby('camera')},
+            'by_shot': {b: agg(g) for b, g in v.groupby('shot')},
+            'by_confidence': {b: agg(g) for b, g in v.groupby('confidence')},
+            'pinned': agg(v[v.pinned]), 'not_pinned': agg(v[~v.pinned])}
+
+
+def cmd_readers(codes):
+    """二重読み：<CODE>.json（読み手 A）と <CODE>.reader-B.json（読み手 B、A が選んだフレームの時刻だけを渡して読ませる）。
+    同じフレーム（1 秒以内）で両方が書いた同じ 2 頭の組について、内外の向きが同じ割合。"""
+    out = {}
+    for code in codes:
+        pb = REF / f'{code}.reader-B.json'
+        if not pb.exists():
+            continue
+        a = json.loads((REF / f'{code}.json').read_text(encoding='utf-8'))
+        b = json.loads(pb.read_text(encoding='utf-8'))
+        same, n, only_a, only_b = 0, 0, 0, 0
+        for fa in a['frames']:
+            fb = min(b['frames'], key=lambda x: abs(x['race_sec'] - fa['race_sec']), default=None)
+            if fb is None or abs(fb['race_sec'] - fa['race_sec']) > 1.0:
+                continue
+            pa = {frozenset((q['inner'], q['outer'])): q['inner'] for q in fa.get('pairs', [])}
+            pb_ = {frozenset((q['inner'], q['outer'])): q['inner'] for q in fb.get('pairs', [])}
+            for k in set(pa) & set(pb_):
+                n += 1
+                same += pa[k] == pb_[k]
+            only_a += len(set(pa) - set(pb_))
+            only_b += len(set(pb_) - set(pa))
+        out[code] = {'common_pairs': n, 'same_direction': same, 'agree': same / n if n else None, 'only_a': only_a, 'only_b': only_b}
+    tot = sum(v['common_pairs'] for v in out.values())
+    res = {'by_race': out, 'pooled_common_pairs': tot,
+           'pooled_agree': sum(v['same_direction'] for v in out.values()) / tot if tot else None}
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / 'readers.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(json.dumps(res, ensure_ascii=False, indent=1))
 
 
 if __name__ == '__main__':
     cmd, rest = sys.argv[1], sys.argv[2:]
-    {'card': cmd_card, 'sheet': cmd_sheet, 'crop': cmd_crop, 'score': cmd_score}[cmd](rest)
+    {'card': cmd_card, 'sheet': cmd_sheet, 'crop': cmd_crop, 'score': cmd_score, 'readers': cmd_readers}[cmd](rest)
