@@ -1,0 +1,161 @@
+{
+  "race_code": "2026120607040211",
+  "reader": "reader-B",
+  "read_at": "2026-12-12T07:49:41+09:00",
+  "protocol": "v2",
+  "frames": [
+    {
+      "race_sec": 17.0,
+      "shot": "straight_front",
+      "camera": "front",
+      "identified": [
+        {"number": 4, "id_basis": "cap_silks"},
+        {"number": 10, "id_basis": "cap_silks"},
+        {"number": 7, "id_basis": "cap_silks"},
+        {"number": 14, "id_basis": "cap_silks"},
+        {"number": 9, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 4, "outer": 10, "basis": "abreast", "confidence": "high"},
+        {"inner": 7, "outer": 14, "basis": "abreast", "confidence": "mid"},
+        {"inner": 14, "outer": 9, "basis": "abreast", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "Head-on telephoto after the start, left-handed so screen right = inner (inner rail on the right). 4 (black cap, blue) and 10 (yellow cap, white/blue sleeves) are the front pair, hooves level -> high. On the outside, 9 (purple, yellow hood), 14 (orange cap, white, red sleeve ring) and 7 (blue cap, light blue/red) run left to right; 14 looks up to about half a length back (telephoto) -> mid. Not used: the two pink caps (15/16 not separable here), 2 (on the rail but maybe more than 1 length behind 4), 12 (just behind 10, depth unclear), the middle group (3/5/6/11/13). Crops: full, 520-1060x260-560, 1000-1560x280-580, 960-1640x330-830, 120-980x260-830."
+    },
+    {
+      "race_sec": 21.0,
+      "shot": "side",
+      "camera": "outside",
+      "identified": [
+        {"number": 8, "id_basis": "cap_silks"},
+        {"number": 2, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 2, "outer": 8, "basis": "occlusion", "confidence": "high"}
+      ],
+      "on_rail": [],
+      "note": "Horses go left to right (left-handed course -> outside camera); the infield (hedges, white structures) is behind them, and at 21.5 s the dirt rail passes behind the horses' bodies. The 16 pole in front is on the rail nearer the camera, not the dirt inner rail. 8 = bright blue cap, royal-blue body, grey/white sleeves (not 7, which shows light blue/red at 22 s; not 4, black cap). 2 = white cap, yellow body (seen at 21.3/21.5 s). 8's rider hides 2's rider; 2 is level or slightly ahead. 12 is about 2 lengths ahead, so not paired. Cloth numbers not readable."
+    },
+    {
+      "race_sec": 25.0,
+      "shot": "side",
+      "camera": "outside",
+      "identified": [
+        {"number": 14, "id_basis": "number"},
+        {"number": 6, "id_basis": "number"}
+      ],
+      "pairs": [
+        {"inner": 6, "outer": 14, "basis": "occlusion", "confidence": "high"}
+      ],
+      "on_rail": [],
+      "note": "Tight side shot of the last two, going left to right (outside camera); the rail behind them is hidden by 14's horse. 14's horse covers most of 6's horse; 6 is about 0.2 length back, so they are level. The 26 s aerial shot from behind also shows 6 on the left (inner) of 14."
+    },
+    {
+      "race_sec": 45.0,
+      "shot": "side",
+      "camera": "infield",
+      "identified": [
+        {"number": 12, "id_basis": "number"},
+        {"number": 8, "id_basis": "number"},
+        {"number": 2, "id_basis": "number"},
+        {"number": 5, "id_basis": "number"}
+      ],
+      "pairs": [
+        {"inner": 2, "outer": 5, "basis": "occlusion", "confidence": "high"},
+        {"inner": 12, "outer": 8, "basis": "occlusion", "confidence": "high"}
+      ],
+      "on_rail": [],
+      "note": "Back straight: horses go right to left (infield camera) and the near white rail runs in front of their legs. The top picture-in-picture strip was not used. 2 and 5 are dead level (heads together at 46 s), with 5's cloth and rider behind 2's. 12's horse hides the front half of 8's; 8 is about 0.25 length back, so the bodies overlap along the track. This is a near-pure profile, so the v2.1 oblique rule is not an issue."
+    },
+    {
+      "race_sec": 53.0,
+      "shot": "side",
+      "camera": "infield",
+      "identified": [
+        {"number": 1, "id_basis": "number"},
+        {"number": 3, "id_basis": "cap_silks"},
+        {"number": 7, "id_basis": "cap_silks"},
+        {"number": 2, "id_basis": "number"},
+        {"number": 5, "id_basis": "number"}
+      ],
+      "pairs": [
+        {"inner": 1, "outer": 3, "basis": "occlusion", "confidence": "high"},
+        {"inner": 1, "outer": 7, "basis": "occlusion", "confidence": "high"},
+        {"inner": 3, "outer": 7, "basis": "occlusion", "confidence": "mid"},
+        {"inner": 2, "outer": 5, "basis": "occlusion", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "Same infield camera as 45 s (right to left). 1 = white cap, maroon body; its horse wears a yellow ear hood, and cloth 1 is readable at 52 s. 1's hooded head sits in front of 3's leg and saddle (3 about 0.4 length ahead, bodies overlapping). 1's head is also in front of 7's breeches, and 7 is level. 3 (black cap, purple body, red sleeves) seems to cover 7's (blue cap, light blue/red) lower body, but the edge is unclear -> mid. 2/5 are cut at the left edge: cloth 2 in front, part of cloth 5 directly behind it, level -> mid. 9 is alone about 1 length ahead. Crops: 380-1120x360-760, 0-500x360-760, 52 s 540-1280x400-800."
+    },
+    {
+      "race_sec": 69.0,
+      "shot": "side",
+      "camera": "infield",
+      "identified": [
+        {"number": 11, "id_basis": "number"},
+        {"number": 16, "id_basis": "number"},
+        {"number": 15, "id_basis": "cap_silks"},
+        {"number": 13, "id_basis": "cap_silks"},
+        {"number": 12, "id_basis": "number"},
+        {"number": 7, "id_basis": "number"},
+        {"number": 5, "id_basis": "number"},
+        {"number": 8, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 11, "outer": 16, "basis": "occlusion", "confidence": "high"},
+        {"inner": 12, "outer": 15, "basis": "occlusion", "confidence": "high"},
+        {"inner": 12, "outer": 13, "basis": "occlusion", "confidence": "high"},
+        {"inner": 12, "outer": 7, "basis": "occlusion", "confidence": "mid"},
+        {"inner": 5, "outer": 8, "basis": "occlusion", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "End of the back straight, tight side shot, right to left (infield camera, near rail in front). Cloth 16 shows just behind cloth 11, level. 15 = pink cap with blue/white vertical stripes (cloth 15 readable at 68 s). 12's green-hooded head (it wears a green hood, as at 45 s) covers 15's body while 12 is about 0.4 length back. 12's cap and shoulders cover 13's (orange cap, light blue with red spots) knee, and 13 is only about 0.15 length ahead. Mid pairs: 7's cloth sits above 12's horse and 7's horse is hidden, 7 about 0.2 length back. 8's horse is fully hidden behind 5's, 8 about 0.3 length back; the occlusion is inferred, there is no clear edge. Crops: 0-700, 560-1300, 1300-1920 x 360-760."
+    },
+    {
+      "race_sec": 83.0,
+      "shot": "corner",
+      "camera": "outside",
+      "identified": [
+        {"number": 10, "id_basis": "number"},
+        {"number": 4, "id_basis": "cap_silks"},
+        {"number": 7, "id_basis": "number"},
+        {"number": 11, "id_basis": "cap_silks"},
+        {"number": 16, "id_basis": "number"},
+        {"number": 13, "id_basis": "number"},
+        {"number": 12, "id_basis": "cap_silks"},
+        {"number": 8, "id_basis": "number"},
+        {"number": 5, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 4, "outer": 10, "basis": "occlusion", "confidence": "high"},
+        {"inner": 11, "outer": 7, "basis": "occlusion", "confidence": "high"},
+        {"inner": 16, "outer": 7, "basis": "occlusion", "confidence": "high"},
+        {"inner": 12, "outer": 13, "basis": "occlusion", "confidence": "high"},
+        {"inner": 5, "outer": 8, "basis": "occlusion", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "3-4 corner. Horses go left to right (outside camera), the dirt inner rail on the right runs behind their bodies, and the brown infield is behind. The rail slopes down to the right, so the horses are angled slightly toward the camera. Under v2.1 I kept only overlaps where the hiding horse is level or behind. 10 hides 4 (black cap), and 4's head is slightly in front. 7 hides 11 (green cap, white with red marks), level. 7's head covers cloth 16, 7 about 0.5 length back. 13 hides 12 (green cap, green/yellow), 12 slightly in front. 8's head covers 5's (red cap, black/red, yellow sleeves) neck, 5 about 0.3 length ahead; blurry -> mid. Not written: 8 over 15 and 7 over 13, because the front horse is the one hiding. Crops: 0-620, 560-1180 x 330-720, 1000-1840x360-760."
+    },
+    {
+      "race_sec": 99.0,
+      "shot": "side",
+      "camera": "outside",
+      "identified": [
+        {"number": 4, "id_basis": "number"},
+        {"number": 10, "id_basis": "number"},
+        {"number": 11, "id_basis": "cap_silks"},
+        {"number": 12, "id_basis": "cap_silks"},
+        {"number": 7, "id_basis": "number"}
+      ],
+      "pairs": [
+        {"inner": 4, "outer": 10, "basis": "occlusion", "confidence": "high"},
+        {"inner": 11, "outer": 10, "basis": "occlusion", "confidence": "high"},
+        {"inner": 12, "outer": 11, "basis": "occlusion", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "Home straight, higher side angle. Horses go left to right (outside camera) and the inner rail runs behind them, sloping toward the camera on the right. 10's head covers 4's hip while 10 is about 0.5 length behind -> high. 10's rider and arm are in front of 11's brown horse; 10 is about 0.25 length back -> high. 11's rider covers part of 12's (on the rail side), but 11 is about 0.15 length ahead (about level), so under the v2.1 oblique rule only mid. 7 is about 0.7 length behind 10 with no overlap: not written. Crop 820-1680x90-640."
+    }
+  ],
+  "note": "8 frames, 24 pairs (16 high, 8 mid), 40 horse identifications in total. Cameras: front (17), outside (21, 25, 83, 99), infield (45, 53, 69); every camera was set from direction of travel plus which side of the horses the inner rail lies. Consistent across frames: 4 inside 10 (17/83/99); 12 inside 8, 13, 15 and 7; 2 inside 5 and 8; 7 outside 1, 11, 12, 16. Left out on purpose: 15 vs 16 at 17 s (two pink caps, cannot be told apart head-on), and front-hides-rear overlaps in the oblique 83/99 shots. Wording question: the v2.1 oblique-overlap rule speaks only of horses facing toward the camera. On the back straight (45/53/69) the shot is near-pure profile, so I applied the rule only loosely there (level within about 0.3 length allowed) and marked as mid the cases where the hidden horse's body is not seen at all."
+}
