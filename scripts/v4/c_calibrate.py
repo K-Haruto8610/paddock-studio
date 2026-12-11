@@ -61,6 +61,8 @@ def main():
     ap.add_argument('--races', type=int, default=300)
     ap.add_argument('--K', type=int, default=200)
     ap.add_argument('--iters', type=int, default=6)
+    ap.add_argument('--tol', type=float, help='P7：早い・中盤・ゴールの比がすべて 1±tol、かつ M2 の差が m2tol 以内になったら止める')
+    ap.add_argument('--m2tol', type=float, default=0.01)
     ap.add_argument('--init', help='start from this calib json (P2: outputs/v4/c/calib_s<seed>_preP2.json) instead of 1.0 / 0')
     a = ap.parse_args()
     t0 = time.time()
@@ -94,7 +96,9 @@ def main():
                'seconds': round(time.time() - t0)}
         hist.append(rec)
         print(json.dumps({k: rec[k] for k in ('iter', 'noise', 'm2_k', 'rho_scale', 'ratio_early_c12', 'ratio_mid_c34', 'ratio_finish80', 'm2_sim', 'm2_target', 'seconds')}), flush=True)
-        if it == a.iters:
+        done = a.tol is not None and all(abs(x - 1) <= a.tol for x in (r_early, r_mid, r_fin)) and abs(m2s - m2a) <= a.m2tol
+        rec['within_tol'] = bool(done)
+        if it == a.iters or done:
             break
         noise['S0'] *= r_early ** -0.8
         noise['S1'] = max(noise['S1'] * r_mid ** -0.8, 0.02)
@@ -105,7 +109,8 @@ def main():
     hl, cov_l = coverage_h(dist, r4i, 'last3')
     out = {'seed': a.seed, 'window': 'sel', 'races': len(codes), 'K': a.K, 'm2_target': m2t, 'noise': noise, 'm2_k': m2k, 'rho_scale': rs, 'h': {'rank': hr, 'last3': hl},
            'coverage_at_h': {'rank': cov_r[hr], 'last3': cov_l[hl]}, 'coverage_curve': {'rank': cov_r, 'last3': cov_l}, 'history': hist,
-           'note': 'tuned on selection-window races only (2025-06..08); the report window is not read', 'init': a.init, 'p2_late': sim.pace.late}
+           'note': 'tuned on selection-window races only (2025-06..08); the report window is not read', 'init': a.init, 'p2_late': sim.pace.late,
+           'tol': a.tol, 'm2tol': a.m2tol, 'iters_cap': a.iters, 'stopped': 'tol' if hist[-1].get('within_tol') else 'cap'}
     (cc.OUT / f'calib_s{a.seed}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding='utf-8')
     print('h', out['h'], out['coverage_at_h'], f'{time.time() - t0:.0f}s')
 

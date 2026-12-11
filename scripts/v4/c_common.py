@@ -15,6 +15,7 @@ A1 の figure_pre（B1 の変種 p）はこの 3 列に置き換える。
 273 レース）で記録、pub = 2026-01-01 より前で学習（公開用。v2.0 の inferenceTrainingEnd と同じ）。尺度（記号の秒、標識ごとの
 コース標準、予想のペース、figure）は A・B と同じ公開系（締切 2025-06-01）のまま。
 """
+import os
 import pickle
 import sys
 from pathlib import Path
@@ -29,7 +30,7 @@ import allowlist as al  # noqa: E402
 
 ROOT = HERE.parents[1]
 OUT4 = ROOT / 'outputs' / 'v4'
-OUT = OUT4 / 'c'
+OUT = Path(os.environ['V4_C_OUT']) if os.environ.get('V4_C_OUT') else OUT4 / 'c'   # P7：公開の較正・方策を上書きしない別の置き場
 WINDOWS = {'sel': {'fit_end': '20250601', 'start': '20250601', 'end': '20250831'},
            'rep': {'fit_end': '20250901', 'start': '20250901', 'end': '20251231'},
            'pub': {'fit_end': '20260101', 'start': '20260101', 'end': '20261231'}}
