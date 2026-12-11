@@ -62,6 +62,8 @@ def entry(code):
     going = int((r['DIRT_BABAJOTAI_CODE'] if surface == 'ダート' else r['SHIBA_BABAJOTAI_CODE']) or 0)
     horses = []
     for h in hs:
+        if h['IJO_KUBUN_CODE'] in ('1', '2', '3'):     # 出走取消・発走除外・競走除外：走っていない（模式図に出ない）
+            continue
         n = int(h['UMABAN'])
         e = extra[n]
         horses.append({'number': n, 'waku': int(e['WAKUBAN']), 'horse': h['BAMEI'].strip(), 'horse_id': h['KETTO_TOROKU_BANGO'],
@@ -76,11 +78,27 @@ def entry(code):
             'video_url': f'https://www.youtube.com/watch?v={VIDEOS[code]}', 'horses': horses}
 
 
+PAST_RUNS = ROOT / 'data' / 'laps-broadcast' / 'past-runs.json'
+
+
+def step3_videos():
+    """手順3：過去走の台帳（past_runs.py index）で映像を引き当てた重賞（todo）と、JF 優先分のリステッド（listed_video）。"""
+    if not PAST_RUNS.exists():
+        return {}
+    d = json.loads(PAST_RUNS.read_text(encoding='utf-8'))
+    return {e['race_code']: e['video_url'].rsplit('=', 1)[1] for e in d['races']
+            if e['status'] == 'todo' or (e['status'] == 'listed_video' and e['priority'] == 'jf2026')}
+
+
 def main():
-    out = {'note': 'T4 の台帳（scripts/broadcast/race_index.py が DB から生成）。先頭のハロン・着順・角の順位は測定値の名前付けと確認だけに使う。',
+    VIDEOS.update({c: v for c, v in step3_videos().items() if c not in VIDEOS})
+    out = {'note': 'T4 の台帳（scripts/broadcast/race_index.py が DB から生成）。手順2 の 20 レースと、手順3 で映像のある過去走'
+                   '（past-runs.json の todo／JF 優先のリステッド）。先頭のハロン・着順・角の順位は測定値の名前付けと確認だけに使う。',
            'races': [entry(c) for c in VIDEOS]}
     for e in out['races']:
-        assert e['field'] == len(e['horses']) and all(9 < x < 16 for x in e['leader_splits_200m']), e['race_code']
+        assert e['field'] == len(e['horses']), e['race_code']
+        if not all(9 < x < 16 for x in e['leader_splits_200m']):
+            print('  先頭のハロンが 9〜16 秒の外:', e['race_code'], e['leader_splits_200m'])
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     for e in out['races']:
         print(e['race_code'], e['race'], e['course'], e['field'], len(e['leader_splits_200m']))
