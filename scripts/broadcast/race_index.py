@@ -82,18 +82,19 @@ PAST_RUNS = ROOT / 'data' / 'laps-broadcast' / 'past-runs.json'
 
 
 def step3_videos():
-    """手順3：過去走の台帳（past_runs.py index）で映像を引き当てた重賞（todo）と、JF 優先分のリステッド（listed_video）。"""
+    """手順3：過去走の台帳（past_runs.py index）で映像を引き当てた重賞（todo）とリステッド（listed_video）。
+    リステッドは 2026-12-12 のオーナー決定（Issue #5）で GⅠ 出走馬の分も範囲に入った（それまでは JF 優先分だけ）。"""
     if not PAST_RUNS.exists():
         return {}
     d = json.loads(PAST_RUNS.read_text(encoding='utf-8'))
     return {e['race_code']: e['video_url'].rsplit('=', 1)[1] for e in d['races']
-            if e['status'] == 'todo' or (e['status'] == 'listed_video' and e['priority'] == 'jf2026')}
+            if e['status'] in ('todo', 'listed_video')}
 
 
 def main():
     VIDEOS.update({c: v for c, v in step3_videos().items() if c not in VIDEOS})
     out = {'note': 'T4 の台帳（scripts/broadcast/race_index.py が DB から生成）。手順2 の 20 レースと、手順3 で映像のある過去走'
-                   '（past-runs.json の todo／JF 優先のリステッド）。先頭のハロン・着順・角の順位は測定値の名前付けと確認だけに使う。',
+                   '（past-runs.json の todo／リステッド）。先頭のハロン・着順・角の順位は測定値の名前付けと確認だけに使う。',
            'races': [entry(c) for c in VIDEOS]}
     for e in out['races']:
         assert e['field'] == len(e['horses']), e['race_code']

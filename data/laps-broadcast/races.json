@@ -1,5 +1,5 @@
 {
- "note": "T4 の台帳（scripts/broadcast/race_index.py が DB から生成）。手順2 の 20 レースと、手順3 で映像のある過去走（past-runs.json の todo／JF 優先のリステッド）。先頭のハロン・着順・角の順位は測定値の名前付けと確認だけに使う。",
+ "note": "T4 の台帳（scripts/broadcast/race_index.py が DB から生成）。手順2 の 20 レースと、手順3 で映像のある過去走（past-runs.json の todo／リステッド）。先頭のハロン・着順・角の順位は測定値の名前付けと確認だけに使う。",
  "races": [
   {
    "race_code": "2026022205010811",
@@ -6147,6 +6147,198 @@
    ]
   },
   {
+   "race_code": "2025011807010610",
+   "race": "第0回紅梅ステークス (L)",
+   "date": "2025-01-18",
+   "course": "中京 芝1400m・良",
+   "venue": "中京",
+   "surface": "芝",
+   "track_code": 11,
+   "distance": 1400,
+   "field": 12,
+   "leader_splits_200m": [
+    12.1,
+    10.8,
+    11.2,
+    11.8,
+    11.7,
+    11.6,
+    11.9
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=0FecYH0jvTU",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "インブロリオ",
+     "horse_id": "2022101686",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "キャッスルレイク",
+     "horse_id": "2022100642",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ザラタン",
+     "horse_id": "2022107342",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "フェルシナ",
+     "horse_id": "2022105831",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "アイサンサン",
+     "horse_id": "2022103875",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      10,
+      7
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 5,
+     "horse": "ヒミノエトワール",
+     "horse_id": "2022102388",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 6,
+     "horse": "ラブアイミー",
+     "horse_id": "2022107258",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      11,
+      11
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 6,
+     "horse": "ナムラクララ",
+     "horse_id": "2022102887",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 7,
+     "horse": "アメリカンビキニ",
+     "horse_id": "2022104957",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 7,
+     "horse": "ソーダーンライト",
+     "horse_id": "2022110034",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 8,
+     "horse": "コルドンブルー",
+     "horse_id": "2022106619",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      12,
+      12
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 8,
+     "horse": "ザローズハーツ",
+     "horse_id": "2022105993",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      7
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2025011906010711",
    "race": "第65回京成杯 (GIII)",
    "date": "2025-01-19",
@@ -8341,6 +8533,157 @@
    ]
   },
   {
+   "race_code": "2025021008010310",
+   "race": "第0回エルフィンステークス (L)",
+   "date": "2025-02-10",
+   "course": "京都 芝1600m・良",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1600,
+   "field": 9,
+   "leader_splits_200m": [
+    12.5,
+    10.9,
+    11.9,
+    12.7,
+    12.5,
+    11.8,
+    11.3,
+    11.7
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=qRQhsoc8o1A",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ラージギャラリー",
+     "horse_id": "2022110066",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "カムニャック",
+     "horse_id": "2022105402",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ピリカサンライズ",
+     "horse_id": "2022105458",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "サタデーサンライズ",
+     "horse_id": "2022101411",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "サウンドサンライズ",
+     "horse_id": "2022105060",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      7
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "グローリーリンク",
+     "horse_id": "2022101448",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 7,
+     "horse": "ヴーレヴー",
+     "horse_id": "2022104617",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 8,
+     "horse": "ワイルデンウーリー",
+     "horse_id": "2022110010",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 8,
+     "horse": "ダノンフェアレディ",
+     "horse_id": "2022105087",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      5
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2025021505010511",
    "race": "第60回デイリー杯クイーンカップ (GIII)",
    "date": "2025-02-15",
@@ -9444,6 +9787,171 @@
    ]
   },
   {
+   "race_code": "2025022305010809",
+   "race": "第0回ヒヤシンスステークス (L)",
+   "date": "2025-02-23",
+   "course": "東京 ダート1600m・良",
+   "venue": "東京",
+   "surface": "ダート",
+   "track_code": 23,
+   "distance": 1600,
+   "field": 10,
+   "leader_splits_200m": [
+    12.3,
+    11.3,
+    12.3,
+    12.9,
+    13.2,
+    12.1,
+    11.6,
+    11.9
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=D-Ov7tZO1RQ",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ハッピーマン",
+     "horse_id": "2022100140",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "ヴィリアリート",
+     "horse_id": "2022105853",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "プロミストジーン",
+     "horse_id": "2022105028",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      10
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "ダノンフィーゴ",
+     "horse_id": "2022100623",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "ドラゴン",
+     "horse_id": "2022105439",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      7
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "エコロアゼル",
+     "horse_id": "2022110107",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      2
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "ドンインザムード",
+     "horse_id": "2022106942",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 7,
+     "horse": "アドマイヤデイトナ",
+     "horse_id": "2022104584",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 8,
+     "horse": "ルクソールカフェ",
+     "horse_id": "2022110083",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 8,
+     "horse": "タイセイドラード",
+     "horse_id": "2022105075",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2025022305010811",
    "race": "第42回フェブラリーステークス (GI)",
    "date": "2025-02-23",
@@ -10129,6 +10637,146 @@
       null,
       12,
       13
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2025030109010109",
+   "race": "第0回すみれステークス (L)",
+   "date": "2025-03-01",
+   "course": "阪神 芝2200m・良",
+   "venue": "阪神",
+   "surface": "芝",
+   "track_code": 17,
+   "distance": 2200,
+   "field": 8,
+   "leader_splits_200m": [
+    12.6,
+    10.8,
+    11.4,
+    12.4,
+    12.3,
+    12.0,
+    12.2,
+    12.2,
+    11.8,
+    11.5,
+    11.8
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=NXQ5ZZVJkp8",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ジーティーアダマン",
+     "horse_id": "2022101193",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "ヤマニンブークリエ",
+     "horse_id": "2022106611",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      4,
+      4,
+      4,
+      5
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ファイアンクランツ",
+     "horse_id": "2022104720",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      7,
+      7,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "パーティハーン",
+     "horse_id": "2022105310",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      6,
+      6,
+      6,
+      5
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "コウジョリョウゾク",
+     "horse_id": "2022103135",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      8,
+      8,
+      7,
+      8
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "ミラージュナイト",
+     "horse_id": "2022105109",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "ショウナンバルドル",
+     "horse_id": "2022104590",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      3,
+      3,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 8,
+     "horse": "ホウオウアートマン",
+     "horse_id": "2022104845",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      4,
+      4,
+      4,
+      2
      ]
     }
    ]
@@ -10829,6 +11477,199 @@
    ]
   },
   {
+   "race_code": "2025031506020511",
+   "race": "第0回アネモネステークス (L)",
+   "date": "2025-03-15",
+   "course": "中山 芝1600m・良",
+   "venue": "中山",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1600,
+   "field": 12,
+   "leader_splits_200m": [
+    12.3,
+    11.7,
+    11.9,
+    12.3,
+    12.2,
+    12.2,
+    11.5,
+    11.6
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=K0uhS0PCHCc",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "トワイライトシティ",
+     "horse_id": "2022104005",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "ベルビースタローン",
+     "horse_id": "2022106389",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ラブアイミー",
+     "horse_id": "2022107258",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "キタノクニカラ",
+     "horse_id": "2022103316",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "ムーンライトラガー",
+     "horse_id": "2022104710",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 5,
+     "horse": "プリムツァール",
+     "horse_id": "2022105501",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      9,
+      9
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 6,
+     "horse": "ヴィヴァラリス",
+     "horse_id": "2022102749",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      12,
+      9,
+      10
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 6,
+     "horse": "アルメントフーベル",
+     "horse_id": "2022104616",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      10,
+      12,
+      12
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 7,
+     "horse": "ホウオウショコラ",
+     "horse_id": "2022101108",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 7,
+     "horse": "ジョリーレーヌ",
+     "horse_id": "2022105163",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 8,
+     "horse": "ミーントゥビー",
+     "horse_id": "2022105317",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      11,
+      11,
+      10
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 8,
+     "horse": "ピコローズ",
+     "horse_id": "2022101765",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      6,
+      5
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2025031607020211",
    "race": "第61回東海テレビ杯金鯱賞 (GII)",
    "date": "2025-03-16",
@@ -11517,6 +12358,159 @@
       null,
       4,
       3
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2025032209010711",
+   "race": "第0回若葉ステークス (L)",
+   "date": "2025-03-22",
+   "course": "阪神 芝2000m・良",
+   "venue": "阪神",
+   "surface": "芝",
+   "track_code": 17,
+   "distance": 2000,
+   "field": 9,
+   "leader_splits_200m": [
+    12.6,
+    11.3,
+    12.2,
+    12.4,
+    11.8,
+    12.1,
+    11.9,
+    11.8,
+    11.4,
+    11.5
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=pBPz-u5j4mQ",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "シュバルツマサムネ",
+     "horse_id": "2022104887",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      3,
+      3,
+      3,
+      4
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "ミッキーゴールド",
+     "horse_id": "2022104765",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      5,
+      5,
+      5,
+      6
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ジュンアサヒソラ",
+     "horse_id": "2022105033",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      8,
+      9,
+      9,
+      8
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "コンフォルツァ",
+     "horse_id": "2022105421",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      9,
+      7,
+      7,
+      8
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "ダイシンラー",
+     "horse_id": "2022101562",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "ローランドバローズ",
+     "horse_id": "2022101827",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "タイセイリコルド",
+     "horse_id": "2022104167",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      5,
+      5,
+      5,
+      4
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 8,
+     "horse": "デルアヴァー",
+     "horse_id": "2022110054",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      7,
+      7,
+      7,
+      6
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 8,
+     "horse": "ジョバンニ",
+     "horse_id": "2022103995",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      3,
+      3,
+      3,
+      2
      ]
     }
    ]
@@ -15242,6 +16236,214 @@
    ]
   },
   {
+   "race_code": "2025050305020310",
+   "race": "第0回スイートピーステークス (L)",
+   "date": "2025-05-03",
+   "course": "東京 芝1800m・良",
+   "venue": "東京",
+   "surface": "芝",
+   "track_code": 11,
+   "distance": 1800,
+   "field": 13,
+   "leader_splits_200m": [
+    12.5,
+    11.3,
+    11.8,
+    12.3,
+    12.2,
+    12.0,
+    11.4,
+    11.1,
+    11.3
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=UA-ELVE3IQE",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ピコローズ",
+     "horse_id": "2022101765",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "メランジェ",
+     "horse_id": "2022105047",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      8,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ジューンエオス",
+     "horse_id": "2022110069",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "カリーン",
+     "horse_id": "2022105532",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      9,
+      9,
+      7
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 4,
+     "horse": "ルージュソリテール",
+     "horse_id": "2022105157",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 5,
+     "horse": "アルメントフーベル",
+     "horse_id": "2022104616",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 5,
+     "horse": "エンジェルマーク",
+     "horse_id": "2022104855",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      11,
+      11,
+      10
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 6,
+     "horse": "グローリーリンク",
+     "horse_id": "2022101448",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 6,
+     "horse": "ケリフレッドアスク",
+     "horse_id": "2022102296",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 7,
+     "horse": "パートオブワールド",
+     "horse_id": "2022103717",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      10,
+      10
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 7,
+     "horse": "テレサ",
+     "horse_id": "2022104885",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      12,
+      12,
+      12
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 8,
+     "horse": "マリアイリダータ",
+     "horse_id": "2022105064",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      9,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 8,
+     "horse": "ラウルベア",
+     "horse_id": "2022105857",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      12,
+      13,
+      13
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2025050305020311",
    "race": "第70回京王杯スプリングカップ (GII)",
    "date": "2025-05-03",
@@ -15429,6 +16631,229 @@
       null,
       9,
       8
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2025050405020411",
+   "race": "第0回プリンシパルステークス (L)",
+   "date": "2025-05-04",
+   "course": "東京 芝2000m・良",
+   "venue": "東京",
+   "surface": "芝",
+   "track_code": 11,
+   "distance": 2000,
+   "field": 14,
+   "leader_splits_200m": [
+    13.0,
+    11.8,
+    11.6,
+    11.9,
+    12.3,
+    12.2,
+    11.8,
+    11.5,
+    11.6,
+    11.6
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=nGUsgfNV2TA",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "カレンラップスター",
+     "horse_id": "2022104723",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "ジョイエッロ",
+     "horse_id": "2022105438",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      2,
+      3
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ショウナンマクベス",
+     "horse_id": "2022102370",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 3,
+     "horse": "サンライズグラシア",
+     "horse_id": "2022105588",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 4,
+     "horse": "プレシャスデイ",
+     "horse_id": "2022104859",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      10,
+      10,
+      11
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 4,
+     "horse": "バズアップビート",
+     "horse_id": "2022104973",
+     "finish": null,
+     "abnormal": true,
+     "corners": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 5,
+     "horse": "クラウディアイ",
+     "horse_id": "2022100099",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      9,
+      8
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 5,
+     "horse": "アスクヴォルテージ",
+     "horse_id": "2022102305",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      9,
+      8,
+      8
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 6,
+     "horse": "インパクトシー",
+     "horse_id": "2022101230",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 6,
+     "horse": "レッドフェルメール",
+     "horse_id": "2022105871",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 7,
+     "horse": "レイニング",
+     "horse_id": "2022104750",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 7,
+     "horse": "レディネス",
+     "horse_id": "2022104416",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      12,
+      12,
+      11
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 8,
+     "horse": "ダノンカゼルタ",
+     "horse_id": "2022104719",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      13,
+      13,
+      13
+     ]
+    },
+    {
+     "number": 14,
+     "waku": 8,
+     "horse": "ジェゼロ",
+     "horse_id": "2022105122",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      10,
+      10,
+      10
      ]
     }
    ]
@@ -18251,6 +19676,186 @@
       3,
       2,
       2
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2025060108021211",
+   "race": "第0回白百合ステークス (L)",
+   "date": "2025-06-01",
+   "course": "京都 芝1800m・良",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1800,
+   "field": 11,
+   "leader_splits_200m": [
+    12.4,
+    10.7,
+    10.9,
+    11.8,
+    12.1,
+    12.0,
+    12.1,
+    11.7,
+    11.6
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=_DPB6FwBb0A",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "アタラシイカドデニ",
+     "horse_id": "2022104097",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      4,
+      3
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "スナークピカソ",
+     "horse_id": "2022104171",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "エイヨーアメジスト",
+     "horse_id": "2022109145",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "ロードガレリア",
+     "horse_id": "2022100619",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "マイユニバース",
+     "horse_id": "2022104902",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      6
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "キングメーカー",
+     "horse_id": "2022102744",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      9
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 6,
+     "horse": "センツブラッド",
+     "horse_id": "2022101648",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      4,
+      5
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 7,
+     "horse": "ライトトラック",
+     "horse_id": "2022105580",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 7,
+     "horse": "エイカイカッシーナ",
+     "horse_id": "2022104940",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 8,
+     "horse": "ニュークレド",
+     "horse_id": "2022101601",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      11,
+      10
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 8,
+     "horse": "バズアップビート",
+     "horse_id": "2022104973",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      10
      ]
     }
    ]
@@ -27482,6 +29087,130 @@
    ]
   },
   {
+   "race_code": "2025101805040609",
+   "race": "第0回アイビーステークス (L)",
+   "date": "2025-10-18",
+   "course": "東京 芝1800m・良",
+   "venue": "東京",
+   "surface": "芝",
+   "track_code": 11,
+   "distance": 1800,
+   "field": 7,
+   "leader_splits_200m": [
+    13.1,
+    11.5,
+    11.7,
+    11.8,
+    12.2,
+    12.0,
+    11.8,
+    11.5,
+    11.2
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=5dQNXKi48OA",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "スマートプリエール",
+     "horse_id": "2023107079",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "アートバーゼル",
+     "horse_id": "2023106964",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "モノポリオ",
+     "horse_id": "2023107251",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      6,
+      5
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "ルージュカルデア",
+     "horse_id": "2023103595",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "アンドゥーリル",
+     "horse_id": "2023103752",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "コスモギガンティア",
+     "horse_id": "2023106492",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      4,
+      5
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "マイネルシンベリン",
+     "horse_id": "2023100207",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2025101805040611",
    "race": "第28回富士ステークス (GII)",
    "date": "2025-10-18",
@@ -28142,6 +29871,144 @@
       null,
       4,
       4
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2025102608030909",
+   "race": "第0回萩ステークス (L)",
+   "date": "2025-10-26",
+   "course": "京都 芝1800m・稍重",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1800,
+   "field": 8,
+   "leader_splits_200m": [
+    12.9,
+    11.6,
+    11.6,
+    11.9,
+    12.4,
+    12.1,
+    11.9,
+    11.3,
+    11.4
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=NW9iGoTO5Dc",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ストームサンダー",
+     "horse_id": "2023100772",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      4
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "キッコベッロ",
+     "horse_id": "2023104996",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "セイカンサンラン",
+     "horse_id": "2023106169",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      8
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "ディーリライズ",
+     "horse_id": "2023100521",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "バドリナート",
+     "horse_id": "2023107278",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      2
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "オルネーロ",
+     "horse_id": "2023107288",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "クールデイトナ",
+     "horse_id": "2023100504",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 8,
+     "horse": "カレントゥルーシー",
+     "horse_id": "2023100553",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
      ]
     }
    ]
@@ -34177,6 +36044,143 @@
    ]
   },
   {
+   "race_code": "2026010406010110",
+   "race": "第0回ジュニアカップ (L)",
+   "date": "2026-01-04",
+   "course": "中山 芝1600m・良",
+   "venue": "中山",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1600,
+   "field": 8,
+   "leader_splits_200m": [
+    12.5,
+    11.3,
+    11.7,
+    12.0,
+    12.1,
+    11.7,
+    11.5,
+    12.0
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=woUYmgwEK40",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "コスモギガンティア",
+     "horse_id": "2023106492",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "マーゴットブロー",
+     "horse_id": "2023105356",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      5,
+      6
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "フレンドモナコ",
+     "horse_id": "2023106197",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      6,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "リゾートアイランド",
+     "horse_id": "2023106916",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "サレジオ",
+     "horse_id": "2023107014",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      6,
+      6,
+      4
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "グランセレスト",
+     "horse_id": "2023100953",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "ジーティーシンドウ",
+     "horse_id": "2023102083",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 8,
+     "horse": "オーライカモン",
+     "horse_id": "2023105011",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2026010406010111",
    "race": "第75回日刊スポーツ賞中山金杯 (GIII)",
    "date": "2026-01-04",
@@ -35175,6 +37179,156 @@
    ]
   },
   {
+   "race_code": "2026011708010610",
+   "race": "第0回紅梅ステークス (L)",
+   "date": "2026-01-17",
+   "course": "京都 芝1400m・良",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1400,
+   "field": 9,
+   "leader_splits_200m": [
+    12.3,
+    11.2,
+    11.3,
+    11.7,
+    11.6,
+    11.2,
+    11.4
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=YXQpIl45p3s",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "プリンセスモコ",
+     "horse_id": "2023107520",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "フルールジェンヌ",
+     "horse_id": "2023103247",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "パープルガーネット",
+     "horse_id": "2023107006",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      5
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "テイエムスティール",
+     "horse_id": "2023104034",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      8
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "マーブルパレス",
+     "horse_id": "2023105203",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "アイニードユー",
+     "horse_id": "2023101159",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "スウィッチインラヴ",
+     "horse_id": "2023105300",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 8,
+     "horse": "プレセピオ",
+     "horse_id": "2023103503",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      8
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 8,
+     "horse": "リリージョワ",
+     "horse_id": "2023105312",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2026011806010711",
    "race": "第66回京成杯 (GIII)",
    "date": "2026-01-18",
@@ -35618,6 +37772,215 @@
       10,
       10,
       10
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2026012408010809",
+   "race": "第0回若駒ステークス (L)",
+   "date": "2026-01-24",
+   "course": "京都 芝2000m・良",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 17,
+   "distance": 2000,
+   "field": 13,
+   "leader_splits_200m": [
+    12.5,
+    11.0,
+    11.8,
+    12.3,
+    12.4,
+    13.3,
+    12.9,
+    12.2,
+    11.6,
+    11.2
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=RYTHuuM9fIY",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "タガノアルトゥーラ",
+     "horse_id": "2023104315",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      13,
+      13,
+      13,
+      10
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "ラディアントスター",
+     "horse_id": "2023107250",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      9,
+      7,
+      8,
+      10
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "グレーヌドジョワ",
+     "horse_id": "2023103351",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      4,
+      4,
+      3,
+      6
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "ウィズクィーン",
+     "horse_id": "2023103417",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      4,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 4,
+     "horse": "マテンロウゼロ",
+     "horse_id": "2023104676",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      12,
+      12,
+      12,
+      13
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 5,
+     "horse": "アロンソア",
+     "horse_id": "2023103958",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      7,
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 5,
+     "horse": "ショウナンハヤナミ",
+     "horse_id": "2023103828",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      9,
+      10,
+      10,
+      6
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 6,
+     "horse": "ダークマルス",
+     "horse_id": "2023100933",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      1,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 6,
+     "horse": "イベントホライゾン",
+     "horse_id": "2023107287",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      4,
+      6,
+      5,
+      4
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 7,
+     "horse": "オーライカモン",
+     "horse_id": "2023105011",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 7,
+     "horse": "ラージアンサンブル",
+     "horse_id": "2023105560",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      9,
+      10,
+      10,
+      12
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 8,
+     "horse": "エルハーベン",
+     "horse_id": "2023107169",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      2,
+      3,
+      3,
+      1
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 8,
+     "horse": "アクロフェイズ",
+     "horse_id": "2023106978",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      7,
+      7,
+      5,
+      2
      ]
     }
    ]
@@ -36404,6 +38767,240 @@
    ]
   },
   {
+   "race_code": "2026013105010110",
+   "race": "第0回クロッカスステークス (L)",
+   "date": "2026-01-31",
+   "course": "東京 芝1400m・良",
+   "venue": "東京",
+   "surface": "芝",
+   "track_code": 11,
+   "distance": 1400,
+   "field": 15,
+   "leader_splits_200m": [
+    12.5,
+    11.0,
+    11.5,
+    11.7,
+    11.2,
+    11.2,
+    11.6
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=Xpcl3Or4Yq4",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ハッピーエンジェル",
+     "horse_id": "2023100797",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "オルネーロ",
+     "horse_id": "2023107288",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      5
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 2,
+     "horse": "ルージュダリア",
+     "horse_id": "2023105345",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      12,
+      11
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 3,
+     "horse": "トミーバローズ",
+     "horse_id": "2023103101",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      6
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 3,
+     "horse": "ホットゥトロット",
+     "horse_id": "2023106325",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      14,
+      13
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 4,
+     "horse": "ランドスター",
+     "horse_id": "2023100398",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      13,
+      13
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 4,
+     "horse": "ホワイトドラゴン",
+     "horse_id": "2023106104",
+     "finish": 14,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 5,
+     "horse": "スミッコディスコ",
+     "horse_id": "2023100169",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      10,
+      11
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 5,
+     "horse": "フクチャンショウ",
+     "horse_id": "2023103418",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      6
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 6,
+     "horse": "グッドピース",
+     "horse_id": "2023110055",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      9
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 6,
+     "horse": "ユウファラオ",
+     "horse_id": "2023110065",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      3
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 7,
+     "horse": "アスミル",
+     "horse_id": "2023104960",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 7,
+     "horse": "フレンドモナコ",
+     "horse_id": "2023106197",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      10,
+      9
+     ]
+    },
+    {
+     "number": 14,
+     "waku": 8,
+     "horse": "ミルトベスト",
+     "horse_id": "2023102542",
+     "finish": 15,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      15,
+      15
+     ]
+    },
+    {
+     "number": 15,
+     "waku": 8,
+     "horse": "アグネスクレスト",
+     "horse_id": "2023101727",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      6
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2026020105010211",
    "race": "第40回根岸ステークス (GIII)",
    "date": "2026-02-01",
@@ -36922,6 +39519,157 @@
       null,
       11,
       11
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2026020708020310",
+   "race": "第0回エルフィンステークス (L)",
+   "date": "2026-02-07",
+   "course": "京都 芝1600m・良",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1600,
+   "field": 9,
+   "leader_splits_200m": [
+    12.5,
+    10.8,
+    11.1,
+    11.7,
+    11.6,
+    11.7,
+    11.6,
+    12.0
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=-Mrk6X8WlvM",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "スピナーリート",
+     "horse_id": "2023103456",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "アドマイヤシュラ",
+     "horse_id": "2023106840",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      6
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "エレガントファラオ",
+     "horse_id": "2023107526",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      9
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "スウィートハピネス",
+     "horse_id": "2023104475",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      8
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "アイニードユー",
+     "horse_id": "2023101159",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "ベルサンローラン",
+     "horse_id": "2023103153",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "デアヴェローチェ",
+     "horse_id": "2023107264",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 8,
+     "horse": "フェルミアーク",
+     "horse_id": "2023107178",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 8,
+     "horse": "ラエトゥス",
+     "horse_id": "2023106845",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      4,
+      4
      ]
     }
    ]
@@ -38169,6 +40917,132 @@
    ]
   },
   {
+   "race_code": "2026022109010108",
+   "race": "第0回すみれステークス (L)",
+   "date": "2026-02-21",
+   "course": "阪神 芝2200m・良",
+   "venue": "阪神",
+   "surface": "芝",
+   "track_code": 17,
+   "distance": 2200,
+   "field": 7,
+   "leader_splits_200m": [
+    12.5,
+    10.8,
+    11.5,
+    12.3,
+    12.6,
+    12.4,
+    12.7,
+    12.5,
+    11.9,
+    11.5,
+    11.7
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=Fll1yEy7FMQ",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ページターナー",
+     "horse_id": "2023105287",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      3,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "アーレムアレス",
+     "horse_id": "2023105223",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ノチェセラーダ",
+     "horse_id": "2023107143",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      7,
+      7,
+      7,
+      6
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "ラージアンサンブル",
+     "horse_id": "2023105560",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      5,
+      5,
+      5,
+      6
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "アッカン",
+     "horse_id": "2023106288",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      4,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "ガウディ",
+     "horse_id": "2023105897",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      6,
+      6,
+      5,
+      3
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "ナリタエスペランサ",
+     "horse_id": "2023105046",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2026022109010111",
    "race": "第70回阪急杯 (GIII)",
    "date": "2026-02-21",
@@ -38440,6 +41314,171 @@
       null,
       13,
       15
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2026022205010809",
+   "race": "第0回ヒヤシンスステークス (L)",
+   "date": "2026-02-22",
+   "course": "東京 ダート1600m・良",
+   "venue": "東京",
+   "surface": "ダート",
+   "track_code": 23,
+   "distance": 1600,
+   "field": 10,
+   "leader_splits_200m": [
+    12.2,
+    11.0,
+    11.6,
+    12.0,
+    12.2,
+    12.1,
+    12.6,
+    13.0
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=Wau1bX0VzYc",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ボクマダネムイヨ",
+     "horse_id": "2023102553",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "サマーマッドネス",
+     "horse_id": "2023110086",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ラッキーキッド",
+     "horse_id": "2023101148",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "タイキブリッツェン",
+     "horse_id": "2023102181",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "シーズザスローン",
+     "horse_id": "2023104414",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "イッテラッシャイ",
+     "horse_id": "2023103142",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "ユウファラオ",
+     "horse_id": "2023110065",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      10,
+      10
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 7,
+     "horse": "ドンエレクトス",
+     "horse_id": "2023101269",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      6
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 8,
+     "horse": "ユアフェリシティ",
+     "horse_id": "2023105137",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 8,
+     "horse": "アルカディアカフェ",
+     "horse_id": "2023110061",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
      ]
     }
    ]
@@ -40092,6 +43131,255 @@
    ]
   },
   {
+   "race_code": "2026031406020511",
+   "race": "第0回アネモネステークス (L)",
+   "date": "2026-03-14",
+   "course": "中山 芝1600m・良",
+   "venue": "中山",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1600,
+   "field": 16,
+   "leader_splits_200m": [
+    12.3,
+    11.2,
+    11.3,
+    11.5,
+    11.3,
+    11.6,
+    11.7,
+    11.8
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=S0TxZ6jdvqQ",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ホワイトオーキッド",
+     "horse_id": "2023102615",
+     "finish": 16,
+     "abnormal": false,
+     "corners": [
+      null,
+      9,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 1,
+     "horse": "バルボアパーク",
+     "horse_id": "2023107172",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      4,
+      3
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 2,
+     "horse": "ヘルモソブレード",
+     "horse_id": "2023104991",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      null,
+      12,
+      12,
+      13
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 2,
+     "horse": "ディアダイヤモンド",
+     "horse_id": "2023107069",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      4,
+      3
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 3,
+     "horse": "ランプローグ",
+     "horse_id": "2023106780",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      11,
+      11,
+      11
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 3,
+     "horse": "フェアリーライズ",
+     "horse_id": "2023102567",
+     "finish": 14,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      4,
+      6
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 4,
+     "horse": "エピッククイーン",
+     "horse_id": "2023106999",
+     "finish": 15,
+     "abnormal": false,
+     "corners": [
+      null,
+      16,
+      16,
+      16
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 4,
+     "horse": "スマイルカーブ",
+     "horse_id": "2023107078",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      13,
+      14,
+      14
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 5,
+     "horse": "リアライズリバティ",
+     "horse_id": "2023104303",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 5,
+     "horse": "ファンクション",
+     "horse_id": "2023103648",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 6,
+     "horse": "ヴァリスマリネリス",
+     "horse_id": "2023103356",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      15,
+      15,
+      15
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 6,
+     "horse": "メイショウハッケイ",
+     "horse_id": "2023105035",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      13,
+      12,
+      12
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 7,
+     "horse": "ルージュダリア",
+     "horse_id": "2023105345",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      9,
+      8,
+      10
+     ]
+    },
+    {
+     "number": 14,
+     "waku": 7,
+     "horse": "ナイスプレーアスク",
+     "horse_id": "2023105420",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "number": 15,
+     "waku": 8,
+     "horse": "ベルサンローラン",
+     "horse_id": "2023103153",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      4,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 16,
+     "waku": 8,
+     "horse": "ルールザウェイヴ",
+     "horse_id": "2023105344",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2026031506020611",
    "race": "第75回フジテレビ賞スプリングステークス (GII)",
    "date": "2026-03-15",
@@ -41072,6 +44360,201 @@
       null,
       8,
       9
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2026032109010911",
+   "race": "第0回若葉ステークス (L)",
+   "date": "2026-03-21",
+   "course": "阪神 芝2000m・良",
+   "venue": "阪神",
+   "surface": "芝",
+   "track_code": 17,
+   "distance": 2000,
+   "field": 12,
+   "leader_splits_200m": [
+    12.4,
+    11.3,
+    12.0,
+    12.4,
+    12.1,
+    12.2,
+    11.6,
+    11.5,
+    11.5,
+    11.5
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=dWuo9P5BR0E",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "マテンロウゲイル",
+     "horse_id": "2023100946",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      6,
+      6,
+      6,
+      6
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "コレオシークエンス",
+     "horse_id": "2023105965",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      3,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "コロナドブリッジ",
+     "horse_id": "2023107368",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "ショウナンバンライ",
+     "horse_id": "2023107036",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      7,
+      8,
+      6,
+      8
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "エチゴドラゴン",
+     "horse_id": "2023102810",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      9,
+      9,
+      9,
+      10
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 5,
+     "horse": "ブラックハヤテ",
+     "horse_id": "2023104492",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      4,
+      5,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 6,
+     "horse": "サヴォアフェール",
+     "horse_id": "2023105645",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      9,
+      9,
+      10,
+      8
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 6,
+     "horse": "エイシンイグニース",
+     "horse_id": "2023105534",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      7,
+      6,
+      6,
+      6
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 7,
+     "horse": "ロードフィレール",
+     "horse_id": "2023105818",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 7,
+     "horse": "ミリオンクラウン",
+     "horse_id": "2023100840",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      4,
+      3,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 8,
+     "horse": "コレデヨカロウ",
+     "horse_id": "2023101414",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      12,
+      12,
+      12,
+      12
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 8,
+     "horse": "キッコベッロ",
+     "horse_id": "2023104996",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      11,
+      11,
+      11,
+      11
      ]
     }
    ]
@@ -42981,6 +46464,229 @@
    ]
   },
   {
+   "race_code": "2026041209020609",
+   "race": "第0回忘れな草賞 (L)",
+   "date": "2026-04-12",
+   "course": "阪神 芝2000m・良",
+   "venue": "阪神",
+   "surface": "芝",
+   "track_code": 17,
+   "distance": 2000,
+   "field": 14,
+   "leader_splits_200m": [
+    12.6,
+    10.9,
+    12.4,
+    12.2,
+    11.6,
+    11.8,
+    11.8,
+    11.9,
+    11.8,
+    12.1
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=i-khitiV9V4",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "レダアトミカ",
+     "horse_id": "2023106835",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      8,
+      8,
+      8,
+      9
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "メイプルハッピー",
+     "horse_id": "2023106375",
+     "finish": 14,
+     "abnormal": false,
+     "corners": [
+      4,
+      4,
+      4,
+      5
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ニシノサリーナ",
+     "horse_id": "2023105141",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 3,
+     "horse": "バースデイフライト",
+     "horse_id": "2023102906",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      8,
+      8,
+      8,
+      9
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 4,
+     "horse": "ダーリングハースト",
+     "horse_id": "2023107179",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      5,
+      5,
+      6,
+      5
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 4,
+     "horse": "フォーチュンライド",
+     "horse_id": "2023103343",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 5,
+     "horse": "ウィズクィーン",
+     "horse_id": "2023103417",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      13,
+      13,
+      14,
+      14
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 5,
+     "horse": "カラペルソナ",
+     "horse_id": "2023103371",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      10,
+      11,
+      12,
+      13
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 6,
+     "horse": "ピカキウイ",
+     "horse_id": "2023105288",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      5,
+      5,
+      6,
+      5
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 6,
+     "horse": "エクリュ",
+     "horse_id": "2023104305",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      10,
+      10,
+      8,
+      9
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 7,
+     "horse": "フルールドール",
+     "horse_id": "2023103822",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 7,
+     "horse": "アドマイヤシュラ",
+     "horse_id": "2023106840",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      12,
+      12,
+      8,
+      8
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 8,
+     "horse": "ソルパッサーレ",
+     "horse_id": "2023102806",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      5,
+      5,
+      4,
+      4
+     ]
+    },
+    {
+     "number": 14,
+     "waku": 8,
+     "horse": "ジュウリョクピエロ",
+     "horse_id": "2023102979",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      14,
+      14,
+      13,
+      9
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2026041809020711",
    "race": "第31回アンタレスステークス (GIII)",
    "date": "2026-04-18",
@@ -44234,6 +47940,186 @@
    ]
   },
   {
+   "race_code": "2026050205020310",
+   "race": "第0回スイートピーステークス (L)",
+   "date": "2026-05-02",
+   "course": "東京 芝1800m・良",
+   "venue": "東京",
+   "surface": "芝",
+   "track_code": 11,
+   "distance": 1800,
+   "field": 11,
+   "leader_splits_200m": [
+    12.9,
+    11.1,
+    11.8,
+    12.1,
+    12.1,
+    12.1,
+    11.5,
+    11.1,
+    10.9
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=xaztjYv-3B4",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "レディーゴール",
+     "horse_id": "2023100917",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      8,
+      8,
+      9
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "ドナルンバ",
+     "horse_id": "2023103472",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ベルサンローラン",
+     "horse_id": "2023103153",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      4
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "アストリル",
+     "horse_id": "2023101591",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      6,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "サフランルージュ",
+     "horse_id": "2023101820",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      6,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "モートンアイランド",
+     "horse_id": "2023107277",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      10,
+      11,
+      11
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 6,
+     "horse": "ラヴィニール",
+     "horse_id": "2023107047",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 7,
+     "horse": "アルバンヌ",
+     "horse_id": "2023105327",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      10,
+      10,
+      9
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 7,
+     "horse": "サムシングスイート",
+     "horse_id": "2023106219",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      8,
+      8,
+      6
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 8,
+     "horse": "ミツカネベネラ",
+     "horse_id": "2023104523",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 8,
+     "horse": "カナルサンマルタン",
+     "horse_id": "2023106846",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      3,
+      3
+     ]
+    }
+   ]
+  },
+  {
    "race_code": "2026050205020311",
    "race": "第71回京王杯スプリングカップ (GII)",
    "date": "2026-05-02",
@@ -44700,6 +48586,243 @@
       10,
       9,
       9
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2026050305020411",
+   "race": "第0回プリンシパルステークス (L)",
+   "date": "2026-05-03",
+   "course": "東京 芝2000m・良",
+   "venue": "東京",
+   "surface": "芝",
+   "track_code": 11,
+   "distance": 2000,
+   "field": 15,
+   "leader_splits_200m": [
+    12.6,
+    11.0,
+    11.7,
+    12.2,
+    12.7,
+    12.3,
+    11.9,
+    11.4,
+    11.2,
+    11.5
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=L6C6NApJh8U",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ベルウッドクレド",
+     "horse_id": "2023103957",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      10,
+      10,
+      10
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "レッドラージャ",
+     "horse_id": "2023107227",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      11,
+      11,
+      10
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 2,
+     "horse": "トーセンブリラーレ",
+     "horse_id": "2023105943",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 3,
+     "horse": "ヘイジュード",
+     "horse_id": "2023105280",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      4
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 3,
+     "horse": "ウィロークリーク",
+     "horse_id": "2023106981",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      13,
+      13,
+      13
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 4,
+     "horse": "マイネルクオリア",
+     "horse_id": "2023106410",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 4,
+     "horse": "ヴィサージュ",
+     "horse_id": "2023105334",
+     "finish": 15,
+     "abnormal": false,
+     "corners": [
+      null,
+      15,
+      15,
+      15
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 5,
+     "horse": "ボンドマティーニ",
+     "horse_id": "2023105337",
+     "finish": 14,
+     "abnormal": false,
+     "corners": [
+      null,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 5,
+     "horse": "マテンロウゼロ",
+     "horse_id": "2023104676",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 6,
+     "horse": "エーデルゼーレ",
+     "horse_id": "2023103370",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      9,
+      8,
+      7
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 6,
+     "horse": "オルフセン",
+     "horse_id": "2023105642",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      11,
+      11,
+      10
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 7,
+     "horse": "メイショウハチコウ",
+     "horse_id": "2023102039",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      5,
+      5,
+      4
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 7,
+     "horse": "ジャスティンシカゴ",
+     "horse_id": "2023106924",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      7,
+      5,
+      4
+     ]
+    },
+    {
+     "number": 14,
+     "waku": 8,
+     "horse": "ミッキージャンプ",
+     "horse_id": "2023105274",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      3,
+      3,
+      2
+     ]
+    },
+    {
+     "number": 15,
+     "waku": 8,
+     "horse": "ショウグンマサムネ",
+     "horse_id": "2023103897",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      13,
+      13,
+      13
      ]
     }
    ]
@@ -46177,6 +50300,158 @@
       1,
       1,
       1
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2026053108031211",
+   "race": "第0回白百合ステークス (L)",
+   "date": "2026-05-31",
+   "course": "京都 芝1800m・良",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 18,
+   "distance": 1800,
+   "field": 9,
+   "leader_splits_200m": [
+    12.8,
+    11.6,
+    12.2,
+    12.9,
+    12.6,
+    12.0,
+    11.4,
+    10.6,
+    11.0
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=0hL3PhVLVJ4",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "ロサルゴサ",
+     "horse_id": "2023105971",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 2,
+     "horse": "シーミハットク",
+     "horse_id": "2023103532",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      7
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 3,
+     "horse": "ブライトフレア",
+     "horse_id": "2023103388",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 4,
+     "horse": "テーオーアルアイン",
+     "horse_id": "2023105241",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 5,
+     "horse": "バークシャーシチー",
+     "horse_id": "2023100967",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      9,
+      8
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 6,
+     "horse": "ムスクレスト",
+     "horse_id": "2023104402",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      6,
+      5
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 7,
+     "horse": "ダイチノナポリ",
+     "horse_id": "2023109106",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 8,
+     "horse": "オルフセン",
+     "horse_id": "2023105642",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      8,
+      8
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 8,
+     "horse": "バースデイフライト",
+     "horse_id": "2023102906",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
      ]
     }
    ]
@@ -52891,6 +57166,281 @@
       7,
       7,
       10
+     ]
+    }
+   ]
+  },
+  {
+   "race_code": "2026100308040111",
+   "race": "第0回オパールステークス (L)",
+   "date": "2026-10-03",
+   "course": "京都 芝1200m・良",
+   "venue": "京都",
+   "surface": "芝",
+   "track_code": 17,
+   "distance": 1200,
+   "field": 18,
+   "leader_splits_200m": [
+    12.0,
+    10.3,
+    10.7,
+    11.1,
+    11.2,
+    11.4
+   ],
+   "leader_splits_source": "DB race_shosai.LAP_TIME",
+   "video_url": "https://www.youtube.com/watch?v=YXQpIl45p3s",
+   "horses": [
+    {
+     "number": 1,
+     "waku": 1,
+     "horse": "カルチャーデイ",
+     "horse_id": "2021104556",
+     "finish": 4,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      1,
+      1
+     ]
+    },
+    {
+     "number": 2,
+     "waku": 1,
+     "horse": "ショウナンアビアス",
+     "horse_id": "2020104597",
+     "finish": 13,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 3,
+     "waku": 2,
+     "horse": "タマモイカロス",
+     "horse_id": "2023103162",
+     "finish": 16,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      10,
+      10
+     ]
+    },
+    {
+     "number": 4,
+     "waku": 2,
+     "horse": "メイショウヨゾラ",
+     "horse_id": "2021101580",
+     "finish": 11,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 5,
+     "waku": 3,
+     "horse": "フィオライア",
+     "horse_id": "2021101924",
+     "finish": 10,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      2,
+      2
+     ]
+    },
+    {
+     "number": 6,
+     "waku": 3,
+     "horse": "リリージョワ",
+     "horse_id": "2023105312",
+     "finish": 1,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      10,
+      10
+     ]
+    },
+    {
+     "number": 7,
+     "waku": 4,
+     "horse": "テーオーダヴィンチ",
+     "horse_id": "2018104633",
+     "finish": 9,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      16,
+      15
+     ]
+    },
+    {
+     "number": 8,
+     "waku": 4,
+     "horse": "レッドエヴァンス",
+     "horse_id": "2021105880",
+     "finish": 3,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      16,
+      15
+     ]
+    },
+    {
+     "number": 9,
+     "waku": 5,
+     "horse": "タマモブラックタイ",
+     "horse_id": "2020105400",
+     "finish": 15,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      13,
+      13
+     ]
+    },
+    {
+     "number": 10,
+     "waku": 5,
+     "horse": "ヒシアイラ",
+     "horse_id": "2023100545",
+     "finish": 5,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 11,
+     "waku": 6,
+     "horse": "オタルエバー",
+     "horse_id": "2019105658",
+     "finish": 8,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      13,
+      13
+     ]
+    },
+    {
+     "number": 12,
+     "waku": 6,
+     "horse": "デイトナモード",
+     "horse_id": "2020101872",
+     "finish": 18,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      18,
+      18
+     ]
+    },
+    {
+     "number": 13,
+     "waku": 7,
+     "horse": "クラスペディア",
+     "horse_id": "2022106394",
+     "finish": 6,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
+     ]
+    },
+    {
+     "number": 14,
+     "waku": 7,
+     "horse": "ヤマニンアルリフラ",
+     "horse_id": "2021106601",
+     "finish": 14,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      15,
+      15
+     ]
+    },
+    {
+     "number": 15,
+     "waku": 7,
+     "horse": "タガノアラリア",
+     "horse_id": "2023104313",
+     "finish": 12,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      10,
+      10
+     ]
+    },
+    {
+     "number": 16,
+     "waku": 8,
+     "horse": "フロムダスク",
+     "horse_id": "2020110133",
+     "finish": 17,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      3,
+      3
+     ]
+    },
+    {
+     "number": 17,
+     "waku": 8,
+     "horse": "ヨシノイースター",
+     "horse_id": "2018106055",
+     "finish": 7,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      7,
+      7
+     ]
+    },
+    {
+     "number": 18,
+     "waku": 8,
+     "horse": "ディアナザール",
+     "horse_id": "2022104933",
+     "finish": 2,
+     "abnormal": false,
+     "corners": [
+      null,
+      null,
+      5,
+      5
      ]
     }
    ]
