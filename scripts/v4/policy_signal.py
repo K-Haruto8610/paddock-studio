@@ -457,6 +457,14 @@ def _gpu(params, dt=torch.float32):
     return {k: v.to(DEV, dt) for k, v in params.items()}
 
 
+def _seeded_sample(q, S, seed):
+    """q.sample は generator を受け取らず、プロセスごとに違う大域の乱数を使っていた（P7、2026-12-12 に発見：シミュレーターの方策の
+    要約 α・γ・τ がプロセスごとに変わり、較正の比が ±0.005 ほど揺れた）。大域の乱数の状態を退避して seed で引き、元に戻す。"""
+    with torch.random.fork_rng(devices=[DEV.index or 0] if DEV.type == 'cuda' else []):
+        torch.manual_seed(seed)
+        return q.sample((S,))
+
+
 def draws(fit, S, seed=0, dt=torch.float32):
     """S posterior draws of (global parameters, za, zb, zc) from the fitted guide (the guide is a product of: low-rank normal for the
     global part and independent normals for the effects; for guide='joint' the joint low-rank normal is used)."""
@@ -470,11 +478,11 @@ def draws(fit, S, seed=0, dt=torch.float32):
         loc = torch.cat([pr['g_loc'], pr['a_loc'], pr['b_loc'].reshape(-1)])
         dg = torch.cat([pr['g_diag'], pr['a_sc'] ** 2, (pr['b_sc'] ** 2).reshape(-1)])
         q = torch.distributions.LowRankMultivariateNormal(loc, pr['j_fac'], dg)
-        a = q.sample((S,))
+        a = _seeded_sample(q, S, seed)
         out['glob'], out['za'], out['zb'] = a[:, :G], a[:, G:G + J], a[:, G + J:].reshape(S, J, NCELL)
     else:
         q = torch.distributions.LowRankMultivariateNormal(pr['g_loc'], pr['g_fac'], pr['g_diag'])
-        out['glob'] = q.sample((S,))
+        out['glob'] = _seeded_sample(q, S, seed)
         if not cfg.get('drop_jockey'):
             out['za'] = pr['a_loc'] + pr['a_sc'] * torch.randn(S, J, device=DEV, dtype=dt, generator=g)
             out['zb'] = pr['b_loc'] + pr['b_sc'] * torch.randn(S, J, NCELL, device=DEV, dtype=dt, generator=g)
