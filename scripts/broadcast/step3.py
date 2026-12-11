@@ -38,6 +38,9 @@ lock = threading.Lock()
 dl_slots = threading.Semaphore(int(os.environ.get('STEP3_DL_SLOTS', '1')))   # 同時の取得（2 本では bot の確認で断られた）
 DL_GAP_SEC = float(os.environ.get('STEP3_DL_GAP_SEC', '30'))
 BOT_BACKOFF_SEC = float(os.environ.get('STEP3_BOT_BACKOFF_SEC', '900'))
+# 2026-12-12：ゆっくり取っても再び拒否された。拒否が続いたら（待って取り直しても断られたら）残りを取らずに全体を止める
+BOT_MAX_REFUSALS = int(os.environ.get('STEP3_BOT_MAX_REFUSALS', '2'))
+bot_stop = threading.Event()
 
 
 def video_dir():
@@ -82,6 +85,9 @@ def one(code, keep):
     try:
         if not mp4.exists():
             with dl_slots:
+                if bot_stop.is_set():
+                    return log({'race_code': code, 'status': 'skipped_bot_stop'})
+                refusals = 0
                 tmp = video_dir() / f'{code}.part.mp4'
                 for attempt in range(4):     # YouTube の 403 は途中でも出る。続きから取り直す
                     r = subprocess.run([YTDLP, '--encoding', 'utf-8', '-q', '--no-progress', '--js-runtimes', JS_RUNTIME,
@@ -91,7 +97,14 @@ def one(code, keep):
                         break
                     out = r.stdout + r.stderr
                     # 2026-12-11：連続で取ると YouTube が「bot でないことの確認」を求めて断る（67 本が失敗）。長く待ってから取り直す
-                    time.sleep(BOT_BACKOFF_SEC if ('not a bot' in out or 'cookies' in out) else 20 * (attempt + 1))
+                    if 'not a bot' in out or 'cookies' in out:
+                        refusals += 1
+                        if refusals >= BOT_MAX_REFUSALS:
+                            bot_stop.set()
+                            raise RuntimeError(f'download: bot の確認で {refusals} 回断られたので全体を止める: {out[-500:]}')
+                        time.sleep(BOT_BACKOFF_SEC)
+                    else:
+                        time.sleep(20 * (attempt + 1))
                 else:
                     raise RuntimeError(f'download: {(r.stdout + r.stderr)[-2000:]}')
                 tmp.rename(mp4)
@@ -123,8 +136,15 @@ def main():
     codes = a.codes or targets(a.priority)
     video_dir().mkdir(parents=True, exist_ok=True)
     print(f'{len(codes)} レース、並行 {a.jobs}', flush=True)
+    start_after = float(os.environ.get('STEP3_START_AFTER_SEC', '0'))   # 拒否の後、時間をおいて始める
+    if start_after > 0:
+        print(f'{start_after:.0f} 秒待ってから始める', flush=True)
+        time.sleep(start_after)
     with ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(lambda c: one(c, a.keep), codes))
+    if bot_stop.is_set():
+        print('bot の確認で断られ続けたので止めた', flush=True)
+        sys.exit(3)
 
 
 if __name__ == '__main__':
