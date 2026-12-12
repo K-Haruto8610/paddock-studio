@@ -471,7 +471,7 @@ class Sim:
         pred = [self.pace.c[int(sf)]['c0'] + self.pace.c[int(sf)]['c1'] * v for sf, v in zip(gi.surface, pe) if not np.isnan(v)]
         return tuple(float(v) for v in np.quantile(pred, [1 / 3, 2 / 3])), len(pred)
 
-    def simulate(self, code, K=400, sample=True, rng=None, pe_override=None, field=None, condition=None):
+    def simulate(self, code, K=400, sample=True, rng=None, pe_override=None, field=None, condition=None, regime=None):
         """1 レースを K 本走らせる。sample=False は決定的モード（雑音・発揮度・γ の幅・ペースの残差なし）。
         field：発走前の列の表（既定は遷移表のそのレースの行。公開する将来のレースは出馬表から作ったもの）。"""
         rng = rng or np.random.default_rng(self.seed)
@@ -496,7 +496,13 @@ class Sim:
             fig_pre, b_fast, fsd = f.fig_pre_ctx.to_numpy(), f.b_fast.fillna(0).to_numpy(), f.figure_sd.to_numpy()
             n_obs = f.n_obs.to_numpy(float)
         pe = float(f.pace_expected.iloc[0]) if pe_override is None else pe_override
-        lead, P = self.pace.lead(race, pe, K, rng, sample, le=float(self.late_prior.get(code, np.nan)))
+        late = float(self.late_prior.get(code, np.nan))
+        if regime is None:
+            lead, P = self.pace.lead(race, pe, K, rng, sample, le=late)
+        else:
+            if condition is not None or not sample or not any(p.startswith("c") for p in pts[1][0].split("+")):
+                raise ValueError("Regime pilot requires an initial corner without a second intervention")
+            lead, P, leaders = regime(self.pace, race, pe, K, rng, late, nums)
         fast = (P <= (self.thr['dirt'] if race.surface == 1 else self.thr['turf'])).astype(float)
         fig_pre = np.clip(fig_pre, *self.fig_clip)
         ov = np.array([h in self.overseas_first.index and self.overseas_first[h] < race.date for h in horses])
@@ -530,6 +536,9 @@ class Sim:
         y0 = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + self._noise('S0', K, n, rng, sample)
         y0 = np.maximum(y0, 0.0)
         gap = y0 - y0.min(1, keepdims=True)
+        if regime is not None:
+            gap += 1e-5
+            gap[np.arange(K), leaders] = 0.0
         for x in marks[marks < p1 + 1e-6]:
             at_mark[float(x)] = gap * min(x / p1, 1.0)
         at_point[0] = gap.copy()

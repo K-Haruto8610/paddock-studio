@@ -1,0 +1,285 @@
+{
+ "race": "2025090601020509",
+ "seed": 42,
+ "top": [
+  {
+   "horse": 2,
+   "pace": "medium",
+   "probability": 0.06790012369660144,
+   "samples": 61,
+   "file": "2-medium.json",
+   "sample": 561
+  },
+  {
+   "horse": 2,
+   "pace": "fast",
+   "probability": 0.054543738388555876,
+   "samples": 66,
+   "file": "2-fast.json",
+   "sample": 850
+  },
+  {
+   "horse": 1,
+   "pace": "medium",
+   "probability": 0.05302100675168402,
+   "samples": 46,
+   "file": "1-medium.json",
+   "sample": 793
+  }
+ ],
+ "other": 0.8245351311631587,
+ "tail": [
+  {
+   "horse": 6,
+   "pace": "medium",
+   "probability": 0.050473759511178884,
+   "samples": 46
+  },
+  {
+   "horse": 11,
+   "pace": "medium",
+   "probability": 0.04807784990547425,
+   "samples": 48
+  },
+  {
+   "horse": 2,
+   "pace": "slow",
+   "probability": 0.04475462987469689,
+   "samples": 42
+  },
+  {
+   "horse": 3,
+   "pace": "medium",
+   "probability": 0.041308670551015336,
+   "samples": 29
+  },
+  {
+   "horse": 1,
+   "pace": "slow",
+   "probability": 0.03970942546907671,
+   "samples": 54
+  },
+  {
+   "horse": 11,
+   "pace": "fast",
+   "probability": 0.03805921473428414,
+   "samples": 33
+  },
+  {
+   "horse": 1,
+   "pace": "fast",
+   "probability": 0.03734465373528974,
+   "samples": 37
+  },
+  {
+   "horse": 6,
+   "pace": "fast",
+   "probability": 0.03670648833398219,
+   "samples": 35
+  },
+  {
+   "horse": 6,
+   "pace": "slow",
+   "probability": 0.0365967728356965,
+   "samples": 43
+  },
+  {
+   "horse": 3,
+   "pace": "slow",
+   "probability": 0.036196673417290805,
+   "samples": 37
+  },
+  {
+   "horse": 11,
+   "pace": "slow",
+   "probability": 0.03212169790684022,
+   "samples": 35
+  },
+  {
+   "horse": 9,
+   "pace": "medium",
+   "probability": 0.03047765198990472,
+   "samples": 25
+  },
+  {
+   "horse": 3,
+   "pace": "fast",
+   "probability": 0.025203461069561693,
+   "samples": 30
+  },
+  {
+   "horse": 9,
+   "pace": "slow",
+   "probability": 0.023693720473904407,
+   "samples": 23
+  },
+  {
+   "horse": 5,
+   "pace": "medium",
+   "probability": 0.02294453584410046,
+   "samples": 25
+  },
+  {
+   "horse": 5,
+   "pace": "slow",
+   "probability": 0.022047282533799804,
+   "samples": 25
+  },
+  {
+   "horse": 9,
+   "pace": "fast",
+   "probability": 0.020711443077563285,
+   "samples": 17
+  },
+  {
+   "horse": 7,
+   "pace": "medium",
+   "probability": 0.019908833735011098,
+   "samples": 17
+  },
+  {
+   "horse": 7,
+   "pace": "slow",
+   "probability": 0.017410719439727572,
+   "samples": 18
+  },
+  {
+   "horse": 10,
+   "pace": "medium",
+   "probability": 0.01733886095667577,
+   "samples": 29
+  },
+  {
+   "horse": 10,
+   "pace": "slow",
+   "probability": 0.01433041187004404,
+   "samples": 17
+  },
+  {
+   "horse": 8,
+   "pace": "slow",
+   "probability": 0.01305490538405824,
+   "samples": 13
+  },
+  {
+   "horse": 5,
+   "pace": "fast",
+   "probability": 0.012970237916833322,
+   "samples": 6
+  },
+  {
+   "horse": 8,
+   "pace": "medium",
+   "probability": 0.012581320071399414,
+   "samples": 12
+  },
+  {
+   "horse": 7,
+   "pace": "fast",
+   "probability": 0.012167473629779204,
+   "samples": 10
+  },
+  {
+   "horse": 10,
+   "pace": "fast",
+   "probability": 0.011136342694656331,
+   "samples": 12
+  },
+  {
+   "horse": 12,
+   "pace": "medium",
+   "probability": 0.011118322269034394,
+   "samples": 13
+  },
+  {
+   "horse": 12,
+   "pace": "slow",
+   "probability": 0.010165013051180952,
+   "samples": 6
+  },
+  {
+   "horse": 13,
+   "pace": "medium",
+   "probability": 0.009537314024370826,
+   "samples": 14
+  },
+  {
+   "horse": 13,
+   "pace": "slow",
+   "probability": 0.008805229003527567,
+   "samples": 6
+  },
+  {
+   "horse": 4,
+   "pace": "slow",
+   "probability": 0.008209237258247178,
+   "samples": 12
+  },
+  {
+   "horse": 4,
+   "pace": "medium",
+   "probability": 0.007654453465708471,
+   "samples": 9
+  },
+  {
+   "horse": 15,
+   "pace": "medium",
+   "probability": 0.007111245748971019,
+   "samples": 6
+  },
+  {
+   "horse": 15,
+   "pace": "slow",
+   "probability": 0.0069738630330257794,
+   "samples": 8
+  },
+  {
+   "horse": 8,
+   "pace": "fast",
+   "probability": 0.006700913746814582,
+   "samples": 8
+  },
+  {
+   "horse": 12,
+   "pace": "fast",
+   "probability": 0.006544780169765276,
+   "samples": 8
+  },
+  {
+   "horse": 13,
+   "pace": "fast",
+   "probability": 0.00556892913338127,
+   "samples": 3
+  },
+  {
+   "horse": 14,
+   "pace": "slow",
+   "probability": 0.004598392163002413,
+   "samples": 6
+  },
+  {
+   "horse": 14,
+   "pace": "medium",
+   "probability": 0.004166237252096936,
+   "samples": 1
+  },
+  {
+   "horse": 4,
+   "pace": "fast",
+   "probability": 0.003978059871930353,
+   "samples": 2
+  },
+  {
+   "horse": 15,
+   "pace": "fast",
+   "probability": 0.003955523596298671,
+   "samples": 6
+  },
+  {
+   "horse": 14,
+   "pace": "fast",
+   "probability": 0.0021205804139579607,
+   "samples": 1
+  }
+ ]
+}
