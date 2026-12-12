@@ -1,0 +1,101 @@
+{
+  "race_code": "2026111508050411",
+  "reader": "reader-A",
+  "read_at": "2026-12-12T12:50:52+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 21.0, "shot": "other", "camera": "front",
+     "identified": [
+       {"number": 6, "id_basis": "cap_silks"},
+       {"number": 1, "id_basis": "cap_silks"},
+       {"number": 9, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 17, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 6, "outer": 1, "basis": "abreast", "confidence": "high"},
+       {"inner": 1, "outer": 9, "basis": "abreast", "confidence": "mid"},
+       {"inner": 9, "outer": 10, "basis": "abreast", "confidence": "mid"},
+       {"inner": 10, "outer": 16, "basis": "abreast", "confidence": "mid"},
+       {"inner": 16, "outer": 17, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [6],
+     "note": "First straight after start, head-on telephoto (right-handed: screen left = inner). Full frame + crops 300-1200 / 1000-1900. 9 = lime cap, red/black, yellow sleeves on dark horse; 10 = lime cap, red sleeves on chestnut. 16 = pink cap on grey with yellow/red stripes; 17 = pink cap black/red. Two blue caps (7/8) and orange caps (13/14/15) and a white-cap rider at x~1420 not used."},
+    {"race_sec": 47.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 2, "id_basis": "number"},
+       {"number": 9, "id_basis": "number"},
+       {"number": 16, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 2, "outer": 9, "basis": "occlusion", "confidence": "high"},
+       {"inner": 9, "outer": 16, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Back straight pan, lower close-up (crop 0 280 1920 830). Horses run left to right with the rail in front of the legs -> infield camera. 9 read from saddle-cloth name (...ウォーク), lime cap. 2 (~0.4 L behind 9) hides 9's body; 9 (~0.5 L behind 16) hides grey 16. 13 and 8/14 not paired (13 hidden by 2 while 2 is ahead)."},
+    {"race_sec": 53.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 12, "id_basis": "number"},
+       {"number": 18, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 12, "outer": 18, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Same back-straight camera. 18 read from saddle-cloth name (...ネノソラ), pink cap, grey. 12 (~0.45 L behind) hides 18's forehand. 8/5 overlap too unclear to use. 59/61 show 12 hiding 18 but 12 is ahead there, so not used."},
+    {"race_sec": 65.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 11, "id_basis": "number"},
+       {"number": 15, "id_basis": "number"},
+       {"number": 4, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 11, "outer": 15, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Same back-straight camera (3rd frame). 11 (hooded, ~0.6 L behind) hides 15's body. 11 also overlaps 4 but 11 is ahead of 4 -> not written."},
+    {"race_sec": 85.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 16, "id_basis": "number"},
+       {"number": 6, "id_basis": "number"},
+       {"number": 7, "id_basis": "cap_silks"},
+       {"number": 9, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 1, "outer": 16, "basis": "occlusion", "confidence": "high"},
+       {"inner": 6, "outer": 7, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Second side camera (approach to 3rd corner), left-to-right with rail in front -> infield. Crop 0 330 1920 830. 1 (~0.3 L behind) hides grey 16. 6 hides 7's rider/horse with 6 only ~0.2 L ahead; 7 = blue cap, dark body/blue sleeves, tracked from 81 where its number is read. 9 hidden by 1 while 1 is ahead -> not written."},
+    {"race_sec": 105.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 6, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "cap_silks"},
+       {"number": 9, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 6, "outer": 7, "basis": "abreast", "confidence": "mid"},
+       {"inner": 7, "outer": 9, "basis": "abreast", "confidence": "mid"},
+       {"inner": 9, "outer": 16, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "4th corner, head-on (rail on screen left, right-handed -> left = inner). Crop 600 0 1600 500. 7 = blue cap with fully blue sleeves (8 has yellow sleeves); 9 = lime cap, black/yellow sleeves; leader 10 more than 1 L clear, not paired. 13 (orange, green sleeves) ~1 L back of 16, not written. Telephoto -> mid."},
+    {"race_sec": 113.0, "shot": "straight_front", "camera": "front",
+     "identified": [
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 6, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 9, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 10, "outer": 6, "basis": "abreast", "confidence": "mid"},
+       {"inner": 7, "outer": 16, "basis": "abreast", "confidence": "mid"},
+       {"inner": 16, "outer": 9, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Early home straight, same head-on camera as 105 (tracked). Crop 650 330 1450 800. Orange cap next to 9 looks black/red-sash (14 or 15, identical silks) -> not used. 1 (white cap) is behind 6/7 -> not paired."},
+    {"race_sec": 129.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 10, "id_basis": "number"},
+       {"number": 7, "id_basis": "number"},
+       {"number": 9, "id_basis": "number"},
+       {"number": 15, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 10, "outer": 7, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 9, "outer": 15, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Home straight from the stands side: horses run right to left, inner rail and dirt course beyond them -> outside camera (far = inner). Crops 230-1130 / 1050-1950. 7 (~0.9 L behind) head over 10's hindquarters -> mid. 15 (~0.5 L behind) hides 9's body. 16 hides 2, and 15 hides 17, but the hider is ahead -> not written."}
+  ],
+  "note": "Back-straight pan gives readable saddle cloths; front shots are telephoto so mostly mid. Same-silk sets: 9/14/15 (9 separable by yellow cap that looks lime), 14 vs 15 never separated without a number; 3 vs 16 separated by cap (black vs pink); 16 and 18 both pink caps on greys, separated by silks. 7 vs 8 (blue caps) separated only by sleeves (7 fully blue)."
+}

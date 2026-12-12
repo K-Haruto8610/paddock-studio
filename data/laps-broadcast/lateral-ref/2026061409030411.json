@@ -1,0 +1,108 @@
+{
+  "race_code": "2026061409030411",
+  "reader": "reader-A",
+  "read_at": "2026-12-12T02:50:23+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 33.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 5, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 3, "outer": 16, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 12, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "1st pass of home straight, horses right-to-left, inner rail behind horses with dirt beyond -> outside. Slightly oblique (horses angled toward camera). 3 = black cap + yellow star hood (hood matched to cloth 3 at 51-59s); 16 = pink cap, grey horse, cloth digit 6 visible. 16 (about 0.3 L behind 3) hides 3's body. 12 = green cap, red body, green sleeves (cloth partly visible). 5 = red cap, black/yellow-striped sleeve; tracked to 35s where cloth 5 is beside 12. 5's horse fully hidden behind 12, only rider seen behind 12's rider, about level -> mid. White-cap rider near 12 (1 or 2) not used."},
+    {"race_sec": 59.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 2, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 3, "id_basis": "number"},
+       {"number": 12, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 2, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 12, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Lower picture-in-picture, crop 0 280 1920 830. Horses left-to-right, rail in front of horses -> infield (nearer = inner). 10 = lime(yellow) cap, pink body with yellow stars, white sleeves, directly beyond 2 and about 0.1-0.2 L behind. 12 = dark green cap, red body, directly beyond 3, level. 4/5 overlaps unclear, not written."},
+    {"race_sec": 63.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 15, "id_basis": "number"},
+       {"number": 18, "id_basis": "cap_silks"},
+       {"number": 1, "id_basis": "number"},
+       {"number": 17, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 15, "outer": 18, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 17, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Same camera as 59s. 18 = pink cap, yellow body with black stripes, grey horse with hood; cloth begins with 1, rest hidden by 15. 15 and 18 level, 15 hides 18. 1 hides 17 but 1 is about 0.35 L ahead (within 1 L, so counted as abreast) -> mid."},
+    {"race_sec": 71.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 8, "id_basis": "number"},
+       {"number": 14, "id_basis": "number"},
+       {"number": 11, "id_basis": "number"},
+       {"number": 13, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 11, "outer": 13, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Same camera as 59/63s (3rd frame of this shot). 8 about 0.2 L ahead of 14 and covers 14's rider and cloth. 11 about 0.4 L behind 13, its head drawn over 13's hindquarters (clearer at 67s, where 11's neck hides the 1 of 13's cloth) -> mid. 13 vs 6 dark-on-dark overlap unclear, not written."},
+    {"race_sec": 83.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 14, "id_basis": "number"},
+       {"number": 8, "id_basis": "number"},
+       {"number": 13, "id_basis": "number"},
+       {"number": 11, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 11, "outer": 13, "basis": "occlusion", "confidence": "high"},
+       {"inner": 13, "outer": 14, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Close side shot, horses right-to-left, inner rail behind horses with dirt course beyond -> outside (nearer = outer). 14 is about 0.3 L ahead of 8 and hides all of 8's horse (abreast). 13 (about 0.6 L behind 11) has its head in front of 11's hindquarters. 14 (about 0.6 L behind 13) has its head over 13's rump, small overlap -> mid."},
+    {"race_sec": 95.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 5, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 5, "outer": 10, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "New shot from the stands across the infield (after the 73-83s cuts), horses left-to-right, rail in front -> infield. Crop 0 250 1920 830. 10 = lime cap, pink with yellow stars (clearer at 97s), rider directly beyond 5 and slightly ahead; 10's horse fully hidden by 5. 12/16 and 12 cloth partly hidden at 97s: hider unclear, not written."},
+    {"race_sec": 105.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 9, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 9, "outer": 16, "basis": "abreast", "confidence": "mid"},
+       {"inner": 12, "outer": 10, "basis": "abreast", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "3-4 corner, telephoto head-on, inner rail on screen left (right-handed front -> left = inner). 9 = lime cap, red body, red sleeves (12 has green sleeves and darker green cap); 10 = lime cap, pink/white. Hoof lines: 9 and 16 both at about y 760, 12 and 10 at about y 640-660 -> abreast, but telephoto depth -> mid. 16 vs 12 about 1 L apart in depth, not written. 9 looks close to the rail, but contact is not certain in telephoto, so not added to on_rail."},
+    {"race_sec": 121.0, "shot": "other", "camera": "outside",
+     "identified": [
+       {"number": 9, "id_basis": "number"},
+       {"number": 16, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 9, "outer": 16, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Home straight, high oblique from the stands side. Horses move right-to-left (toward lower left), and the inner rail with a distance pole is beyond the horses with the dirt course behind it -> outside (v2.1 clues 1-3 all agree). 16 (pink cap, grey horse, cloth digit 6) covers 9's body; 9 is level or slightly ahead, so the v2.1 oblique caveat does not apply. 5 far back and to the right, no pair."}
+  ],
+  "note": "Heavy ground, misty. 8 frames, 15 pairs. The best material is the back-straight picture-in-picture side camera (47-71s, infield), where most cloth numbers can be read; at most 3 frames were taken from that shot (59/63/71). The 85-97s shot looks like the same physical camera after a cut, so I counted it as a separate continuous shot. Not used: 9-27s (high oblique from the stand roof; 21-27s shows a direction and gaps inconsistent with the race, possibly a replay or warm-up), 29/31s head-on telephoto (3 and 4 are hard to tell apart there, and abreast is unclear), 36.5s (7 inner of 10, high) and 37.5s (15/18, 1/18) because of the 4 s spacing with 33s and the 8-frame cap, 73-81s head-on corner telephoto, 107-119s high oblique. Pairs agree across cameras (8<14 at 71 infield and 83 outside; 11<13 at 71 and 83; 9<16 at 105 and 121)."
+}

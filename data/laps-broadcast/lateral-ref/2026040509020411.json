@@ -1,0 +1,162 @@
+{
+  "race_code": "2026040509020411",
+  "reader": "reader-A",
+  "read_at": "2026-12-12T02:49:47+09:00",
+  "protocol": "v2",
+  "frames": [
+    {
+      "race_sec": 17.0,
+      "shot": "straight_front",
+      "camera": "front",
+      "identified": [
+        {"number": 3, "id_basis": "cap_silks"},
+        {"number": 6, "id_basis": "cap_silks"},
+        {"number": 13, "id_basis": "cap_silks"},
+        {"number": 7, "id_basis": "cap_silks"},
+        {"number": 11, "id_basis": "cap_silks"},
+        {"number": 15, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 3, "outer": 6, "basis": "abreast", "confidence": "mid"},
+        {"inner": 6, "outer": 13, "basis": "abreast", "confidence": "mid"},
+        {"inner": 13, "outer": 7, "basis": "abreast", "confidence": "mid"},
+        {"inner": 7, "outer": 11, "basis": "abreast", "confidence": "mid"},
+        {"inner": 11, "outer": 15, "basis": "abreast", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "First pass of the home straight just after the start, telephoto from the front; inner rail with distance pole on screen left (right-handed -> left = inner). Crops 440-1000/280-830 and 1080-1800/240-830. Abreast judged from hoof line and cap size only, so all mid. 3 = black cap, yellow body, white sleeves (not 2). 13 orange cap/blue; 7 blue cap/green-yellow (not 8, cap is blue); 11 green cap/white body. Not used: red cap behind 6 (5, half hidden, depth unclear), black cap behind 1 (probably 2), 1 (about a length behind 3), 10/8/14/12 in the second row."
+    },
+    {
+      "race_sec": 23.0,
+      "shot": "side",
+      "camera": "outside",
+      "identified": [
+        {"number": 5, "id_basis": "cap_silks"},
+        {"number": 7, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 5, "outer": 7, "basis": "occlusion", "confidence": "high"}
+      ],
+      "on_rail": [],
+      "note": "Camera on the stand side: horses run right to left (right-handed -> outside), inner rail runs behind the horses, infield board in the background. Crop 950-1750/250-830. The head of 7's horse (white shadow roll) lies over 5's saddle cloth, so 7 is nearer the camera, i.e. outside. 7 is behind 5 (head at 5's saddle). 5 = red cap, white body with green bands, white sleeves (4 has red sleeves). Not used: 13 vs 5 (13's rump against the black horse, unclear who covers whom)."
+    },
+    {
+      "race_sec": 29.0,
+      "shot": "side",
+      "camera": "outside",
+      "identified": [
+        {"number": 1, "id_basis": "number"},
+        {"number": 10, "id_basis": "number"}
+      ],
+      "pairs": [
+        {"inner": 1, "outer": 10, "basis": "occlusion", "confidence": "high"}
+      ],
+      "on_rail": [],
+      "note": "Same tracking camera as 23 s, full frame. Horses run right to left; inner rail and the dirt course lie beyond the horses -> outside camera. 10's yellow-hooded head is drawn over 1's rump, so 10 is nearer = outside. 10 is about 0.4 length behind 1."
+    },
+    {
+      "race_sec": 41.0,
+      "shot": "side",
+      "camera": "infield",
+      "identified": [
+        {"number": 5, "id_basis": "number"},
+        {"number": 3, "id_basis": "number"},
+        {"number": 7, "id_basis": "number"}
+      ],
+      "pairs": [
+        {"inner": 3, "outer": 5, "basis": "occlusion", "confidence": "high"}
+      ],
+      "on_rail": [],
+      "note": "Back straight, lower close-up part of the split screen (upper wide strip not used). Horses run left to right with the inner rail in the foreground -> infield camera. Crop 800-1500/440-830. 3's hindquarters cover 5's chest/forelegs; 5's head is at 3's saddle (3 about 0.5 length ahead, so within 1 length). Pure profile pan, not angled toward the camera. 7 is more than a length ahead: no pair."
+    },
+    {
+      "race_sec": 51.0,
+      "shot": "side",
+      "camera": "infield",
+      "identified": [
+        {"number": 12, "id_basis": "number"},
+        {"number": 8, "id_basis": "number"},
+        {"number": 9, "id_basis": "number"},
+        {"number": 4, "id_basis": "number"},
+        {"number": 15, "id_basis": "cap_silks"},
+        {"number": 11, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 9, "outer": 8, "basis": "occlusion", "confidence": "high"},
+        {"inner": 9, "outer": 15, "basis": "occlusion", "confidence": "mid"},
+        {"inner": 4, "outer": 11, "basis": "occlusion", "confidence": "high"}
+      ],
+      "on_rail": [],
+      "note": "Same split-screen tracking camera as 41 s (2nd of 3 allowed). Crops 700-1450/400-830 and 1450-1920/380-760. 9's bay body covers 8's forehand (9 about 0.5 length ahead). 9's helmet and arm lie over the black head/mane that the reins tie to 15 (pink cap, black with red, yellow sleeves); mid because the black head could belong to 8. 4's red helmet, arm and chestnut head lie over 11 (green cap, white body); 4 slightly behind. Same 9/8, 9/15 and 4/11 pattern also seen at 47 and 49 s and 4/11 at 45 s (not recorded, same camera). Not used: 8 vs 15 (black on black), 12 (alone)."
+    },
+    {
+      "race_sec": 81.0,
+      "shot": "side",
+      "camera": "infield",
+      "identified": [
+        {"number": 4, "id_basis": "cap_silks"},
+        {"number": 8, "id_basis": "number"},
+        {"number": 7, "id_basis": "number"},
+        {"number": 11, "id_basis": "cap_silks"},
+        {"number": 12, "id_basis": "cap_silks"},
+        {"number": 3, "id_basis": "number"},
+        {"number": 15, "id_basis": "cap_silks"},
+        {"number": 5, "id_basis": "number"},
+        {"number": 13, "id_basis": "number"}
+      ],
+      "pairs": [
+        {"inner": 7, "outer": 8, "basis": "occlusion", "confidence": "high"},
+        {"inner": 7, "outer": 11, "basis": "occlusion", "confidence": "high"},
+        {"inner": 3, "outer": 15, "basis": "occlusion", "confidence": "high"},
+        {"inner": 4, "outer": 8, "basis": "occlusion", "confidence": "mid"},
+        {"inner": 8, "outer": 12, "basis": "occlusion", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "End of the back straight, another infield camera (the 600 m pole stands on the foreground rail). Horses run left to right. Crops 0-800/330-650, 100-560/340-600 and 850-1500/350-650. 7's hindquarters cover 8's shoulder (7 about 0.4 length ahead). 7's blue helmet/arm lie over 11's white body (7 slightly behind). 3's helmet lies over 15's body (3 slightly behind). 4 (red cap, red sleeves, chestnut, at the left edge) puts its head over 8's hindquarters: mid. 8's lime helmet lies over 12's white/red sleeve (12 slightly ahead): mid. Not used: 5 vs 15 and 3 vs 5 (black heads overlapping, unclear), 13 and 6 (clear ahead)."
+    },
+    {
+      "race_sec": 89.0,
+      "shot": "corner",
+      "camera": "front",
+      "identified": [
+        {"number": 6, "id_basis": "cap_silks"},
+        {"number": 5, "id_basis": "cap_silks"},
+        {"number": 15, "id_basis": "cap_silks"},
+        {"number": 12, "id_basis": "cap_silks"},
+        {"number": 14, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 5, "outer": 15, "basis": "abreast", "confidence": "mid"},
+        {"inner": 15, "outer": 12, "basis": "abreast", "confidence": "mid"},
+        {"inner": 12, "outer": 14, "basis": "abreast", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "Turn into the home straight, horses coming toward a low camera; inner rail bends in at bottom left (right-handed front -> left = inner). Crop 540-1500/150-830. 5 = red cap with white sleeves (4 with red sleeves is further back). Hoof lines and cap sizes about level for 5/15, 15/12 and 12/14, but this is telephoto: mid. Not used: 6 vs 5 (6 looks nearer, possibly more than a length), 13 (mostly hidden behind 6, depth unclear), 3/4/1/11/8/2 in the second row."
+    },
+    {
+      "race_sec": 95.0,
+      "shot": "corner",
+      "camera": "front",
+      "identified": [
+        {"number": 5, "id_basis": "cap_silks"},
+        {"number": 15, "id_basis": "cap_silks"},
+        {"number": 12, "id_basis": "cap_silks"},
+        {"number": 4, "id_basis": "cap_silks"},
+        {"number": 11, "id_basis": "cap_silks"},
+        {"number": 9, "id_basis": "cap_silks"},
+        {"number": 8, "id_basis": "cap_silks"},
+        {"number": 2, "id_basis": "cap_silks"}
+      ],
+      "pairs": [
+        {"inner": 5, "outer": 15, "basis": "abreast", "confidence": "mid"},
+        {"inner": 15, "outer": 12, "basis": "abreast", "confidence": "mid"},
+        {"inner": 4, "outer": 11, "basis": "abreast", "confidence": "mid"},
+        {"inner": 9, "outer": 4, "basis": "abreast", "confidence": "mid"},
+        {"inner": 8, "outer": 2, "basis": "abreast", "confidence": "mid"}
+      ],
+      "on_rail": [],
+      "note": "4th-corner exit from a raised camera; the horses face the camera (front) and the inner rail curves on the left. Separate shot from 89 s (a side shot at 93 s comes between). Crops 600-1560/230-830, 780-1120/330-640 and 1130-1420/230-560. Depth judged from cap/rider height in frame (raised camera): 5/15, 4/11 and 8/2 level, 15/12 and 9/4 within about half a length. 9 = lime cap, yellow collar, blue sleeves; 8 = lime cap, green with yellow, yellow sleeves with red band (7 has the blue cap and is at the back by the rail). Not used: 13 vs 5 (13 behind 6, depth unclear), 12/14 and 2/14 (14 about a length ahead), 1 (behind), 6/3/10/7."
+    }
+  ],
+  "note": "8 frames, 24 pairs (8 high, 16 mid). Occlusion pairs from side shots: two stand-side frames in the first straight (23, 29 s) and three infield frames on the back straight (41, 51, 81 s). Abreast pairs from three front shots (17, 89, 95 s), all mid because of telephoto/raised-camera depth. The overlay number in the crops runs about 1 s behind the requested race_sec; race_sec here is the value passed to the tool (the contact-sheet label). Skipped: 21 s (angled shot, camera side unclear), 99-107 s (raised oblique view from the stand roof), 109-111 s straight (raised stand-side view, small caps, red-cap 4/5 ambiguity and yellow/green cap risk in a tight bunch). Same-silks pair 7/8 (Ecoro) was told apart by cap (blue vs lime) in every frame used; 4/5 (both red caps) by sleeve colour."
+}

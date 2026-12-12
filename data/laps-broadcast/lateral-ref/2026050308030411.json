@@ -1,0 +1,66 @@
+{
+  "race_code": "2026050308030411", "reader": "reader-A", "read_at": "2026-12-12T12:00:00+09:00", "protocol": "v2",
+  "frames": [
+    {"race_sec": 11.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 1, "id_basis": "number"}, {"number": 2, "id_basis": "number"}, {"number": 6, "id_basis": "cap_silks"}, {"number": 8, "id_basis": "cap_silks"}, {"number": 10, "id_basis": "number"}, {"number": 13, "id_basis": "cap_silks"}, {"number": 14, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 2, "outer": 6, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 8, "basis": "occlusion", "confidence": "high"},
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 10, "outer": 13, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "full frame; 1st lap back straight, distance pole on near rail, horses move L->R => infield. 13 = orange cap + yellow/black stripes (not 15 pink cap), leader numbered 13 in the same shot at 15s; 10 is ~1 length behind 13 and hides its body (occluder behind, allowed)."},
+    {"race_sec": 23.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 2, "id_basis": "number"}, {"number": 4, "id_basis": "cap_silks"}, {"number": 10, "id_basis": "number"}, {"number": 14, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 10, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 4, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "full frame; '8' distance pole on near rail. 4 = grey horse, red cap, yellow/red stripes (numbered 4 at 31s same camera), level with/behind 2 and hidden by it. Blue-cap rider beyond 2 (probably 7) not used."},
+    {"race_sec": 35.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 1, "id_basis": "number"}, {"number": 3, "id_basis": "number"}, {"number": 8, "id_basis": "number"}, {"number": 12, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 1, "outer": 3, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 8, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "full frame; 1 is half a length behind 8 and its head covers 8's saddle cloth (occluder behind). 12 = orange cap, green/white hoops, partial '12'."},
+    {"race_sec": 121.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 1, "id_basis": "number"}, {"number": 4, "id_basis": "number"}, {"number": 12, "id_basis": "number"}, {"number": 6, "id_basis": "number"}, {"number": 7, "id_basis": "number"}, {"number": 10, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 1, "outer": 4, "basis": "abreast", "confidence": "high"},
+       {"inner": 12, "outer": 4, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 10, "outer": 6, "basis": "abreast", "confidence": "high"},
+       {"inner": 6, "outer": 7, "basis": "abreast", "confidence": "high"}],
+     "on_rail": [],
+     "note": "full frame; 2nd lap back straight, horses L->R => infield. 12 (name on cloth) about 1 length behind 4 and hides its hindquarters. 10/6/7 stacked nearest to farthest, within half a length."},
+    {"race_sec": 125.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 1, "id_basis": "number"}, {"number": 3, "id_basis": "number"}, {"number": 4, "id_basis": "number"}, {"number": 5, "id_basis": "number"}, {"number": 8, "id_basis": "cap_silks"}, {"number": 12, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 1, "outer": 4, "basis": "abreast", "confidence": "high"},
+       {"inner": 12, "outer": 4, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 5, "outer": 3, "basis": "abreast", "confidence": "high"},
+       {"inner": 5, "outer": 8, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "full frame; same camera run as 121s (2nd frame). 8 = yellow cap + maroon, cloth hidden behind 5. 3 vs 8 and 12 vs 1 not written (not clearly level)."},
+    {"race_sec": 151.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 1, "id_basis": "number"}, {"number": 3, "id_basis": "number"}, {"number": 4, "id_basis": "cap_silks"}, {"number": 6, "id_basis": "number"}, {"number": 7, "id_basis": "cap_silks"}, {"number": 8, "id_basis": "number"}, {"number": 12, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 8, "outer": 3, "basis": "abreast", "confidence": "high"},
+       {"inner": 1, "outer": 12, "basis": "abreast", "confidence": "high"},
+       {"inner": 1, "outer": 4, "basis": "abreast", "confidence": "high"},
+       {"inner": 6, "outer": 7, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "full frame; 2nd lap, approaching 3rd corner. 4 = red cap + yellow/red stripes, grey head beyond 1. 7 = blue cap, black/red body, yellow-striped sleeves; cloth hidden by 6 which is ~half length behind. A partial '11'-like cloth near 7 not resolved."},
+    {"race_sec": 175.0, "shot": "straight_front", "camera": "front",
+     "identified": [{"number": 13, "id_basis": "cap_silks"}, {"number": 2, "id_basis": "cap_silks"}, {"number": 7, "id_basis": "cap_silks"}, {"number": 1, "id_basis": "cap_silks"}, {"number": 10, "id_basis": "number"}, {"number": 8, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 13, "outer": 2, "basis": "abreast", "confidence": "high"},
+       {"inner": 2, "outer": 7, "basis": "abreast", "confidence": "mid"},
+       {"inner": 1, "outer": 10, "basis": "abreast", "confidence": "mid"},
+       {"inner": 10, "outer": 8, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "full frame; entering home straight, front telephoto, rail on screen left (right-handed => left = inner). 13 orange cap yellow/black (not 15, pink cap/red sleeves). Second row 1/10/8 depth compressed -> mid."}
+  ],
+  "note": "Infield side camera on both back straights gives many numbered pairs; 1st-lap stand-side and 4-corner overhead shots not used (camera type unclear/too far). Front stretch used once."
+}

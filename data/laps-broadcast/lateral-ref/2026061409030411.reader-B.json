@@ -1,0 +1,108 @@
+{
+  "race_code": "2026061409030411",
+  "reader": "reader-B",
+  "read_at": "2026-12-12T07:49:46+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 33.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 2, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 3, "outer": 16, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 12, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "First pass of the stands straight, slightly oblique (horses run right to left and a little toward camera). Inner rail is behind the horses with the dirt course beyond it, so the camera is outside. 16 hides 3 (yellow hood, black cap); 3's head is about 0.15 length ahead, so the hiding horse is level. 3 identified at 34 s (yellow body with blue stars, saddle 3). 12 hides the body of the white-cap horse ahead of it (about 0.4 length). The white cap was tracked as 2 from 32 s (black body, red cross sash, yellow-striped sleeves, saddle 2), where 1 was behind 12; only the red shoulders show at 33 s, so this pair is mid. Not used: 5 (red cap, hidden and ahead-hidden by 12), and 7 and 4 (no overlap)."},
+    {"race_sec": 59.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 2, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 3, "id_basis": "number"},
+       {"number": 12, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 2, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 12, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Back straight, split screen; read the lower close-up only (crop 0 280 1920 830). Horses run left to right and the inner rail is in front of them, so the camera is in the infield. 2 hides 10 (yellow cap, pink body with yellow stars, white sleeves), about 0.3 length apart. 3 hides the green cap with red body; the green sleeve checked at 58 s, so that horse is 12. Riders are level. Not used: 4 vs 10 (overlap unclear), 5 vs 3 (about 1 length), 7 vs 4."},
+    {"race_sec": 63.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 17, "id_basis": "number"},
+       {"number": 15, "id_basis": "number"},
+       {"number": 18, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 1, "outer": 17, "basis": "occlusion", "confidence": "high"},
+       {"inner": 15, "outer": 18, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Same back-straight infield camera, lower panel. 1 covers the front of 17 (17 is about 0.4 length behind). 15 covers 18: pink cap with yellow-and-black striped body. 16 and 17 are elsewhere, so it is 18; its saddle shows only '1_'. Heads are level. Not used: 7 vs 4 (about 1 length apart)."},
+    {"race_sec": 71.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 8, "id_basis": "number"},
+       {"number": 14, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Same infield camera, full screen; the near white rail is the inner rail and the far green rail is the outer one. 8 covers 14, riders within about 0.2 length. 11/13 and 13/6 are left out: both look like overlaps, but I could not tell which body is in front (11's chestnut head against 13's dark quarters; 13's head against 6's rump)."},
+    {"race_sec": 83.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 11, "id_basis": "number"},
+       {"number": 13, "id_basis": "number"},
+       {"number": 14, "id_basis": "number"},
+       {"number": 8, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 13, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 11, "outer": 13, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Horses run right to left and slightly toward camera; the rails are behind them with the dirt course beyond, so the camera is outside (farther = inner). 14's body hides 8's head and neck, and 8 sits clearly higher in frame; 14 is only about 0.2 length ahead, so level. 14's black head lies over 13's chestnut quarters, and 14 is about 0.6 length behind, so the hiding horse is behind. 13's head covers the rear of 11's saddle cloth (13 is about 0.5 length behind); both horses are chestnut, so this one is mid."},
+    {"race_sec": 95.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 5, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "number"},
+       {"number": 16, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 5, "outer": 10, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 16, "outer": 12, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Back straight, side profile; the 600 m pole stands on the near rail (seen at 93/97 s), so the camera is infield. 5 hides the horse of a lime-cap rider about 0.2 length ahead. That rider has a pinkish body and white sleeves, and 9 (saddle 9) is far ahead at 93 s, so it is 10. The cap is lighter than 12's green in the same frame, but because of the yellow/green warning this pair is mid. 16's rump covers 12's head and chest, which is clear, but 16 is about 0.7 length ahead (front horse hiding the rear one), so mid even though this is a plain side profile. Not used: 5 vs 12."},
+    {"race_sec": 105.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 9, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 9, "outer": 16, "basis": "abreast", "confidence": "high"},
+       {"inner": 12, "outer": 10, "basis": "abreast", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "3-4 corner, head-on telephoto with the inner rail on screen left (right-handed front view, so left = inner). Leader on the rail: lime cap, red body, red sleeves = 9. Next is 16 (pink cap, blue body, pink sleeves, grey horse); hooves and cap sizes put them level. 12 (dark green cap, red body, green sleeves) and 10 (lime cap, white sleeves) have hooves on the same line, so abreast; 10's cap colour makes that pair mid. Not used: 16 vs 12 (12's hooves about 80 px higher, could be about 1 length behind); the red cap behind 16 (probably 5 from the yellow-striped sleeve, not sure against 6); blue cap (7/8); white cap (1/2). 9 is close to the rail but not clearly touching, so it is not in on_rail."},
+    {"race_sec": 121.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 9, "id_basis": "number"},
+       {"number": 16, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 9, "outer": 16, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Home straight from a raised camera, oblique; horses run right to left toward camera. The white inner rail with its infield supports and the dirt course beyond are behind the horses, so the camera is outside. 16 hides part of 9 (saddle 9) and is about 0.25 length behind, so the hiding horse is behind; 16 is also lower in frame than the line along the rail would put it. Not used: 5 is about 3 lengths behind."}
+  ],
+  "note": "Second, blinded reading of the 8 assigned frames (I did not choose them). Camera side was set from direction of travel (right-handed: infield = left to right, outside = right to left), from whether the inner rail is in front of or behind the horses, and from the dirt course beyond the rail. The same-family silks 2/5/17 (black, red cross sash, yellow-striped sleeves) were told apart only by cap colour or saddle number. Yellow (5) and green (6) caps were separated by comparing with 12's darker green cap in the same frame; the 10 pairs are mid for that reason. 59, 63, 71 and probably 95 come from the same back-straight infield camera, which is more than 3 frames from one camera if 95 is the same camera; the frames were assigned, not chosen."
+}

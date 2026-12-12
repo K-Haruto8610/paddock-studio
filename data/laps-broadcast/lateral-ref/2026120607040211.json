@@ -1,0 +1,123 @@
+{
+  "race_code": "2026120607040211",
+  "reader": "reader-A",
+  "read_at": "2026-12-12T02:48:25+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 17.0, "shot": "other", "camera": "front",
+     "identified": [
+       {"number": 4, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 6, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 4, "outer": 10, "basis": "abreast", "confidence": "mid"},
+       {"inner": 3, "outer": 6, "basis": "abreast", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "スタート後の正面直線を1角側から正面望遠（ゴール前の直線ではないので shot=other）。内ラチは画面右。4(黒帽・青)と10(黄緑帽・白に青袖)は蹄の高さ・帽子の大きさがほぼ同じ。3(黒帽・紫赤袖)と6(赤帽・赤黄)は帽子の大きさのみで判断。望遠のため両方 mid。1/2(白帽)は15sと17sで左右が入れ替わって見え、奥行きが読めないので不使用。15/16(桃帽)は正面で服色を区別できず不使用。範囲 520-1600 x 250-830。"},
+    {"race_sec": 21.0, "shot": "corner", "camera": "outside",
+     "identified": [
+       {"number": 8, "id_basis": "cap_silks"},
+       {"number": 2, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 2, "outer": 8, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "1角入口。馬は左→右、内ラチが馬の向こう→外カメラ。8(青帽・青)の騎手が2(白帽・黄黒)の騎手を一部隠す。2がわずか(0.1馬身程度)前なので隠す側は並び。ぶれが強くゼッケン判読不可、馬がやや向こう向きのため mid。範囲 150-850 x 250-800。"},
+    {"race_sec": 25.0, "shot": "corner", "camera": "outside",
+     "identified": [
+       {"number": 14, "id_basis": "number"},
+       {"number": 6, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 6, "outer": 14, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "1角。馬は左→右、内ラチは馬の向こう、背景に内馬場の大型ビジョン→外カメラ。14の体が6の前半を隠す。ゼッケン差で14が約0.2馬身前（並び）。ほぼ真横の画。全画面。"},
+    {"race_sec": 45.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 12, "id_basis": "number"},
+       {"number": 8, "id_basis": "number"},
+       {"number": 2, "id_basis": "number"},
+       {"number": 5, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 12, "outer": 8, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 5, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "向こう正面、内馬場から真横の流し撮り（右→左、手前の柵が内ラチ、向こうに芝コース）。12が8の前半を隠し、12は約0.3馬身前（並び、真横の画）。2が5の体を隠し、ゼッケンはほぼ同じ位置。5のゼッケンは上半分が見える。全画面。"},
+    {"race_sec": 53.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 1, "outer": 3, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 7, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "45sと同じカメラ。1(黄メンコ)の頭が3の肩〜鞍の部分の手前に写る。1は3より約0.5馬身後ろ（隠す側が後ろ）。7(青帽・水色赤襷)の馬体は1の向こうに隠れ、騎手位置は1とほぼ同じ。3は黒帽・紫・赤袖・緑一文字で特定（ゼッケンは隠れる）。3と7の前後関係は見えず書かない。範囲 350-1150 x 350-830。"},
+    {"race_sec": 69.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 11, "id_basis": "number"},
+       {"number": 16, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "number"},
+       {"number": 13, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "number"},
+       {"number": 15, "id_basis": "cap_silks"},
+       {"number": 5, "id_basis": "number"},
+       {"number": 8, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 11, "outer": 16, "basis": "occlusion", "confidence": "high"},
+       {"inner": 12, "outer": 13, "basis": "occlusion", "confidence": "high"},
+       {"inner": 12, "outer": 7, "basis": "occlusion", "confidence": "high"},
+       {"inner": 15, "outer": 12, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 5, "outer": 8, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "45sと同じカメラ（3枚目）。11が16のゼッケン下半分を隠す（16は桃帽・青に一本輪、ゼッケン上半分の16も見える）。12の帽子が13(橙帽・水色赤玉霰)の騎手の手前、7のゼッケンは12の馬体の向こう。12の緑メンコの頭が15(桃帽・青白縦縞)の鞍の位置の手前に写る（12が約0.4馬身後ろ）。霧で不鮮明なので15-12は mid。5が8(青帽・青に一本輪)の馬体を隠し、5が約0.3馬身前（真横の画なので並びと扱った）。範囲 0-700, 550-1300, 1250-1920 x 340-760。"},
+    {"race_sec": 83.0, "shot": "corner", "camera": "outside",
+     "identified": [
+       {"number": 10, "id_basis": "number"},
+       {"number": 4, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "number"},
+       {"number": 11, "id_basis": "cap_silks"},
+       {"number": 13, "id_basis": "number"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "number"},
+       {"number": 8, "id_basis": "number"},
+       {"number": 5, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 4, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 11, "outer": 7, "basis": "occlusion", "confidence": "high"},
+       {"inner": 12, "outer": 13, "basis": "occlusion", "confidence": "high"},
+       {"inner": 16, "outer": 7, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 5, "outer": 8, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "4角。馬は左→右でややカメラ向き、内ラチは馬の向こう→外カメラ。斜めの画なので隠す側が並びか後ろの組だけ。10が4(黒っぽい帽・青、8と7は別位置で見えている)を隠し、4がわずかに前。7が11(緑帽・白赤)、13が12(緑帽・緑黄)を隠し、隠される側がわずかに前。7の頭が16の後躯の手前、8の頭が5(赤帽・黒に黄)の肩の手前で、いずれも隠す側が後ろ。重なりの境目と5の服色がやや不確かなので mid。8-15は8が前で隠すので書かない。範囲 0-600, 500-1250, 1050-1850。"},
+    {"race_sec": 99.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 11, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "number"},
+       {"number": 7, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 12, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 11, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 12, "outer": 11, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "直線、外（スタンド側）から斜めに見下ろす画。馬は左上→右下でカメラ向き、内ラチは馬の向こう。10(黄緑帽・白青袖、ゼッケンの0だけ判読)の騎手と馬が11と12の馬体を隠し、10は両方よりわずかに後ろ。11の騎手が12の騎手を隠すが11がわずかに前なので mid。4と10、4と11は重なりの境目が読めず書かない。7は10の1馬身後ろで書かない。範囲 800-1700 x 100-650。"}
+  ],
+  "note": "8フレーム（同じカメラは向こう正面の 45/53/69 の3枚まで）、組 21（high 14・mid 7）、特定した延べ頭数 37。向こう正面の内馬場カメラは真横でゼッケンがほぼ全頭読め、最も確か。正面望遠(17s)は奥行きが読めず mid のみ。15と16は同じ桃帽で服色が似る（縦縞 vs 一本輪、しゃがんだ騎手では縦縞が横線に見える）ので、ゼッケンか横からの服色で区別できたフレームだけ使った。8と16は服色が同じで帽子(青/桃)で区別。読み手の判断：真横の画で隠す側が0.3馬身程度前の重なりは『並び』として high、斜めの画では隠す側が並び（ごく僅か前）か後ろのときだけ書いた。"
+}

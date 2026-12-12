@@ -1,0 +1,134 @@
+{
+  "race_code": "2026022205010811",
+  "reader": "reader-A",
+  "read_at": "2026-12-12T07:42:41+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 10.5, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 2, "id_basis": "cap_silks"},
+       {"number": 5, "id_basis": "number"},
+       {"number": 8, "id_basis": "number"},
+       {"number": 9, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 14, "id_basis": "cap_silks"},
+       {"number": 15, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 5, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 9, "basis": "occlusion", "confidence": "high"},
+       {"inner": 9, "outer": 15, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 15, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 1, "outer": 9, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 5, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 1, "outer": 2, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 16, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 8, "basis": "occlusion", "confidence": "high"},
+       {"inner": 8, "outer": 14, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Back straight, tracking camera, horses right to left, far yellow rail horizontal (true side view). Crops: full, 450-1100, 850-1350, 900-1920, 1150-1650, 1350-1920. 5's head over 10's hindquarters (5 about 0.4 L behind); 5's jockey over 9's neck; 9's cap over 15's jockey's legs (9 about 0.25 L behind); 1's head/neck over 9's lower body (1 about 0.3 L behind); 1's jockey over 2's neck (2's white-hooded head visible just ahead of 1's jockey, about 0.25 L behind 1); 2's jockey over 16's barrel and 8's neck; 8's blue cap over 14's body. Mid: 1's head over what should be 5's rump (1 about 0.5-0.6 L behind) and 5's red cap over 15's bridle. 10 = yellow-green cap, white with blue sleeves (cloth partly visible at 11 s); 2 = white cap, maroon, light-blue striped sleeves (cloth 2 visible at 11 s)."},
+    {"race_sec": 31.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 2, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "number"},
+       {"number": 9, "id_basis": "number"},
+       {"number": 14, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 1, "outer": 2, "basis": "occlusion", "confidence": "high"},
+       {"inner": 4, "outer": 9, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 4, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 14, "outer": 16, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Lower panel only (top strip is a separate wide camera, not used). Inner rail in front of the horses, horses right to left. Crops: full, 0-600, 700-1300, 1150-1920. 1's jockey and rump in front of 2's legs and back (abreast). 4's dark neck over 9's hindquarters, but 4 trails by about 0.6 L and the near rail tilts (right side nearer), so mid. 4's rump and tail cover 14's chest and the lower half of the 14 cloth. 14's jockey and rump hide 16's head and barrel (16 about 0.25 L behind)."},
+    {"race_sec": 43.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 3, "id_basis": "number"},
+       {"number": 8, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "number"},
+       {"number": 13, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 3, "outer": 8, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 7, "outer": 13, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Same back-straight camera (third and last frame from it). Crops: full, 400-1000, 1430-1920. 8 = blue cap, pink with white hoop and pink sleeves; 7 is the other pink/blue-cap horse and carries cloth 7 elsewhere in this frame, so no 7/8 confusion. 12 = green cap, yellow with red stripes. 13 = orange cap, white with light-blue diamonds (cloth 13 partly visible at 45 s). 3's arm and hands over 8's legs, and 3's helmet and back over 12's face and torso (all abreast). 7's jockey hides 13's hands and head (13 about 0.2 L behind)."},
+    {"race_sec": 57.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 9, "id_basis": "cap_silks"},
+       {"number": 15, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 5, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 15, "outer": 9, "basis": "abreast", "confidence": "mid"},
+       {"inner": 10, "outer": 15, "basis": "abreast", "confidence": "mid"},
+       {"inner": 5, "outer": 10, "basis": "abreast", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "3rd corner, front telephoto, inner rail at screen right. Leading row of four, left to right 9, 15, 10, 5. Hoof line and cap sizes are similar, but the telephoto compresses depth, so all mid. Crops: full, 580-1560. Second row (2, 8, 1, 16) not written: they are not clearly within 1 L of each other."},
+    {"race_sec": 61.0, "shot": "corner", "camera": "outside",
+     "identified": [
+       {"number": 5, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 15, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 5, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 10, "outer": 15, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Horses left to right with the inner rail behind their legs, so outside camera. Horses slightly turned toward the camera, so the v2.1 oblique rule applies: only trailing or level hiders are used. 10's head and neck over 5's neck and chest (10 about 0.3 L behind). 15's head over 10's hindquarters (15 about 0.6 L behind), so mid. Crops: full, 900-1650, 150-800, 1300-1700. Not written: 15 over 1 (hider ahead), 9 over 14 (hider about 0.4 L ahead), 2 over 4 (unclear which horse is behind 2)."},
+    {"race_sec": 81.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "number"},
+       {"number": 5, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 15, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 4, "outer": 3, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 1, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 10, "outer": 15, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 10, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Straight about 300 m out, elevated oblique view from the stand side. Left to right with the inner rail behind, so outside: the nearer horse is the outer one. Oblique rule applied. 3's jockey over 4's horse (abreast). 1's jockey and neck over 3's forehand, but 1 is about 0.15-0.2 L ahead, so mid. 15's jockey over 10's body (15 about 0.25 L behind). 10's head over 5's chest (10 about 0.4 L behind). Crops: full, 580-1120, 1230-1800."},
+    {"race_sec": 89.0, "shot": "side", "camera": "outside",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 5, "id_basis": "number"},
+       {"number": 9, "id_basis": "cap_silks"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "number"},
+       {"number": 14, "id_basis": "cap_silks"},
+       {"number": 15, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 14, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 9, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 9, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 15, "basis": "occlusion", "confidence": "high"},
+       {"inner": 15, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 15, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 10, "outer": 1, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 10, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 15, "outer": 1, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Same stand-side camera as 81 s, closer, outside. Oblique rule applied: every hider here is level with or behind the hidden horse. 12's jockey over 14's body (14 about 0.15 L ahead). 14's orange cap over 9's body. 9's white-bridled head over 3's chest (3 about 0.3 L ahead; 3 = dark cap, maroon). 15's jockey over the 5 cloth. 14's jockey over 15's withers. 1's jockey over 10's body. Mid: 10's head over 5's rump (5 about 0.5 L ahead, cluttered) and 1's head over 15's rump (1 about 0.6 L behind). Crops: full, 420-1000, 780-1400, 560-1100."}
+  ],
+  "note": "7 frames, 35 pairs (25 high, 10 mid), 41 horse identifications in total. Back straight from a tracking infield camera (9-49 s); it may contain cuts (zoom changes, picture-in-picture top strip), but I treated it as one camera and used 3 frames from it. 3rd-4th corner from front (57 s) and outside (61 s). Straight from an elevated stand-side camera (81, 89 s): its type is clear from cues (1) and (2), so I used it with the oblique rule. Not used: 6 and 11 (clear only at 45-49 s on the back-straight camera, already at 3 frames; at the rear in the front shots); start 3-7 s (bunched on the turf chute, camera side uncertain); 63/65 s (repeat the 57 s front row only). Consistent picture: 5 inside 10, which is inside 15, through the corner and the straight; 1 inside 2 and 9 early; 3 inside 9, 14 and 12 late."
+}

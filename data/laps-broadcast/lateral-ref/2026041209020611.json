@@ -1,0 +1,45 @@
+{
+  "race_code": "2026041209020611", "reader": "reader-A", "read_at": "2026-12-12T00:00:00+09:00", "protocol": "v2",
+  "frames": [
+    {"race_sec": 11.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 6, "id_basis": "number"}, {"number": 8, "id_basis": "cap_silks"}, {"number": 2, "id_basis": "number"}, {"number": 9, "id_basis": "number"}, {"number": 5, "id_basis": "number"}, {"number": 10, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 6, "outer": 8, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 9, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 10, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "split screen, lower tele. Horses move L->R, white rail with distance pole in front = inner rail (infield cam). 6 neck over grey 8 body (6 ~0.5 L behind); 2 head over 9 saddle cloth (2 ~0.3 L behind); 5 rider covers 10 rider, 10 cloth partly visible, about level."},
+    {"race_sec": 21.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 6, "id_basis": "number"}, {"number": 18, "id_basis": "number"}, {"number": 9, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 6, "outer": 18, "basis": "occlusion", "confidence": "high"},
+       {"inner": 6, "outer": 9, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "same tele camera as 11 s (frame 2 of 3), slightly from behind. 6 rump over 18 forehand (6 ~0.5 L ahead, bodies overlap); 6 head/neck over 9 cloth (partial 9 visible; 9 ~0.5 L ahead)."},
+    {"race_sec": 27.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 12, "id_basis": "number"}, {"number": 14, "id_basis": "number"}, {"number": 4, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 12, "outer": 14, "basis": "occlusion", "confidence": "high"},
+       {"inner": 4, "outer": 12, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "same camera (frame 3 of 3), panned back to rear group. Chestnut 12 rump covers lower 14 cloth/forehand (12 ~0.35 L ahead). Dark 4 rump appears over 12 chest (~0.5 L ahead); dark-on-dark attribution -> mid."},
+    {"race_sec": 39.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 6, "id_basis": "number"}, {"number": 18, "id_basis": "number"}, {"number": 9, "id_basis": "number"}, {"number": 8, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 6, "outer": 18, "basis": "occlusion", "confidence": "high"},
+       {"inner": 9, "outer": 18, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 8, "outer": 9, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "new tele shot after 34-37 s wide cut; pure profile. 6 head over 18 hindquarters (6 ~0.45 L behind); 9 dark rump over 18 chest (~0.4 L ahead, dark on dark -> mid); grey 8 rump over 9 chest (~0.35 L ahead). Same pattern at 41 s (not used)."},
+    {"race_sec": 47.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 1, "id_basis": "number"}, {"number": 10, "id_basis": "cap_silks"}, {"number": 14, "id_basis": "cap_silks"}, {"number": 3, "id_basis": "number"}, {"number": 15, "id_basis": "cap_silks"}, {"number": 2, "id_basis": "number"}, {"number": 17, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 1, "outer": 10, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 14, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 3, "outer": 15, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 2, "outer": 17, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "same tele shot as 39 s (frame 2 of 2). 1 body covers 10 horse (lime cap, lavender/light-blue hoops; 1 ~0.3 L ahead). 1 head over orange-cap horse's cloth (~0.4 L behind). 3 rider covers orange/white-cap rider, level. 14/15 same silks: at 45 s a '15' cloth sits beside 3, so the 3-side one is 15 and the forward one 14 (tracked from 45 s, note per v2.1) -> mid. 2 rider covers pink-cap white/red rider, partial '7' cloth visible above 2 cloth -> 17, level."}
+  ],
+  "note": "Infield/stands-across cameras on the backstretch (horses L->R, inner rail with poles in front). 1/2 and 14/15 share silks: 1 and 2 used only with cloth number visible; 14/15 only via adjacent-frame cloth tracking (mid). 3-4 corner front shots (55-61 s) are telephoto head-on, depth too compressed and 16/17 sleeves unclear -> not used. 65-81 s elevated diagonal from stand roof and 83-85 s outside shot: not read (time); 35-37 s wide shot too small."
+}

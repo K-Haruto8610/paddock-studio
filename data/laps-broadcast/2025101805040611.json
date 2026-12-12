@@ -1,0 +1,524 @@
+{
+ "race_code": "2025101805040611",
+ "race": "第28回富士ステークス (GII)",
+ "date": "2025-10-18",
+ "course": "東京 芝1600m・良",
+ "distance": 1600,
+ "source": "broadcast_schematic",
+ "source_note": "放送映像の隊列模式図から測った値（公式の各馬ラップではない）。data/laps-official とは出典を分けて扱うこと",
+ "source_video": {
+  "file": "2025101805040611.mp4",
+  "sha256": "31ca856d420f859e8b6030cabcb1b5e518e813a79f4198bd3141badc9c916e63",
+  "width": 1920,
+  "height": 1080,
+  "fps": 29.97002997002997,
+  "frames": 3268,
+  "duration_sec": 109.042
+ },
+ "source_video_url": "https://www.youtube.com/watch?v=5v6gOHCspqQ",
+ "layout_version": 1,
+ "layout_variant": "standard",
+ "method": "marker_line_crossing",
+ "t0": {
+  "t0_video_sec": 9.025,
+  "method": "clock_digit_changes (phase: 1-s events; integer: 9→10 width jump)",
+  "integer_found": true,
+  "ten_sec_event_video_sec": 19.0222,
+  "n_events": 75,
+  "resid_sd_sec": 0.0213,
+  "resid_median_abs_sec": 0.0123,
+  "display_lag_median_sec": 1.412
+ },
+ "posts_from_start_m": [
+  200,
+  400,
+  600,
+  800,
+  1000,
+  1200,
+  1400
+ ],
+ "leader_splits_source": "台帳 data/laps-broadcast/races.json の leader_splits_200m（DB の LAP_TIME）。標識の名前付けだけに使う",
+ "calibration": "none（交差の時刻は図の座標の単調な写像によらない。標識ごとの表示の遅れは passing_sec に残り、区間では打ち消し合う）",
+ "passing_note": "passing_sec は時計の発走からの秒で、模式図の表示の遅れ（JC・CC で全馬共通に 1.2〜1.65 秒）を含む",
+ "segment_note": "segments_200m_sec[j] = passing_sec[j] − passing_sec[j−1]。[0]（発走から最初の標識）は表示の遅れを含むので null、最後（ゴール）は模式図がゴール前に消えるので null",
+ "rules": {
+  "thin_early_post": "発走から 400m までの標識で測れた馬が 50% 未満なら全馬 null",
+  "rear_pinned": "交差の x が [655, 1442] の外（窓の後端に張り付き）なら null"
+ },
+ "thin_posts_m": [],
+ "horses": [
+  {
+   "number": 1,
+   "passing_sec": [
+    14.356,
+    25.544,
+    37.056,
+    48.702,
+    null,
+    71.259,
+    82.732
+   ],
+   "segments_200m_sec": [
+    null,
+    11.188,
+    11.512,
+    11.646,
+    null,
+    null,
+    11.473,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 2,
+   "passing_sec": [
+    14.676,
+    26.029,
+    37.535,
+    49.226,
+    60.852,
+    71.855,
+    82.814
+   ],
+   "segments_200m_sec": [
+    null,
+    11.353,
+    11.506,
+    11.691,
+    11.626,
+    11.003,
+    10.959,
+    null
+   ],
+   "flags": [
+    {
+     "post_m": 200,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 1059.3
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "passing_sec": [
+    14.4,
+    25.764,
+    37.309,
+    49.022,
+    60.64,
+    71.862,
+    83.287
+   ],
+   "segments_200m_sec": [
+    null,
+    11.364,
+    11.545,
+    11.713,
+    11.618,
+    11.222,
+    11.425,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 4,
+   "passing_sec": [
+    14.439,
+    25.674,
+    37.114,
+    48.829,
+    60.327,
+    null,
+    82.375
+   ],
+   "segments_200m_sec": [
+    null,
+    11.235,
+    11.44,
+    11.715,
+    11.498,
+    null,
+    null,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 5,
+   "passing_sec": [
+    14.091,
+    25.183,
+    36.736,
+    48.364,
+    59.892,
+    71.138,
+    null
+   ],
+   "segments_200m_sec": [
+    null,
+    11.092,
+    11.553,
+    11.628,
+    11.528,
+    11.246,
+    null,
+    null
+   ],
+   "flags": [
+    {
+     "post_m": 200,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 781.0
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "passing_sec": [
+    14.296,
+    25.486,
+    36.896,
+    48.598,
+    null,
+    null,
+    82.163
+   ],
+   "segments_200m_sec": [
+    null,
+    11.19,
+    11.41,
+    11.702,
+    null,
+    null,
+    null,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 7,
+   "passing_sec": [
+    null,
+    25.881,
+    37.322,
+    49.053,
+    60.556,
+    null,
+    82.746
+   ],
+   "segments_200m_sec": [
+    null,
+    null,
+    11.441,
+    11.731,
+    11.503,
+    null,
+    null,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 8,
+   "passing_sec": [
+    14.679,
+    null,
+    37.443,
+    49.105,
+    60.654,
+    71.642,
+    82.521
+   ],
+   "segments_200m_sec": [
+    null,
+    null,
+    null,
+    11.662,
+    11.549,
+    10.988,
+    10.879,
+    null
+   ],
+   "flags": [
+    {
+     "post_m": 200,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 1060.4
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "passing_sec": [
+    null,
+    null,
+    37.083,
+    null,
+    60.379,
+    71.471,
+    null
+   ],
+   "segments_200m_sec": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    11.092,
+    null,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 10,
+   "passing_sec": [
+    13.93,
+    24.928,
+    36.512,
+    48.045,
+    59.699,
+    null,
+    82.53
+   ],
+   "segments_200m_sec": [
+    null,
+    10.998,
+    11.584,
+    11.533,
+    11.654,
+    null,
+    null,
+    null
+   ],
+   "flags": [
+    {
+     "post_m": 200,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 706.0
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "passing_sec": [
+    14.066,
+    25.062,
+    37.665,
+    48.156,
+    59.774,
+    70.841,
+    null
+   ],
+   "segments_200m_sec": [
+    null,
+    10.996,
+    12.603,
+    10.491,
+    11.618,
+    11.067,
+    null,
+    null
+   ],
+   "flags": [
+    {
+     "post_m": 200,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 769.0
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "passing_sec": [
+    14.774,
+    26.226,
+    37.706,
+    49.354,
+    60.814,
+    71.616,
+    82.506
+   ],
+   "segments_200m_sec": [
+    null,
+    11.452,
+    11.48,
+    11.648,
+    11.46,
+    10.802,
+    10.89,
+    null
+   ],
+   "flags": [
+    {
+     "post_m": 200,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 1105.2
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "passing_sec": [
+    14.234,
+    25.389,
+    36.904,
+    48.732,
+    60.135,
+    71.232,
+    82.305
+   ],
+   "segments_200m_sec": [
+    null,
+    11.155,
+    11.515,
+    11.828,
+    11.403,
+    11.097,
+    11.073,
+    null
+   ],
+   "flags": []
+  },
+  {
+   "number": 14,
+   "passing_sec": [
+    13.931,
+    24.997,
+    36.585,
+    48.303,
+    59.918,
+    71.019,
+    81.933
+   ],
+   "segments_200m_sec": [
+    null,
+    11.066,
+    11.588,
+    11.718,
+    11.615,
+    11.101,
+    10.914,
+    null
+   ],
+   "flags": [
+    {
+     "post_m": 200,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 707.0
+    },
+    {
+     "post_m": 1400,
+     "flags": [
+      "marker_extrapolated"
+     ],
+     "x_px": 1327.0
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "number": 1,
+   "post_m": 1000,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 4,
+   "post_m": 1200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 5,
+   "post_m": 1400,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 6,
+   "post_m": 1000,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 6,
+   "post_m": 1200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 7,
+   "post_m": 200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 7,
+   "post_m": 1200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 8,
+   "post_m": 400,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 9,
+   "post_m": 200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 9,
+   "post_m": 400,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 9,
+   "post_m": 800,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 9,
+   "post_m": 1400,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 10,
+   "post_m": 1200,
+   "reason": "no_crossing"
+  },
+  {
+   "number": 11,
+   "post_m": 1400,
+   "reason": "no_crossing"
+  }
+ ],
+ "read_rate": {
+  "visible_frames": [
+   598,
+   2929
+  ],
+  "visible_sec": [
+   19.95,
+   97.73
+  ],
+  "detections_per_frame_mean": 12.21,
+  "runners": 14,
+  "rate": 0.872
+ },
+ "extracted_by": "scripts/broadcast/schematic.py",
+ "extracted_at": "2026-12-11T03:45:18+00:00"
+}
