@@ -404,7 +404,7 @@ export default function TrackScene({
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let verificationMotion: boolean | undefined;
     // Hoofprints and kicked-up sand on a dirt course.
-    const trail = track.kind === 'dirt' ? addDirtTrail(scene, surface, () => verificationMotion ?? motionPreference.matches) : null;
+    const trail = track.kind === 'dirt' ? addDirtTrail(scene, surface, () => verificationMotion ?? motionPreference.matches, look.wet) : null;
     const timeline = createSceneTimeline(race, route, straight, gateBox, trail, beyondRail);
     let frame = 0;
     let previousTick = -1;
@@ -492,6 +492,8 @@ export default function TrackScene({
       if (grass) {
         grass.uniforms.uTime.value = reduced ? 0 : outputTime ?? seconds;
         const ticks = verificationFrame ? 0 : Math.min(4, Math.max(0, tick - previousTick));
+        if (camera.position.distanceTo(packCenter) < GRASS_SIGHT)
+          grass.pressure.update(packCenter, horses, pose.at, pose.kick, reduced);
         grass.update(travel - Math.max(...gaps), travel - Math.min(...gaps),
           camera.position.distanceTo(packCenter) < GRASS_SIGHT, ticks);
       }

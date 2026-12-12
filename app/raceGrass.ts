@@ -2,6 +2,9 @@ import * as T from 'three';
 import type {Ground, GroundHit} from './courseGround';
 import type {RaceRoute} from './raceRoutes';
 import type {TrackModel, TrackPoint} from './trackGeometry';
+import {hoofCount, hoofSpot, stridePhase} from './plushHorse';
+import {HORSE_SCALE} from './raceLayout';
+import {STRIDE_LENGTH, type Kick} from './closingKick';
 import {seeded} from './scenery';
 import {type BladeField, bladeMaterial, bladeMesh, emptyBladeField, grassUniforms, mowBand, scatterBlade} from './surfaceDetail';
 import {NO_WEAR, wearAt, type TurfWear} from './turfWear';
@@ -89,6 +92,7 @@ export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Groun
 export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, ground: Ground, wear: TurfWear = NO_WEAR) {
   const uniforms = grassUniforms();
   const material = bladeMaterial(uniforms);
+  const pressure = turfPressure(material);
   const group = new T.Group();
   scene.add(group);
   const stretches = new Map<number, T.Mesh>();
@@ -162,7 +166,7 @@ export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, gr
   let ahead: Growing | null = null;
 
   return {
-    uniforms,
+    uniforms, pressure,
     /**
      * Keeps blades standing from behind the last horse (`rear`) to ahead of the leader (`front`),
      * both distances along the route. `show` false hides them (the camera is too far to see blades).
@@ -199,6 +203,7 @@ export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, gr
       if (ahead) place(ahead, ticks * BLADES_PER_TICK);
     },
     dispose() {
+      pressure.map.dispose();
       for (const mesh of stretches.values()) mesh.geometry.dispose();
       stretches.clear();
       group.clear();
@@ -301,4 +306,59 @@ export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) =
       material.dispose();
     },
   };
+}
+
+/** Rebuild the most recent hoof impressions analytically so pauses and reverse seeks need no simulation history. */
+function turfPressure(material: T.MeshStandardMaterial) {
+  const side = 512, pixelsPerMetre = 8;
+  const cells = new Uint8Array(side * side);
+  const map = new T.DataTexture(cells, side, side, T.RedFormat);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  const origin = new T.Vector2();
+  const world = new T.Vector3(), spot = {x: 0, z: 0};
+  const base = material.onBeforeCompile;
+  material.customProgramCacheKey = () => 'turf-pressure';
+  material.onBeforeCompile = (shader, renderer) => {
+    base.call(material, shader, renderer);
+    shader.uniforms.hoofPressure = {value: map};
+    shader.uniforms.printOrigin = {value: origin};
+    shader.vertexShader = 'uniform sampler2D hoofPressure; uniform vec2 printOrigin;\n' + shader.vertexShader
+      .replace('float len = uHeight * aBlade.y * grown;', `
+        vec2 stamp = (aRoot.xz - printOrigin) / ${(side / pixelsPerMetre).toFixed(1)};
+        float loadAtRoot = all(lessThan(abs(stamp), vec2(0.49))) ? texture2D(hoofPressure, stamp + 0.5).r : 0.;
+        float len = uHeight * aBlade.y * grown * (1.0 - 0.8 * loadAtRoot);`)
+      .replace(' * patchTone;', ' * patchTone * (1.0 - 0.21 * loadAtRoot);');
+  };
+  function stamp(strength: number) {
+    const x = (world.x - origin.x) * pixelsPerMetre + side / 2 - 0.5;
+    const y = (world.z - origin.y) * pixelsPerMetre + side / 2 - 0.5;
+    for (let j = Math.max(0, Math.floor(y)-3); j <= Math.min(side-1, y+3); j++)
+      for (let i = Math.max(0, Math.floor(x)-3); i <= Math.min(side-1, x+3); i++) {
+        const r2 = (i-x)**2 + (j-y)**2;
+        const k = j * side + i;
+        cells[k] = Math.max(cells[k], 255 * strength * (1 - T.MathUtils.smoothstep(r2, 1, 9)));
+      }
+  }
+  return {map, update(center: T.Vector3, horses: T.Group[], at: number[], kicks: Kick[], reduced: boolean) {
+    origin.set(Math.round(center.x), Math.round(center.z));
+    cells.fill(0);
+    horses.forEach((horse, i) => {
+      horse.updateMatrix();
+      const phase = stridePhase(at[i], reduced, kicks[i]);
+      (horse.userData.hooves as T.Vector3[]).forEach((foot, n) => {
+        world.copy(foot).applyMatrix4(horse.matrix);
+        stamp(1 - T.MathUtils.smoothstep(foot.y, 0.02, 0.2));
+        if (reduced) return;
+        const count = hoofCount(n, phase, 'down');
+        const age = count - Math.floor(count);
+        const back = age * STRIDE_LENGTH;
+        if (back > at[i]) return;
+        hoofSpot(n, phase - age, kicks[i].level, spot);
+        world.set(spot.x - back / HORSE_SCALE, 0, spot.z).applyMatrix4(horse.matrix);
+        stamp(1 - T.MathUtils.smoothstep(age, 0.08, 0.96));
+      });
+    });
+    map.needsUpdate = true;
+  }};
 }
