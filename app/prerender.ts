@@ -19,6 +19,7 @@ const FOLDER = 'prerendered';
 const MAX_WIDTH = 2560;
 
 export type PrerenderInput = {
+  variant?: string;
   race: Race;
   plan: PlaybackPlan;
   cameraMode: CameraMode;

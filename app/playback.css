@@ -532,3 +532,14 @@
   display: block;
   margin-top: 0.25rem;
 }
+
+.scenario-strip {margin:12px 0; padding:14px; border:1px solid #cdd9c9; border-radius:10px; background:#f7faf5; color:#203c31}
+.scenario-title {display:flex; align-items:baseline; gap:12px; font-size:14px}
+.scenario-title span,.scenario-strip p {font-size:12px; color:#496453}
+.scenario-strip p {margin:7px 0 0; line-height:1.55}
+.scenario-options {display:grid; grid-template-columns:.65fr repeat(3,1fr); gap:8px; margin-top:10px}
+.scenario-options button {background:white; color:#214637; border:1px solid #bccfbf; border-radius:7px; padding:10px; cursor:pointer; font:inherit; text-align:left; font-size:13px}
+.scenario-options button[aria-pressed=true] {background:#184b38; border-color:#184b38; color:white}
+.scenario-options button span {float:right; font-weight:700; font-variant-numeric:tabular-nums}
+.scenario-options small {display:block; margin-top:4px}
+@media(max-width:920px){.scenario-options{grid-template-columns:repeat(2,minmax(0,1fr))}.scenario-options button span{float:none;display:block}}

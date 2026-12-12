@@ -15,6 +15,7 @@ import type {Dataset, Replays, PlaybackMode} from './types';
 import {parsePaceForecast, paceForRace, type PaceForecast} from './paceForecast';
 import EditPanel from './EditPanel';
 import raceSilks from './raceSilks.json';
+import {variants, supportsVariants, thresholds, remainder} from './regimes';
 import {
   applyEdits,
   loadEdits,
@@ -197,7 +198,10 @@ export default function Home() {
     // A race forecast from its entry card has no replay until a result is added (data/results).
     mode: PlaybackMode =
       editing || (race && !replay && (race.historical === false || replays !== null)) ? 'forecast' : modeChoice;
-  const paceFile = importedPace?.file ?? bundledPace;
+  const [scenario, setScenario] = useState(-1);
+  const showScenarios = supportsVariants(race) && mode === 'forecast' && !editing && !useLegacy && !importedPace;
+  const variant = showScenarios ? variants[scenario] : undefined;
+  const paceFile = variant?.file ?? importedPace?.file ?? bundledPace;
   const paceMatch = useMemo(
     () => (race ? paceForRace(paceFile, race) : {pace: null}),
     [race, paceFile],
@@ -224,10 +228,11 @@ export default function Home() {
   const videoActive = videoReady && smooth && !liveView && !editPoint && !exportStatus;
   // The kept video for what is on screen now, if any.
   useEffect(() => {
+    setCurrentKey(null);
     if (!race || !plan || !stageAspect) return;
     let live = true;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    prerenderKey({race, plan, cameraMode, speed, weather, going, courseDay, postTime, reduced, aspect: stageAspect})
+    prerenderKey({race, plan, variant: variant?.name, cameraMode, speed, weather, going, courseDay, postTime, reduced, aspect: stageAspect})
       .then(async (key) => {
         const file = await loadPrerender(key);
         if (!live) return;
@@ -237,13 +242,13 @@ export default function Home() {
     return () => {
       live = false;
     };
-  }, [race, plan, cameraMode, speed, weather, going, courseDay, postTime, stageAspect, storeVersion]);
+  }, [race, plan, cameraMode, speed, weather, going, courseDay, postTime, stageAspect, storeVersion, variant]);
   /** Readable part of the video's file name: what the picture shows. */
   const videoLabel = race
     ? [
         race.date,
         race.name,
-        editing ? '手動エディット' : mode === 'forecast' ? 'モデル予想' : '実績',
+        editing ? '手動エディット' : mode === 'forecast' ? (variant?.name ?? 'モデル予想') : '実績',
         cameraMode === 'pack' ? '馬群を追尾' : '自動演出',
         `${speed}倍速`,
         WEATHER_LABEL[weather],
@@ -503,6 +508,7 @@ export default function Home() {
     refreshUsage();
   };
   const startEditing = () => {
+    setScenario(-1);
     if (!race) return;
     setEditing(true);
     setPlaying(false);
@@ -569,6 +575,7 @@ export default function Home() {
                 aria-label="レースを選択"
                 value={raceId}
                 onChange={(e) => {
+                  setScenario(-1);
                   setRaceId(e.target.value);
                   setSelected(null);
                   seek(0);
@@ -671,6 +678,24 @@ export default function Home() {
               </div>
             )}
           </section>
+          {showScenarios && (
+            <section className="scenario-strip" aria-label="展開別の予想">
+              <div className="scenario-title"><b>展開別の予想</b><span>試験版 · 1,000通り</span></div>
+              <div className="scenario-options">
+                <button type="button" aria-pressed={!variant} disabled={!!exportStatus}
+                  onClick={() => { setScenario(-1); seek(0); setRecordMessage(''); }}>通常予想</button>
+                {variants.map((v,i) => (
+                  <button key={v.name} type="button" aria-pressed={variant === v} disabled={!!exportStatus}
+                    onClick={() => { setScenario(i); seek(0); setRecordMessage(''); }}>
+                    <strong>{'ABC'[i]}　{v.horse}番先頭 · {v.label}</strong><span>{v.share}</span>
+                    <small>{race.horses.find(h => h.number === v.horse)?.name}</small>
+                  </button>
+                ))}
+              </div>
+              <p>その他 {remainder}。割合は3角先頭馬と前半600mの組み合わせの推定値です。ミドルは{thresholds[0]}〜{thresholds[1]}秒。勝率ではありません。</p>
+              {variant && <p role="status">{variant.samples}通りから選んだ代表展開を再生します。動画は展開ごとに保存されます。</p>}
+            </section>
+          )}
           {!actual && (paceMessage || paceMatch.reason || (paceFile && !paceMatch.pace)) && (
             <p className="notice" role="status">
               {paceMessage}
@@ -882,6 +907,7 @@ export default function Home() {
                 <p className="notice record-message prerender-store">
                   {videoReady ? 'この条件の動画は保存済みです。' : 'この条件の動画はまだありません（カメラ・再生速度・天候・編集を変えると別の動画になります）。'}
                   {usage?.count ? `保存した動画：${usage.count}本・${formatBytes(usage.bytes)}` : ''}
+                  {videoReady && videoUrl && <a href={videoUrl} download={videoLabel + '.mp4'}>MP4を保存</a>}
                   {videoReady && canEncode && (
                     <button className="text-button" onClick={startExport}>作り直す</button>
                   )}

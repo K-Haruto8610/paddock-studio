@@ -59,6 +59,11 @@ def main():
     draw=Draw(d[d.RACE_CODE==code],json.loads(Path("outputs/regime-model.json").read_text()))
     sim=sm.Sim("rep",42)
     r=sim.simulate(code,K=1000,rng=np.random.default_rng(42),regime=draw)
+
+    save_replays(code,r,draw)
+
+
+def save_replays(code,r,draw):
     assert (np.argmin(next(iter(r["gap"].values())),axis=1)==draw.ids//3).all()
     assert all(np.isfinite(g).all() and g.min()>=0 for g in r["gap"].values())
     dst=Path("outputs/regimes")/code
@@ -76,7 +81,7 @@ def main():
             sub=subset(r,ix)
             m=sm.medoid(sub)
             row.update(file=f"{horse}-{pace}.json",sample=int(ix[m]))
-            save(row["file"],sm.race_json(sub,k=m))
+            save(row["file"],sm.clip_race(sm.race_json(sub,k=m)))
         items.append(row)
     summary=dict(race=code,seed=42,top=items[:3],other=sum(i["probability"] for i in items[3:]),tail=items[3:])
     assert np.isclose(sum(i["probability"] for i in items),1) and sum(i["samples"] for i in items)==1000
