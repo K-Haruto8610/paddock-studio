@@ -78,7 +78,23 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     1.0,
+     7,
+     11
+    ],
+    null,
+    null
+   ]
   },
   {
    "number": 2,
@@ -107,7 +123,23 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     -9.0,
+     1,
+     11
+    ],
+    null,
+    null
+   ]
   },
   {
    "number": 3,
@@ -136,7 +168,27 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    [
+     -4.0,
+     5,
+     13
+    ],
+    null,
+    null,
+    null,
+    [
+     34.0,
+     10,
+     11
+    ],
+    null,
+    null
+   ]
   },
   {
    "number": 4,
@@ -173,6 +225,26 @@
      ],
      "x_px": 652.0
     }
+   ],
+   "lateral": [
+    null,
+    null,
+    null,
+    [
+     -0.0,
+     7,
+     13
+    ],
+    null,
+    null,
+    null,
+    [
+     15.0,
+     9,
+     11
+    ],
+    null,
+    null
    ]
   },
   {
@@ -202,7 +274,23 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     -1.0,
+     5,
+     11
+    ],
+    null,
+    null
+   ]
   },
   {
    "number": 6,
@@ -239,6 +327,22 @@
      ],
      "x_px": 736.0
     }
+   ],
+   "lateral": [
+    null,
+    null,
+    null,
+    [
+     -17.0,
+     2,
+     13
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
    ]
   },
   {
@@ -268,7 +372,23 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     45.0,
+     11,
+     11
+    ],
+    null,
+    null
+   ]
   },
   {
    "number": 8,
@@ -305,6 +425,22 @@
      ],
      "x_px": 1212.0
     }
+   ],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     -6.0,
+     3,
+     11
+    ],
+    null,
+    null
    ]
   },
   {
@@ -334,7 +470,23 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     -0.0,
+     6,
+     11
+    ],
+    null,
+    null
+   ]
   },
   {
    "number": 10,
@@ -363,7 +515,23 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     -4.0,
+     2,
+     11
+    ],
+    null,
+    null
+   ]
   },
   {
    "number": 11,
@@ -407,6 +575,22 @@
      ],
      "x_px": 1227.0
     }
+   ],
+   "lateral": [
+    null,
+    null,
+    null,
+    [
+     24.0,
+     9,
+     13
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
    ]
   },
   {
@@ -444,6 +628,18 @@
      ],
      "x_px": 627.0
     }
+   ],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
    ]
   },
   {
@@ -473,7 +669,19 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
   },
   {
    "number": 14,
@@ -510,6 +718,22 @@
      ],
      "x_px": 673.2
     }
+   ],
+   "lateral": [
+    null,
+    null,
+    null,
+    [
+     30.0,
+     10,
+     13
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
    ]
   },
   {
@@ -547,6 +771,26 @@
      ],
      "x_px": 479.0
     }
+   ],
+   "lateral": [
+    null,
+    null,
+    null,
+    [
+     -19.0,
+     1,
+     13
+    ],
+    null,
+    null,
+    null,
+    [
+     1.0,
+     7,
+     11
+    ],
+    null,
+    null
    ]
   },
   {
@@ -576,7 +820,23 @@
     null,
     null
    ],
-   "flags": []
+   "flags": [],
+   "lateral": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     3.0,
+     7,
+     11
+    ],
+    null,
+    null
+   ]
   }
  ],
  "gaps": [
@@ -1285,5 +1545,18 @@
   "rate": 0.88
  },
  "extracted_by": "scripts/broadcast/schematic.py",
- "extracted_at": "2026-12-12T01:16:37+00:00"
+ "extracted_at": "2026-12-12T01:16:37+00:00",
+ "lateral_method": {
+  "version": 1,
+  "columns": [
+   "out_px",
+   "rank_from_inside",
+   "visible_count"
+  ],
+  "positive": "outside relative to frame median",
+  "ties": "min",
+  "min_score": 0.8,
+  "frame": "nearest crossing frame; no delay correction",
+  "resolution": "relative pixels only; exclude pinned; frontal views less reliable"
+ }
 }

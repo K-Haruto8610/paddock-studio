@@ -722,6 +722,9 @@ def cmd_laps(a):
         'read_rate': read_rate(df, meta_v, nums),
         'extracted_by': 'scripts/broadcast/schematic.py', 'extracted_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
     }
+    sys.path.insert(0, str(HERE))
+    from lateral_export import attach
+    attach(out)
     OUT_DATA.mkdir(parents=True, exist_ok=True)
     (OUT_DATA / f'{code}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'{code}: t0 {t0:.3f}（時計の事象 {clk["n_events"]}、SD {clk["resid_sd_sec"]}）、名前の付いた標識 {sorted(posts[j] for j in found)}'
