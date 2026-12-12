@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T14:11:02",
+ "generatedAt": "2026-12-12T15:34:47",
  "source": "race_shosai TENKO_CODE, SHIBA/DIRT_BABAJOTAI_CODE, KAISAI_KAI, KAISAI_NICHIME, COURSE_KUBUN (JV-Data)",
  "races": {
   "2026022205010811": {
@@ -219,6 +219,15 @@
     "day": 2,
     "course": "A",
     "courseDay": 2
+   },
+   "postTime": "15:40"
+  },
+  "2026121309050411": {
+   "meeting": {
+    "kai": 5,
+    "day": 4,
+    "course": "A",
+    "courseDay": 4
    },
    "postTime": "15:40"
   }
