@@ -28,7 +28,7 @@ import policy_signal as ps  # noqa: E402
 ps.ABILITY = list(cc.ABILITY_C)   # 能力の列を B2 最終形に置き換える（prepare_scales・_raw が参照する）
 
 
-def fit_class(t, cls, window, seed, cap, batch, log):
+def fit_class(t, cls, window, seed, cap, batch, log, lrd=0.9998):
     q = t[t.seg_cat == cls].reset_index(drop=True)
     scales = ps.prepare_scales(q, cls, str(q.date.max()))
     ids = ps.build_ids(q)
@@ -36,13 +36,13 @@ def fit_class(t, cls, window, seed, cap, batch, log):
     D['cell'] = np.full(len(q), -1, np.int64)          # β なし
     T = ps.to_device(D)
     cfg = {'lik': 't', 'rank': 10, 'drop_jockey': cls not in cc.JOCKEY_CLASSES, 'no_beta': True}
-    f = ps.fit_svi(T, cfg, seed=seed, cap=cap, batch=batch, log=log)
+    f = ps.fit_svi(T, cfg, seed=seed, cap=cap, batch=batch, lrd=lrd, log=log)
     ps.save_fit(f, scales, cc.OUT / f'policy_{window}_{cls}_s{seed}.pt',
                 {'window': window, 'fit_end': cc.WINDOWS[window]['fit_end'], 'ability': cc.ABILITY_C, 'rows': int(len(q)),
                  'date_max': str(q.date.max())})
     s = ps.posterior_summary(f)
     out = {'rows': int(len(q)), 'jockeys': len(ids[0]), 'horses': len(ids[1]), 'P': int(T['P']), 'steps': f['steps'], 'stop': f['stop'],
-           'seconds': f['seconds'], 'tau_alpha': None if cfg['drop_jockey'] else s['tau_alpha'], 'tau_gamma': s['tau_gamma'],
+           'seconds': f['seconds'], 'cap': cap, 'lrd': lrd, 'lr_end': f['lr_end'], 'tau_alpha': None if cfg['drop_jockey'] else s['tau_alpha'], 'tau_gamma': s['tau_gamma'],
            'sigma': s['sigma'], 'nu': s['nu'], 'drop_jockey': cfg['drop_jockey']}
     return out
 
@@ -54,6 +54,7 @@ def main():
     ap.add_argument('--cls', nargs='+', default=cc.CLASSES)
     ap.add_argument('--cap', type=int, default=20000)
     ap.add_argument('--batch', type=int, default=8192)
+    ap.add_argument('--lrd', type=float, default=0.9998, help='学習率の 1 ステップあたりの減衰（P7：上限を上げるときは同じ終わりの学習率になるよう緩める）')
     a = ap.parse_args()
     cc.OUT.mkdir(parents=True, exist_ok=True)
     (cc.OUT / 'logs').mkdir(exist_ok=True)
@@ -67,7 +68,7 @@ def main():
         def log(s, cls=cls):
             logf.write(f'{cls} {s}\n')
             logf.flush()
-        r = fit_class(t, cls, a.window, a.seed, a.cap, a.batch, log)
+        r = fit_class(t, cls, a.window, a.seed, a.cap, a.batch, log, lrd=a.lrd)
         res[cls] = ps.jsonable(r)
         path.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
         print(cls, json.dumps(res[cls], ensure_ascii=False), flush=True)
