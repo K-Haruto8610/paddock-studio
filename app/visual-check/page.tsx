@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import TrackScene, {type VerifyFrame} from '../TrackScene';
 import {ensureHorseModel} from '../blenderHorse';
 import {buildPlayback, playbackEndProgress} from '../playback';
@@ -49,6 +49,7 @@ const bundled = parsePaceForecast(forecasts);
 export default function VisualCheck() {
   const [input, setInput] = useState<SceneInput>();
   const verification = useRef<VerifyFrame | null>(null);
+  const registerFrame = useCallback((draw: VerifyFrame | null) => { verification.current = draw; }, []);
   const loaded = useRef<{raceId: string; mode: PlaybackMode; forecast: unknown; edits: string | undefined;
     quality: string; elevationScale?: number; weather: string; going?: number; courseDay?: number; postTime?: string} | null>(null);
 
@@ -118,24 +119,21 @@ export default function VisualCheck() {
       }
     };
     const smokeVideo = async () => {
-      const config = await h264Config();
+      const width = 1280, height = 720;
+      const config = await h264Config(width, height);
       if (!config) throw Error('H.264 WebCodecs is unavailable');
       const race = fixedEntries.races[0];
-      const pace = paceForRace(bundled.ok ? bundled.data : null, race).pace;
-      const plan = buildPlayback(race, 'forecast', undefined, pace);
-      const overlay = (position: number) => raceOverlay(race, plan, position, false, pace?.model);
-      await prepareRecordingOverlay(overlay(0).seek.profileImage);
       const request: VerifyRequest = {raceId: race.id, progress: 0, selected: null, cameraMode: 'pack',
-        speed: 2, width: 1920, height: 1020, quality: 'export', reduced: false};
+        speed: 2, width, height, quality: 'export', reduced: false};
       await capture(request);
       const timeline = videoTimeline(race.distance, 2, 0.001);
       const hashes: string[] = [];
       const blob = await encodeRaceVideo({
         config, timeline, signal: new AbortController().signal,
         draw: frame => verification.current!({...request, progress: frame.progress, outputTime: frame.seconds, sequential: true}),
-        overlay, progress: () => {}, hash: hash => hashes.push(hash),
+        progress: () => {}, hash: hash => hashes.push(hash),
       });
-      const direct = await capture({...request, composite: true});
+      const direct = await capture(request);
       const rgba = direct.getContext('2d')!.getImageData(0, 0, direct.width, direct.height).data;
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', rgba));
       const directHash = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
@@ -145,7 +143,7 @@ export default function VisualCheck() {
         const track = await media.getPrimaryVideoTrack();
         if (!track) throw Error('No MP4 video track');
         const stats = await track.computePacketStats();
-        return {hashes, directHash, count: timeline.count, duration: await media.computeDuration(),
+        return {hashes, directHash, bytes: blob.size, count: timeline.count, duration: await media.computeDuration(),
           width: track.displayWidth, height: track.displayHeight, stats};
       } finally {
         media.dispose();
@@ -163,7 +161,7 @@ export default function VisualCheck() {
       <p>開発用の定点ショット。ブラウザーから captureRaceFrame を呼び出してください。</p>
       {input && <TrackScene race={input.race} plan={input.plan} progress={0} selected={null}
         followKey={0} onSelect={() => {}} quality={input.quality === 'export' ? EXPORT_QUALITY : PREVIEW_QUALITY}
-        verification={verification} elevationScale={input.elevationScale} weather={input.weather} going={input.going}
+        verification={registerFrame} elevationScale={input.elevationScale} weather={input.weather} going={input.going}
         courseDay={input.courseDay} postTime={input.postTime} />}
     </main>
   );

@@ -112,8 +112,8 @@ const laneTracks = new WeakMap<Placement[][], LaneTrack>();
  * The lanes the horses aim at, simulated once from the start to the finish: the plan's lanes,
  * except that a horse passing another never trades sides with it. It stays on the side it came up
  * on until the two are clear, and only then moves across to where the plan has it. A horse running
- * straight up behind the one it passes goes round on the side that has room. Horses with no pass
- * between them are left to the plan and to `separateLayouts`.
+ * straight up behind the one it passes goes round on the side that has room. Neighbours running
+ * together retain their lateral order while their silhouettes overlap along the course.
  */
 function laneTrack(layouts: Placement[][], knots: number[]): LaneTrack {
   const cached = laneTracks.get(layouts);
@@ -127,7 +127,6 @@ function laneTrack(layouts: Placement[][], knots: number[]): LaneTrack {
   const side = new Int8Array(n * n);
   let lanes = layouts[0].map((p) => p.lane),
     aim = lanes;
-  let before = 0;
   const out: Float64Array[] = [],
     sides: Int8Array[] = [];
   for (let s = 0; s <= steps; s++) {
@@ -171,17 +170,10 @@ function laneTrack(layouts: Placement[][], knots: number[]): LaneTrack {
           layouts[segment][i].gap - layouts[segment][j].gap,
           next[i].gap - next[j].gap,
         );
-        // Still alongside at a checkpoint with the pass behind them: if they are on the sides the
-        // plan has them on there, they go back to following it. If not, the side is kept.
-        if (side[at] && !pass && segment !== before) {
-          const planned = layouts[segment][j].lane - layouts[segment][i].lane;
-          if (planned * side[at] >= 0) side[at] = 0;
-        }
+        // Keep the displayed order of all abreast pairs until there is longitudinal room
+        // to cross. A third horse can otherwise force an instant swap during separation.
         if (!side[at]) {
-          if (!pass) continue;
-          // The side is settled here and kept until the two are clear of each other again: the
-          // side the horse is already on, unless both are in the same lane, nose to tail.
-          if (Math.abs(lanes[j] - lanes[i]) >= HORSE_WIDTH * 0.5 || gaps[i] === gaps[j])
+          if (!pass || Math.abs(lanes[j] - lanes[i]) >= HORSE_WIDTH * 0.5 || gaps[i] === gaps[j])
             side[at] = shown[j] >= shown[i] ? 1 : -1;
           else {
             // Straight up behind: round the side with room, else the side it is heading for anyway.
@@ -268,8 +260,10 @@ function laneTrack(layouts: Placement[][], knots: number[]): LaneTrack {
             clearance = clearanceAt(Math.abs(gaps[i] - gaps[j])),
             dy = moved[outer] - moved[inner];
           if (dy < clearance) {
+            // Do not squeeze the inner horse closer to the rail than either planned path.
+            const limit = Math.max(MIN_LANE, Math.min(plan[inner].lane, plan[outer].lane));
             const need = clearance - dy + 0.001,
-              inward = Math.max(0, Math.min(need / 2, moved[inner] - MIN_LANE));
+              inward = Math.max(0, Math.min(need / 2, moved[inner] - limit));
             moved[inner] -= inward;
             moved[outer] += need - inward;
             pushed = true;
@@ -283,7 +277,6 @@ function laneTrack(layouts: Placement[][], knots: number[]): LaneTrack {
     }
     lanes = moved;
     aim = plan.map((p) => p.lane);
-    before = segment;
     out.push(Float64Array.from(lanes));
     sides.push(side.slice());
   }

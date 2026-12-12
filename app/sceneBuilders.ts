@@ -4,7 +4,7 @@ import type {Race} from './types';
 import {makeTrack, makeTerrain, type TrackModel} from './trackGeometry';
 import {makeRoute, type RaceRoute} from './raceRoutes';
 import {GATE_EDGE, HORSE_SCALE, startLanes} from './raceLayout';
-import {plush} from './plushHorse';
+import {HOOF_COUNT, plush} from './plushHorse';
 import {addGoalBoard} from './goalBoard';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {framePalette} from './frameColors';
@@ -345,14 +345,15 @@ export function buildCourseSet(
  * Sunlight and the light of the sky around. Under cloud (`sunLight` < 1) the sun dims and whitens, the sky's light grows
  * a little and greys, and shadows fade (`shadow`), as on an overcast or rainy race day.
  */
-export function addLights(scene: T.Scene, sunOffset: T.Vector3, weather: {sunLight: number; skyLight: number; shadow: number} =
-  {sunLight: 1, skyLight: 1, shadow: 1}) {
+export function addLights(scene: T.Scene, sunOffset: T.Vector3,
+  weather: {sunLight: number; skyLight: number; shadow: number}, bounce: T.Color) {
   const overcast = 1 - weather.sunLight;
   // A low afternoon sun comes through more air: warmer and a little weaker (below about 25 degrees).
   const low = 1 - T.MathUtils.smoothstep(sunOffset.clone().normalize().y, Math.sin(T.MathUtils.degToRad(6)), Math.sin(T.MathUtils.degToRad(25)));
   // Most of the light from around comes from the sky itself (scene.environment, app/raceLandscape.ts skyEnvironment); this
-  // fill only adds the bounce off the grass, so shadowed sides stay darker than the sunlit ones, as in a photograph.
-  scene.add(new T.HemisphereLight(new T.Color('#b9d3ed').lerp(new T.Color('#c9cfd3'), overcast), '#5d6e48', 0.5 * weather.skyLight));
+  // Use the same ground response for materials without environment reflections.
+  const skyFill = new T.Color('#b9d3ed').lerp(new T.Color('#c9cfd3'), overcast).multiplyScalar(weather.skyLight);
+  scene.add(new T.HemisphereLight(skyFill, bounce, 0.5));
   const sunColour = new T.Color('#fff0d8').lerp(new T.Color('#ffd9a8'), 0.7 * low).lerp(new T.Color('#f2f4f6'), overcast);
   const sun = new T.DirectionalLight(sunColour, 3.1 * weather.sunLight * (1 - 0.25 * low));
   sun.shadow.intensity = weather.shadow;
@@ -524,7 +525,8 @@ export function addCourseSurfaces(
   // A pocket runs across the main rail's skirt of verge: there the pocket's turf is the surface, not the skirt.
   const pockets = [route?.chuteSurface, ...chutes.map((c) => c.surface)].filter((c) => !!c).map((c) => pocketHeight(c!));
   const inPocket = (a: T.Vector3[], b: T.Vector3[]) => [...a, ...b].some((q) => pockets.some((on) => on(q) !== null));
-  for (const t of courses.tracks) scene.add(verge(t, 0, -1, inPocket), verge(t, t.width, 1, inPocket));
+  const banks = courses.tracks.flatMap(t => [verge(t, 0, -1, inPocket), verge(t, t.width, 1, inPocket)]);
+  scene.add(...banks);
   // The pocket's turf follows the line the field runs, which leaves the plan's drawn pocket
   // to come onto the course smoothly.
   // Tokyo draws all three pockets from their routes, whichever race is shown.
@@ -556,7 +558,9 @@ export function addCourseSurfaces(
     add(TOKYO_APRON_A, '#ffffff', 5, apron);
     add(TOKYO_APRON_B, '#ffffff', 4, apron);
   }
-  return groundOf(surfaces);
+  // The skirts can obscure a low camera but are never a running surface.
+  const bank = groundOf(banks.map(m => ({geometry: m.geometry, lift: 0})));
+  return {surface: groundOf(surfaces), bank};
 }
 
 /** Inner and outer rails of every course drawn for the race. */
@@ -743,6 +747,13 @@ export function addContactShadows(scene: T.Scene, horses: T.Group[]) {
   const geometry = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const box = new T.Box3().setFromObject(horses[0]);
   const size = box.getSize(new T.Vector3());
+  const feet = new T.InstancedMesh(geometry, material, horses.length * HOOF_COUNT);
+  feet.frustumCulled = false;
+  feet.renderOrder = 4;
+  feet.raycast = () => {};
+  scene.add(feet);
+  const local = new T.Matrix4();
+  const world = new T.Matrix4();
   const patches = horses.map(() => {
     const patch = new T.Mesh(geometry, material);
     patch.scale.set(size.x * 1.15, 1, size.z * 1.5);
@@ -756,7 +767,15 @@ export function addContactShadows(scene: T.Scene, horses: T.Group[]) {
       patches.forEach((patch, i) => {
         patch.position.copy(horses[i].position);
         patch.position.y += 0.08;
-        patch.rotation.y = horses[i].rotation.y;
+        const horse = horses[i];
+        patch.quaternion.copy(horse.quaternion);
+        horse.updateMatrix();
+        (horse.userData.hooves as T.Vector3[]).forEach((foot, n) => {
+          const strength = 1 - T.MathUtils.smoothstep(foot.y, 0.02, 0.34);
+          local.makeScale(1.04 * strength, 1, 0.91 * strength).setPosition(foot.x, 0.12, foot.z);
+          feet.setMatrixAt(i * HOOF_COUNT + n, world.multiplyMatrices(horse.matrix, local));
+        });
+        feet.instanceMatrix.needsUpdate = true;
       });
     },
   };

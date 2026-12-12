@@ -1,19 +1,17 @@
 import {BufferTarget, EncodedPacket, EncodedVideoPacketSource, Mp4OutputFormat, Output, StreamTarget} from 'mediabunny';
 import {RACE_FPS, outputSeconds, progressAtTime} from './raceClock';
-import {drawRecordingFrame, RECORDING_SCENE_SIZE, VIDEO_HEIGHT, type RecordingOverlay} from './recorder';
 
-const BITRATE = 24_000_000;
-const WIDTH = RECORDING_SCENE_SIZE.width;
+/** Scale with displayed pixels, allowing extra detail for small stages and limiting high-DPI cost. */
+export function playbackBitrate(width: number, height: number) {
+  return Math.min(14_000_000, Math.max(3_000_000, Math.round(width * height * RACE_FPS * 0.065)));
+}
 
-/** H.264 at the given size: the recording layout by default. Offline encodes ask for 'quality'. */
-export async function h264Config(width = WIDTH, height = VIDEO_HEIGHT, {bitrate = BITRATE, latencyMode = 'realtime'}: {
-  bitrate?: number; latencyMode?: LatencyMode;
-} = {}) {
+export async function h264Config(width: number, height: number) {
   if (typeof VideoEncoder === 'undefined') return null;
   for (const codec of ['avc1.640033', 'avc1.4d0033', 'avc1.640032', 'avc1.640034']) {
     const config: VideoEncoderConfig = {
-      codec, width, height, bitrate, framerate: RACE_FPS,
-      latencyMode, avc: {format: 'avc'},
+      codec, width, height, bitrate: playbackBitrate(width, height), framerate: RACE_FPS,
+      bitrateMode: 'variable', latencyMode: 'quality', avc: {format: 'avc'},
     };
     try {
       if ((await VideoEncoder.isConfigSupported(config)).supported) return config;
@@ -41,27 +39,19 @@ type Frame = ReturnType<ReturnType<typeof videoTimeline>['at']>;
 export type VideoStore = {folder: FileSystemDirectoryHandle; name: string};
 
 export async function encodeRaceVideo({
-  config, timeline, signal, draw, overlay, progress, hash, failAt, store,
+  config, timeline, signal, draw, progress, hash, failAt, store,
 }: {
   config: VideoEncoderConfig;
   timeline: ReturnType<typeof videoTimeline>;
   signal: AbortSignal;
   draw: (frame: Frame) => Promise<HTMLCanvasElement>;
-  /** The page's lower panels under the 3D view. Without it the video is the 3D view alone, at the config's size. */
-  overlay?: (progress: number) => RecordingOverlay;
   progress: (done: number, count: number) => void;
   hash?: (hash: string, frame: Frame) => void;
   failAt?: number;
   /** Keep the video as a file there and return it; otherwise the temporary file is removed. */
   store?: VideoStore;
 }) {
-  const width = overlay ? WIDTH : config.width;
-  const height = overlay ? VIDEO_HEIGHT : config.height;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  // Keep compositing on one backend even when developer readbacks are enabled.
-  const context = canvas.getContext('2d', {alpha: false, willReadFrequently: true})!;
+  const {width, height} = config;
   const name = store ? store.name + '.part' : 'paddock-' + crypto.randomUUID() + '.mp4';
   let folder: FileSystemDirectoryHandle | undefined;
   let file: FileSystemFileHandle | undefined;
@@ -100,12 +90,11 @@ export async function encodeRaceVideo({
       signal.throwIfAborted();
       if (failure) throw failure;
       const frame = timeline.at(k);
-      const scene = await draw(frame);
-      if (overlay) drawRecordingFrame(context, scene, overlay(frame.progress));
-      else context.drawImage(scene, 0, 0, width, height);
+      const canvas = await draw(frame);
+      if (canvas.width !== width || canvas.height !== height) throw Error('Video frame size changed');
       signal.throwIfAborted();
       if (hash) {
-        const pixels = context.getImageData(0, 0, width, height).data;
+        const pixels = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
         const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', pixels));
         hash(Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(''), frame);
       }
@@ -162,7 +151,7 @@ export async function encodeRaceVideo({
     }
     if (file) {
       const data = await file.getFile();
-      // Decouple the download from the temporary OPFS file, which is deleted immediately.
+      // Decouple playback from the temporary OPFS file, which is deleted immediately.
       const blob = new Blob([await data.arrayBuffer()], {type: 'video/mp4'});
       await folder!.removeEntry(name);
       signal.throwIfAborted();

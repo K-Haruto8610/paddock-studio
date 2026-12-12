@@ -528,7 +528,7 @@ export function addMainStand(scene: T.Scene, venueCode: string, turf: TrackModel
     return T.MathUtils.lerp(smooth[i], smooth[i + 1], t - i);
   };
 
-  const materials = standFinish(spec.look, look.snowCover);
+  const materials = standFinish(spec.look, look.snowCover, look.wet);
   const kit = new Kit(materials, 4049 + Number(venueCode), 1);
   spec.build(kit);
 

@@ -44,7 +44,7 @@ type Point = [number, number, number];
 type LegRig = {mesh: T.Mesh; base: Float32Array; baseNormals: Float32Array; index: Uint32Array; leg: Uint8Array; weight: Float32Array; last: string};
 type HairRig = {uniforms: HairUniforms; mesh: T.Mesh};
 type HeadRig = {parts: {mesh: T.Mesh; base: Float32Array; baseNormals: Float32Array; index: Uint32Array; weight: Float32Array}[]; last: number};
-type PlushRig = {body: T.Group; head: T.Group; tail: T.Group; legs?: LegRig; neck?: HeadRig; hair?: {mane: HairRig; tail: HairRig}};
+type PlushRig = {ears: T.Group[]; body: T.Group; head: T.Group; tail: T.Group; legs?: LegRig; neck?: HeadRig; hair?: {mane: HairRig; tail: HairRig}};
 // Gallop footfall order (right lead): left hind -> right hind -> left fore -> right fore, then a moment of
 // suspension. `beat` is when each foot lands, as a fraction of the stride. The horse faces +x; its left is -z.
 const LEGS = [
@@ -798,7 +798,10 @@ uniform float silksAngle;`);
   diffuseColor.rgb *= texture2D(silksMap, clamp(at, 0.0, 1.0)).rgb;
 }` : ''}
 #ifdef USE_BUMPMAP
-diffuseColor.rgb *= mix(0.86, 1.06, texture2D(bumpMap, vBumpMapUv).r);
+// Filter fine twill in distant views so the number stays legible during a pan.
+float thread = texture2D(bumpMap, vBumpMapUv).r;
+float closeWeave = 1.0 - smoothstep(0.008, 0.05, length(fwidth(vBumpMapUv)));
+diffuseColor.rgb *= mix(0.98, mix(0.84, 1.08, thread), closeWeave);
 #endif`);
   };
   material.customProgramCacheKey = () => silks ? 'saddle-twill-silks' : 'saddle-twill';
@@ -846,6 +849,9 @@ function polishedEye() {
   reflectedLight.indirectSpecular *= skyward;
 #ifdef USE_CLEARCOAT
   clearcoatSpecularIndirect *= skyward;
+  // A narrow bright rail crossing the dark lower hemisphere of the glass eye.
+  float rail = 1.0 - smoothstep(0.015, 0.04 + fwidth(mirrored.y), abs(mirrored.y + 0.13));
+  clearcoatSpecularIndirect += vec3(0.13, 0.14, 0.15) * rail * (1.0 - smoothstep(0.12, 0.55, fwidth(mirrored.y)));
 #endif
 }`);
   };
@@ -1127,6 +1133,10 @@ if (pileSeam > 0.5) {
   away -= restNormal * dot(away, restNormal);
   lean += away * 1.4;
 }
+// The forelock brushes toward the muzzle, the back toward the tail and the socks down.
+float faceFlow = smoothstep(0.48, 1.06, rest.x) * smoothstep(1.22, 1.78, rest.y);
+float backFlow = smoothstep(1.08, 1.74, rest.y) * (1.0 - faceFlow);
+lean += vec3(0.52 * faceFlow - 0.36 * backFlow, -0.21 * faceFlow, 0.08 * rest.z);
 vec3 napDir = lean - restNormal * dot(lean, restNormal);
 vNap = normalize(mat3(modelViewMatrix) * (napDir + 1e-4 * restNormal));
 transformed += objectNormal * pileHeight + lean * (pileHeight * vPile);`);
@@ -1180,6 +1190,15 @@ varying vec3 vNap;${sewn ? SEWN_FRAGMENT : ''}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_SHEEN
 material.sheenColor *= mix(diffuseColor.rgb, vec3(1.0), 0.08);
+#if NUM_DIR_LIGHTS > 0
+  // A broad, directional highlight across the brushed fibres. The physical lighting
+  // stage applies the sun's shadow and intensity to the resulting sheen.
+  vec3 halfNap = normalize(directionalLights[0].direction + normalize(vViewPosition));
+  float alignment = dot(normalize(vNap), halfNap);
+  float velvet = exp(-6.0 * alignment * alignment);
+  material.sheenColor *= mix(0.76, 1.32, velvet) * mix(0.86, 1.1, vPile);
+  material.sheenRoughness = clamp(material.sheenRoughness - velvet * 0.12, 0.25, 1.0);
+#endif
 #endif`);
   };
   material.customProgramCacheKey = () => sewn ? 'plush-pile-sewn' : 'plush-pile';
@@ -1929,7 +1948,7 @@ export function plush(h: Horse, options: PlushOptions = {}) {
   const hair = fabricMaterial('#29272a', fabrics.mane ?? 'current');
   const bodyFabric = fabrics.body ?? 'current';
   const piled = !!FABRIC_LOOKS[bodyFabric].pile;
-  const silks = silksFor(h.name);
+  const silks = silksFor(h.name, h.ownerCode, h.silkLabel);
   const hood = h.blinker ? fabricMaterial(seededPick(h.name, MENKO_COLORS), fabrics.menko ?? 'current') : brown;
   // Plastic safety eyes: a near-black dome polished to a mirror, so the highlight is the sky and the sun reflected in it.
   const eye = polishedEye();
@@ -1975,6 +1994,7 @@ export function plush(h: Horse, options: PlushOptions = {}) {
   // Eyes, nostrils and the saddlecloth sit on top of the pile rather than sinking into it.
   const raise = Math.max(0, pileLength - 0.02);
   const legs = legRig(shell);
+  g.userData.hooves = LEGS.map(() => new T.Vector3());
 
   const nodding = [shell];
   if (h.blinker) {
@@ -2149,7 +2169,22 @@ export function plush(h: Horse, options: PlushOptions = {}) {
     num.scale.set(2.2, 2.2, 1);
     g.add(num);
   }
-  g.userData.plushRig = {body, head, tail, legs, neck: headRig(nodding), hair: {mane: {uniforms: maneHair.uniforms, mesh: mane}, tail: {uniforms: tailHair.uniforms, mesh: tailMesh}}} satisfies PlushRig;
+  // Both modelled and procedural ears rotate at the seam where they enter the skull.
+  const ears = head.children.filter(child => child.name === 'cupped-cloth-ear').map(child => {
+    const ear = child as T.Mesh;
+    ear.geometry.computeBoundingBox();
+    const bounds = ear.geometry.boundingBox!;
+    const joint = new T.Group();
+    bounds.getCenter(joint.position);
+    joint.position.y = bounds.min.y + 0.04;
+    ear.updateMatrix();
+    joint.position.applyMatrix4(ear.matrix);
+    ear.position.sub(joint.position);
+    joint.add(ear);
+    head.add(joint);
+    return joint;
+  });
+  g.userData.plushRig = {ears, body, head, tail, legs, neck: headRig(nodding), hair: {mane: {uniforms: maneHair.uniforms, mesh: mane}, tail: {uniforms: tailHair.uniforms, mesh: tailMesh}}} satisfies PlushRig;
   return g;
 }
 
@@ -2450,21 +2485,34 @@ export function posePlush(g: T.Group, distance: number, reducedMotion = false, k
   // the body angle here, so the hooves neither float nor sink when it changes.
   const angle = (pitch - KICK_LEAN * k) * amount;
   const sinP = Math.sin(angle), cosP = Math.cos(angle);
+  // Stuffing yields under the two landing beats and rebounds during suspension.
+  const load = Math.max(0, wave(0.15)) ** 8 + Math.max(0, wave(0.5)) ** 8;
+  const height = 1 + amount * (0.009 * wave(0.86) - (0.022 + 0.009 * k) * load);
+  const width = 1 / Math.sqrt(height);
+  rig.body.scale.set(width, height, width);
   const softness = 30;
   let sum = 0;
   LEGS.forEach((l, n) => {
-    const footX = l.x + LEG_PIVOT_Y * Math.sin(angles[n]);
-    const footY = LEG_PIVOT_Y * (1 - Math.cos(angles[n]));
+    const footX = (l.x + LEG_PIVOT_Y * Math.sin(angles[n])) * width;
+    const footY = LEG_PIVOT_Y * (1 - Math.cos(angles[n])) * height;
+    const foot: T.Vector3 = g.userData.hooves[n];
+    foot.set(footX * cosP - footY * sinP, footX * sinP + footY * cosP, l.z * width);
     sum += Math.exp(-softness * (footX * sinP + footY * cosP));
   });
   const lowest = -Math.log(sum / LEGS.length) / softness;
   const hop = T.MathUtils.lerp(STRIDE_HOP, KICK_HOP, k) * Math.max(0, wave(0.88)) ** 2;
   rig.body.position.y = -lowest + hop * amount;
   rig.body.rotation.z = angle;
+  for (const foot of g.userData.hooves as T.Vector3[]) foot.y += rig.body.position.y;
   // The head counter-rotates the rocking; in the kick it nods harder, bottoming out as the forelegs land, on a lower base.
   const nod = -NOD * (1 + (KICK_NOD - 1) * k) * Math.cos(2 * Math.PI * (phase - T.MathUtils.lerp(0.2, KICK_NOD_BEAT, k)));
   const headAngle = (nod - KICK_HEAD_DOWN * k) * amount;
   if (rig.neck) poseHead(rig.neck, rig.head, headAngle); else rig.head.rotation.z = headAngle;
+  for (const ear of rig.ears) {
+    const side = Math.sign(ear.position.z);
+    ear.rotation.z = amount * (0.046 * wave(0.24 + side * 0.026) + 0.026 * wave(0.54) + k * 0.075);
+    ear.rotation.x = side * amount * 0.032 * wave(0.37 + side * 0.06);
+  }
   rig.tail.rotation.z = -amount * (0.3 + 0.08 * wave(0.3));
   rig.tail.rotation.x = amount * 0.05 * Math.sin(2 * Math.PI * phase);
   if (rig.hair) poseHair(rig, phase, amount, k);

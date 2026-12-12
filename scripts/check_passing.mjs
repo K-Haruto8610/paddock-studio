@@ -81,6 +81,7 @@ for (const race of data.races) {
     worst = Math.max(worst, now.jump);
     wasWorst = Math.max(wasWorst, old.jump);
     assert.equal(now.passSwaps, 0, `${race.name} (${kind}): a pass never trades sides`);
+    assert.equal(now.otherSwaps, 0, `${race.name} (${kind}): abreast horses keep their sides`);
     assert.equal(now.overlaps, 0, `${race.name} (${kind}): no overlapping silhouettes`);
     assert.deepEqual(after(plan, 1234), after(plan, 1234), 'Seeking is repeatable');
   }

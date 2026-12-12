@@ -54,11 +54,11 @@ try {
     const second = await run('checkRaceVideo()');
     assert.deepEqual(first.hashes, second.hashes);
     assert.equal(first.hashes[0], first.directHash);
-    assert.equal(first.width, 1920);
-    assert.equal(first.height, 1290);
+    assert.equal(first.width, 1280);
+    assert.equal(first.height, 720);
     assert.equal(first.stats.packetCount, first.count);
     assert.ok(Math.abs(first.duration - first.count / 60) < 1e-5);
-    console.log(`PASS: ${first.count} repeatable frames, 1920×1290, 60fps, ${first.duration.toFixed(4)}s`);
+    console.log(`PASS: ${first.count} repeatable frames, 1280×720, 60fps, ${first.duration.toFixed(4)}s`);
   } else {
     for (const [index, [raceId, tick, distance, cameraMode, fixedCamera]] of shots.entries()) {
       const progressAt = frame => frame * 34 / (60 * distance);

@@ -17,6 +17,7 @@ import {createRaceRenderer, PREVIEW_QUALITY, type SceneQuality} from './sceneQua
 import {addHorseLabels} from './horseLabels';
 import {addRaceLandscape, addRaceSky, skyEnvironment} from './raceLandscape';
 import {courseFor} from './courses';
+import {raceOcclusion} from './raceOcclusion';
 import {posePlush} from './plushHorse';
 import {kickAt, NO_KICK, type Kick, type KickPlan} from './closingKick';
 import type {Ground} from './courseGround';
@@ -36,7 +37,7 @@ import {
 } from './sceneBuilders';
 import {addDistantGrass, addRaceGrass, addVergeGrass} from './raceGrass';
 import {addDirtTrail} from './dirtTrail';
-import {DEFAULT_POST_TIME, raceSunOffset} from './raceLighting';
+import {DEFAULT_POST_TIME, groundBounce, raceSunOffset, shadowTracker} from './raceLighting';
 import {dayOfYear} from './raceSeason';
 import {addPrecipitation, GOING_LABEL, WEATHER_LABEL, WEATHER_LOOKS, wetSurfaces, type Weather} from './raceWeather';
 import {turfWearAmount} from './turfWear';
@@ -60,7 +61,6 @@ export type VerifyFrame = (input: {
    * as on a high-density screen; the returned canvas is width × pixelRatio by height × pixelRatio. */
   pixelRatio?: number;
 }) => Promise<HTMLCanvasElement>;
-type VerificationRef = {current: VerifyFrame | null};
 
 type LiveState = {
   progress: number;
@@ -150,8 +150,6 @@ export default function TrackScene({
   onSelect,
   editAt = null,
   onEdit,
-  onRendered,
-  recordingSize,
   quality = PREVIEW_QUALITY,
   verification,
   suspended = false,
@@ -173,11 +171,8 @@ export default function TrackScene({
   editAt?: number | null;
   /** Called when a dragged horse is let go at an edit point: its new place in plan units. */
   onEdit?: (index: number, placement: Placement) => void;
-  /** Called right after each frame renders, while the canvas still holds it (video recording). */
-  onRendered?: (canvas: HTMLCanvasElement) => void;
-  recordingSize?: {width: number; height: number};
   quality?: SceneQuality;
-  verification?: VerificationRef;
+  verification?: (draw: VerifyFrame | null) => void;
   suspended?: boolean;
   elevationScale?: number;
   /** Race-day weather: sky, light, haze, rain or snow, wet surfaces (app/raceWeather.ts). */
@@ -194,14 +189,10 @@ export default function TrackScene({
   const state = useRef<LiveState>({progress, playing, speed, selected, followKey, cameraMode, plan, editAt, suspended});
   const select = useRef(onSelect);
   const edit = useRef(onEdit);
-  const rendered = useRef(onRendered);
-  const captureSize = useRef(recordingSize);
   useEffect(() => {
     state.current = {progress, playing, speed, selected, followKey, cameraMode, plan, editAt, suspended};
     select.current = onSelect;
     edit.current = onEdit;
-    rendered.current = onRendered;
-    captureSize.current = recordingSize;
   });
   const webgl = useSyncExternalStore(subscribeNever, hasWebGL, () => true);
 
@@ -227,16 +218,18 @@ export default function TrackScene({
     controls.maxPolarAngle = Math.PI * 0.48;
     const sunOffset = raceSunOffset(race.date, race.venueCode, postTime);
     const look = WEATHER_LOOKS[weather];
-    const sun = addLights(scene, sunOffset, look);
+    const track = makeTrack(race, undefined, elevationScale);
+    const bounce = groundBounce(track.kind === 'dirt', sunOffset, look);
+    const sun = addLights(scene, sunOffset, look, bounce);
     sun.shadow.mapSize.setScalar(quality.shadowSize);
-    addRaceSky(scene, sunOffset, look);
-    const environment = skyEnvironment(renderer, sunOffset, look);
+    const followShadows = shadowTracker(sun, sunOffset);
+    const sky = addRaceSky(scene, sunOffset, look);
+    const environment = skyEnvironment(renderer, sunOffset, look, bounce);
     scene.environment = environment;
     scene.environmentIntensity = 0.75;
 
     // Course geometry and everything drawn on it.
     const tokyo = race.venueCode === '05';
-    const track = makeTrack(race, undefined, elevationScale);
     const route = makeRoute(race, track);
     const straight = courseFor(race).straight;
     const courses = buildCourseSet(race, track, availableKinds(race));
@@ -245,7 +238,7 @@ export default function TrackScene({
     const wear = {amount: turfWearAmount(look, going, courseDay), wet: look.wet};
     const chutes = tokyo ? tokyoChutes(race) : [];
     const pockets = [...(route.chuteSurface && !tokyo ? [route.chuteSurface] : []), ...chutes.map(c => c.surface)];
-    const surface = addCourseSurfaces(scene, courses, terrain, tokyo, route, chutes, wear);
+    const {surface, bank} = addCourseSurfaces(scene, courses, terrain, tokyo, route, chutes, wear);
     addRails(scene, courses, track.width, route, race.distance);
     const gate = addMarkers(scene, race, track, route);
     const floor = Math.min(...terrain.samples.map(s => s.y));
@@ -382,7 +375,7 @@ export default function TrackScene({
     let outputWidth = 1;
     let outputHeight = 1;
     const resize = (size?: {width: number; height: number}, ratio = 1) => {
-      const capture = size ?? captureSize.current;
+      const capture = size;
       const width = capture?.width ?? Math.max(1, el.clientWidth);
       const height = capture?.height ?? Math.max(1, el.clientHeight);
       const pixelRatio = capture ? ratio : Math.min(devicePixelRatio, quality.maxPixelRatio);
@@ -401,16 +394,19 @@ export default function TrackScene({
       renderer.domElement.style.height = `${height * scale}px`;
     };
     const observer = new ResizeObserver(() => resize());
-    observer.observe(el);
+    // Offscreen renders own their aspect ratio, including while shader compilation yields.
+    if (!verification) observer.observe(el);
     resize();
 
     // The cameras keep inside the outermost rail, in front of the avenue.
+    const bankHit = {y: 0, normal: new T.Vector3(), dirt: false};
+    const probe = new T.Vector3();
     const beyondRail = beyondRailOf(courses.tracks, pockets);
     const packCamera = createPackCamera(camera, controls, renderer.domElement, beyondRail);
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let verificationMotion: boolean | undefined;
     // Hoofprints and kicked-up sand on a dirt course.
-    const trail = track.kind === 'dirt' ? addDirtTrail(scene, surface, () => verificationMotion ?? motionPreference.matches) : null;
+    const trail = track.kind === 'dirt' ? addDirtTrail(scene, surface, () => verificationMotion ?? motionPreference.matches, look.wet) : null;
     const timeline = createSceneTimeline(race, route, straight, gateBox, trail, beyondRail);
     let frame = 0;
     let previousTick = -1;
@@ -491,6 +487,26 @@ export default function TrackScene({
         lastMode = cameraMode;
       }
 
+      // An adjacent course may be several metres higher than the race. Clear its bank
+      // while keeping the original aim, including in offline renders and after seeks.
+      if (!fixed && (verificationFrame || packCamera.automatic)) {
+        const target = verificationFrame ? canonical.target : controls.target;
+        let lift = 0;
+        for (let step = 0; step <= 40; step++) {
+          const t = step / 50;
+          probe.lerpVectors(camera.position, target, t);
+          if (bank(probe.x, probe.z, bankHit)) {
+            const margin = 1.9 * (1 - T.MathUtils.smoothstep(t, 0.28, 0.8));
+            lift = Math.max(lift, (bankHit.y + margin - probe.y) / (1 - t));
+          }
+        }
+        if (lift > 0) {
+          camera.position.y += lift;
+          camera.lookAt(target);
+        }
+      }
+      landscape.wind.value = reduced ? 0 : outputTime ?? seconds;
+      sky.material.uniforms.skySeconds.value = landscape.wind.value;
       const packCenter = new T.Box3().setFromPoints(horses.map(g => g.position)).getCenter(new T.Vector3());
       const gaps = placements.map(v => v.gap);
       labels.update(camera, outputWidth, outputHeight, travel, gaps, selected);
@@ -498,6 +514,8 @@ export default function TrackScene({
       if (grass) {
         grass.uniforms.uTime.value = reduced ? 0 : outputTime ?? seconds;
         const ticks = verificationFrame ? 0 : Math.min(4, Math.max(0, tick - previousTick));
+        if (camera.position.distanceTo(packCenter) < GRASS_SIGHT)
+          grass.pressure.update(packCenter, horses, pose.at, pose.kick, reduced);
         grass.update(travel - Math.max(...gaps), travel - Math.min(...gaps),
           camera.position.distanceTo(packCenter) < GRASS_SIGHT, ticks);
       }
@@ -507,19 +525,11 @@ export default function TrackScene({
       falling?.update(camera, reduced ? 0 : outputTime ?? seconds, outputHeight * renderer.getPixelRatio());
       contact.place();
       // Keep the shadow map on the field: its texel size follows the pack's spread, not a fixed 220m.
-      const shadowHalf = T.MathUtils.clamp(Math.max(...gaps) / 2 - Math.min(...gaps) / 2 + 55, 75, 110);
-      if (sun.shadow.camera.right !== shadowHalf) {
-        const shadowCamera = sun.shadow.camera;
-        shadowCamera.left = -shadowHalf; shadowCamera.bottom = -shadowHalf;
-        shadowCamera.right = shadowHalf; shadowCamera.top = shadowHalf;
-        shadowCamera.updateProjectionMatrix();
-      }
-      sun.target.position.copy(packCenter);
+      followShadows(packCenter, Math.max(...gaps) - Math.min(...gaps));
       // Trees between the camera and the field step aside (the avenue stands 2 m outside the rail).
       landscape.sight.from.copy(camera.position);
       landscape.sight.to.copy(packCenter);
       landscape.sight.reach = T.MathUtils.clamp((Math.max(...gaps) - Math.min(...gaps)) / 2 + 6, 8, 40);
-      sun.position.copy(packCenter).add(sunOffset);
       if (!verificationFrame) previousTick = tick;
     }
 
@@ -539,8 +549,9 @@ export default function TrackScene({
       }),
     };
     vignette.scene.add(new T.Mesh(vignette.geometry, vignette.material));
+    const occlusion = raceOcclusion(renderer, camera, !!verification);
     const render = () => {
-      renderer.render(scene, camera);
+      occlusion.render(scene);
       const autoClear = renderer.autoClear;
       renderer.autoClear = false;
       renderer.render(vignette.scene, vignette.camera);
@@ -554,19 +565,54 @@ export default function TrackScene({
     // Three r180 otherwise treats render targets as linear intermediate passes. Select
     // its display-target path so the same material-level tone mapping applies as on screen.
     if (readback) Object.assign(readback, {isXRRenderTarget: true});
+    // Reproject the previous export frame into the current camera. Never carry history
+    // across a seek, resolution change or non-sequential verification capture.
+    let lastOutput = -1;
+    const previousView = new T.Matrix4();
     const downsample = verification && quality.renderScale > 1 ? {
       scene: new T.Scene(),
       camera: new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
       geometry: new T.PlaneGeometry(2, 2),
-      target: new T.WebGLRenderTarget(1, 1, {depthBuffer: false, colorSpace: T.LinearSRGBColorSpace}),
+      target: new T.WebGLRenderTarget(1, 1, {depthBuffer: false}),
+      previous: new T.WebGLRenderTarget(1, 1, {depthBuffer: false}),
       material: new T.RawShaderMaterial({
-        uniforms: {picture: {value: readback!.texture}},
+        uniforms: {
+          picture: {value: readback!.texture}, depth: {value: occlusion.depth},
+          prior: {value: null as T.Texture | null}, reprojection: {value: new T.Matrix4()},
+          useHistory: {value: false}, pixel: {value: new T.Vector2()},
+        },
         vertexShader: `precision highp float;
           attribute vec3 position; attribute vec2 uv; varying vec2 vUv;
           void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
         fragmentShader: `precision highp float;
           uniform sampler2D picture; varying vec2 vUv;
-          void main() { gl_FragColor = texture2D(picture, vUv); }`,
+          uniform sampler2D prior;
+          uniform highp sampler2D depth;
+          uniform mat4 reprojection;
+          uniform vec2 pixel;
+          uniform bool useHistory;
+          void main() {
+            vec3 now = texture2D(picture,vUv).rgb;
+            if (useHistory) {
+              float z = texture2D(depth,vUv).r;
+              vec4 clip = reprojection * vec4(2.*vUv-1., 2.*z-1., 1.);
+              vec2 p = .5 + .5*clip.xy/max(clip.w,0.0001);
+              if (clip.w > 0. && all(lessThan(abs(p-.5),vec2(.5)))) {
+                vec3 old = texture2D(prior,p).rgb;
+                // Clamp history to the current neighbourhood. Strong colour changes
+                // reject history on moving horses, number tags and camera cuts.
+                vec3 lo = now, hi = now;
+                for (int i=0; i<4; i++) {
+                  vec2 axis = i<2 ? vec2(pixel.x,0.) : vec2(0.,pixel.y);
+                  vec3 c = texture2D(picture,vUv + (i==0 || i==2 ? axis : -axis)).rgb;
+                  lo = min(lo,c); hi = max(hi,c);
+                }
+                float confidence = 1. - smoothstep(.045,.24,length(old-now));
+                now = mix(now,clamp(old,lo,hi),.38*confidence);
+              }
+            }
+            gl_FragColor = vec4(now,1.);
+          }`,
         toneMapped: false, depthTest: false,
       }),
     } : null;
@@ -580,7 +626,7 @@ export default function TrackScene({
       resize();
       const input = state.current;
       if (input === lastInput && sizeKey === lastSize && lastReduced === motionPreference.matches &&
-        lastDrag === drag?.now && !transition && !interactionChanged && !rendered.current &&
+        lastDrag === drag?.now && !transition && !interactionChanged &&
         packCamera.automatic) return;
       if (transition) transition.elapsed += Math.min((now - previousTime) / 1000, 0.1);
       previousTime = now;
@@ -591,14 +637,13 @@ export default function TrackScene({
       lastReduced = motionPreference.matches;
       lastDrag = drag?.now;
       render();
-      rendered.current?.(renderer.domElement);
     }
 
     let firstCapture = true;
     const copy = verification ? document.createElement('canvas') : null;
     let pixels: Uint8Array<ArrayBuffer>;
     let outputPixels: ImageData;
-    if (verification) verification.current = async ({progress, cameraMode, selected, speed, width, height, reduced, fixed, history, outputTime, sequential, pixelRatio = 1}) => {
+    verification?.(async ({progress, cameraMode, selected, speed, width, height, reduced, fixed, history, outputTime, sequential, pixelRatio = 1}) => {
       resize({width, height}, pixelRatio);
       // From here on, sizes are the canvas's pixels.
       width = Math.round(width * pixelRatio);
@@ -620,11 +665,20 @@ export default function TrackScene({
         }
         render();
         if (downsample) {
-          // The high-resolution target contains display-space pixels. Average them once.
-          if (downsample.target.width !== width || downsample.target.height !== height)
-            downsample.target.setSize(width, height);
-          renderer.setRenderTarget(downsample.target);
-          renderer.render(downsample.scene, downsample.camera);
+          const pass = downsample;
+          const u = pass.material.uniforms;
+          u.useHistory.value = sequential && lastOutput >= 0 && outputTime !== undefined &&
+            Math.abs(outputTime - lastOutput - 1 / RACE_FPS) < 1e-6 &&
+            pass.target.width === width && pass.target.height === height;
+          [pass.previous, pass.target] = [pass.target, pass.previous];
+          pass.target.setSize(width, height);
+          u.prior.value = pass.previous.texture;
+          u.pixel.value.set(1 / width, 1 / height);
+          u.reprojection.value.copy(previousView).multiply(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
+          renderer.setRenderTarget(pass.target);
+          renderer.render(pass.scene, pass.camera);
+          previousView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+          lastOutput = sequential ? outputTime ?? -1 : -1;
         }
         const row = width * 4;
         if (!outputPixels || outputPixels.width !== width || outputPixels.height !== height) {
@@ -638,18 +692,18 @@ export default function TrackScene({
         }
         if (copy!.width !== width) copy!.width = width;
         if (copy!.height !== height) copy!.height = height;
-        copy!.getContext('2d')!.putImageData(outputPixels, 0, 0);
+        copy!.getContext('2d', {willReadFrequently: true})!.putImageData(outputPixels, 0, 0);
         return copy!;
       } finally {
         renderer.setRenderTarget(null);
         verificationMotion = undefined;
       }
-    };
+    });
     if (!verification) draw();
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      if (verification) verification.current = null;
+      verification?.(null);
       timeline.dispose();
       packCamera.dispose();
       controls.removeEventListener('change', markInteraction);
@@ -665,6 +719,7 @@ export default function TrackScene({
       el.removeEventListener('pointermove', onPointerMove);
       el.removeEventListener('pointerup', onPointerUp);
       el.removeEventListener('pointercancel', onPointerCancel);
+      occlusion.dispose();
       sun.shadow.dispose();
       environment.dispose();
       vignette.geometry.dispose();
@@ -673,6 +728,7 @@ export default function TrackScene({
       downsample?.geometry.dispose();
       downsample?.material.dispose();
       downsample?.target.dispose();
+      downsample?.previous.dispose();
       disposeScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();

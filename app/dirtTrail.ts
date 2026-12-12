@@ -189,9 +189,9 @@ function makePrints(scene: T.Scene) {
 }
 
 /** Sand: instanced billboards whose flight is worked out in the vertex shader from where and when each grain was thrown. */
-function makeSand(scene: T.Scene) {
+function makeSand(scene: T.Scene, wet: number) {
   const clock = {uClock: {value: 0}};
-  const material = new T.MeshStandardMaterial({color: SAND, roughness: 1, metalness: 0});
+  const material = new T.MeshStandardMaterial({color: new T.Color(SAND).multiplyScalar(1 - 0.36 * wet), roughness: 1 - 0.32 * wet, metalness: 0});
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uClock = clock.uClock;
     shader.vertexShader = shader.vertexShader
@@ -291,13 +291,15 @@ function makeSand(scene: T.Scene) {
         const away = (hind ? 2 + 3.5 * rand() : 1.2 + 2.3 * rand()) * (0.6 + 0.4 * rand()) * THROW,
           lift = (hind ? 2.2 + 3 * rand() : 1.6 + 1.8 * rand()) * (0.6 + 0.4 * rand()) * THROW,
           spread = (rand() - 0.5) * (hind ? 2.4 : 1.6) * THROW;
-        v.copy(back).multiplyScalar(away).addScaledVector(normal, lift).addScaledVector(side, spread);
+        // Damp grains clump and leave the hoof in a shorter, narrower fan.
+        v.copy(back).multiplyScalar(away * (1 - 0.24 * wet))
+          .addScaledVector(normal, lift * (1 - 0.32 * wet)).addScaledVector(side, spread * (1 - 0.45 * wet));
         // Start somewhere in the hoof's reach, a hand above the ground.
         const dx = (rand() - 0.5) * 0.3 * HORSE_SCALE,
           dz = (rand() - 0.5) * 0.3 * HORSE_SCALE;
         from.setXYZ(i, p.x + dx, p.y + (0.05 + 0.1 * rand()) * HORSE_SCALE, p.z + dz);
         vel.setXYZ(i, v.x, v.y, v.z);
-        grain.setXYZ(i, now, (0.09 + 0.13 * rand()) * HORSE_SCALE, rand());
+        grain.setXYZ(i, now, (0.09 + 0.13 * rand()) * HORSE_SCALE * (1 + 0.3 * wet), rand());
         up.setXY(i, normal.x, normal.z);
       }
       from.needsUpdate = vel.needsUpdate = grain.needsUpdate = up.needsUpdate = true;
@@ -317,9 +319,9 @@ function makeSand(scene: T.Scene) {
  * Timing follows the race: prints are made from the stride phase the legs are posed with, and the sand's
  * flight is read from `travel` (the race's progress in metres), never the wall clock.
  */
-export function addDirtTrail(scene: T.Scene, ground: Ground, reducedMotion: () => boolean) {
+export function addDirtTrail(scene: T.Scene, ground: Ground, reducedMotion: () => boolean, wet = 0) {
   const prints = makePrints(scene);
-  const sand = makeSand(scene);
+  const sand = makeSand(scene, wet);
   const hit: GroundHit = {y: 0, normal: new T.Vector3(0, 1, 0), dirt: false};
   const spot = {x: 0, z: 0},
     where = new T.Vector3(),
