@@ -7,6 +7,8 @@
  * shoulder at the spine to the cuff at the hem. `drawSilks` paints one side that way; the cloth shader mirrors it.
  */
 
+import registrations from './silkRegistrations.json';
+
 /** The flat dye colours of JRA silks, a little softer than the icons' pure screen colours. */
 export const SILK_COLORS = {
   白: '#f2f0ea',
@@ -18,6 +20,15 @@ export const SILK_COLORS = {
   緑: '#14a64e',
   深緑: '#2b843b',
   桃: '#ef66d9',
+  紫: '#79349a',
+  海老: '#841d3f',
+  橙: '#f88520',
+  薄桃: '#f8b3cd',
+  濃紺: '#121d42',
+  紺: '#203563',
+  空色: '#72caf2',
+  金色: '#edbc41',
+  ターコイズブルー: '#00b7b8',
   灰: '#bdbdbd',
   鼠: '#91949a',
   茶: '#844620',
@@ -28,30 +39,21 @@ export const SILK_COLORS = {
 } as const;
 type Dye = keyof typeof SILK_COLORS;
 
-/** The body's pattern, by its JRA name. */
-export type BodyPattern =
-  | {kind: '無地'}
-  | {kind: '一本輪' | '二本輪' | '三本輪'; color: Dye}
-  | {kind: '襷'; color: Dye}
-  | {kind: '山形一本輪' | '山形二本輪'; color: Dye}
-  | {kind: '縦縞'; color: Dye}
-  | {kind: '玉霰'; color: Dye}
-  | {kind: '星散'; color: Dye}
-  | {kind: '元禄'; color: Dye}
-  | {kind: '十字襷'; color: Dye}
-  | {kind: '鋸歯形'; color: Dye}
-  | {kind: '菱'; color: Dye}
-  | {kind: '肩章'; color: Dye};
-
-/** The sleeves' pattern; '胴と同柄' repeats the body's pattern on them. */
-export type SleevePattern =
-  | {kind: '無地'}
-  | {kind: '一本輪' | '二本輪' | '鋸歯形'; color: Dye}
-  | {kind: '段違'; color: Dye}
-  | {kind: '縦縞'; color: Dye}
-  | {kind: '胴と同柄'};
+const MARKS = [
+  '一本輪','二本輪','三本輪','襷','十字襷','山形一本輪','山形二本輪','縦縞','玉霰','星散','元禄','鋸歯形','菱','肩章',
+  '一文字','山形一文字','菱山形','格子','ダイヤモンド','井桁絣','蛇目散','銭形散','うろこ','四ツ割','斜縞',
+  '星','シーム','ヨーク','逆三角形','ディスク','エンブレム','段違','玉襷','ダイヤ','シェブロン三本輪',
+] as const;
+type Mark = typeof MARKS[number];
+export type BodyPattern = {kind: '無地'} | {kind: Mark; color: Dye};
+export type SleevePattern = BodyPattern | {kind: '胴と同柄'};
 
 export type Silks = {
+  splitBody?: Dye;
+  splitSleeve?: Dye;
+  emblem?: Dye;
+  cuff?: Dye;
+  shoulder?: Dye;
   /** The silks as read, in the JRA way of writing them (胴の地色、柄、袖). */
   label: string;
   owner: string;
@@ -63,6 +65,63 @@ export type Silks = {
 
 const silks = (owner: string, label: string, body: Dye, pattern: BodyPattern, sleeves: Dye, sleevePattern: SleevePattern = {kind: '無地'}): Silks =>
   ({owner, label, body, pattern, sleeves, sleevePattern});
+
+/** DB registration order is not fixed. A sleeve token can come before the body marking. */
+const dyes = (Object.keys(SILK_COLORS) as Dye[]).sort((a, b) => b.length - a.length);
+const isDye = (s: string): s is Dye => Object.hasOwn(SILK_COLORS, s);
+const isMark = (s: string): s is Mark => MARKS.some(m => m === s);
+
+function parseMark(token: string): BodyPattern | undefined {
+  const color = dyes.find(d => token.startsWith(d));
+  if (!color) return;
+  const kind = token.slice(color.length);
+  if (isMark(kind)) return {kind, color};
+}
+
+export function parseSilks(raw: string, owner = ''): Silks | undefined {
+  const label = raw.normalize('NFKC').replace(/\s/g, '').replace(/,/g, '、');
+  // Compound international colours are approximated as equal panels.
+  if (label === '黄・水色、赤星、水色袖黄山形一本輪')
+    return {...silks(owner, label, '黄', {kind: '星', color: '赤'}, '水色', {kind: '山形一本輪', color: '黄'}),
+      splitBody: '水色'};
+  if (label === '白、青・黄緑シェブロン三本輪、白袖')
+    return silks(owner, label, '白', {kind: 'シェブロン三本輪', color: '青'}, '白');
+  const [body, ...tokens] = label.replace(/^([^、・]+)・([^、・]+斜縞)$/, '$1、$2').split('、');
+  if (!isDye(body)) return;
+  // International joint registration. The white crest is stylised for a small cloth.
+  if (label === '黒、青ヨーク、白エンブレム、青袖黒二本輪・袖口黒、青肩章')
+    return {...silks(owner, label, body, {kind: 'ヨーク', color: '青'}, '青', {kind: '二本輪', color: '黒'}),
+      emblem: '白', cuff: '黒', shoulder: '青'};
+  if (label === '白、白・赤袖' || label === '水色、黄・水色袖')
+    return {...silks(owner, label, body, {kind: '無地'}, body === '白' ? '白' : '黄'),
+      splitSleeve: body === '白' ? '赤' : '水色'};
+  let pattern: BodyPattern = {kind: '無地'};
+  let sleeves = body;
+  let sleeve: SleevePattern | undefined;
+  for (const token of tokens) {
+    if (token.includes('袖')) {
+      if (sleeve) return;
+      const [base, mark, extra] = token.split('袖');
+      if (extra !== undefined || !(base || mark)) return;
+      if (base) {
+        if (!isDye(base)) return;
+        sleeves = base;
+      }
+      sleeve = mark ? parseMark(mark) : {kind: '無地'};
+      if (!sleeve) return;
+    } else {
+      const parsed = parseMark(token);
+      if (!parsed || pattern.kind !== '無地') return;
+      pattern = parsed;
+    }
+  }
+  // 一文字 spans the sleeves. 一本輪 on an explicitly separate body does not.
+  if (!sleeve) sleeve = ['襷','玉襷','ダイヤ','十字襷','肩章','星','ディスク','エンブレム'].includes(pattern.kind)
+    ? {kind: '無地'} : {kind: '胴と同柄'};
+  else if (sleeve.kind === '無地' && ['鋸歯形','一文字','山形一文字'].includes(pattern.kind)) sleeve = pattern;
+  return silks(owner, label, body, pattern, sleeves, sleeve);
+}
+
 
 const CARROT = silks('キャロットファーム', '緑、白二本輪、白袖赤一本輪', '緑', {kind: '二本輪', color: '白'}, '白', {kind: '一本輪', color: '赤'});
 const KATSUMI_YOSHIDA = silks('吉田勝己', '黄、赤縦縞、黒袖', '黄', {kind: '縦縞', color: '赤'}, '黒');
@@ -110,6 +169,13 @@ export const OWNER_SILKS: Record<string, Silks> = {
   '788800': silks('ノースヒルズ', '水色、赤十字襷、赤袖', '水色', {kind: '十字襷', color: '赤'}, '赤'),
 };
 
+// Keep the hand-tuned defaults. A different race-day label still wins in silksFor.
+for (const [code, {owner, label}] of Object.entries(registrations)) {
+  if (Object.hasOwn(OWNER_SILKS, code)) continue;
+  const parsed = parseSilks(label, owner);
+  if (parsed) OWNER_SILKS[code] = parsed;
+}
+
 /** マイルチャンピオンシップ 2026 (read from the 出馬表 icons shared on 2026-11-22). */
 const BY_HORSE: Record<string, Silks> = {
   エルデナリ: silks('Aga Khan Stud', '緑、赤肩章', '深緑', {kind: '肩章', color: '赤'}, '深緑'),
@@ -139,14 +205,12 @@ const LEGACY_CODES: Record<string, string> = {
 };
 
 export function silksFor(name: string, code?: string, label?: string): Silks | undefined {
-  if (code === '911008' && label === '青、桃襷、桃袖青一本輪')
-    return silks('松本好隆', label, '青', {kind: '襷', color: '桃'}, '桃', {kind: '一本輪', color: '青'});
-  if (code === '346031' && label === '薄紫、黄星散、黄袖茶縦縞')
-    return silks('吉田ひとみ', label, '薄紫', {kind: '星散', color: '黄'}, '黄', {kind: '縦縞', color: '茶'});
-  if (code && Object.hasOwn(OWNER_SILKS, code)) {
-    const registered = OWNER_SILKS[code];
-    return !label || label === registered.label ? registered : undefined;
+  const registered = code && Object.hasOwn(OWNER_SILKS, code) ? OWNER_SILKS[code] : undefined;
+  if (label?.trim()) {
+    if (registered?.label === label) return registered;
+    return parseSilks(label, registered?.owner ?? code);
   }
+  if (registered) return registered;
   const legacy = Object.hasOwn(BY_HORSE, name) ? BY_HORSE[name] : undefined;
   // A horse name must not override a transfer to another registered owner.
   if (code && LEGACY_CODES[name] !== code) return undefined;
@@ -180,12 +244,17 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
   ctx.save();
   ctx.fillStyle = dye(s.body);
   ctx.fillRect(0, 0, width, height);
+  if (s.splitBody) {
+    ctx.fillStyle = dye(s.splitBody);
+    ctx.fillRect(width / 2, 0, width / 2, height);
+  }
   const bodyClip = () => {ctx.beginPath(); ctx.rect(body.x, 0, body.w, height); ctx.clip();};
   if (s.sleevePattern.kind === '胴と同柄') paintBody(0, width);
   else {
     ctx.save();
     bodyClip();
     paintBody(body.x, body.w);
+    if (s.emblem) paintBody(body.x, body.w, {kind: 'エンブレム', color: s.emblem});
     ctx.restore();
     for (const x of [0, width - sleeveW]) paintSleeve(x);
   }
@@ -220,8 +289,13 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
       each(x0 + (c + 0.5) * w / cols, (r + 0.5) * height / rows);
   }
 
-  function paintBody(x0: number, w: number) {
-    const p = s.pattern;
+  function diamond(x: number, y: number, rx: number, ry: number) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - ry); ctx.lineTo(x + rx, y); ctx.lineTo(x, y + ry); ctx.lineTo(x - rx, y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function paintBody(x0: number, w: number, p: BodyPattern = s.pattern) {
     if (p.kind === '無地') return;
     ctx.fillStyle = dye(p.color);
     const band = height * 0.12;
@@ -244,7 +318,7 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
         zigzagBand(height * 0.54, band, x0, w);
         break;
       case '縦縞': {
-        const stripe = unit * 0.55;
+        const stripe = w <= sleeveW ? w / 5 : unit * 0.55;
         for (let x = x0 + stripe * 0.5; x < x0 + w; x += stripe * 2) ctx.fillRect(x, 0, stripe, height);
         break;
       }
@@ -260,6 +334,28 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
           if ((r + c) % 2) ctx.fillRect(x0 + c * sq, r * sq, sq, sq);
         break;
       }
+      case 'ダイヤ':
+        diamond(x0 + w / 2, height / 2, w * 0.38, height * 0.41);
+        break;
+      case '玉襷':
+        for (let i = 1; i <= 5; i++) {
+          ctx.beginPath();
+          ctx.arc(x0 + w * i / 6, height * i / 6, Math.min(w, height) * 0.095, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      case 'シェブロン三本輪':
+        ctx.lineWidth = band;
+        for (const y of [0.16, 0.4, 0.64]) {
+          for (const side of [0, 1]) {
+            ctx.strokeStyle = side ? '#a7cf35' : dye(p.color);
+            ctx.beginPath();
+            ctx.moveTo(x0 + w * side, height * (y + 0.17));
+            ctx.lineTo(x0 + w / 2, height * y);
+            ctx.stroke();
+          }
+        }
+        break;
       case '襷':
       case '十字襷': {
         const t = unit * 1.3;
@@ -283,15 +379,98 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
         ctx.fill();
         break;
       }
+      case '一文字':
+        ctx.fillRect(x0, height * 0.35, w, height * 0.21);
+        break;
+      case '山形一文字':
+        zigzagBand(height * 0.35, height * 0.2, x0, w);
+        break;
+      case '菱山形': {
+        const count = w <= sleeveW ? 1 : 4;
+        for (let i = 0; i < count; i++) diamond(x0 + (i + 0.5) * w / count, height * 0.43, w / (2 * count), height * 0.17);
+        break;
+      }
+      case '格子':
+      case '井桁絣': {
+        const step = unit * 1.4;
+        const thickness = unit * (p.kind === '格子' ? 0.22 : 0.1);
+        const offsets = p.kind === '格子' ? [0] : [-0.18, 0.18];
+        for (const delta of offsets) {
+          for (let x = x0 + step * (0.5 + delta); x < x0 + w; x += step)
+            ctx.fillRect(x - thickness / 2, 0, thickness, height);
+          for (let y = step * (0.5 + delta); y < height; y += step)
+            ctx.fillRect(x0, y - thickness / 2, w, thickness);
+        }
+        break;
+      }
+      case '蛇目散':
+      case '銭形散':
+        grid(x0, w, unit * 1.85, (x, y) => {
+          const r = unit * 0.52;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          if (p.kind === '蛇目散') {
+            ctx.moveTo(x + r * 0.5, y);
+            ctx.arc(x, y, r * 0.5, 0, Math.PI * 2);
+          } else ctx.rect(x - r * 0.4, y - r * 0.4, r * 0.8, r * 0.8);
+          ctx.fill('evenodd');
+        });
+        break;
+      case 'うろこ': {
+        const scale = unit * 0.92;
+        for (let r = 0; r * scale < height; r++)
+          for (let x = x0 - (r % 2) * scale / 2; x < x0 + w; x += scale) {
+            ctx.beginPath();
+            ctx.moveTo(x, r * scale); ctx.lineTo(x + scale, r * scale);
+            ctx.lineTo(x + scale / 2, (r + 1) * scale);
+            ctx.fill();
+          }
+        break;
+      }
+      case '四ツ割':
+        ctx.fillRect(x0, 0, w / 2, height / 2);
+        ctx.fillRect(x0 + w / 2, height / 2, w / 2, height / 2);
+        break;
+      case '斜縞':
+        ctx.strokeStyle = dye(p.color);
+        ctx.lineWidth = unit * 0.52;
+        for (let x = x0 - height; x < x0 + w; x += unit * 1.04) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + height, height); ctx.stroke();
+        }
+        break;
+      case '星':
+        star(x0 + w / 2, height * 0.45, Math.min(w * 0.49, height * 0.39));
+        break;
+      case 'シーム':
+        for (const fraction of [0.15, 0.85]) ctx.fillRect(x0 + w * fraction, 0, unit * 0.09, height);
+        break;
+      case 'ヨーク':
+        ctx.fillRect(x0, 0, w, height * 0.3);
+        break;
+      case '逆三角形':
+        ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + w, 0);
+        ctx.lineTo(x0 + w / 2, height * 0.82); ctx.fill();
+        break;
+      case 'ディスク':
+        ctx.beginPath(); ctx.arc(x0 + w / 2, height * 0.44, Math.min(w, height) * 0.33, 0, 2 * Math.PI);
+        ctx.fill();
+        break;
+      case 'エンブレム':
+        // Abstract shield when the registration describes a crest without specifying artwork.
+        ctx.beginPath();
+        ctx.moveTo(x0 + w * 0.31, height * 0.33); ctx.lineTo(x0 + w * 0.69, height * 0.33);
+        ctx.lineTo(x0 + w * 0.66, height * 0.48); ctx.lineTo(x0 + w * 0.5, height * 0.56);
+        ctx.lineTo(x0 + w * 0.34, height * 0.48); ctx.fill();
+        break;
+      case '段違':
+        for (let r = 1; r < 9; r += 2) ctx.fillRect(x0, r * height / 9, w, height / 9);
+        break;
+      case 'ダイヤモンド':
       case '菱': {
         // A checker turned 45°: diamonds of the pattern colour meeting at their points, the ground showing between.
         const d = unit * 0.7, step = 2 * d;
         for (let r = -1; r * step < height + step; r++) for (let c = -1; c * step < w + step; c++) {
-          const cx = x0 + c * step, cy = r * step;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy);
-          ctx.closePath();
-          ctx.fill();
+          diamond(x0 + c * step, r * step, d, d);
         }
         break;
       }
@@ -306,32 +485,23 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
   function paintSleeve(x: number) {
     ctx.fillStyle = dye(s.sleeves);
     ctx.fillRect(x, 0, sleeveW, height);
-    const p = s.sleevePattern;
-    if (p.kind === '無地' || p.kind === '胴と同柄') return;
-    ctx.fillStyle = dye(p.color);
-    switch (p.kind) {
-      case '一本輪':
-        ctx.fillRect(x, height * 0.42, sleeveW, height * 0.12);
-        break;
-      case '二本輪':
-        for (const y of [0.26, 0.54]) ctx.fillRect(x, height * y, sleeveW, height * 0.12);
-        break;
-      case '鋸歯形':
-        ctx.save();
-        ctx.beginPath(); ctx.rect(x, 0, sleeveW, height); ctx.clip();
-        paintBody(x, sleeveW);
-        ctx.restore();
-        break;
-      case '段違': {
-        const h = height / 9;
-        for (let k = 1; k < 9; k += 2) ctx.fillRect(x, k * h, sleeveW, h);
-        break;
-      }
-      case '縦縞': {
-        const stripe = sleeveW / 5;
-        for (let k = 1; k < 5; k += 2) ctx.fillRect(x + k * stripe, 0, stripe, height);
-        break;
-      }
+    if (s.splitSleeve) {
+      ctx.fillStyle = dye(s.splitSleeve);
+      ctx.fillRect(x + sleeveW / 2, 0, sleeveW / 2, height);
     }
+    const p = s.sleevePattern;
+    if (p.kind === '胴と同柄') return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, 0, sleeveW, height); ctx.clip();
+    paintBody(x, sleeveW, p);
+    if (s.shoulder) {
+      ctx.fillStyle = dye(s.shoulder);
+      ctx.fillRect(x, 0, sleeveW, height * 0.18);
+    }
+    if (s.cuff) {
+      ctx.fillStyle = dye(s.cuff);
+      ctx.fillRect(x, height * 0.88, sleeveW, height * 0.12);
+    }
+    ctx.restore();
   }
 }
