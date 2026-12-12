@@ -1975,6 +1975,7 @@ export function plush(h: Horse, options: PlushOptions = {}) {
   // Eyes, nostrils and the saddlecloth sit on top of the pile rather than sinking into it.
   const raise = Math.max(0, pileLength - 0.02);
   const legs = legRig(shell);
+  g.userData.hooves = LEGS.map(() => new T.Vector3());
 
   const nodding = [shell];
   if (h.blinker) {
@@ -2455,12 +2456,15 @@ export function posePlush(g: T.Group, distance: number, reducedMotion = false, k
   LEGS.forEach((l, n) => {
     const footX = l.x + LEG_PIVOT_Y * Math.sin(angles[n]);
     const footY = LEG_PIVOT_Y * (1 - Math.cos(angles[n]));
+    const foot: T.Vector3 = g.userData.hooves[n];
+    foot.set(footX * cosP - footY * sinP, footX * sinP + footY * cosP, l.z);
     sum += Math.exp(-softness * (footX * sinP + footY * cosP));
   });
   const lowest = -Math.log(sum / LEGS.length) / softness;
   const hop = T.MathUtils.lerp(STRIDE_HOP, KICK_HOP, k) * Math.max(0, wave(0.88)) ** 2;
   rig.body.position.y = -lowest + hop * amount;
   rig.body.rotation.z = angle;
+  for (const foot of g.userData.hooves as T.Vector3[]) foot.y += rig.body.position.y;
   // The head counter-rotates the rocking; in the kick it nods harder, bottoming out as the forelegs land, on a lower base.
   const nod = -NOD * (1 + (KICK_NOD - 1) * k) * Math.cos(2 * Math.PI * (phase - T.MathUtils.lerp(0.2, KICK_NOD_BEAT, k)));
   const headAngle = (nod - KICK_HEAD_DOWN * k) * amount;

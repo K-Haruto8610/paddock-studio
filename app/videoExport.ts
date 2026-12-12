@@ -2,18 +2,19 @@ import {BufferTarget, EncodedPacket, EncodedVideoPacketSource, Mp4OutputFormat, 
 import {RACE_FPS, outputSeconds, progressAtTime} from './raceClock';
 import {drawRecordingFrame, RECORDING_SCENE_SIZE, VIDEO_HEIGHT, type RecordingOverlay} from './recorder';
 
-const BITRATE = 24_000_000;
 const WIDTH = RECORDING_SCENE_SIZE.width;
 
-/** H.264 at the given size: the recording layout by default. Offline encodes ask for 'quality'. */
-export async function h264Config(width = WIDTH, height = VIDEO_HEIGHT, {bitrate = BITRATE, latencyMode = 'realtime'}: {
-  bitrate?: number; latencyMode?: LatencyMode;
-} = {}) {
+/** Scale with displayed pixels, allowing extra detail for small stages and limiting high-DPI cost. */
+export function playbackBitrate(width: number, height: number) {
+  return Math.min(14_000_000, Math.max(3_000_000, Math.round(width * height * RACE_FPS * 0.065)));
+}
+
+export async function h264Config(width = WIDTH, height = VIDEO_HEIGHT) {
   if (typeof VideoEncoder === 'undefined') return null;
   for (const codec of ['avc1.640033', 'avc1.4d0033', 'avc1.640032', 'avc1.640034']) {
     const config: VideoEncoderConfig = {
-      codec, width, height, bitrate, framerate: RACE_FPS,
-      latencyMode, avc: {format: 'avc'},
+      codec, width, height, bitrate: playbackBitrate(width, height), framerate: RACE_FPS,
+      bitrateMode: 'variable', latencyMode: 'quality', avc: {format: 'avc'},
     };
     try {
       if ((await VideoEncoder.isConfigSupported(config)).supported) return config;

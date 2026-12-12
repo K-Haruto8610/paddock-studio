@@ -44,6 +44,40 @@ export function solarElevation(date: string, venueCode: string, time = DEFAULT_P
 /** Lowest sun drawn: below this the scene would be dusk, which no JRA race is run in. */
 const MIN_ELEVATION = 6;
 
+/** Approximate reflected radiance in linear colour space, shared by the diffuse fill and reflections. */
+export function groundBounce(dirt: boolean, sunOffset: T.Vector3,
+  look: {wet: number; sunLight: number; skyLight: number}) {
+  const sinHeight = T.MathUtils.clamp(sunOffset.y / sunOffset.length(), 0, 1);
+  const direct = look.sunLight * sinHeight;
+  const diffuse = 0.55 * look.skyLight;
+  const ground = new T.Color(dirt ? '#bd9e7b' : '#83965f');
+  const warmth = 1 - T.MathUtils.smoothstep(sinHeight, 0.1, 0.45);
+  const light = new T.Color('#fff5e8').lerp(new T.Color('#ffd9a8'), warmth).multiplyScalar(direct);
+  light.add(new T.Color('#e5efff').multiplyScalar(diffuse));
+  return ground.multiply(light).multiplyScalar(1 - 0.32 * look.wet);
+}
+
+/** Keep the light-space pixel grid stationary while the field moves, including after seeking. */
+export function shadowTracker(sun: T.DirectionalLight, offset: T.Vector3) {
+  const right = new T.Vector3().crossVectors(sun.shadow.camera.up, offset).normalize();
+  const up = new T.Vector3().crossVectors(offset, right).normalize();
+  return (center: T.Vector3, spread: number) => {
+    const camera = sun.shadow.camera;
+    const half = T.MathUtils.clamp(Math.ceil((spread / 2 + 30) / 5) * 5, 45, 110);
+    if (camera.right !== half) {
+      camera.left = camera.bottom = -half;
+      camera.right = camera.top = half;
+      camera.updateProjectionMatrix();
+    }
+    const step = 2 * half / sun.shadow.mapSize.x;
+    const x = center.dot(right), y = center.dot(up);
+    sun.target.position.copy(center)
+      .addScaledVector(right, Math.round(x / step) * step - x)
+      .addScaledVector(up, Math.round(y / step) * step - y);
+    sun.position.copy(sun.target.position).add(offset);
+  };
+}
+
 /**
  * Where the sun stands for a race (offset from the field, about 560 m away): as high as the real sun at the venue at post
  * time (`solarElevation`), so a December afternoon has a low sun and long shadows and a June one a high sun. The compass

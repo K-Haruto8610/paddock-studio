@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import TrackScene, {type VerifyFrame} from '../TrackScene';
 import {ensureHorseModel} from '../blenderHorse';
 import {buildPlayback, playbackEndProgress} from '../playback';
@@ -49,6 +49,7 @@ const bundled = parsePaceForecast(forecasts);
 export default function VisualCheck() {
   const [input, setInput] = useState<SceneInput>();
   const verification = useRef<VerifyFrame | null>(null);
+  const registerFrame = useCallback((draw: VerifyFrame | null) => { verification.current = draw; }, []);
   const loaded = useRef<{raceId: string; mode: PlaybackMode; forecast: unknown; edits: string | undefined;
     quality: string; elevationScale?: number; weather: string; going?: number; courseDay?: number; postTime?: string} | null>(null);
 
@@ -163,7 +164,7 @@ export default function VisualCheck() {
       <p>開発用の定点ショット。ブラウザーから captureRaceFrame を呼び出してください。</p>
       {input && <TrackScene race={input.race} plan={input.plan} progress={0} selected={null}
         followKey={0} onSelect={() => {}} quality={input.quality === 'export' ? EXPORT_QUALITY : PREVIEW_QUALITY}
-        verification={verification} elevationScale={input.elevationScale} weather={input.weather} going={input.going}
+        verification={registerFrame} elevationScale={input.elevationScale} weather={input.weather} going={input.going}
         courseDay={input.courseDay} postTime={input.postTime} />}
     </main>
   );

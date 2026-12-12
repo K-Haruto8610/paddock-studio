@@ -25,10 +25,8 @@ import {
   type RaceEdits,
 } from './manualEdit';
 import type {Placement} from './raceLayout';
-import {RaceRecorder, mp4MimeType, RECORDING_SCENE_SIZE, prepareRecordingOverlay} from './recorder';
 import {completeTick, outputSeconds, progressAtTime, RACE_FPS} from './raceClock';
 import {EXPORT_QUALITY} from './sceneQuality';
-import {raceOverlay} from './raceOverlay';
 import {WEATHERS, WEATHER_LABEL, weatherFromCode, type RaceConditionsFile, type Weather} from './raceWeather';
 import {
   aspectBucket,
@@ -53,9 +51,9 @@ async function readJson<T>(url: string): Promise<T> {
 }
 
 /** The export banner: what is being made, frames done and, once under way, the time left. */
-function exportLabel({kind, done, count, started}: {kind: 'download' | 'prerender'; done: number; count: number; started: number}) {
-  const what = kind === 'prerender' ? '滑らか再生の動画を生成中' : 'MP4書き出し中';
-  if (!count) return kind === 'prerender' ? '滑らか再生の動画を準備中' : 'MP4書き出しを準備中';
+function exportLabel({done, count, started}: {done: number; count: number; started: number}) {
+  const what = '滑らか再生の動画を生成中';
+  if (!count) return '滑らか再生の動画を準備中';
   const left = done >= 30 ? ((performance.now() - started) / done) * (count - done) / 1000 : null;
   const eta = left === null ? '' : left >= 90 ? `　残り約${Math.round(left / 60)}分` : `　残り約${Math.max(1, Math.round(left))}秒`;
   return `${what}　${done.toLocaleString()} / ${count.toLocaleString()} コマ${eta}`;
@@ -91,12 +89,10 @@ export default function Home() {
       typeof window === 'undefined' ? {} : loadEdits(),
     ),
     [editMessage, setEditMessage] = useState(''),
-    // Video recording of one forecast playthrough (race view + running order) as MP4.
-    [recording, setRecording] = useState(false),
     [recordMessage, setRecordMessage] = useState(''),
-    [recordSupport, setRecordSupport] = useState<'checking' | 'export' | 'simple' | 'unavailable'>('checking'),
+    [canEncode, setCanEncode] = useState<boolean | null>(null),
     [exportStatus, setExportStatus] = useState<{
-      kind: 'download' | 'prerender'; done: number; count: number; started: number;
+      done: number; count: number; started: number;
     } | null>(null),
     // Smooth playback: the race view rendered offline into a video kept in this browser, played instead of live 3D.
     [smooth, setSmooth] = useState(true),
@@ -136,16 +132,13 @@ export default function Home() {
   useEffect(() => () => {
     if (shownVideo.current) URL.revokeObjectURL(shownVideo.current.url);
   }, []);
-  const recorder = useRef<RaceRecorder | null>(null);
   const exportFrame = useRef<VerifyFrame | null>(null);
+  const registerExportFrame = useCallback((draw: VerifyFrame | null) => { exportFrame.current = draw; }, []);
   const exportAbort = useRef<AbortController | null>(null);
-  const codec = useRef<VideoEncoderConfig | null>(null);
   useEffect(() => {
     let mounted = true;
-    import('./videoExport').then(module => module.h264Config()).catch(() => null).then(config => {
-      if (!mounted) return;
-      codec.current = config;
-      setRecordSupport(config ? 'export' : mp4MimeType() ? 'simple' : 'unavailable');
+    import('./videoExport').then(module => module.h264Config(1280, 720)).catch(() => null).then(config => {
+      if (mounted) setCanEncode(!!config);
     });
     prerenderUsage().then((u) => mounted && setUsage(u));
     videoFolder().then((f) => mounted && setStore(f));
@@ -419,23 +412,13 @@ export default function Home() {
     const number = String(race.horses[index].number);
     updateEdits((e) => ({...e, [editPoint]: {...e[editPoint], [number]: clampPlacement(placement)}}));
   };
-  const saveVideo = (blob: Blob, name: string) => {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  };
-
-  /** 'download': the MP4 with the lower panels, saved as a file. 'prerender': the 3D view alone, kept for smooth playback. */
-  const startExport = async (kind: 'download' | 'prerender') => {
+  const startExport = async () => {
     if (!race || !plan || !course || exportAbort.current) return;
     const key = currentKey;
     const stage = stageRef.current;
-    if (kind === 'prerender' && (!key || !stage)) return;
+    if (!key || !stage) return;
     // First, while the click still counts: pick the folder, or ask for it again on a new visit.
-    if (kind === 'prerender' && !(await readyVideoFolder().catch(() => false))) {
+    if (!(await readyVideoFolder().catch(() => false))) {
       refreshUsage();
       return setRecordMessage('保存先のフォルダーが使えないため、滑らか再生の動画を作りませんでした。');
     }
@@ -446,22 +429,15 @@ export default function Home() {
     const wasPlaying = playing;
     let playAfter = wasPlaying;
     setPlaying(false);
-    setExportStatus({kind, done: 0, count: 0, started: performance.now()});
+    setExportStatus({done: 0, count: 0, started: performance.now()});
     setRecordMessage('');
     try {
       const {encodeRaceVideo, videoTimeline, h264Config} = await import('./videoExport');
       const timeline = videoTimeline(race.distance, speed, endProgress);
-      setExportStatus({kind, done: 0, count: timeline.count, started: performance.now()});
-      // The prerendered video fills the stage at the screen's sharpness; the download keeps its fixed layout.
-      const size = kind === 'prerender' ? prerenderSize(stage!.clientWidth, stage!.clientHeight, devicePixelRatio) : null;
-      const config = size
-        ? await h264Config(size.pixelWidth, size.pixelHeight, {
-            bitrate: Math.max(24_000_000, Math.round(size.pixelWidth * size.pixelHeight * RACE_FPS * 0.15)),
-            latencyMode: 'quality',
-          })
-        : codec.current;
-      if (!config) throw Error(`${size?.pixelWidth}×${size?.pixelHeight}のH.264動画をこのブラウザーで作れません`);
-      if (!size) await prepareRecordingOverlay(course.profileImage);
+      setExportStatus({done: 0, count: timeline.count, started: performance.now()});
+      const size = prerenderSize(stage.clientWidth, stage.clientHeight, devicePixelRatio);
+      const config = await h264Config(size.pixelWidth, size.pixelHeight);
+      if (!config) throw Error(`${size.pixelWidth}×${size.pixelHeight}のH.264動画をこのブラウザーで作れません`);
       // The offscreen renderer mounts with the status above; wait for it.
       for (let i = 0; !exportFrame.current && i < 200 && !abort.signal.aborted; i++)
         await new Promise((resolve) => setTimeout(resolve, 50));
@@ -471,43 +447,36 @@ export default function Home() {
         ? window as Window & {paddockExportHashes?: string[]; paddockFailAt?: number}
         : null;
       if (debug?.paddockExportHashes) debug.paddockExportHashes.length = 0;
-      const target = size ? await prerenderStore(key!, videoLabel) : null;
+      const target = await prerenderStore(key, videoLabel);
       const blob = await encodeRaceVideo({
         config, timeline, signal: abort.signal,
         draw: frame => exportFrame.current!({
-          ...(size ? {width: size.width, height: size.height, pixelRatio: size.pixelRatio} : RECORDING_SCENE_SIZE),
+          width: size.width, height: size.height, pixelRatio: size.pixelRatio,
           // The kept video serves every selection, so it names no horse.
-          progress: frame.progress, cameraMode, speed, selected: size ? null : selected, reduced,
+          progress: frame.progress, cameraMode, speed, selected: null, reduced,
           outputTime: frame.seconds, sequential: true,
         }),
-        overlay: size ? undefined : position => raceOverlay(race, plan, position, editing, pace?.model),
         progress: (done, count) => setExportStatus((s) => s && {...s, done, count}),
         hash: debug?.paddockExportHashes ? hash => debug.paddockExportHashes!.push(hash) : undefined,
         failAt: debug?.paddockFailAt,
         store: target ?? undefined,
       });
-      if (size) {
-        showVideo({key: key!, file: blob});
-        setSmooth(true);
-        setLiveView(false);
-        refreshUsage();
-        const where = await videoFolder();
-        setRecordMessage(target
-          ? `滑らか再生用の動画を作り、${storeName(where)}に保存しました${where.kind === 'local' ? `（${target.name}）` : ''}。同じ条件なら次からすぐ再生できます。`
-          : '滑らか再生用の動画を作りました（保存できないため、ページを閉じると消えます）。');
-        updateProgress(0);
-        playAfter = true;
-      } else {
-        const name = `${editing ? '手動エディット' : 'モデル予想'}_${race.date}_${race.name}.mp4`;
-        saveVideo(blob, name);
-        setRecordMessage(`${name} を保存しました`);
-      }
+      showVideo({key, file: blob});
+      setSmooth(true);
+      setLiveView(false);
+      refreshUsage();
+      const where = await videoFolder();
+      setRecordMessage(target
+        ? `滑らか再生用の動画を作り、${storeName(where)}に保存しました${where.kind === 'local' ? `（${target.name}）` : ''}。同じ条件なら次からすぐ再生できます。`
+        : '滑らか再生用の動画を作りました（保存できないため、ページを閉じると消えます）。');
+      updateProgress(0);
+      playAfter = true;
     } catch (error) {
-      const what = kind === 'prerender' ? '滑らか再生の動画' : 'MP4';
+      const what = '滑らか再生の動画';
       setRecordMessage(abort.signal.aborted
         ? `${what}の書き出しを中止しました。`
         : `${what}を書き出せませんでした（${String(error)}）`);
-      if (kind === 'prerender') refreshUsage();
+      refreshUsage();
     } finally {
       exportAbort.current = null;
       setExportStatus(null);
@@ -530,49 +499,6 @@ export default function Home() {
     showVideo(null);
     refreshUsage();
   };
-  const overlay = useRef<() => ReturnType<typeof raceOverlay>>(() => { throw Error('No race'); });
-  if (race && plan) overlay.current = () => raceOverlay(race, plan, progressRef.current, editing, pace?.model);
-  const startRecording = () => {
-    if (!race || recording || exportStatus || exportAbort.current) return;
-    if (codec.current) return void startExport('download');
-    const type = mp4MimeType();
-    if (!type)
-      return setRecordMessage(
-        'このブラウザーはMP4の録画に対応していません。Chrome・Edge（最新版）またはSafariでお試しください。',
-      );
-    try {
-      recorder.current = new RaceRecorder(type, () => overlay.current());
-    } catch (e) {
-      return setRecordMessage(`録画を開始できません（${String(e)}）`);
-    }
-    const name = `${editing ? '手動エディット' : 'モデル予想'}_${race.date}_${race.name}.mp4`;
-    recorder.current.name = name;
-    setRecording(true);
-    setRecordMessage('簡易録画中。上位6頭（6頭未満なら全頭）がゴールするまで再生します。一時停止すると録画を終了します。');
-    updateProgress(0);
-    setPlaying(true);
-  };
-  // A recording is one playthrough: it ends when playback stops (the finish, a pause, a seek
-  // or a race/mode change), holding the last frame briefly at the finish.
-  useEffect(() => {
-    if (!recording || playing) return;
-    const rec = recorder.current;
-    const timer = setTimeout(
-      () => {
-        recorder.current = null;
-        setRecording(false);
-        rec
-          ?.stop()
-          .then((blob) => {
-            saveVideo(blob, rec.name);
-            setRecordMessage(`${rec.name} を保存しました`);
-          })
-          .catch((e) => setRecordMessage(`録画を保存できませんでした（${String(e)}）`));
-      },
-      progress >= endProgress ? 1000 : 0,
-    );
-    return () => clearTimeout(timer);
-  }, [recording, playing, progress, endProgress]);
   const startEditing = () => {
     if (!race) return;
     setEditing(true);
@@ -762,7 +688,7 @@ export default function Home() {
               {exportStatus && horseReady && (
                 <div className="export-renderer" aria-hidden="true">
                   <TrackScene race={race} plan={plan} progress={0} selected={selected} followKey={0}
-                    onSelect={() => {}} quality={EXPORT_QUALITY} verification={exportFrame} weather={weather} going={going}
+                    onSelect={() => {}} quality={EXPORT_QUALITY} verification={registerExportFrame} weather={weather} going={going}
                     courseDay={courseDay} postTime={postTime} />
                 </div>
               )}
@@ -779,8 +705,6 @@ export default function Home() {
                   onSelect={setSelected}
                   editAt={editPoint ? frame.exact!.distance : null}
                   onEdit={moveHorse}
-                  onRendered={recording ? (c) => recorder.current?.drawFrame(c) : undefined}
-                  recordingSize={recording ? RECORDING_SCENE_SIZE : undefined}
                   suspended={!!exportStatus || videoActive}
                   weather={weather}
                   going={going}
@@ -940,35 +864,23 @@ export default function Home() {
                 ) : (
                   <button
                     className="smooth-toggle"
-                    disabled={!plan.available || recordSupport !== 'export' || !currentKey}
+                    disabled={!plan.available || !canEncode || !currentKey}
                     title={`このレース・カメラ・再生速度・天候の映像を1コマずつ書き出し、${store?.kind === 'browser' && !store.canPick ? 'このブラウザー' : '保存先のフォルダー'}に保存して滑らかに再生します（書き出しには数分かかります）`}
-                    onClick={() => startExport('prerender')}
+                    onClick={startExport}
                   >
                     滑らか再生を生成
                   </button>
                 )}
-                {!actual && (
-                  <button
-                    className={`record ${recording ? 'recording' : ''}`}
-                    disabled={!plan.available || recording || recordSupport === 'checking' || recordSupport === 'unavailable'}
-                    aria-label={recording ? '録画中' : '予想を録画（MP4）'}
-                    title="レース画面と隊列をMP4で録画"
-                    onClick={startRecording}
-                  >
-                    <i aria-hidden="true" />
-                    {recording ? '録画中' : recordSupport === 'simple' ? '簡易録画' : 'MP4書き出し'}
-                  </button>
-                )}
               </div>
-              {!actual && recordSupport === 'unavailable' && (
-                <p className="notice record-message">このブラウザーはMP4の録画に対応していません。Chrome・Edge（最新版）またはSafariでお試しください。</p>
+              {canEncode === false && (
+                <p className="notice record-message">このブラウザーでは滑らか再生用の動画を生成できません。</p>
               )}
               {(videoReady || !!usage?.count || store?.kind === 'local' || (store?.kind === 'browser' && store.canPick)) && (
                 <p className="notice record-message prerender-store">
                   {videoReady ? 'この条件の動画は保存済みです。' : 'この条件の動画はまだありません（カメラ・再生速度・天候・編集を変えると別の動画になります）。'}
                   {usage?.count ? `保存した動画：${usage.count}本・${formatBytes(usage.bytes)}` : ''}
-                  {videoReady && (
-                    <button className="text-button" onClick={() => startExport('prerender')}>作り直す</button>
+                  {videoReady && canEncode && (
+                    <button className="text-button" onClick={startExport}>作り直す</button>
                   )}
                   {!!usage?.count && (
                     <button className="text-button" onClick={clearVideos}>すべて削除</button>

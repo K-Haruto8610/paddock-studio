@@ -1,8 +1,4 @@
-/**
- * Composes the 3D race view, height profile and running order on a video canvas.
- * MediaRecorder provides the real-time fallback on browsers without H.264 WebCodecs.
- */
-
+/** Lower-panel composition for the visual regression viewer. */
 /** Output size. H.264 needs even dimensions. */
 const WIDTH = 1920;
 const SCENE_HEIGHT = 1020;
@@ -12,21 +8,6 @@ const ORDER_HEIGHT = 150;
 const SEEK_TOP = SCENE_HEIGHT;
 const ORDER_TOP = SCENE_HEIGHT + SEEK_HEIGHT;
 export const VIDEO_HEIGHT = ORDER_TOP + ORDER_HEIGHT;
-const FPS = 30;
-
-const MP4_TYPES = [
-  'video/mp4;codecs=avc1.640028',
-  'video/mp4;codecs=avc1.4d0028',
-  'video/mp4;codecs=avc1',
-  'video/mp4',
-];
-
-/** The MP4 type this browser can record, or null when it records no MP4 (e.g. Firefox). */
-export function mp4MimeType(): string | null {
-  if (typeof MediaRecorder === 'undefined') return null;
-  return MP4_TYPES.find((t) => MediaRecorder.isTypeSupported(t)) ?? null;
-}
-
 export type RecordingOverlay = {
   /** Race name, date and course, top right. */
   title: string;
@@ -61,60 +42,6 @@ function loadedImage(url: string) {
   images.set(url, img);
 }
   return img.complete && img.naturalWidth ? img : null;
-}
-
-export class RaceRecorder {
-  readonly canvas = document.createElement('canvas');
-  /** File name the finished video is saved as. */
-  name = 'race.mp4';
-  private ctx: CanvasRenderingContext2D;
-  private recorder: MediaRecorder;
-  private chunks: Blob[] = [];
-  private done: Promise<Blob>;
-
-  constructor(
-    readonly mimeType: string,
-    private overlay: () => RecordingOverlay,
-  ) {
-    this.canvas.width = WIDTH;
-    this.canvas.height = VIDEO_HEIGHT;
-    this.ctx = this.canvas.getContext('2d')!;
-    this.ctx.fillStyle = '#e8eddf';
-    this.ctx.fillRect(0, 0, WIDTH, VIDEO_HEIGHT);
-    const stream = this.canvas.captureStream(FPS);
-    const release = () => stream.getTracks().forEach(track => track.stop());
-    try {
-      this.recorder = new MediaRecorder(stream, {mimeType, videoBitsPerSecond: 24_000_000});
-      this.done = new Promise((resolve, reject) => {
-        this.recorder.onstop = () => {
-          release();
-          resolve(new Blob(this.chunks, {type: 'video/mp4'}));
-        };
-        this.recorder.onerror = event => {
-          release();
-          reject((event as ErrorEvent).error ?? Error('録画に失敗しました'));
-        };
-        this.recorder.ondataavailable = event => {
-          if (event.data.size) this.chunks.push(event.data);
-        };
-      });
-      this.recorder.start(1000);
-      // The stop caller also receives the error if it happened earlier.
-      this.done.catch(() => {});
-    } catch (error) {
-      release();
-      throw error;
-    }
-  }
-
-  drawFrame(scene: HTMLCanvasElement) {
-    drawRecordingFrame(this.ctx, scene, this.overlay());
-  }
-
-  stop(): Promise<Blob> {
-    if (this.recorder.state !== 'inactive') this.recorder.stop();
-    return this.done;
-  }
 }
 
 export async function prepareRecordingOverlay(url: string) {

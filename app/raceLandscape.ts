@@ -31,7 +31,7 @@ function skyColours(sunOffset: T.Vector3, look: WeatherLook = FAIR) {
  * drifting at one height (fractal noise on a flat layer, so they shrink toward the horizon, brighter on the sun's side and
  * grey underneath). The weather sets how much cloud, how grey, and how much of the sun shows through.
  */
-function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR) {
+function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Color) {
   const {horizon, zenith, summer} = skyColours(sunOffset, look);
   const sky = new T.Mesh(new T.SphereGeometry(4400, 40, 20), new T.ShaderMaterial({
     side: T.BackSide,
@@ -39,6 +39,7 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR) {
     toneMapped: false,
     uniforms: {
       horizon: {value: horizon}, zenith: {value: zenith},
+      groundLight: {value: bounce ?? horizon},
       sun: {value: sunOffset.clone().normalize()},
       cover: {value: look.cover < 0 ? 0.5 - 0.12 * summer : look.cover},
       grey: {value: look.grey}, sunShow: {value: look.sun},
@@ -71,6 +72,7 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR) {
     fragmentShader: `
       varying vec3 direction;
       uniform vec3 horizon;
+      uniform vec3 groundLight;
       uniform vec3 zenith;
       uniform vec3 sun;
       uniform float cover;
@@ -144,6 +146,8 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR) {
         float through = sunShow * (1.0 - 0.85 * density);
         colour = mix(colour, vec3(1.0, 0.98, 0.92), clamp(disc * through + corona * through, 0.0, 1.0));
         colour += vec3(0.35, 0.33, 0.3) * pow(facing, 40.0) * sunShow * density * 0.5;
+        // Only the environment capture sees the track beneath the horizon.
+        ${bounce ? 'colour = mix(colour, groundLight, smoothstep(0.0, 0.32, -ray.y));' : ''}
         gl_FragColor = vec4(colour, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -165,9 +169,9 @@ export function addRaceSky(scene: T.Scene, sunOffset: T.Vector3, look: WeatherLo
  * the sky above them and the haze at the horizon (STYLE_GUIDE: one sky, one light for everything).
  * The texture is the caller's to dispose.
  */
-export function skyEnvironment(renderer: T.WebGLRenderer, sunOffset: T.Vector3, look: WeatherLook = FAIR) {
+export function skyEnvironment(renderer: T.WebGLRenderer, sunOffset: T.Vector3, look: WeatherLook, bounce: T.Color) {
   const dome = new T.Scene();
-  const sky = skyDome(sunOffset, look);
+  const sky = skyDome(sunOffset, look, bounce);
   dome.add(sky);
   const pmrem = new T.PMREMGenerator(renderer);
   const target = pmrem.fromScene(dome, 0.04, 1, 10000);
