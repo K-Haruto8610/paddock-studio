@@ -1,0 +1,50 @@
+{
+  "race_code": "2026053105021211", "reader": "reader-A", "read_at": "2026-12-12T00:00:00+09:00", "protocol": "v2",
+  "frames": [
+    {"race_sec": 13.0, "shot": "side", "camera": "outside",
+     "identified": [{"number": 3, "id_basis": "cap_silks"}, {"number": 4, "id_basis": "number"}, {"number": 1, "id_basis": "number"}, {"number": 6, "id_basis": "number"}, {"number": 7, "id_basis": "cap_silks"}, {"number": 11, "id_basis": "cap_silks"}, {"number": 12, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 3, "outer": 4, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 6, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 7, "outer": 11, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 11, "outer": 12, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Start, stand-roof elevated side shot; outside camera by all 3 cues (L->R, rail behind horses, dirt beyond rail). Occlusion only, all occluders are the rear horse: 4 head over 3 cloth; 6 head over 1 hindquarters; 11 head/neck over 7 cloth; 12 white hood over 11 rump (~0.8 len, near limit). No pairs from screen height."},
+    {"race_sec": 59.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 1, "id_basis": "number"}, {"number": 12, "id_basis": "cap_silks"}, {"number": 3, "id_basis": "number"}, {"number": 13, "id_basis": "cap_silks"}, {"number": 18, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 1, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 13, "basis": "occlusion", "confidence": "high"},
+       {"inner": 13, "outer": 18, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Back straight, lower close-up of split screen (tracking camera, R->L, rail in front). 1 jockey over 12 jockey (abreast); 3 jockey over 13 jockey; a head attributed to 13 (by position) covers 18 cloth '1_' -> mid."},
+    {"race_sec": 67.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 2, "id_basis": "number"}, {"number": 18, "id_basis": "number"}, {"number": 3, "id_basis": "number"}, {"number": 13, "id_basis": "cap_silks"}, {"number": 6, "id_basis": "number"}, {"number": 17, "id_basis": "number"}, {"number": 5, "id_basis": "cap_silks"}, {"number": 4, "id_basis": "number"}, {"number": 10, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 2, "outer": 18, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 13, "basis": "occlusion", "confidence": "high"},
+       {"inner": 6, "outer": 17, "basis": "occlusion", "confidence": "high"},
+       {"inner": 17, "outer": 5, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 4, "outer": 10, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Same close-up camera. 5 = plain red cap + light blue/red dots, the other red-cap rider carries cloth 6; 15 (orange cap, same silks) is at the rear near 4/10 -> mid. 3 head covers 13 cloth (3 behind). 10's cap looks yellow-green but silks unique."},
+    {"race_sec": 77.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 4, "id_basis": "number"}, {"number": 15, "id_basis": "cap_silks"}, {"number": 8, "id_basis": "number"}, {"number": 9, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 4, "outer": 15, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 8, "outer": 9, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Same close-up camera (3rd frame). 15's cap hidden; tracked to 79s where cloth 15 is readable beside 4 -> mid. 9 cloth readable at 78-79s. 4 helmet over 15 pants; 8 head (behind) over 9 pants/cloth."},
+    {"race_sec": 89.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 12, "id_basis": "number"}, {"number": 18, "id_basis": "number"}],
+     "pairs": [{"inner": 12, "outer": 18, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Back straight, camera across dirt course (R->L, turf inner rail in front). 12's white-hooded head and neck cover 18's jockey legs and cloth; 12 ~0.35 len behind."},
+    {"race_sec": 95.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 4, "id_basis": "cap_silks"}, {"number": 9, "id_basis": "cap_silks"}],
+     "pairs": [{"inner": 4, "outer": 9, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Same camera as 89s. 4 head (behind) over 9 lower body; blurry -> mid. 14 next to 9 not used (overlap unclear)."}
+  ],
+  "note": "Close-up back-straight camera gives readable numbers; capped at 3 frames (59/67/77; 49 (1 in of 11) and 53 (2 in of 12) also showed pairs but unused). 3-4 corner and straight (front/elevated) not read. 5 and 6 have identical silks and caps; used 6 only with number and 5 only by elimination (mid)."
+}
