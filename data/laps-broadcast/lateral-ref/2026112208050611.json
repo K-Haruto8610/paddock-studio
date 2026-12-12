@@ -1,0 +1,138 @@
+{
+  "race_code": "2026112208050611",
+  "reader": "reader-A",
+  "read_at": "2026-12-12T12:53:11+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 13.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 2, "id_basis": "number"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "cap_silks"},
+       {"number": 5, "id_basis": "number"},
+       {"number": 6, "id_basis": "number"},
+       {"number": 11, "id_basis": "cap_silks"},
+       {"number": 14, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 6, "outer": 11, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 5, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 5, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 4, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 3, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 5, "outer": 14, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Back straight close tracking shot, horses L->R, inner rail (white) in foreground (same camera shows a red distance pole in front of the horses at 23 s). Crops full, 600-1500x350-830, 0-900x350-830. #3/#4 both black caps, told apart by silks (yellow/black vs green/white hoops). #2 behind #3 by ~0.5 len with its head over #3's body (mid). #12 leads >1 len clear, not used; #15 not used (#2 ahead of it >0.3 len)."},
+    {"race_sec": 21.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 2, "id_basis": "number"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "number"},
+       {"number": 5, "id_basis": "cap_silks"},
+       {"number": 8, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 2, "outer": 4, "basis": "occlusion", "confidence": "high"},
+       {"inner": 2, "outer": 3, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 8, "basis": "occlusion", "confidence": "high"},
+       {"inner": 8, "outer": 5, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Same camera as 13 s (PIP wide shot above, ignored). Crops 850-1650x420-830, 0-700x400-830. #2's hindquarters cover #4's horse (#2 ~0.2 len ahead); #2's head covers #3's saddle cloth (#2 behind). #8 cloth stacked above #1's, #1 body covers #8. #8's blue cap overlaps #5's body (mid). #12 vs #4 unclear which horse body is which, not used."},
+    {"race_sec": 31.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 5, "id_basis": "cap_silks"},
+       {"number": 6, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "number"},
+       {"number": 9, "id_basis": "number"},
+       {"number": 11, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 7, "outer": 11, "basis": "occlusion", "confidence": "high"},
+       {"inner": 9, "outer": 5, "basis": "occlusion", "confidence": "high"},
+       {"inner": 9, "outer": 6, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 1, "outer": 12, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Third and last frame from the back-straight tracking camera. Crops 0-1920x280-830, 0-850x450-830. #12 = green cap with green/white hoops (#4 has same silks but black cap). #9 behind #6 by ~0.15 len, its head over #6's horse (mid). #14 vs #15 borderline >0.3 len, not used."},
+    {"race_sec": 49.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"},
+       {"number": 5, "id_basis": "cap_silks"},
+       {"number": 14, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 1, "outer": 5, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 14, "basis": "occlusion", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Shaded camera near 3rd corner, horses L->R, inner rail with posts in foreground (600 m pole in front of horses at 55 s). Crops 0-1920x300-830, 0-800x330-700. #1's head covers #14's saddle cloth while #1 is ~0.3 len behind (mid). Front group #2/#4/#3 single file staggered, not used; green cap hidden behind #2 not identifiable."},
+    {"race_sec": 55.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 7, "id_basis": "cap_silks"},
+       {"number": 9, "id_basis": "number"},
+       {"number": 10, "id_basis": "cap_silks"},
+       {"number": 13, "id_basis": "cap_silks"},
+       {"number": 17, "id_basis": "cap_silks"},
+       {"number": 18, "id_basis": "number"}
+     ],
+     "pairs": [
+       {"inner": 7, "outer": 17, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 9, "outer": 10, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 9, "outer": 13, "basis": "occlusion", "confidence": "high"}
+     ],
+     "on_rail": [],
+     "note": "Same camera as 49 s (53 s skipped for 4 s spacing). Crop 0-1920x300-830. #17/#18 identical silks and caps: #18 read by number at left, so the second pink-cap blue rider (behind #7's white/red body) is #17 by elimination -> mid. #10 = yellow cap, light blue with pink sleeves; #13 = orange cap, grey with blue sleeves. #9 ~0.2 len ahead of #10 (mid)."},
+    {"race_sec": 63.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 2, "id_basis": "cap_silks"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "cap_silks"},
+       {"number": 5, "id_basis": "cap_silks"},
+       {"number": 11, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 14, "id_basis": "cap_silks"},
+       {"number": 15, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 3, "outer": 2, "basis": "abreast", "confidence": "high"},
+       {"inner": 2, "outer": 4, "basis": "abreast", "confidence": "high"},
+       {"inner": 4, "outer": 12, "basis": "abreast", "confidence": "high"},
+       {"inner": 12, "outer": 5, "basis": "abreast", "confidence": "mid"},
+       {"inner": 5, "outer": 14, "basis": "abreast", "confidence": "mid"},
+       {"inner": 14, "outer": 11, "basis": "abreast", "confidence": "high"},
+       {"inner": 11, "outer": 15, "basis": "abreast", "confidence": "high"}
+     ],
+     "on_rail": [3],
+     "note": "4th corner exit, horses coming at camera, inner rail on screen left (right-handed front: left = inner). Crops full, 1000-1900x40-500, 300-1200x80-500. Front rank only; second rank not used (telephoto depth). #4 (black cap) vs #12 (green cap) same silks, caps clear. #5 = red cap, blue/white front (not #6, who is visible behind in pink diamonds) -> mid; #5 also ~0.5-1 len behind #12."},
+    {"race_sec": 71.0, "shot": "straight_front", "camera": "front",
+     "identified": [
+       {"number": 2, "id_basis": "cap_silks"},
+       {"number": 3, "id_basis": "cap_silks"},
+       {"number": 4, "id_basis": "cap_silks"},
+       {"number": 11, "id_basis": "cap_silks"},
+       {"number": 12, "id_basis": "cap_silks"},
+       {"number": 13, "id_basis": "cap_silks"},
+       {"number": 14, "id_basis": "cap_silks"},
+       {"number": 15, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"}
+     ],
+     "pairs": [
+       {"inner": 2, "outer": 3, "basis": "abreast", "confidence": "high"},
+       {"inner": 3, "outer": 4, "basis": "abreast", "confidence": "high"},
+       {"inner": 4, "outer": 12, "basis": "abreast", "confidence": "high"},
+       {"inner": 12, "outer": 14, "basis": "abreast", "confidence": "mid"},
+       {"inner": 14, "outer": 11, "basis": "abreast", "confidence": "mid"},
+       {"inner": 11, "outer": 15, "basis": "abreast", "confidence": "mid"},
+       {"inner": 15, "outer": 13, "basis": "abreast", "confidence": "high"},
+       {"inner": 13, "outer": 16, "basis": "abreast", "confidence": "mid"}
+     ],
+     "on_rail": [],
+     "note": "Elevated head-on shot at straight entry, inner rail top-left. Crops full, 340-1240x350-830, 900-1800x300-800, 900-1300x400-650. #14 orange cap, body mostly hidden (yellow with dark sleeves glimpsed) -> mid pairs. A pink-cap blue runner (#17 or #18, not distinguishable) sits between #11 and #15 slightly behind; (11,15) written from direct left-right order, mid. #16 maroon/lilac sleeves ~0.5-1 len back (mid)."}
+  ],
+  "note": "Most pairs from the back-straight and 3rd-corner side shots, all infield cameras (horses L->R, inner rail and distance poles in front of horses). Straight from 75 s on is an oblique elevated view (rail diagonal) and 83-85 s is a washed-out oblique outside view; not used. Frames from the back-straight tracking camera capped at 3 (13/21/31), 3rd-corner camera 2 (49/55), elevated front camera 1 (71)."
+}
