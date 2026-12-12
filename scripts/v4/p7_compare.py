@@ -25,11 +25,19 @@ DOC = cc.ROOT / 'docs' / 'race-simulator-v4-p7-tables.md'
 
 
 def last_log(path, cls):
-    rec = None
+    checks = {}
     if path.exists():
         for line in path.read_text(encoding='utf-8').splitlines():
             if line.startswith(cls + ' '):
                 rec = json.loads(line.split(' ', 1)[1])
+                checks[rec['step']] = rec
+    if not checks:
+        return None
+    rec = checks[max(checks)]
+    prev = checks.get(rec['step'] - 5000)
+    if prev:
+        # c_policy uses the default evaluation batch. All sel classes exceed 16,384 rows.
+        rec['delta_per_eval_row'] = (rec['elbo'] - prev['elbo']) / 16384
     return rec
 
 
@@ -55,13 +63,15 @@ def compare_alpha(a, b):
             'sd_before': float(x.std())}
 
 
-def calib_side(d, seed):
+def calib_side(d, seed, initial=False):
     p = d / f'calib_s{seed}.json'
     if not p.exists():
         return None
     c = json.loads(p.read_text(encoding='utf-8'))
-    h = c['history']
+    h = c['history'][:1] if initial else c['history']
     last = h[-1]
+    if initial:
+        c.update(last, stopped='A初期', h={'rank': '—', 'last3': '—'})
     n1 = np.log([r['noise']['S1'] for r in h])
     mid = np.log([r['ratio_mid_c34'] for r in h])
     el = float(np.polyfit(n1, mid, 1)[0]) if len(h) >= 3 and np.ptp(n1) > 0 else None
@@ -72,8 +82,26 @@ def calib_side(d, seed):
             'mid_path': [round(r['ratio_mid_c34'], 4) for r in h], 'S1_path': [round(r['noise']['S1'], 4) for r in h]}
 
 
+def diagnosis(window):
+    name = f'diagnose_{window}_s42.json'
+    result = {}
+    for key in ('before', 'B'):
+        path = DIRS[key] / name
+        if not path.exists():
+            continue
+        d = json.loads(path.read_text(encoding='utf-8'))
+        calib = json.loads((DIRS[key] / 'calib_s42.json').read_text(encoding='utf-8'))
+        if (d['window'], d['seed'], d['K'], d['K_det']) != (window, 42, 1000, 64) or any(
+                d[field] != calib[source] for field, source in
+                [('calib', 'noise'), ('rho_scale', 'rho_scale'), ('m2_k', 'm2_k')]):
+            raise ValueError(f'診断条件が一致しません: {path}')
+        result[key] = {point: d['summary'][point] for point in ('c2', 'c4')}
+    return result
+
+
 def run():
     res = {'policy': {}, 'calib': {}}
+    res['diagnosis'] = {w: diagnosis(w) for w in ('sel', 'rep')}
     for seed in SEEDS:
         for cls in cc.CLASSES:
             b4 = policy_side(DIRS['before'], seed, cls)
@@ -88,6 +116,8 @@ def run():
             res['policy'][f'{cls}_s{seed}'] = r
         for k, d in DIRS.items():
             res['calib'][f'{k}_s{seed}'] = calib_side(d, seed)
+            if k == 'before':
+                res['calib'][f'fixed_s{seed}'] = calib_side(DIRS['A'], seed, initial=True)
     (OUT4 / 'p7_compare.json').write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding='utf-8')
     DOC.write_text(tables(res), encoding='utf-8')
     return res
@@ -130,11 +160,29 @@ def tables(res):
         L.append(f"| {k} | {c['iters']} | {c['stopped']} | {c['seconds']} | {f(c['noise_S0'], 4)} | {f(c['noise_S1'], 4)} | {f(c['rho_scale'], 4)} | "
                  f"{f(c['m2_k'], 4)} | {c['h']['rank']}・{c['h']['last3']} | {f(c['ratio_early'], 4)} | {f(c['ratio_mid'], 4)} | "
                  f"{f(c['ratio_finish'], 4)} | {f(c['m2_sim'], 4)} | {f(c['elasticity_mid_vs_S1'])} |")
-    L += ['', '中盤の比の回ごとの動き（A・B）：\n']
+    L += ['', 'before は公開時の記録。比較基準の fixed は乱数修正後の A の 0 回目で、h は未計算。秒数は最後の評価まで。弾力は全回の log 比を log 雑音で回帰した傾き。','',
+          '## 3. 最後の 5,000 ステップの ELBO 変化 ÷ 評価行数（16,384、参考）','',
+          '| クラス・シード | 前 | 後 |', '|---|---:|---:|']
+    for k, r in res['policy'].items():
+        values = [f((r.get(side + '_last_check') or {}).get('delta_per_eval_row'), 6) for side in ('before', 'after')]
+        L.append(f'| {k} | {values[0]} | {values[1]} |')
+    L += ['', '## 4. 中盤の比の回ごとの動き（A・B）\n']
     for k, c in res['calib'].items():
         if c and k[0] in 'AB':
             L.append(f"- {k}：中盤 {c['mid_path']}")
             L.append(f"  S1 の雑音 {c['S1_path']}")
+    L += ['', '## 5. 隊列長の参考診断（seed 42、K = 1,000）', '',
+          '値は L_sim / L_obs。前は #10 の保存値。B は sel で再学習済み、rep は既存方策に B の較正を適用。空欄は未集計。', '',
+          '| 期間 | 地点 | レース数 | 前 | B | 差 |', '|---|---|---:|---:|---:|---:|']
+    for w, diag in res['diagnosis'].items():
+        for point in ('c2', 'c4'):
+            rows = [diag[k][point] for k in ('before', 'B') if k in diag]
+            if len(rows) == 2 and any(rows[0][k] != rows[1][k] for k in ('races', 'L_obs')):
+                raise ValueError(f'診断の実測が異なります: {w} {point}')
+            n = rows[0]['races'] if rows else '—'
+            old, new = [diag.get(k, {}).get(point, {}).get('L_sim/obs') for k in ('before', 'B')]
+            delta = new - old if len(rows) == 2 else None
+            L.append(f'| {w} | {point[1]}角 | {n} | {f(old)} | {f(new)} | {f(delta)} |')
     return '\n'.join(L) + '\n'
 
 
