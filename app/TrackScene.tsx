@@ -565,19 +565,54 @@ export default function TrackScene({
     // Three r180 otherwise treats render targets as linear intermediate passes. Select
     // its display-target path so the same material-level tone mapping applies as on screen.
     if (readback) Object.assign(readback, {isXRRenderTarget: true});
+    // Reproject the previous export frame into the current camera. Never carry history
+    // across a seek, resolution change or non-sequential verification capture.
+    let lastOutput = -1;
+    const previousView = new T.Matrix4();
     const downsample = verification && quality.renderScale > 1 ? {
       scene: new T.Scene(),
       camera: new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
       geometry: new T.PlaneGeometry(2, 2),
-      target: new T.WebGLRenderTarget(1, 1, {depthBuffer: false, colorSpace: T.LinearSRGBColorSpace}),
+      target: new T.WebGLRenderTarget(1, 1, {depthBuffer: false}),
+      previous: new T.WebGLRenderTarget(1, 1, {depthBuffer: false}),
       material: new T.RawShaderMaterial({
-        uniforms: {picture: {value: readback!.texture}},
+        uniforms: {
+          picture: {value: readback!.texture}, depth: {value: occlusion.depth},
+          prior: {value: null as T.Texture | null}, reprojection: {value: new T.Matrix4()},
+          useHistory: {value: false}, pixel: {value: new T.Vector2()},
+        },
         vertexShader: `precision highp float;
           attribute vec3 position; attribute vec2 uv; varying vec2 vUv;
           void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
         fragmentShader: `precision highp float;
           uniform sampler2D picture; varying vec2 vUv;
-          void main() { gl_FragColor = texture2D(picture, vUv); }`,
+          uniform sampler2D prior;
+          uniform highp sampler2D depth;
+          uniform mat4 reprojection;
+          uniform vec2 pixel;
+          uniform bool useHistory;
+          void main() {
+            vec3 now = texture2D(picture,vUv).rgb;
+            if (useHistory) {
+              float z = texture2D(depth,vUv).r;
+              vec4 clip = reprojection * vec4(2.*vUv-1., 2.*z-1., 1.);
+              vec2 p = .5 + .5*clip.xy/max(clip.w,0.0001);
+              if (clip.w > 0. && all(lessThan(abs(p-.5),vec2(.5)))) {
+                vec3 old = texture2D(prior,p).rgb;
+                // Clamp history to the current neighbourhood. Strong colour changes
+                // reject history on moving horses, number tags and camera cuts.
+                vec3 lo = now, hi = now;
+                for (int i=0; i<4; i++) {
+                  vec2 axis = i<2 ? vec2(pixel.x,0.) : vec2(0.,pixel.y);
+                  vec3 c = texture2D(picture,vUv + (i==0 || i==2 ? axis : -axis)).rgb;
+                  lo = min(lo,c); hi = max(hi,c);
+                }
+                float confidence = 1. - smoothstep(.045,.24,length(old-now));
+                now = mix(now,clamp(old,lo,hi),.38*confidence);
+              }
+            }
+            gl_FragColor = vec4(now,1.);
+          }`,
         toneMapped: false, depthTest: false,
       }),
     } : null;
@@ -630,11 +665,20 @@ export default function TrackScene({
         }
         render();
         if (downsample) {
-          // The high-resolution target contains display-space pixels. Average them once.
-          if (downsample.target.width !== width || downsample.target.height !== height)
-            downsample.target.setSize(width, height);
-          renderer.setRenderTarget(downsample.target);
-          renderer.render(downsample.scene, downsample.camera);
+          const pass = downsample;
+          const u = pass.material.uniforms;
+          u.useHistory.value = sequential && lastOutput >= 0 && outputTime !== undefined &&
+            Math.abs(outputTime - lastOutput - 1 / RACE_FPS) < 1e-6 &&
+            pass.target.width === width && pass.target.height === height;
+          [pass.previous, pass.target] = [pass.target, pass.previous];
+          pass.target.setSize(width, height);
+          u.prior.value = pass.previous.texture;
+          u.pixel.value.set(1 / width, 1 / height);
+          u.reprojection.value.copy(previousView).multiply(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
+          renderer.setRenderTarget(pass.target);
+          renderer.render(pass.scene, pass.camera);
+          previousView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+          lastOutput = sequential ? outputTime ?? -1 : -1;
         }
         const row = width * 4;
         if (!outputPixels || outputPixels.width !== width || outputPixels.height !== height) {
@@ -648,7 +692,7 @@ export default function TrackScene({
         }
         if (copy!.width !== width) copy!.width = width;
         if (copy!.height !== height) copy!.height = height;
-        copy!.getContext('2d')!.putImageData(outputPixels, 0, 0);
+        copy!.getContext('2d', {willReadFrequently: true})!.putImageData(outputPixels, 0, 0);
         return copy!;
       } finally {
         renderer.setRenderTarget(null);
@@ -684,6 +728,7 @@ export default function TrackScene({
       downsample?.geometry.dispose();
       downsample?.material.dispose();
       downsample?.target.dispose();
+      downsample?.previous.dispose();
       disposeScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();

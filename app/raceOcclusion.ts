@@ -58,6 +58,7 @@ export function raceOcclusion(renderer: T.WebGLRenderer, camera: T.PerspectiveCa
   const quad = new FullScreenQuad(gtao);
   const size = new T.Vector2();
   return {
+    depth: picture.depthTexture,
     render(scene: T.Scene) {
       const output = renderer.getRenderTarget();
       if (output) size.set(output.width, output.height);
