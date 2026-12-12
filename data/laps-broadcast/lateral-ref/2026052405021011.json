@@ -1,0 +1,62 @@
+{
+  "race_code": "2026052405021011", "reader": "reader-A", "read_at": "2026-12-12T00:00:00+09:00", "protocol": "v2",
+  "frames": [
+    {"race_sec": 13.0, "shot": "side", "camera": "outside",
+     "identified": [{"number": 2, "id_basis": "number"}, {"number": 3, "id_basis": "number"}, {"number": 5, "id_basis": "number"}, {"number": 8, "id_basis": "cap_silks"}, {"number": 12, "id_basis": "number"}, {"number": 4, "id_basis": "number"}, {"number": 7, "id_basis": "number"}, {"number": 10, "id_basis": "number"}, {"number": 11, "id_basis": "number"}, {"number": 17, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 2, "outer": 3, "basis": "occlusion", "confidence": "high"},
+       {"inner": 3, "outer": 5, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 8, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 8, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 4, "outer": 7, "basis": "occlusion", "confidence": "high"},
+       {"inner": 10, "outer": 11, "basis": "occlusion", "confidence": "high"},
+       {"inner": 11, "outer": 17, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "high stand camera, horses L->R, dirt beyond white inner rail. Track slopes toward camera to the right, so only hider level/behind used. 5/8: 8 ~0.1 L ahead and its jockey covers 5's neck -> mid. 18/12 ~1 L apart, skipped."},
+    {"race_sec": 23.0, "shot": "side", "camera": "outside",
+     "identified": [{"number": 3, "id_basis": "cap_silks"}, {"number": 8, "id_basis": "cap_silks"}, {"number": 7, "id_basis": "cap_silks"}, {"number": 12, "id_basis": "number"}, {"number": 4, "id_basis": "cap_silks"}, {"number": 17, "id_basis": "cap_silks"}, {"number": 10, "id_basis": "cap_silks"}, {"number": 6, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 3, "outer": 8, "basis": "occlusion", "confidence": "high"},
+       {"inner": 7, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 4, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 10, "outer": 17, "basis": "occlusion", "confidence": "mid"},
+       {"inner": 6, "outer": 17, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "1st corner, low outside camera, L->R; white inner rail behind horses, dirt beyond. 10 = lime cap + yellow/red stripes; 12 (same silks) identified by number in the same frame, so 10 by elimination -> mid. 11 hides grey 6 but 11 is ahead -> not written."},
+    {"race_sec": 41.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 6, "id_basis": "number"}, {"number": 17, "id_basis": "cap_silks"}, {"number": 4, "id_basis": "number"}, {"number": 12, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 6, "outer": 17, "basis": "occlusion", "confidence": "high"},
+       {"inner": 4, "outer": 12, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "back straight, lower close-up panel (y 270-830), R->L, inner rail in front. 4 ~0.4 L behind 12, head/neck over 12's withers. 10/12: 10 ahead hides 12 -> not written."},
+    {"race_sec": 59.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 4, "id_basis": "number"}, {"number": 7, "id_basis": "number"}, {"number": 3, "id_basis": "number"}, {"number": 5, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 4, "outer": 7, "basis": "abreast", "confidence": "high"},
+       {"inner": 3, "outer": 5, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "same tracking camera as 41 s. 4 level with 7 (yellow hood) and covers its body. 3 ~0.4 L behind 5, neck over 5's body. 8 hides 5 but 8 ahead -> not written."},
+    {"race_sec": 71.0, "shot": "side", "camera": "infield",
+     "identified": [{"number": 2, "id_basis": "number"}, {"number": 18, "id_basis": "cap_silks"}, {"number": 14, "id_basis": "number"}, {"number": 15, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 2, "outer": 18, "basis": "occlusion", "confidence": "high"},
+       {"inner": 14, "outer": 15, "basis": "abreast", "confidence": "high"}],
+     "on_rail": [],
+     "note": "same camera (3rd frame). 18: pink cap, black/red, yellow sleeves, blue hood. 15: orange cap same tone as 14's, yellow with blue sleeve hoop. 2 hides 16 but 2 ahead -> not written."},
+    {"race_sec": 83.0, "shot": "other", "camera": "front",
+     "identified": [{"number": 9, "id_basis": "cap_silks"}, {"number": 11, "id_basis": "cap_silks"}, {"number": 5, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 11, "outer": 5, "basis": "abreast", "confidence": "mid"},
+       {"inner": 9, "outer": 11, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "end of back straight, front telephoto, inner rail at right. Similar cap size and hoof line, but compressed depth -> mid. 10/12 (identical silks, lime vs green cap) both present, not used."},
+    {"race_sec": 87.0, "shot": "side", "camera": "outside",
+     "identified": [{"number": 2, "id_basis": "number"}, {"number": 3, "id_basis": "number"}],
+     "pairs": [
+       {"inner": 2, "outer": 3, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "3rd corner, outside camera L->R (possibly same camera as 83 s after panning; 2 frames). 3 ~0.2 L ahead of 2, level, covers 2's body. 8 / lime-cap 10-or-12 (cloth reads only '1?') not used; 16/18 at left edge not used."}
+  ],
+  "note": "Back-straight infield close-ups were the most reliable. 4th corner / straight (117-139 s) not used: elevated front shots with a diagonal rail and stand-roof oblique shots where front vs outside was unclear. Consistent across frames: 6 inner of 17 (13/23/41 s), 2 inner of 3 (13/87 s), 3 inner of 5 (13/59 s)."
+}

@@ -1,0 +1,66 @@
+{
+  "race_code": "2026051705020811",
+  "reader": "reader-A",
+  "read_at": "2026-12-12T00:00:00+09:00",
+  "protocol": "v2",
+  "frames": [
+    {"race_sec": 7.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 1, "id_basis": "number"}, {"number": 3, "id_basis": "number"},
+       {"number": 6, "id_basis": "cap_silks"}, {"number": 10, "id_basis": "number"},
+       {"number": 11, "id_basis": "number"}, {"number": 17, "id_basis": "number"},
+       {"number": 2, "id_basis": "number"}, {"number": 5, "id_basis": "number"},
+       {"number": 15, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 1, "outer": 3, "basis": "occlusion", "confidence": "high"},
+       {"inner": 1, "outer": 6, "basis": "occlusion", "confidence": "high"},
+       {"inner": 10, "outer": 11, "basis": "abreast", "confidence": "high"},
+       {"inner": 11, "outer": 17, "basis": "abreast", "confidence": "high"},
+       {"inner": 10, "outer": 17, "basis": "abreast", "confidence": "high"},
+       {"inner": 2, "outer": 5, "basis": "occlusion", "confidence": "high"},
+       {"inner": 5, "outer": 15, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Start/tracking camera (continuous 3-45 s, horses right->left, near rail = inner). Crops 700-1150, 1000-1620, 1500-1920. 10/11/17 saddle cloths stacked almost level; 2/5/15 stacked level. 3 ~0.15 len behind 1; 6 level with 1 (1's jockey covers 6's neck)."},
+    {"race_sec": 29.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 8, "id_basis": "number"}, {"number": 12, "id_basis": "cap_silks"},
+       {"number": 9, "id_basis": "number"}, {"number": 11, "id_basis": "cap_silks"},
+       {"number": 7, "id_basis": "number"}, {"number": 14, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 8, "outer": 12, "basis": "occlusion", "confidence": "high"},
+       {"inner": 9, "outer": 11, "basis": "occlusion", "confidence": "high"},
+       {"inner": 7, "outer": 14, "basis": "occlusion", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "Same continuous camera as 7 s (frame 2 of 3). Bottom panel of split screen, crops 60-800, 650-1450, 1420-1920. 12 (green cap, light blue red dots) and 11 (green cap, maroon) jockeys directly behind 8/9, horses hidden. 14 ~0.3 len behind 7 and hidden by 7 (front horse hides rear) -> mid."},
+    {"race_sec": 39.0, "shot": "side", "camera": "infield",
+     "identified": [
+       {"number": 2, "id_basis": "number"}, {"number": 13, "id_basis": "cap_silks"},
+       {"number": 17, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 2, "outer": 13, "basis": "occlusion", "confidence": "high"},
+       {"inner": 13, "outer": 17, "basis": "occlusion", "confidence": "high"}],
+     "on_rail": [],
+     "note": "Same continuous camera (frame 3 of 3). Crops 480-1400, 500-1000. 17 leads; 13's head/neck covers 17's saddle area from ~0.3 len behind; 2's jockey covers 13's jockey from ~0.35 len behind (hiding horse behind, allowed). 13 confirmed by number at 41 s; 2 nearer than 13 also at 33 s and 41 s."},
+    {"race_sec": 57.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 4, "id_basis": "cap_silks"}, {"number": 1, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 4, "outer": 1, "basis": "abreast", "confidence": "mid"},
+       {"inner": 1, "outer": 16, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "3-4 corner, horses coming at camera, inner rail on screen right. Crop 950-1560. Cap sizes similar, telephoto -> mid."},
+    {"race_sec": 61.0, "shot": "corner", "camera": "front",
+     "identified": [
+       {"number": 4, "id_basis": "cap_silks"}, {"number": 1, "id_basis": "cap_silks"},
+       {"number": 16, "id_basis": "cap_silks"}, {"number": 9, "id_basis": "cap_silks"},
+       {"number": 13, "id_basis": "cap_silks"}],
+     "pairs": [
+       {"inner": 4, "outer": 1, "basis": "abreast", "confidence": "high"},
+       {"inner": 1, "outer": 16, "basis": "abreast", "confidence": "mid"},
+       {"inner": 9, "outer": 13, "basis": "abreast", "confidence": "mid"}],
+     "on_rail": [],
+     "note": "High camera, horses coming at camera, inner rail on screen right (separate shot from 57 s; 59 s outside camera in between). Crops 540-1340, 800-1560. 1's grey head at 4's withers (~0.3-0.4 len). 9 = yellowish cap + white body red/green sleeves (silks unique); 13 = orange cap white/blue (not 15's red sash)."}
+  ],
+  "note": "Start camera continues as one tracking camera from 3 s to 45 s (split screen 11-37 s), so only 3 frames taken from it (7, 29, 39). In the 23 s frame most overlaps were the front horse hiding a rear one, so I used 29 s instead. 47-53 s 3rd-corner shot is oblique (horses turned toward camera) and its overlaps were front-hides-rear, so I did not use it. 59 s outside camera: the 1/16 overlap is front-hides-rear, not used. 63-85 s high diagonal shot from the stands roof, camera type unclear, not used. Same-silk pairs 7/18 and 10/17 were told apart by cap colour every time."
+}
