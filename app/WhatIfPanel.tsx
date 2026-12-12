@@ -3,6 +3,7 @@ import {useMemo, useState} from 'react';
 import {summarize, type Samples} from './whatIf';
 import type {EditKey} from './manualEdit';
 import type {Race} from './types';
+import bundled from './whatIfRaces.json';
 
 export default function WhatIf({race, active, horse}: {race: Race; active?: EditKey; horse: number}) {
   const [samples, setSamples] = useState<Samples>();
@@ -30,7 +31,7 @@ export default function WhatIf({race, active, horse}: {race: Race; active?: Edit
     const id = encodeURIComponent(race.id);
     const response = local
       ? await fetch('http://127.0.0.1:8789/' + id, {method:'POST', body:JSON.stringify({k, condition:rerun ? condition : null})})
-      : await fetch('/data/what-if/' + id + '.json');
+      : await fetch('/what-if/' + id + '.json');
     if (!response.ok) throw Error();
     const data: Samples = await response.json();
     const n = race.horses.length;
@@ -62,13 +63,17 @@ export default function WhatIf({race, active, horse}: {race: Race; active?: Edit
       setStatus('error');
     }
   }
-  if (!active || active === 'stretch') return null;
+  const roster = (bundled as Record<string, Record<string, string>>)[race.id];
+  const available = roster && race.horses.length === Object.keys(roster).length &&
+    race.horses.every(h => roster[h.number] === h.name);
+  const loopback = typeof window !== 'undefined' && ['localhost','127.0.0.1'].includes(window.location.hostname);
+  if (!active || active === 'stretch' || (!available && !loopback)) return null;
   return <div style={{maxHeight: 300, overflow: 'auto'}}>
-    {status !== 'on' && status !== 'loading' && typeof window !== 'undefined' && ['localhost','127.0.0.1'].includes(window.location.hostname) &&
+    {status !== 'on' && status !== 'loading' && loopback &&
       <label><input type="checkbox" checked={local} onChange={e => {
         setLocal(e.target.checked); setSamples(undefined); setExtra(undefined); setStatus('off');
       }}/> ローカル再生成を使う</label>}
-    <button type="button" disabled={status === 'loading'} onClick={toggle}>
+    <button type="button" disabled={status === 'loading' || (!available && !local)} onClick={toggle}>
       {status === 'on' ? '通常予想に戻る' : status === 'loading' ? '集計用データ読込中' : 'What-If 条件付き分布'}
     </button>
     {status === 'error' && <small role="alert"> この出走表のサンプルを読み込めません。</small>}
@@ -87,6 +92,7 @@ export default function WhatIf({race, active, horse}: {race: Race; active?: Edit
         <option value="">内外指定なし</option><option value="0">内</option>
         <option value="1">中</option><option value="2">外</option>
       </select>
+      {!valid && <p role="alert">順位は出走頭数以内の整数、先頭差は0以上で指定してください。</p>}
       {stats && <p role="status">{fixed ? '再生成 ' : ''}{stats.count} / {fixed ? fixed.finish.length / fixed.nums.length : 1000}件 {stats.result ? '代表の通過順位と着順分布' : '50件未満のため集計できません'}</p>}
       {initial && !initial.result && local && <>
         <button type="button" disabled={pending} onClick={() => regenerate(200)}>200件でプレビュー</button>
