@@ -10,3 +10,8 @@ PyMySQL==1.1.2        # mykeibadb（MySQL）への読み取り専用接続
 pillow==12.2.0
 pdfplumber==0.11.9    # JRA 公式ラップの PDF
 pypdf==6.10.2
+pypdfium2==5.7.0
+python-dotenv==1.2.2   # mykeiba の接続設定
+statsmodels==0.15.0
+opencv-python-headless==4.11.0.86   # 模式図の読み取り。5.x に上げると測定値が変わる（docs/python-env.md）
+pyarrow==26.0.1

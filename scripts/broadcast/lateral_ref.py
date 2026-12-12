@@ -2,10 +2,10 @@
 手順は docs/laps-broadcast/lateral-step2-prereg.md（事前登録）。
 
   python -I scripts/broadcast/lateral_ref.py card <RACE_CODE> ...        出馬表（馬番・枠・帽子の色・馬名・騎手・服色）。DB に繋がる python で
-  py -3.10 -I scripts/broadcast/lateral_ref.py sheet <RACE_CODE> ...     候補の時刻（レースの時計で 2 秒ごと）の縮小一覧
-  py -3.10 -I scripts/broadcast/lateral_ref.py crop <RACE_CODE> <秒> [x0 y0 x1 y1]   原寸の切り出し（秒 = レースの時計）
-  py -3.10 -I scripts/broadcast/lateral_ref.py score <RACE_CODE> ...     読み取りの内外の組（手順書 v2、data/laps-broadcast/lateral-ref/<CODE>.json）と模式図の比較
-  py -3.10 -I scripts/broadcast/lateral_ref.py readers <RACE_CODE> ...   二重読み（<CODE>.json と <CODE>.reader-B.json）の読み手どうしの一致
+  python -I scripts/broadcast/lateral_ref.py sheet <RACE_CODE> ...     候補の時刻（レースの時計で 2 秒ごと）の縮小一覧
+  python -I scripts/broadcast/lateral_ref.py crop <RACE_CODE> <秒> [x0 y0 x1 y1]   原寸の切り出し（秒 = レースの時計）
+  python -I scripts/broadcast/lateral_ref.py score <RACE_CODE> ...     読み取りの内外の組（手順書 v2、data/laps-broadcast/lateral-ref/<CODE>.json）と模式図の比較
+  python -I scripts/broadcast/lateral_ref.py readers <RACE_CODE> ...   二重読み（<CODE>.json と <CODE>.reader-B.json）の読み手どうしの一致
 
 **盲検**：一覧と切り出しは、画面の下（y ≥ 830、1080p。模式図・先頭 3 頭の表示・標識の文字がある帯）を必ず黒く塗る。読み取る人は
 模式図の追跡結果（outputs/broadcast/<CODE>/ の detections 等、data/laps-broadcast/<CODE>.json、docs/laps-broadcast/）を開かない。
