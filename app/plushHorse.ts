@@ -798,7 +798,10 @@ uniform float silksAngle;`);
   diffuseColor.rgb *= texture2D(silksMap, clamp(at, 0.0, 1.0)).rgb;
 }` : ''}
 #ifdef USE_BUMPMAP
-diffuseColor.rgb *= mix(0.86, 1.06, texture2D(bumpMap, vBumpMapUv).r);
+// Filter fine twill in distant views so the number stays legible during a pan.
+float thread = texture2D(bumpMap, vBumpMapUv).r;
+float closeWeave = 1.0 - smoothstep(0.008, 0.05, length(fwidth(vBumpMapUv)));
+diffuseColor.rgb *= mix(0.98, mix(0.84, 1.08, thread), closeWeave);
 #endif`);
   };
   material.customProgramCacheKey = () => silks ? 'saddle-twill-silks' : 'saddle-twill';
@@ -846,6 +849,9 @@ function polishedEye() {
   reflectedLight.indirectSpecular *= skyward;
 #ifdef USE_CLEARCOAT
   clearcoatSpecularIndirect *= skyward;
+  // A narrow bright rail crossing the dark lower hemisphere of the glass eye.
+  float rail = 1.0 - smoothstep(0.015, 0.04 + fwidth(mirrored.y), abs(mirrored.y + 0.13));
+  clearcoatSpecularIndirect += vec3(0.13, 0.14, 0.15) * rail * (1.0 - smoothstep(0.12, 0.55, fwidth(mirrored.y)));
 #endif
 }`);
   };
@@ -1127,6 +1133,10 @@ if (pileSeam > 0.5) {
   away -= restNormal * dot(away, restNormal);
   lean += away * 1.4;
 }
+// The forelock brushes toward the muzzle, the back toward the tail and the socks down.
+float faceFlow = smoothstep(0.48, 1.06, rest.x) * smoothstep(1.22, 1.78, rest.y);
+float backFlow = smoothstep(1.08, 1.74, rest.y) * (1.0 - faceFlow);
+lean += vec3(0.52 * faceFlow - 0.36 * backFlow, -0.21 * faceFlow, 0.08 * rest.z);
 vec3 napDir = lean - restNormal * dot(lean, restNormal);
 vNap = normalize(mat3(modelViewMatrix) * (napDir + 1e-4 * restNormal));
 transformed += objectNormal * pileHeight + lean * (pileHeight * vPile);`);
@@ -1180,6 +1190,15 @@ varying vec3 vNap;${sewn ? SEWN_FRAGMENT : ''}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_SHEEN
 material.sheenColor *= mix(diffuseColor.rgb, vec3(1.0), 0.08);
+#if NUM_DIR_LIGHTS > 0
+  // A broad, directional highlight across the brushed fibres. The physical lighting
+  // stage applies the sun's shadow and intensity to the resulting sheen.
+  vec3 halfNap = normalize(directionalLights[0].direction + normalize(vViewPosition));
+  float alignment = dot(normalize(vNap), halfNap);
+  float velvet = exp(-6.0 * alignment * alignment);
+  material.sheenColor *= mix(0.76, 1.32, velvet) * mix(0.86, 1.1, vPile);
+  material.sheenRoughness = clamp(material.sheenRoughness - velvet * 0.12, 0.25, 1.0);
+#endif
 #endif`);
   };
   material.customProgramCacheKey = () => sewn ? 'plush-pile-sewn' : 'plush-pile';

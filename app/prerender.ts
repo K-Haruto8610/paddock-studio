@@ -13,7 +13,7 @@ import type {Race} from './types';
 import type {Weather} from './raceWeather';
 import type {VideoStore} from './videoExport';
 
-export const PRERENDER_VERSION = 7;
+export const PRERENDER_VERSION = 8;
 const FOLDER = 'prerendered';
 /** The widest video, in pixels. */
 const MAX_WIDTH = 2560;
