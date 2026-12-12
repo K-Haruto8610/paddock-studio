@@ -1,0 +1,196 @@
+{
+ "registered": "outputs/v4/b_prereg.json B2_state_space; outputs/v4/b1_prereg.json checks.leak",
+ "fit_end": {
+  "public": "20250601",
+  "P1": "20240101",
+  "P2": "20250601"
+ },
+ "max_source_date": "20250831",
+ "provisional_operational_choices": "repeat the original cutoff dates through the selection window only",
+ "truncation_a": {
+  "20230101": {
+   "public_p": {
+    "rows_le_d": 138854,
+    "rows_gt_d_figure_pre_changed": 104663,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P1_p": {
+    "rows_le_d": 138854,
+    "rows_gt_d_figure_pre_changed": 104663,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P2_p": {
+    "rows_le_d": 138854,
+    "rows_gt_d_figure_pre_changed": 104663,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   }
+  },
+  "20250101": {
+   "public_p": {
+    "rows_le_d": 230862,
+    "rows_gt_d_figure_pre_changed": 22646,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P1_p": {
+    "rows_le_d": 230862,
+    "rows_gt_d_figure_pre_changed": 22646,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P2_p": {
+    "rows_le_d": 230862,
+    "rows_gt_d_figure_pre_changed": 22646,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   }
+  },
+  "20250801": {
+   "public_p": {
+    "rows_le_d": 258273,
+    "rows_gt_d_figure_pre_changed": 828,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P1_p": {
+    "rows_le_d": 258273,
+    "rows_gt_d_figure_pre_changed": 828,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P2_p": {
+    "rows_le_d": 258273,
+    "rows_gt_d_figure_pre_changed": 828,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   }
+  }
+ },
+ "truncation_b": {
+  "20250801": {
+   "public_p": {
+    "rows_le_d": 258273,
+    "params_identical": true,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P1_p": {
+    "rows_le_d": 258273,
+    "params_identical": true,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   },
+   "P2_p": {
+    "rows_le_d": 258273,
+    "params_identical": true,
+    "figure_pre_identical": true,
+    "figure_sd_identical": true,
+    "b_pre_big_field_identical": true,
+    "b_pre_fast_pace_identical": true,
+    "b_pre_longer_identical": true,
+    "b_pre_shorter_identical": true,
+    "b_pre_heavy_identical": true,
+    "b_pre_layoff_identical": true,
+    "all_identical": true
+   }
+  }
+ },
+ "saved_full_frame_fit_vs_selection_only_refit": {
+  "public": {
+   "bit_identical": false,
+   "max_abs_diff": 0.0006815518737599557,
+   "missing_mask_identical": true
+  },
+  "P1": {
+   "bit_identical": false,
+   "max_abs_diff": 0.0003653937087346737,
+   "missing_mask_identical": true
+  },
+  "P2": {
+   "bit_identical": false,
+   "max_abs_diff": 0.000440709349860402,
+   "missing_mask_identical": true
+  }
+ },
+ "all_identical": true
+}

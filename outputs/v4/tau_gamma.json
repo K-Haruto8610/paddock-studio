@@ -1,0 +1,252 @@
+{
+ "registered": "outputs/v4/b_prereg.json \"tau_gamma\" (with the amendment of 2026-12-06 00:45 JST: public A1 full fit, state part and jockey terms removed)",
+ "fit_end": "20250601",
+ "rows": "date < 20250601 (public system)",
+ "segments": {
+  "S0": {
+   "rows": 249628,
+   "max_source_date": "20261129",
+   "residual_sd": 0.5042180642816773,
+   "clip_bound": 1.4899013809384667,
+   "clipped_share": 0.011841620331052606,
+   "sigma_hat": 0.3975783586502075,
+   "nu_hat": 5.847586631774902,
+   "moment_tau_gamma_primary": 0.1712494621787778,
+   "primary_detail": {
+    "tau_gamma": 0.1712494621787778,
+    "s2": 0.2553263986190962,
+    "s2_literal": 0.2553263986190962,
+    "s2_within_horse": 0.22167658518615344,
+    "units_rides": 249628,
+    "groups_horses": 32073,
+    "horses_ge2_rides": 29569,
+    "mean_rides_per_horse": 7.783119758051944
+   },
+   "moment_tau_gamma_reference_variants": {
+    "clipped_literal_s2": 0.14146742177704077,
+    "unclipped_within_horse_s2": 0.1834388547525925,
+    "clipped_within_horse_s2": 0.15153695378319426
+   },
+   "reference_detail": {
+    "clipped_literal_s2": {
+     "tau_gamma": 0.14146742177704077,
+     "s2": 0.22802047330918965,
+     "s2_literal": 0.22802047330918965,
+     "s2_within_horse": 0.2050570249472997,
+     "units_rides": 249628,
+     "groups_horses": 32073,
+     "horses_ge2_rides": 29569,
+     "mean_rides_per_horse": 7.783119758051944
+    },
+    "unclipped_within_horse_s2": {
+     "tau_gamma": 0.1834388547525925,
+     "s2": 0.22167658518615344,
+     "s2_literal": 0.2553263986190962,
+     "s2_within_horse": 0.22167658518615344,
+     "units_rides": 249628,
+     "groups_horses": 32073,
+     "horses_ge2_rides": 29569,
+     "mean_rides_per_horse": 7.783119758051944
+    },
+    "clipped_within_horse_s2": {
+     "tau_gamma": 0.15153695378319426,
+     "s2": 0.2050570249472997,
+     "s2_literal": 0.22802047330918965,
+     "s2_within_horse": 0.2050570249472997,
+     "units_rides": 249628,
+     "groups_horses": 32073,
+     "horses_ge2_rides": 29569,
+     "mean_rides_per_horse": 7.783119758051944
+    }
+   },
+   "meanfield_tau_gamma_a1_full_fit": 0.0919579491019249,
+   "meanfield_tau_gamma_recomputed_from_saved_fit": 0.09187547117471695,
+   "meanfield_tau_gamma_a1_train_fit_init0": 0.09245986491441727,
+   "phase_c_min_primary": 0.0919579491019249
+  },
+  "S1": {
+   "rows": 104700,
+   "max_source_date": "20261129",
+   "residual_sd": 0.16763758821759078,
+   "clip_bound": 0.6570366595621173,
+   "clipped_share": 0.00810888252148997,
+   "sigma_hat": 0.0975252315402031,
+   "nu_hat": 2.629262685775757,
+   "moment_tau_gamma_primary": 0.027571967095683516,
+   "primary_detail": {
+    "tau_gamma": 0.027571967095683516,
+    "s2": 0.0284149121060686,
+    "s2_literal": 0.0284149121060686,
+    "s2_within_horse": 0.027460635060829356,
+    "units_rides": 104700,
+    "groups_horses": 21292,
+    "horses_ge2_rides": 15602,
+    "mean_rides_per_horse": 4.917339845951531
+   },
+   "moment_tau_gamma_reference_variants": {
+    "clipped_literal_s2": 0.02521657939908219,
+    "unclipped_within_horse_s2": 0.03089137493280683,
+    "clipped_within_horse_s2": 0.028252420512350433
+   },
+   "reference_detail": {
+    "clipped_literal_s2": {
+     "tau_gamma": 0.02521657939908219,
+     "s2": 0.026451392574208435,
+     "s2_literal": 0.026451392574208435,
+     "s2_within_horse": 0.02565319330940176,
+     "units_rides": 104700,
+     "groups_horses": 21292,
+     "horses_ge2_rides": 15602,
+     "mean_rides_per_horse": 4.917339845951531
+    },
+    "unclipped_within_horse_s2": {
+     "tau_gamma": 0.03089137493280683,
+     "s2": 0.027460635060829356,
+     "s2_literal": 0.0284149121060686,
+     "s2_within_horse": 0.027460635060829356,
+     "units_rides": 104700,
+     "groups_horses": 21292,
+     "horses_ge2_rides": 15602,
+     "mean_rides_per_horse": 4.917339845951531
+    },
+    "clipped_within_horse_s2": {
+     "tau_gamma": 0.028252420512350433,
+     "s2": 0.02565319330940176,
+     "s2_literal": 0.026451392574208435,
+     "s2_within_horse": 0.02565319330940176,
+     "units_rides": 104700,
+     "groups_horses": 21292,
+     "horses_ge2_rides": 15602,
+     "mean_rides_per_horse": 4.917339845951531
+    }
+   },
+   "meanfield_tau_gamma_a1_full_fit": 0.0010806063655763865,
+   "meanfield_tau_gamma_recomputed_from_saved_fit": 0.0010767780477181077,
+   "meanfield_tau_gamma_a1_train_fit_init0": 0.0011491570621728897,
+   "phase_c_min_primary": 0.0010806063655763865
+  },
+  "S2": {
+   "rows": 468820,
+   "max_source_date": "20261129",
+   "residual_sd": 0.30241276467043715,
+   "clip_bound": 1.200067580983341,
+   "clipped_share": 0.007983874408088391,
+   "sigma_hat": 0.14813923835754395,
+   "nu_hat": 2.2804129123687744,
+   "moment_tau_gamma_primary": 0.08733055143149418,
+   "primary_detail": {
+    "tau_gamma": 0.08733055143149418,
+    "s2": 0.05460321691770994,
+    "s2_literal": 0.05460321691770994,
+    "s2_within_horse": 0.04584157156902508,
+    "units_rides": 247267,
+    "groups_horses": 32032,
+    "horses_ge2_rides": 29477,
+    "mean_rides_per_horse": 7.719374375624375
+   },
+   "moment_tau_gamma_reference_variants": {
+    "clipped_literal_s2": 0.07028953240077937,
+    "unclipped_within_horse_s2": 0.09360366097907097,
+    "clipped_within_horse_s2": 0.0753385551032631
+   },
+   "reference_detail": {
+    "clipped_literal_s2": {
+     "tau_gamma": 0.07028953240077937,
+     "s2": 0.04603501502966119,
+     "s2_literal": 0.04603501502966119,
+     "s2_within_horse": 0.04035911714461378,
+     "units_rides": 247267,
+     "groups_horses": 32032,
+     "horses_ge2_rides": 29477,
+     "mean_rides_per_horse": 7.719374375624375
+    },
+    "unclipped_within_horse_s2": {
+     "tau_gamma": 0.09360366097907097,
+     "s2": 0.04584157156902508,
+     "s2_literal": 0.05460321691770994,
+     "s2_within_horse": 0.04584157156902508,
+     "units_rides": 247267,
+     "groups_horses": 32032,
+     "horses_ge2_rides": 29477,
+     "mean_rides_per_horse": 7.719374375624375
+    },
+    "clipped_within_horse_s2": {
+     "tau_gamma": 0.0753385551032631,
+     "s2": 0.04035911714461378,
+     "s2_literal": 0.04603501502966119,
+     "s2_within_horse": 0.04035911714461378,
+     "units_rides": 247267,
+     "groups_horses": 32032,
+     "horses_ge2_rides": 29477,
+     "mean_rides_per_horse": 7.719374375624375
+    }
+   },
+   "meanfield_tau_gamma_a1_full_fit": 0.0011914895148947835,
+   "meanfield_tau_gamma_recomputed_from_saved_fit": 0.0011716240551322699,
+   "meanfield_tau_gamma_a1_train_fit_init0": 0.0011795667232945561,
+   "phase_c_min_primary": 0.0011914895148947835
+  },
+  "S3": {
+   "rows": 249104,
+   "max_source_date": "20261129",
+   "residual_sd": 1.0794363798676387,
+   "clip_bound": 3.4879298323013606,
+   "clipped_share": 0.01144903333547434,
+   "sigma_hat": 0.6302940845489502,
+   "nu_hat": 3.174410104751587,
+   "moment_tau_gamma_primary": 0.41152155517782635,
+   "primary_detail": {
+    "tau_gamma": 0.41152155517782635,
+    "s2": 1.1856415146304395,
+    "s2_literal": 1.1856415146304395,
+    "s2_within_horse": 0.9913024673854239,
+    "units_rides": 249104,
+    "groups_horses": 32031,
+    "horses_ge2_rides": 29508,
+    "mean_rides_per_horse": 7.776966064125379
+   },
+   "moment_tau_gamma_reference_variants": {
+    "clipped_literal_s2": 0.3305853435875844,
+    "unclipped_within_horse_s2": 0.4408390264541194,
+    "clipped_within_horse_s2": 0.35413678625941336
+   },
+   "reference_detail": {
+    "clipped_literal_s2": {
+     "tau_gamma": 0.3305853435875844,
+     "s2": 0.8639787166296334,
+     "s2_literal": 0.8639787166296334,
+     "s2_within_horse": 0.7385658532474879,
+     "units_rides": 249104,
+     "groups_horses": 32031,
+     "horses_ge2_rides": 29508,
+     "mean_rides_per_horse": 7.776966064125379
+    },
+    "unclipped_within_horse_s2": {
+     "tau_gamma": 0.4408390264541194,
+     "s2": 0.9913024673854239,
+     "s2_literal": 1.1856415146304395,
+     "s2_within_horse": 0.9913024673854239,
+     "units_rides": 249104,
+     "groups_horses": 32031,
+     "horses_ge2_rides": 29508,
+     "mean_rides_per_horse": 7.776966064125379
+    },
+    "clipped_within_horse_s2": {
+     "tau_gamma": 0.35413678625941336,
+     "s2": 0.7385658532474879,
+     "s2_literal": 0.8639787166296334,
+     "s2_within_horse": 0.7385658532474879,
+     "units_rides": 249104,
+     "groups_horses": 32031,
+     "horses_ge2_rides": 29508,
+     "mean_rides_per_horse": 7.776966064125379
+    }
+   },
+   "meanfield_tau_gamma_a1_full_fit": 0.1209041029214859,
+   "meanfield_tau_gamma_recomputed_from_saved_fit": 0.12097710371017456,
+   "meanfield_tau_gamma_a1_train_fit_init0": 0.12069512903690338,
+   "phase_c_min_primary": 0.1209041029214859
+  }
+ },
+ "seconds": 20.7
+}

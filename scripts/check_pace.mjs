@@ -19,9 +19,10 @@ const {buildPlayback, playbackFrame} = await import(pathToFileURL(path.join(out,
 const {HORSE_LENGTH, HORSE_WIDTH} = await import(pathToFileURL(path.join(out, 'raceLayout.js')));
 const {parsePaceForecast, paceForRace} = await import(pathToFileURL(path.join(out, 'paceForecast.js')));
 
-const data = JSON.parse(await fs.readFile('public/data/forecasts.json', 'utf8'));
+// FORECASTS_FILE / PACE_FILE: check another model's files (e.g. the v4 simulator's outputs/v4/c/public) instead of the bundled ones
+const data = JSON.parse(await fs.readFile(process.env.FORECASTS_FILE ?? 'public/data/forecasts.json', 'utf8'));
 const replays = JSON.parse(await fs.readFile('public/data/replays.json', 'utf8'));
-const raw = JSON.parse(await fs.readFile('public/data/pace_forecasts.json', 'utf8'));
+const raw = JSON.parse(await fs.readFile(process.env.PACE_FILE ?? 'public/data/pace_forecasts.json', 'utf8'));
 const parsed = parsePaceForecast(raw);
 assert.ok(parsed.ok, 'Bundled file matches paddock.pace-forecast/v1: ' + (parsed.error ?? ''));
 const file = parsed.data;

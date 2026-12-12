@@ -1,0 +1,966 @@
+{
+ "fit_end": "20250601",
+ "max_source_date": "20261129",
+ "registration": "outputs/v4/b_prereg.json B4_course_shape",
+ "seeds": [
+  42,
+  7
+ ],
+ "bootstrap_resamples": 2000,
+ "bootstrap": "horse-level block (resample horses with replacement; within-horse demeaning for fixed effects done once, per-horse sufficient statistics); 95% percentile interval",
+ "corner_x_bodyweight": {
+  "definition": "e = d_gap - posterior mean of the public A1 full fit (alpha, beta, gamma incl.); curv = seg_max_curv (1/m); bw_c = (bw_prior-480)/50",
+  "residual_info": {
+   "S1": {
+    "rows_before_filter": 104700,
+    "rows_used": 94196,
+    "dropped_bw_imputed": 10504,
+    "dropped_curv_missing": 0,
+    "fit_rows_in_full_fit": 104700,
+    "resid_sd_all_rows": 0.1676060800764565,
+    "resid_mean_all_rows": 0.017028680146510492,
+    "pred_draws": 400,
+    "pred_seed": 0
+   },
+   "S2": {
+    "rows_before_filter": 468820,
+    "rows_used": 409420,
+    "dropped_bw_imputed": 59400,
+    "dropped_curv_missing": 0,
+    "fit_rows_in_full_fit": 468820,
+    "resid_sd_all_rows": 0.30241292832016214,
+    "resid_mean_all_rows": 0.03436314700019172,
+    "pred_draws": 400,
+    "pred_seed": 0
+   }
+  },
+  "sets": {
+   "S1": {
+    "rows": 94196,
+    "horses": 19428,
+    "races": 7369,
+    "mean_curv": 0.00777517266258418,
+    "sd_curv": 0.0012105836227351867,
+    "min_curv": 0.00648826127871871,
+    "max_curv": 0.010959903709590435,
+    "bw_prior_mean": 475.1722717285156,
+    "bw_prior_sd": 29.990161895751953,
+    "bw_prior_quantiles_5_25_50_75_95": [
+     426.0,
+     456.0,
+     476.0,
+     496.0,
+     524.0
+    ],
+    "bw_c_sd": 0.5998032302723773,
+    "e_mean": 0.016095522155842694,
+    "e_sd": 0.16648347461982715,
+    "corr_curv_bw": 0.1356824833060247,
+    "distinct_curv_values": 23,
+    "model_i_pooled": {
+     "n_rows": 94196,
+     "n_horses": 19428,
+     "coef": {
+      "intercept": 0.03681632818226421,
+      "curv": -2.6506632166866115,
+      "bw_c": 0.0070918997949471815,
+      "curv_x_bw_c": -0.8790337356878161
+     },
+     "seeds": {
+      "42": {
+       "intercept": {
+        "lo": 0.02954614557555969,
+        "hi": 0.043935213281456234,
+        "boot_sd": 0.003661169704761106,
+        "boot_mean": 0.03669796427132807
+       },
+       "curv": {
+        "lo": -3.530135524291614,
+        "hi": -1.761118452960293,
+        "boot_sd": 0.4502566208383229,
+        "boot_mean": -2.634960825421317
+       },
+       "bw_c": {
+        "lo": -0.004941114409727141,
+        "hi": 0.019587913426695514,
+        "boot_sd": 0.006188467188109752,
+        "boot_mean": 0.007072535066331195
+       },
+       "curv_x_bw_c": {
+        "lo": -2.412201944856327,
+        "hi": 0.6093412297513913,
+        "boot_sd": 0.7710706102594272,
+        "boot_mean": -0.8792941815610142
+       }
+      },
+      "7": {
+       "intercept": {
+        "lo": 0.03010255962709633,
+        "hi": 0.0438787779015466,
+        "boot_sd": 0.0036206400652405925,
+        "boot_mean": 0.03689222425138128
+       },
+       "curv": {
+        "lo": -3.5235397546415794,
+        "hi": -1.7997291014530437,
+        "boot_sd": 0.44788165093361865,
+        "boot_mean": -2.656669385628934
+       },
+       "bw_c": {
+        "lo": -0.005290889562117283,
+        "hi": 0.018899352459200436,
+        "boot_sd": 0.0062061436648762945,
+        "boot_mean": 0.006961333332475169
+       },
+       "curv_x_bw_c": {
+        "lo": -2.3492424252649236,
+        "hi": 0.687987959393419,
+        "boot_sd": 0.7842662304888132,
+        "boot_mean": -0.8596718457942563
+       }
+      }
+     },
+     "effect_of_curv_x_bw_c_per_1sd_each_s": -0.0006382769152588549
+    },
+    "model_ii_horse_fe": {
+     "n_rows": 94196,
+     "n_horses": 19428,
+     "coef": {
+      "curv": -1.9428231520791046,
+      "curv_x_bw_c": 0.6442395819525659
+     },
+     "seeds": {
+      "42": {
+       "curv": {
+        "lo": -3.101302735779546,
+        "hi": -0.7845171869865633,
+        "boot_sd": 0.5898508988547916,
+        "boot_mean": -1.9273754375063823
+       },
+       "curv_x_bw_c": {
+        "lo": -0.28967394128621093,
+        "hi": 1.552069749032525,
+        "boot_sd": 0.4728833767170723,
+        "boot_mean": 0.6535498521913863
+       }
+      },
+      "7": {
+       "curv": {
+        "lo": -3.110104658054267,
+        "hi": -0.776918837493151,
+        "boot_sd": 0.5983221866370388,
+        "boot_mean": -1.9555647674406595
+       },
+       "curv_x_bw_c": {
+        "lo": -0.2897892659847762,
+        "hi": 1.5368879456508104,
+        "boot_sd": 0.46660633300193405,
+        "boot_mean": 0.6418668136180254
+       }
+      }
+     },
+     "n_horses_with_2plus_rows": 13842,
+     "n_rows_in_horses_with_2plus_rows": 88610,
+     "effect_of_curv_x_bw_c_per_1sd_each_s": 0.0004677900703487615
+    },
+    "rule_model_ii_curv_x_bw_c": {
+     "term": "curv_x_bw_c",
+     "hypothesised_sign": "+",
+     "point_estimate": 0.6442395819525659,
+     "sign_matches": true,
+     "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+      "42": false,
+      "7": false
+     },
+     "measured": false
+    },
+    "rule_model_i_curv_x_bw_c_for_reference": {
+     "term": "curv_x_bw_c",
+     "hypothesised_sign": "+",
+     "point_estimate": -0.8790337356878161,
+     "sign_matches": false,
+     "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+      "42": false,
+      "7": false
+     },
+     "measured": false
+    }
+   },
+   "S2": {
+    "rows": 409420,
+    "horses": 29510,
+    "races": 16267,
+    "mean_curv": 0.007517989211357305,
+    "sd_curv": 0.0015119837989276842,
+    "min_curv": 0.004600709304213524,
+    "max_curv": 0.01063397154211998,
+    "bw_prior_mean": 472.1488037109375,
+    "bw_prior_sd": 30.270017623901367,
+    "bw_prior_quantiles_5_25_50_75_95": [
+     422.0,
+     452.0,
+     472.0,
+     492.0,
+     522.0
+    ],
+    "bw_c_sd": 0.6054003427261337,
+    "e_mean": 0.031043325612203004,
+    "e_sd": 0.2843523602177851,
+    "corr_curv_bw": 0.08969214627440804,
+    "distinct_curv_values": 41,
+    "model_i_pooled": {
+     "n_rows": 409420,
+     "n_horses": 29510,
+     "coef": {
+      "intercept": 0.059490067106245624,
+      "curv": -3.8173417388234716,
+      "bw_c": 0.016897316082014103,
+      "curv_x_bw_c": -2.644998123028108
+     },
+     "seeds": {
+      "42": {
+       "intercept": {
+        "lo": 0.054803888677024654,
+        "hi": 0.06463422873658951,
+        "boot_sd": 0.0024579869257158435,
+        "boot_mean": 0.05959325093995099
+       },
+       "curv": {
+        "lo": -4.446469670517191,
+        "hi": -3.247452066100392,
+        "boot_sd": 0.3100330201184209,
+        "boot_mean": -3.8306266591906213
+       },
+       "bw_c": {
+        "lo": 0.009361421301949965,
+        "hi": 0.02490695594546227,
+        "boot_sd": 0.003932624859105468,
+        "boot_mean": 0.016955355212752814
+       },
+       "curv_x_bw_c": {
+        "lo": -3.6684417642533234,
+        "hi": -1.7076537112794539,
+        "boot_sd": 0.5045873363160627,
+        "boot_mean": -2.6512002463733104
+       }
+      },
+      "7": {
+       "intercept": {
+        "lo": 0.05467766553403211,
+        "hi": 0.06412815639843468,
+        "boot_sd": 0.0024227709725121644,
+        "boot_mean": 0.05944882408695997
+       },
+       "curv": {
+        "lo": -4.40899057256934,
+        "hi": -3.2168954135011223,
+        "boot_sd": 0.30450163825041776,
+        "boot_mean": -3.8133817753358925
+       },
+       "bw_c": {
+        "lo": 0.009001675256393653,
+        "hi": 0.024761089311216636,
+        "boot_sd": 0.003978414527691997,
+        "boot_mean": 0.01674900157037332
+       },
+       "curv_x_bw_c": {
+        "lo": -3.6705874576998245,
+        "hi": -1.6339066261500703,
+        "boot_sd": 0.5120647616744303,
+        "boot_mean": -2.6281251973843647
+       }
+      }
+     },
+     "effect_of_curv_x_bw_c_per_1sd_each_s": -0.002421113606031132
+    },
+    "model_ii_horse_fe": {
+     "n_rows": 409420,
+     "n_horses": 29510,
+     "coef": {
+      "curv": -4.08072648103136,
+      "curv_x_bw_c": 1.7427671978983736
+     },
+     "seeds": {
+      "42": {
+       "curv": {
+        "lo": -4.724887124835601,
+        "hi": -3.4876697415880997,
+        "boot_sd": 0.3154982282309425,
+        "boot_mean": -4.090758530964365
+       },
+       "curv_x_bw_c": {
+        "lo": 1.1098458447558468,
+        "hi": 2.351521903474321,
+        "boot_sd": 0.320965397694089,
+        "boot_mean": 1.7366694060707728
+       }
+      },
+      "7": {
+       "curv": {
+        "lo": -4.699601275948487,
+        "hi": -3.465421837803137,
+        "boot_sd": 0.3138125217488304,
+        "boot_mean": -4.0799224835530605
+       },
+       "curv_x_bw_c": {
+        "lo": 1.110113516995345,
+        "hi": 2.380794881100593,
+        "boot_sd": 0.3310158734271642,
+        "boot_mean": 1.7494116570000555
+       }
+      }
+     },
+     "n_horses_with_2plus_rows": 28359,
+     "n_rows_in_horses_with_2plus_rows": 408269,
+     "effect_of_curv_x_bw_c_per_1sd_each_s": 0.0015952515573606188
+    },
+    "rule_model_ii_curv_x_bw_c": {
+     "term": "curv_x_bw_c",
+     "hypothesised_sign": "+",
+     "point_estimate": 1.7427671978983736,
+     "sign_matches": true,
+     "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+      "42": true,
+      "7": true
+     },
+     "measured": true
+    },
+    "rule_model_i_curv_x_bw_c_for_reference": {
+     "term": "curv_x_bw_c",
+     "hypothesised_sign": "+",
+     "point_estimate": -2.644998123028108,
+     "sign_matches": false,
+     "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+      "42": false,
+      "7": false
+     },
+     "measured": false
+    }
+   },
+   "S1+S2": {
+    "rows": 503616,
+    "horses": 29524,
+    "races": 16267,
+    "mean_curv": 0.007566092632161582,
+    "sd_curv": 0.0014637855420599468,
+    "min_curv": 0.004600709304213524,
+    "max_curv": 0.010959903709590435,
+    "bw_prior_mean": 472.7143249511719,
+    "bw_prior_sd": 30.24083137512207,
+    "bw_prior_quantiles_5_25_50_75_95": [
+     422.0,
+     452.0,
+     472.0,
+     494.0,
+     522.0
+    ],
+    "bw_c_sd": 0.6048166157490239,
+    "e_mean": 0.02824749844552181,
+    "e_sd": 0.2663664013455648,
+    "corr_curv_bw": 0.0988747629283742,
+    "distinct_curv_values": 51,
+    "model_i_pooled": {
+     "n_rows": 503616,
+     "n_horses": 29524,
+     "coef": {
+      "intercept": 0.057443617688432286,
+      "curv": -3.882750315749148,
+      "bw_c": 0.015318040770864634,
+      "curv_x_bw_c": -2.3776386594426633
+     },
+     "seeds": {
+      "42": {
+       "intercept": {
+        "lo": 0.053200108488635135,
+        "hi": 0.06179518062512442,
+        "boot_sd": 0.0022045380925261064,
+        "boot_mean": 0.05742404878208858
+       },
+       "curv": {
+        "lo": -4.425530369517189,
+        "hi": -3.3659207505093964,
+        "boot_sd": 0.2767433920027747,
+        "boot_mean": -3.8805818163329033
+       },
+       "bw_c": {
+        "lo": 0.008165625209881601,
+        "hi": 0.021870017994241254,
+        "boot_sd": 0.003622389161979186,
+        "boot_mean": 0.015201583088359371
+       },
+       "curv_x_bw_c": {
+        "lo": -3.2374474855845214,
+        "hi": -1.4493575810052224,
+        "boot_sd": 0.4562503451064166,
+        "boot_mean": -2.3625220911540032
+       }
+      },
+      "7": {
+       "intercept": {
+        "lo": 0.05320796146792378,
+        "hi": 0.061571640196840485,
+        "boot_sd": 0.0021296537315513534,
+        "boot_mean": 0.057430892883874776
+       },
+       "curv": {
+        "lo": -4.403745352028947,
+        "hi": -3.3657959441876932,
+        "boot_sd": 0.2652633114215826,
+        "boot_mean": -3.8819788908273067
+       },
+       "bw_c": {
+        "lo": 0.008541541468582744,
+        "hi": 0.022306585024073348,
+        "boot_sd": 0.0035643948731889853,
+        "boot_mean": 0.015378495414688616
+       },
+       "curv_x_bw_c": {
+        "lo": -3.272745132777515,
+        "hi": -1.5097021948931386,
+        "boot_sd": 0.4521428079951872,
+        "boot_mean": -2.3851429486576428
+       }
+      }
+     },
+     "effect_of_curv_x_bw_c_per_1sd_each_s": -0.00210497537988539
+    },
+    "model_ii_horse_fe": {
+     "n_rows": 503616,
+     "n_horses": 29524,
+     "coef": {
+      "curv": -4.075204955776735,
+      "curv_x_bw_c": 1.5973840155766452
+     },
+     "seeds": {
+      "42": {
+       "curv": {
+        "lo": -4.656506931466944,
+        "hi": -3.524099971709238,
+        "boot_sd": 0.2936171514172268,
+        "boot_mean": -4.073113387408069
+       },
+       "curv_x_bw_c": {
+        "lo": 1.0590272326965697,
+        "hi": 2.1366180021238685,
+        "boot_sd": 0.2773452986890027,
+        "boot_mean": 1.6047118909070728
+       }
+      },
+      "7": {
+       "curv": {
+        "lo": -4.610590930656981,
+        "hi": -3.536743108994966,
+        "boot_sd": 0.28059037552660476,
+        "boot_mean": -4.076066015322099
+       },
+       "curv_x_bw_c": {
+        "lo": 1.0589520957942202,
+        "hi": 2.1369816705111178,
+        "boot_sd": 0.27826430702962573,
+        "boot_mean": 1.6036183420557912
+       }
+      }
+     },
+     "n_horses_with_2plus_rows": 28375,
+     "n_rows_in_horses_with_2plus_rows": 502467,
+     "effect_of_curv_x_bw_c_per_1sd_each_s": 0.0014141989202848355
+    },
+    "rule_model_ii_curv_x_bw_c": {
+     "term": "curv_x_bw_c",
+     "hypothesised_sign": "+",
+     "point_estimate": 1.5973840155766452,
+     "sign_matches": true,
+     "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+      "42": true,
+      "7": true
+     },
+     "measured": true
+    },
+    "rule_model_i_curv_x_bw_c_for_reference": {
+     "term": "curv_x_bw_c",
+     "hypothesised_sign": "+",
+     "point_estimate": -2.3776386594426633,
+     "sign_matches": false,
+     "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+      "42": false,
+      "7": false
+     },
+     "measured": false
+    }
+   }
+  },
+  "decision": {
+   "rule": "model (ii) on S1+S2: positive sign and 95% interval excluding 0 in both seeds",
+   "measured": true,
+   "b": "calibrated",
+   "outcome": "calibrate"
+  }
+ },
+ "slope_x_power": {
+  "rows": 96200,
+  "horses": 23529,
+  "races": 7372,
+  "up600_mean_over_runs": 0.003373055100085626,
+  "up600_sd_over_runs": 0.0010079744057435573,
+  "bw_prior_mean": 471.5530145530146,
+  "bw_prior_sd": 30.079481060735827,
+  "bw_prior_quantiles_5_25_50_75_95": [
+   422.0,
+   452.0,
+   472.0,
+   492.0,
+   520.0
+  ],
+  "bw_c_sd": 0.6015896212147166,
+  "corr_up600_bw_c": 0.05346823512371813,
+  "model_i_pooled": {
+   "n_rows": 96200,
+   "n_horses": 23529,
+   "coef": {
+    "intercept": -0.010281147465670248,
+    "bw_c": -0.009895084325617535,
+    "up600_x_bw_c": -16.01998673923407
+   },
+   "seeds": {
+    "42": {
+     "intercept": {
+      "lo": -0.018056272978951578,
+      "hi": -0.0029588479458126106,
+      "boot_sd": 0.0038932273224206973,
+      "boot_mean": -0.010341620934547149
+     },
+     "bw_c": {
+      "lo": -0.04197026605572851,
+      "hi": 0.023678331045747007,
+      "boot_sd": 0.016899576509083167,
+      "boot_mean": -0.009831029076548951
+     },
+     "up600_x_bw_c": {
+      "lo": -25.540488256953154,
+      "hi": -6.857455822085381,
+      "boot_sd": 4.835919363962074,
+      "boot_mean": -16.108321479327444
+     }
+    },
+    "7": {
+     "intercept": {
+      "lo": -0.017480591656540326,
+      "hi": -0.002753291532907608,
+      "boot_sd": 0.0037435026414982344,
+      "boot_mean": -0.010127087585669783
+     },
+     "bw_c": {
+      "lo": -0.043408497643417934,
+      "hi": 0.023267979084616457,
+      "boot_sd": 0.01695963953106518,
+      "boot_mean": -0.010208870832938505
+     },
+     "up600_x_bw_c": {
+      "lo": -25.19313895579873,
+      "hi": -6.5774215845862685,
+      "boot_sd": 4.768518125306248,
+      "boot_mean": -15.889698915282285
+     }
+    }
+   },
+   "effect_of_up600_x_bw_c_per_1sd_each_s": -0.009714310752789952
+  },
+  "model_ii_horse_fe": {
+   "n_rows": 96200,
+   "n_horses": 23529,
+   "coef": {
+    "up600_x_bw_c": 51.806485670780475
+   },
+   "seeds": {
+    "42": {
+     "up600_x_bw_c": {
+      "lo": 43.469311989833294,
+      "hi": 59.76137994669633,
+      "boot_sd": 4.242679002152725,
+      "boot_mean": 51.749634756450355
+     }
+    },
+    "7": {
+     "up600_x_bw_c": {
+      "lo": 43.26471509335666,
+      "hi": 60.33871725823287,
+      "boot_sd": 4.267829097379862,
+      "boot_mean": 51.827146738143924
+     }
+    }
+   },
+   "n_horses_with_2plus_rows": 16562,
+   "n_rows_in_horses_with_2plus_rows": 89233,
+   "effect_of_up600_x_bw_c_per_1sd_each_s": 0.031414776367036046
+  },
+  "rule_model_ii": {
+   "term": "up600_x_bw_c",
+   "hypothesised_sign": "-",
+   "point_estimate": 51.806485670780475,
+   "sign_matches": false,
+   "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+    "42": false,
+    "7": false
+   },
+   "measured": false
+  },
+  "rule_model_i_for_reference": {
+   "term": "up600_x_bw_c",
+   "hypothesised_sign": "-",
+   "point_estimate": -16.01998673923407,
+   "sign_matches": true,
+   "interval_excludes_zero_in_hypothesised_direction_by_seed": {
+    "42": true,
+    "7": true
+   },
+   "measured": true
+  }
+ },
+ "slope_x_power_counts": {
+  "races_before_fit_end": 18033,
+  "races_straight_course": 120,
+  "races_not_acquired_nonstraight": 9676,
+  "races_not_acquired_total_incl_straight": 9796,
+  "races_with_elevation": 8237,
+  "runs_before_fit_end": 250799,
+  "runs_in_races_with_elevation": 112985,
+  "run_selection_steps": {
+   "not_normal_finisher": 712,
+   "missing_last3_or_t600": 26,
+   "bw_prior_imputed_or_missing": 16020,
+   "figure_pre_missing": 0,
+   "figure_pre_missing_share": 0.0,
+   "races_with_fewer_than_2_runs_dropped_rows": 27
+  },
+  "runs_used": 96200
+ },
+ "slope_x_power_first_stage": {
+  "last3_on_gap600_figure_pre_race_fe": {
+   "gap600": -0.5363775938855458,
+   "figure_pre": -3.3853521048017945
+  },
+  "race_fe_r2_within": 0.1862975415400454,
+  "e_sd": 0.8976017321420506
+ },
+ "slope_x_power_decision": {
+  "rule": "model (ii): negative sign and 95% interval excluding 0 in both seeds",
+  "measured": false,
+  "beta_w": "start at 0 (beta_w = 0, log p_i = 0)",
+  "outcome": "start at 0"
+ },
+ "up600_by_venue_kind": [
+  {
+   "venue": "01",
+   "venue_name": "札幌",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 344,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "01",
+   "venue_name": "札幌",
+   "kind": "turf",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 496,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "02",
+   "venue_name": "函館",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 296,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "02",
+   "venue_name": "函館",
+   "kind": "turf",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 424,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "03",
+   "venue_name": "福島",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 472,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "03",
+   "venue_name": "福島",
+   "kind": "turf",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 605,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "04",
+   "venue_name": "新潟",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 768,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "04",
+   "venue_name": "新潟",
+   "kind": "outer",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 404,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "04",
+   "venue_name": "新潟",
+   "kind": "straight",
+   "available": false,
+   "status": "straight (excluded)",
+   "races_before_fit_end": 120,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "04",
+   "venue_name": "新潟",
+   "kind": "turf",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 366,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "05",
+   "venue_name": "東京",
+   "kind": "dirt",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 1463,
+   "races_with_runs_in_B4": 1365,
+   "runs_used": 19644,
+   "up600_mean": 0.004041067397613673,
+   "up600_min": 0.004041067397613673,
+   "up600_max": 0.004041067397613673,
+   "climb_last600_m": 2.4246404385682037,
+   "net_height_change_last600_m": 2.4246404385682037
+  },
+  {
+   "venue": "05",
+   "venue_name": "東京",
+   "kind": "turf",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 1396,
+   "races_with_runs_in_B4": 1206,
+   "runs_used": 15131,
+   "up600_mean": 0.0034913134035775553,
+   "up600_min": 0.003491313403577555,
+   "up600_max": 0.003491313403577555,
+   "climb_last600_m": 2.094788042146533,
+   "net_height_change_last600_m": 2.094788042146533
+  },
+  {
+   "venue": "06",
+   "venue_name": "中山",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 1552,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "06",
+   "venue_name": "中山",
+   "kind": "outer",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 644,
+   "races_with_runs_in_B4": 558,
+   "runs_used": 7457,
+   "up600_mean": 0.0042287754774514505,
+   "up600_min": 0.004228775477451452,
+   "up600_max": 0.004228775477451452,
+   "climb_last600_m": 2.537265286470871,
+   "net_height_change_last600_m": 1.83
+  },
+  {
+   "venue": "06",
+   "venue_name": "中山",
+   "kind": "turf",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 530,
+   "races_with_runs_in_B4": 457,
+   "runs_used": 5951,
+   "up600_mean": 0.0043818456883509835,
+   "up600_min": 0.004381845688350984,
+   "up600_max": 0.004381845688350984,
+   "climb_last600_m": 2.62910741301059,
+   "net_height_change_last600_m": 1.9200000000000002
+  },
+  {
+   "venue": "07",
+   "venue_name": "中京",
+   "kind": "dirt",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 1254,
+   "races_with_runs_in_B4": 1184,
+   "runs_used": 15956,
+   "up600_mean": 0.00343233392122281,
+   "up600_min": 0.00343233392122281,
+   "up600_max": 0.00343233392122281,
+   "climb_last600_m": 2.059400352733686,
+   "net_height_change_last600_m": 0.8750200200200201
+  },
+  {
+   "venue": "07",
+   "venue_name": "中京",
+   "kind": "turf",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 968,
+   "races_with_runs_in_B4": 867,
+   "runs_used": 11126,
+   "up600_mean": 0.003675996810207339,
+   "up600_min": 0.0036759968102073382,
+   "up600_max": 0.0036759968102073382,
+   "climb_last600_m": 2.2055980861244033,
+   "net_height_change_last600_m": 1.023465909090909
+  },
+  {
+   "venue": "08",
+   "venue_name": "京都",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 912,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "08",
+   "venue_name": "京都",
+   "kind": "outer",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 426,
+   "races_with_runs_in_B4": 390,
+   "runs_used": 4558,
+   "up600_mean": 0.00036390600045630843,
+   "up600_min": 0.00036390600045630843,
+   "up600_max": 0.00036390600045630843,
+   "climb_last600_m": 0.21834360027378508,
+   "net_height_change_last600_m": -0.39253731343283593
+  },
+  {
+   "venue": "08",
+   "venue_name": "京都",
+   "kind": "turf",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 366,
+   "races_with_runs_in_B4": 288,
+   "runs_used": 3605,
+   "up600_mean": 0.0004594264622373653,
+   "up600_min": 0.0004594264622373652,
+   "up600_max": 0.0004594264622373652,
+   "climb_last600_m": 0.27565587734241914,
+   "net_height_change_last600_m": -0.216678023850085
+  },
+  {
+   "venue": "09",
+   "venue_name": "阪神",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 1526,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "09",
+   "venue_name": "阪神",
+   "kind": "outer",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 595,
+   "races_with_runs_in_B4": 530,
+   "runs_used": 6272,
+   "up600_mean": 0.0027627633209417603,
+   "up600_min": 0.00276276332094176,
+   "up600_max": 0.00276276332094176,
+   "climb_last600_m": 1.657657992565056,
+   "net_height_change_last600_m": -0.05000000000000004
+  },
+  {
+   "venue": "09",
+   "venue_name": "阪神",
+   "kind": "turf",
+   "available": true,
+   "status": "available",
+   "races_before_fit_end": 595,
+   "races_with_runs_in_B4": 527,
+   "runs_used": 6500,
+   "up600_mean": 0.0028245137046861188,
+   "up600_min": 0.0028245137046861188,
+   "up600_max": 0.0028245137046861188,
+   "climb_last600_m": 1.6947082228116714,
+   "net_height_change_last600_m": 0.6867506631299738
+  },
+  {
+   "venue": "10",
+   "venue_name": "小倉",
+   "kind": "dirt",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 570,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  },
+  {
+   "venue": "10",
+   "venue_name": "小倉",
+   "kind": "turf",
+   "available": false,
+   "status": "not acquired",
+   "races_before_fit_end": 941,
+   "races_with_runs_in_B4": 0,
+   "runs_used": 0
+  }
+ ],
+ "kind_check": {
+  "races_where_cs_kind_of_differs_from_races_kind": 0
+ },
+ "figure_attrs": {
+  "fit_end": {
+   "public": "20250601",
+   "P1": "20240101",
+   "P2": "20250601"
+  },
+  "max_source_date": "20261129"
+ },
+ "gi_per_horse_laps": "reference 3 of 8.4 is not run: the per-horse GI laps are a separate track not yet acquired (recorded, not run)",
+ "seconds": 57.0
+}

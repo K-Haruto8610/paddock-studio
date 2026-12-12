@@ -1,0 +1,1826 @@
+{
+ "races": {
+  "date": {
+   "dtype": "str",
+   "unit": "YYYYMMDD",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "race_shosai.KAISAI_NEN + KAISAI_GAPPI",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "venue": {
+   "dtype": "int",
+   "unit": "場コード 1〜10",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "race_shosai.KEIBAJO_CODE",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "track": {
+   "dtype": "int",
+   "unit": "JV TRACK_CODE 10〜29",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "race_shosai.TRACK_CODE",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "distance": {
+   "dtype": "float",
+   "unit": "m",
+   "missing": "なし（1000〜3600 に絞る）",
+   "observed": "発走前（出馬表で確定）",
+   "source": "race_shosai.KYORI",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "field": {
+   "dtype": "float",
+   "unit": "頭",
+   "missing": "なし（2〜18 に絞る）",
+   "observed": "発走前（出馬表で確定）",
+   "source": "race_shosai.SHUSSO_TOSU",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "surface": {
+   "dtype": "int",
+   "unit": "0 芝 / 1 ダート",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "TRACK_CODE >= 23",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "cls": {
+   "dtype": "int",
+   "unit": "0 新馬・未勝利 〜 7 GⅠ",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "pace_model.class_level(GRADE_CODE, KYOSO_JOKEN_CODE_SAIJAKUNEN)",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "going": {
+   "dtype": "float",
+   "unit": "1 良 〜 4 不良",
+   "missing": "1〜4 以外は NaN",
+   "observed": "発走前（当日の発表）",
+   "source": "SHIBA_ / DIRT_BABAJOTAI_CODE",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "kind": {
+   "dtype": "str",
+   "unit": "turf / outer / dirt / straight",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "courses.kind_of(venue, track)",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "lead": {
+   "dtype": "ndarray|None",
+   "unit": "秒（先頭の累積時刻、200m 標識ごと、レース順）",
+   "missing": "ラップの欠け・0・合計が短すぎる → None",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.LAP_TIME1..n（leader_marks）",
+   "pandas_dtype": "object",
+   "missing_share": 0.0
+  },
+  "early3": {
+   "dtype": "float",
+   "unit": "秒（先頭の前半 3F）",
+   "missing": "ZENHAN_3F が 300〜450（0.1 秒）の外は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.ZENHAN_3F / 10（pace_model.load_frame と同じ規則。そのレース自身の特徴量には使わない）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.044039087947882735
+  },
+  "complete": {
+   "dtype": "bool",
+   "unit": "",
+   "missing": "なし",
+   "observed": "—",
+   "source": "行の馬番の数 == field",
+   "pandas_dtype": "bool",
+   "missing_share": 0.0
+  },
+  "named": {
+   "dtype": "bool",
+   "unit": "",
+   "missing": "なし",
+   "observed": "—",
+   "source": "レース名と全馬名が clean（v2.0 の学習の規則）",
+   "pandas_dtype": "bool",
+   "missing_share": 0.0
+  },
+  "corner1": {
+   "dtype": "str",
+   "unit": "物理的な角 '1'〜'4'（欄 k の角）",
+   "missing": "空白・'0' は欄なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.CORNER1",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "passing1": {
+   "dtype": "str",
+   "unit": "通過順表記（元のまま）",
+   "missing": "空文字 = なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.KAKU_TSUKA_JUNI1",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "corner2": {
+   "dtype": "str",
+   "unit": "物理的な角 '1'〜'4'（欄 k の角）",
+   "missing": "空白・'0' は欄なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.CORNER2",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "passing2": {
+   "dtype": "str",
+   "unit": "通過順表記（元のまま）",
+   "missing": "空文字 = なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.KAKU_TSUKA_JUNI2",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "corner3": {
+   "dtype": "str",
+   "unit": "物理的な角 '1'〜'4'（欄 k の角）",
+   "missing": "空白・'0' は欄なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.CORNER3",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "passing3": {
+   "dtype": "str",
+   "unit": "通過順表記（元のまま）",
+   "missing": "空文字 = なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.KAKU_TSUKA_JUNI3",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "corner4": {
+   "dtype": "str",
+   "unit": "物理的な角 '1'〜'4'（欄 k の角）",
+   "missing": "空白・'0' は欄なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.CORNER4",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "passing4": {
+   "dtype": "str",
+   "unit": "通過順表記（元のまま）",
+   "missing": "空文字 = なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "race_shosai.KAKU_TSUKA_JUNI4",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  }
+ },
+ "runs": {
+  "RACE_CODE": {
+   "dtype": "str",
+   "unit": "",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "umagoto_race_joho.RACE_CODE（結合キー）",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "date": {
+   "dtype": "str",
+   "unit": "YYYYMMDD",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "race_shosai",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "horse": {
+   "dtype": "str",
+   "unit": "血統登録番号",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "KETTO_TOROKU_BANGO（馬の結合キー）",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "UMABAN": {
+   "dtype": "int",
+   "unit": "馬番",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "UMABAN（レース内の結合キー）",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "waku": {
+   "dtype": "float",
+   "unit": "枠番 1〜8",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "WAKUBAN",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "age": {
+   "dtype": "float",
+   "unit": "歳",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "BAREI",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "sex": {
+   "dtype": "float",
+   "unit": "1 牡 / 2 牝 / 3 騸",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "SEIBETSU_CODE",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "weight": {
+   "dtype": "float",
+   "unit": "kg（斤量。馬体重ではない）",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "FUTAN_JURYO / 10",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "blinker": {
+   "dtype": "float",
+   "unit": "0/1",
+   "missing": "欠損は 0",
+   "observed": "発走前（出馬表で確定）",
+   "source": "BLINKER_SHIYO_KUBUN",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "normal": {
+   "dtype": "bool",
+   "unit": "",
+   "missing": "なし",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "IJO_KUBUN_CODE が '' / '0'",
+   "pandas_dtype": "bool",
+   "missing_share": 0.0
+  },
+  "fin": {
+   "dtype": "float",
+   "unit": "着順 1〜18",
+   "missing": "範囲外は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "KAKUTEI_CHAKUJUN",
+   "pandas_dtype": "float64",
+   "missing_share": 0.006714014291929723
+  },
+  "soha": {
+   "dtype": "float",
+   "unit": "秒",
+   "missing": "0000・9999・不正は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "SOHA_TIME（MSSs）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.00671088421533675
+  },
+  "last3": {
+   "dtype": "float",
+   "unit": "秒",
+   "missing": "28.0〜50.0 の外（999 を含む）は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "KOHAN_3F / 10",
+   "pandas_dtype": "float64",
+   "missing_share": 0.00713344455538827
+  },
+  "t600": {
+   "dtype": "float",
+   "unit": "秒（発馬からその馬が残り 600m を通過するまで）",
+   "missing": "soha・last3 のどちらかが欠けると NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "soha - last3",
+   "pandas_dtype": "float64",
+   "missing_share": 0.00713344455538827
+  },
+  "finish_gap": {
+   "dtype": "float",
+   "unit": "秒（勝ち馬から）",
+   "missing": "TIME_SA が空・'9999'・範囲外は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "max(TIME_SA, 0) / 10",
+   "pandas_dtype": "float64",
+   "missing_share": 0.00671088421533675
+  },
+  "r1": {
+   "dtype": "float",
+   "unit": "正規化順位 (順位-1)/(field-1)",
+   "missing": "範囲外・欠けは NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "CORNER1_JUNI（物理的な角、後の通過）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "r2": {
+   "dtype": "float",
+   "unit": "正規化順位 (順位-1)/(field-1)",
+   "missing": "範囲外・欠けは NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "CORNER2_JUNI（物理的な角、後の通過）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "r3": {
+   "dtype": "float",
+   "unit": "正規化順位 (順位-1)/(field-1)",
+   "missing": "範囲外・欠けは NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "CORNER3_JUNI（物理的な角、後の通過）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "r4": {
+   "dtype": "float",
+   "unit": "正規化順位 (順位-1)/(field-1)",
+   "missing": "範囲外・欠けは NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "CORNER4_JUNI（物理的な角、後の通過）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "g1": {
+   "dtype": "float",
+   "unit": "馬身（pace_model.GAP_LENGTHS の帯の中央）",
+   "missing": "表記なし・解析不能・馬の集合の不一致は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "通過順表記（pace_model.parse_passing、v3 と同じ）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5813146947705811
+  },
+  "g2": {
+   "dtype": "float",
+   "unit": "馬身（pace_model.GAP_LENGTHS の帯の中央）",
+   "missing": "表記なし・解析不能・馬の集合の不一致は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "通過順表記（pace_model.parse_passing、v3 と同じ）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5167599951170805
+  },
+  "g3": {
+   "dtype": "float",
+   "unit": "馬身（pace_model.GAP_LENGTHS の帯の中央）",
+   "missing": "表記なし・解析不能・馬の集合の不一致は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "通過順表記（pace_model.parse_passing、v3 と同じ）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.008053687073722693
+  },
+  "g4": {
+   "dtype": "float",
+   "unit": "馬身（pace_model.GAP_LENGTHS の帯の中央）",
+   "missing": "表記なし・解析不能・馬の集合の不一致は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "通過順表記（pace_model.parse_passing、v3 と同じ）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.008053687073722693
+  },
+  "rating_pre": {
+   "dtype": "float",
+   "unit": "レーティング（rating_index）",
+   "missing": "初出走は 0 付近（収縮）",
+   "observed": "前日まで（その日より厳密に前の走だけ）",
+   "source": "scripts/rating_index.py（日単位で更新）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0015212172241854758
+  },
+  "jockey": {
+   "dtype": "str",
+   "unit": "騎手コード（5 桁、ID）",
+   "missing": "なし（全行で 00000 以外、工程 0）",
+   "observed": "発走前（出馬表で確定）",
+   "source": "KISHU_CODE（乗り替わり後）",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "jockey_name": {
+   "dtype": "str",
+   "unit": "表示用",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "KISHUMEI_RYAKUSHO（空白除去）",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "jockey_changed": {
+   "dtype": "bool",
+   "unit": "発走前の乗り替わり",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "HENKOMAE_KISHU_CODE が空・'00000' 以外",
+   "pandas_dtype": "bool",
+   "missing_share": 0.0
+  },
+  "minarai": {
+   "dtype": "float",
+   "unit": "見習いの区分 0〜4・9",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "KISHU_MINARAI_CODE",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "trainer": {
+   "dtype": "str",
+   "unit": "調教師コード（5 桁、ID）",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "CHOKYOSHI_CODE",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "trainer_name": {
+   "dtype": "str",
+   "unit": "表示用",
+   "missing": "なし",
+   "observed": "発走前（出馬表で確定）",
+   "source": "CHOKYOSHIMEI_RYAKUSHO（空白除去）",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "bw_prior": {
+   "dtype": "float",
+   "unit": "kg（前日以前の直近の有効な馬体重）",
+   "missing": "取れない走は（年齢・性）別の中央値（20250601 より前）で補う",
+   "observed": "前日まで（その日より厳密に前の走だけ）",
+   "source": "BATAIJU（999・0・空白は欠損。その走の値は保存しない）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.0
+  },
+  "bw_prior_imputed": {
+   "dtype": "bool",
+   "unit": "bw_prior を補ったか",
+   "missing": "なし",
+   "observed": "前日まで（その日より厳密に前の走だけ）",
+   "source": "bw_prior が欠けていた走",
+   "pandas_dtype": "bool",
+   "missing_share": 0.0
+  },
+  "c1_ab": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの併走の記号）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "c1_none": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ''）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "c1_comma": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ','）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "c1_dash": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '-'）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "c1_eq": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '='）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "c2_ab": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの併走の記号）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "c2_none": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ''）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "c2_comma": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ','）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "c2_dash": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '-'）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "c2_eq": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '='）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "c3_ab": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの併走の記号）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "c3_none": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ''）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "c3_comma": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ','）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "c3_dash": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '-'）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "c3_eq": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '='）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "c4_ab": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの併走の記号）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "c4_none": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ''）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "c4_comma": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 ','）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "c4_dash": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '-'）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "c4_eq": {
+   "dtype": "float",
+   "unit": "個数（先頭から自分までの記号 '='）",
+   "missing": "表記なし・解析不能・馬の集合の不一致、表記の末尾（2 つ以上の空白の後ろ）に載る通過していない馬は NaN",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記（diagnose_margins.separators、末尾を除いた部分）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "c1_order": {
+   "dtype": "float",
+   "unit": "表記の中の並び（0 = 先頭）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "c2_order": {
+   "dtype": "float",
+   "unit": "表記の中の並び（0 = 先頭）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "c3_order": {
+   "dtype": "float",
+   "unit": "表記の中の並び（0 = 先頭）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "c4_order": {
+   "dtype": "float",
+   "unit": "表記の中の並び（0 = 先頭）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "l1": {
+   "dtype": "float",
+   "unit": "併走群の中の位置（0 = 最内）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "l2": {
+   "dtype": "float",
+   "unit": "併走群の中の位置（0 = 最内）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "l3": {
+   "dtype": "float",
+   "unit": "併走群の中の位置（0 = 最内）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "l4": {
+   "dtype": "float",
+   "unit": "併走群の中の位置（0 = 最内）",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  },
+  "w1": {
+   "dtype": "float",
+   "unit": "併走群の頭数",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 1 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.5830925782753904
+  },
+  "w2": {
+   "dtype": "float",
+   "unit": "併走群の頭数",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 2 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.518879056970524
+  },
+  "w3": {
+   "dtype": "float",
+   "unit": "併走群の頭数",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 3 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.012814533571636498
+  },
+  "w4": {
+   "dtype": "float",
+   "unit": "併走群の頭数",
+   "missing": "同上",
+   "observed": "その走の結果（予想するレースの特徴量には使わない）",
+   "source": "物理的な角 4 の通過順表記（pace_model.parse_passing）",
+   "pandas_dtype": "float64",
+   "missing_share": 0.013177622456421508
+  }
+ },
+ "data_meta": {
+  "today": "20261205",
+  "max_source_date": "20261129",
+  "public_fit_end": "20250601",
+  "ported_from": "scripts/v3/data.py @ b8ec400",
+  "rows": {
+   "races": 23025,
+   "runs": 319481
+  },
+  "jockey_code_name": {
+   "codes": 331,
+   "names": 332,
+   "codes_with_several_names": {
+    "01146": [
+     "和田翼",
+     "岩崎翼"
+    ]
+   },
+   "names_with_several_codes": {},
+   "blank_or_zero_codes": 0
+  },
+  "trainer_blank_or_zero": 0,
+  "body_weight": {
+   "rows_999": 8,
+   "prior_rate_by_year": {
+    "2020": 0.7549,
+    "2021": 0.8971,
+    "2022": 0.8966,
+    "2023": 0.8957,
+    "2024": 0.8922,
+    "2025": 0.8924,
+    "2026": 0.8961
+   },
+   "impute_median_by_age_sex": {
+    "2-1": 472.0,
+    "2-2": 446.0,
+    "2-3": 469.0,
+    "3-1": 478.0,
+    "3-2": 450.0,
+    "3-3": 470.0,
+    "4-1": 486.0,
+    "4-2": 462.0,
+    "4-3": 478.0,
+    "5-1": 490.0,
+    "5-2": 466.0,
+    "5-3": 482.0,
+    "6-1": 492.0,
+    "6-2": 470.0,
+    "6-3": 482.0,
+    "7-1": 491.0,
+    "7-2": 472.0,
+    "7-3": 484.0,
+    "8-1": 490.0,
+    "8-2": 466.0,
+    "8-3": 484.0,
+    "9-1": 491.0,
+    "9-2": 466.0,
+    "9-3": 484.0,
+    "10-1": 493.0,
+    "10-2": 462.0,
+    "10-3": 492.0,
+    "11-1": 506.0,
+    "11-3": 486.0,
+    "12-3": 483.0
+   },
+   "impute_overall_median": 472.0,
+   "impute_fit_end": "20250601"
+  },
+  "passing_rejected": {
+   "unparsable": 0,
+   "set_mismatch": 0,
+   "absent_horses": 4403
+  },
+  "g1_matches_counts": true,
+  "g1_v3_values_on_absent_horses": 568,
+  "g1_counts_without_v3": 0,
+  "r1_on_absent_horses": 0,
+  "g2_matches_counts": true,
+  "g2_v3_values_on_absent_horses": 677,
+  "g2_counts_without_v3": 0,
+  "r2_on_absent_horses": 0,
+  "g3_matches_counts": true,
+  "g3_v3_values_on_absent_horses": 1521,
+  "g3_counts_without_v3": 0,
+  "r3_on_absent_horses": 0,
+  "g4_matches_counts": true,
+  "g4_v3_values_on_absent_horses": 1637,
+  "g4_counts_without_v3": 0,
+  "r4_on_absent_horses": 0
+ },
+ "transitions": {
+  "RACE_CODE": {
+   "unit": "",
+   "observed": "—",
+   "source": "runs",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "UMABAN": {
+   "unit": "馬番",
+   "observed": "—",
+   "source": "runs",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "horse": {
+   "unit": "血統登録番号",
+   "observed": "—",
+   "source": "runs.horse",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "jockey": {
+   "unit": "騎手コード（ID）",
+   "observed": "発走前",
+   "source": "runs.jockey（KISHU_CODE、乗り替わり後）",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "trainer": {
+   "unit": "調教師コード（ID）",
+   "observed": "発走前",
+   "source": "runs.trainer（CHOKYOSHI_CODE）",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "date": {
+   "unit": "YYYYMMDD",
+   "observed": "—",
+   "source": "runs.date",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "seg_no": {
+   "unit": "区間の番号（0 = S0）",
+   "observed": "—",
+   "source": "観測点の並び",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "seg_cat": {
+   "unit": "S0 / S1 / S2 / S3",
+   "observed": "—",
+   "source": "6.3 の区分（終点で決める）",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "seg_from": {
+   "unit": "始点の観測点（start / c1..c4 / f600 / goal、まとめた点は a+b）",
+   "observed": "—",
+   "source": "観測点",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "seg_to": {
+   "unit": "終点の観測点",
+   "observed": "—",
+   "source": "観測点",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "ride_id": {
+   "unit": "RACE_CODE-馬番（騎乗、置換の単位）",
+   "observed": "—",
+   "source": "RACE_CODE + UMABAN",
+   "missing": "なし",
+   "family": "id",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "rank_start": {
+   "unit": "正規化順位 (順位-1)/(頭数-1)",
+   "observed": "始点（6.3 の規則）",
+   "source": "角：r{c}、600m：t600 の順位、ゴール：着順",
+   "missing": "S0 は NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.23293625736734386
+  },
+  "gap_start": {
+   "unit": "秒（先頭から）",
+   "observed": "始点（6.3 の規則）",
+   "source": "角：記号別の累積数 × 記号の秒（E2 の方法、公開系）、600m：t600 − 最小、ゴール：finish_gap",
+   "missing": "S0 は 0（発馬）",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "gap_ahead": {
+   "unit": "秒",
+   "observed": "始点（6.3 の規則）",
+   "source": "始点で秒差が厳密に小さい馬のうち最も近い馬との差",
+   "missing": "先頭・S0 は NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.29156441875081496
+  },
+  "n_ahead_03": {
+   "unit": "頭",
+   "observed": "始点（6.3 の規則）",
+   "source": "始点で秒差が厳密に小さく、差が 0.3 秒以内の馬の数",
+   "missing": "S0 は NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.23293625736734386
+  },
+  "gap_behind_prev": {
+   "unit": "秒",
+   "observed": "ひとつ前の観測点",
+   "source": "ひとつ前の観測点で秒差が厳密に大きい馬のうち最も近い馬との差",
+   "missing": "最後尾・ひとつ前が発馬・S0 は NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.5063143429347484
+  },
+  "lane_start": {
+   "unit": "併走群の中の位置（0 = 最内、補助）",
+   "observed": "始点（6.3 の規則）",
+   "source": "l{c}",
+   "missing": "角以外・S0 は NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.328910607363608
+  },
+  "dist_remaining": {
+   "unit": "m",
+   "observed": "始点（6.3 の規則）",
+   "source": "距離 − 始点の位置",
+   "missing": "なし",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "seg_len": {
+   "unit": "m",
+   "observed": "始点（6.3 の規則）",
+   "source": "終点の位置 − 始点の位置",
+   "missing": "なし",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "pace_actual": {
+   "unit": "秒（正 = 遅い）",
+   "observed": "始点以前の最後の 200m 標識",
+   "source": "先頭の累積時刻 − （場・コース・距離）の標識ごとの中央値（公開系）",
+   "missing": "S0・ラップ欠け・始点以前に標識なしは NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.23677906978447727
+  },
+  "pace_actual_z": {
+   "unit": "標識ごとの IQR を 1 とした値（正 = 遅い）",
+   "observed": "始点以前の最後の 200m 標識",
+   "source": "（先頭の累積時刻 − 中央値）/ IQR。中央値・IQR は（場・コース・距離・標識の番号）ごと（公開系、締切より前）。その key が 10 レース未満なら（芝ダ・距離・標識の番号）ごと",
+   "missing": "S0・ラップ欠け・始点以前に標識なし・IQR が 0 か欠けは NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.23677906978447727
+  },
+  "pace_mark": {
+   "unit": "m（スタートから）",
+   "observed": "同上",
+   "source": "pace_actual を測った標識の位置",
+   "missing": "同上",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.23677906978447727
+  },
+  "pace_expected": {
+   "unit": "秒（前半 3F − コース標準、負 = 速い）",
+   "observed": "発走前（前の走だけで作った予想）",
+   "source": "pace_expect.py の pe_public（全レース版のペース期待、6.2 の公開系）",
+   "missing": "最初の区画（2020 年前半のレース）は NaN。S0 のセル判定ではこの行を除く",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.09907218715067839
+  },
+  "effort_proxy": {
+   "unit": "秒",
+   "observed": "始点（6.3 の規則）＋前日まで",
+   "source": "gap_start − 同じ馬の過去走の同じ区分の gap_start の平均",
+   "missing": "S0・同じ区分の過去走なしは NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.3357633542492891
+  },
+  "past_first_rank": {
+   "unit": "正規化順位",
+   "observed": "前日まで",
+   "source": "過去走の最初の観測点の順位の指数加重平均（α=0.2）",
+   "missing": "過去走なしは NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12213125922062548
+  },
+  "past_lead_rate": {
+   "unit": "割合",
+   "observed": "前日まで",
+   "source": "過去走で最初の観測点の秒差が 0（先頭）だった割合",
+   "missing": "過去走なしは NaN",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12213125922062548
+  },
+  "past_first_n": {
+   "unit": "走",
+   "observed": "前日まで",
+   "source": "最初の観測点の観測がある過去走の数",
+   "missing": "なし",
+   "family": "state",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "distance": {
+   "unit": "m",
+   "observed": "発走前",
+   "source": "races",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "surface": {
+   "unit": "0 芝 / 1 ダート",
+   "observed": "発走前",
+   "source": "races",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "venue": {
+   "unit": "場コード",
+   "observed": "発走前",
+   "source": "races",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "track": {
+   "unit": "TRACK_CODE",
+   "observed": "発走前",
+   "source": "races",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "kind": {
+   "unit": "turf / outer / dirt / straight",
+   "observed": "発走前",
+   "source": "courses.kind_of",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "str",
+   "missing_share": 0.0
+  },
+  "going": {
+   "unit": "1〜4",
+   "observed": "発走前（当日の発表）",
+   "source": "races",
+   "missing": "1〜4 以外は NaN",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "cls": {
+   "unit": "0〜7",
+   "observed": "発走前",
+   "source": "pace_model.class_level",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "field": {
+   "unit": "頭",
+   "observed": "発走前",
+   "source": "SHUSSO_TOSU",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "waku": {
+   "unit": "枠番",
+   "observed": "発走前",
+   "source": "WAKUBAN",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "minarai": {
+   "unit": "見習いの区分 0〜4・9",
+   "observed": "発走前",
+   "source": "KISHU_MINARAI_CODE",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "weight": {
+   "unit": "kg（斤量）",
+   "observed": "発走前",
+   "source": "runs.weight（FUTAN_JURYO / 10）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "age": {
+   "unit": "歳",
+   "observed": "発走前",
+   "source": "runs.age（BAREI）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "sex": {
+   "unit": "1 牡 / 2 牝 / 3 騸",
+   "observed": "発走前",
+   "source": "runs.sex（SEIBETSU_CODE）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "blinker": {
+   "unit": "0/1（そのレースでの着用）",
+   "observed": "発走前",
+   "source": "runs.blinker（BLINKER_SHIYO_KUBUN、欠損は 0）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "seg_max_curv": {
+   "unit": "1/m（内柵の曲率の絶対値の最大）",
+   "observed": "コース",
+   "source": "courses.race_course の 10m ごとの turn / 10",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "seg_grad": {
+   "unit": "m/m（(終点の高さ − 始点の高さ) / 区間の長さ）",
+   "observed": "コース",
+   "source": "elevation（app/courseData.ts の profiles）",
+   "missing": "可用でない組み合わせは NaN",
+   "family": "context",
+   "pandas_dtype": "float32",
+   "missing_share": 0.558362988281107
+  },
+  "seg_grad_avail": {
+   "unit": "0/1",
+   "observed": "コース",
+   "source": "6.1 の可用表（profiles がある 場 × コース）",
+   "missing": "なし",
+   "family": "context",
+   "pandas_dtype": "int64",
+   "missing_share": 0.0
+  },
+  "rating_pre": {
+   "unit": "レーティング",
+   "observed": "前日まで",
+   "source": "runs.rating_pre（rating_index）",
+   "missing": "なし",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "past_r1": {
+   "unit": "正規化順位",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の r1 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.41317558708006324
+  },
+  "past_r2": {
+   "unit": "正規化順位",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の r2 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.34037751273490163
+  },
+  "past_r3": {
+   "unit": "正規化順位",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の r3 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12223600992128314
+  },
+  "past_r4": {
+   "unit": "正規化順位",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の r4 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12228289135374532
+  },
+  "past_g1": {
+   "unit": "馬身（GAP_LENGTHS）",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の g1 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.41317558708006324
+  },
+  "past_g2": {
+   "unit": "馬身（GAP_LENGTHS）",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の g2 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.34037751273490163
+  },
+  "past_g3": {
+   "unit": "馬身（GAP_LENGTHS）",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の g3 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12223600992128314
+  },
+  "past_g4": {
+   "unit": "馬身（GAP_LENGTHS）",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の g4 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12228289135374532
+  },
+  "past_l1": {
+   "unit": "併走群の中の位置",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の l1 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.41317558708006324
+  },
+  "past_l2": {
+   "unit": "併走群の中の位置",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の l2 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.34037751273490163
+  },
+  "past_l3": {
+   "unit": "併走群の中の位置",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の l3 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12223600992128314
+  },
+  "past_l4": {
+   "unit": "併走群の中の位置",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の l4 の指数加重平均（α=0.2、v2.0 の past_* と同じ）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12228289135374532
+  },
+  "past_last3": {
+   "unit": "秒",
+   "observed": "前日まで",
+   "source": "同じ馬の過去走の上がり 3F の指数加重平均（α=0.2）",
+   "missing": "過去走なしは NaN",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.12239130466631408
+  },
+  "bw_prior": {
+   "unit": "kg",
+   "observed": "前日まで",
+   "source": "runs.bw_prior（前日以前の直近の有効な BATAIJU、補完つき）",
+   "missing": "なし",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "bw_prior_imputed": {
+   "unit": "0/1",
+   "observed": "前日まで",
+   "source": "runs.bw_prior_imputed",
+   "missing": "なし",
+   "family": "ability",
+   "pandas_dtype": "bool",
+   "missing_share": 0.0
+  },
+  "d_rank": {
+   "unit": "正規化順位の差（終点 − 始点）",
+   "observed": "終点（その走の結果）",
+   "source": "rank の差",
+   "missing": "S0 は NaN（発馬に順位は無い）",
+   "family": "action",
+   "pandas_dtype": "float32",
+   "missing_share": 0.23293625736734386
+  },
+  "d_gap": {
+   "unit": "秒差の差（終点 − 始点、負 = 先頭に近づいた）",
+   "observed": "終点（その走の結果）",
+   "source": "gap の差（S0 は終点の秒差そのもの）",
+   "missing": "なし",
+   "family": "action",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "act_02": {
+   "unit": "+1 前進（d_gap < −0.2）／ 0 維持 ／ −1 後退（d_gap > 0.2）",
+   "observed": "終点（その走の結果）",
+   "source": "d_gap",
+   "missing": "S0 は欠損（pd.NA、Int8）。S0 に離散ラベルは作らない",
+   "family": "label",
+   "pandas_dtype": "Int8",
+   "missing_share": 0.23293625736734386
+  },
+  "act_01": {
+   "unit": "+1 前進（d_gap < −0.1）／ 0 維持 ／ −1 後退（d_gap > 0.1）",
+   "observed": "終点（その走の結果）",
+   "source": "d_gap",
+   "missing": "S0 は欠損（pd.NA、Int8）。S0 に離散ラベルは作らない",
+   "family": "label",
+   "pandas_dtype": "Int8",
+   "missing_share": 0.23293625736734386
+  },
+  "act_03": {
+   "unit": "+1 前進（d_gap < −0.3）／ 0 維持 ／ −1 後退（d_gap > 0.3）",
+   "observed": "終点（その走の結果）",
+   "source": "d_gap",
+   "missing": "S0 は欠損（pd.NA、Int8）。S0 に離散ラベルは作らない",
+   "family": "label",
+   "pandas_dtype": "Int8",
+   "missing_share": 0.23293625736734386
+  },
+  "figure_pre": {
+   "unit": "m/s 相当の指数（B1）",
+   "observed": "前日まで（その走の観測前の予測分布の平均）",
+   "source": "figure_index.py 変種 p（ペースのみ補正、F-24 により A は p）、公開系 figure_pre_p_public、RACE_CODE+UMABAN で結合",
+   "missing": "初出走などで欠損",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  },
+  "figure_sd": {
+   "unit": "同上",
+   "observed": "前日まで（観測前の予測分布の標準偏差）",
+   "source": "figure_index.py 変種 p、公開系 figure_sd_p_public、RACE_CODE+UMABAN で結合",
+   "missing": "同上",
+   "family": "ability",
+   "pandas_dtype": "float32",
+   "missing_share": 0.0
+  }
+ },
+ "transitions_meta": {
+  "fit_end": "20250601",
+  "max_source_date": "20261129",
+  "today": "20261205",
+  "rows": 1365146,
+  "rows_by_cat": {
+   "S0": 317992,
+   "S1": 133179,
+   "S2": 596639,
+   "S3": 317336
+  },
+  "races": 23025,
+  "rides": 317992,
+  "horses": 39971,
+  "jockeys": 331,
+  "trainers": 369,
+  "rows_by_year_cat": {
+   "S0": {
+    "2020": 46518,
+    "2021": 46123,
+    "2022": 45591,
+    "2023": 45994,
+    "2024": 45551,
+    "2025": 46270,
+    "2026": 41945
+   },
+   "S1": {
+    "2020": 18793,
+    "2021": 19234,
+    "2022": 19320,
+    "2023": 19298,
+    "2024": 19365,
+    "2025": 19442,
+    "2026": 17727
+   },
+   "S2": {
+    "2020": 86692,
+    "2021": 85642,
+    "2022": 84823,
+    "2023": 86512,
+    "2024": 86546,
+    "2025": 87690,
+    "2026": 78734
+   },
+   "S3": {
+    "2020": 46399,
+    "2021": 46045,
+    "2022": 45519,
+    "2023": 45903,
+    "2024": 45437,
+    "2025": 46160,
+    "2026": 41873
+   }
+  },
+  "widths": {
+   "1": {
+    "seconds": {
+     "()": 0.0345426347223609,
+     "": 0.1438347326129844,
+     ",": 0.10940297003998867,
+     "-": 0.24383434751527397,
+     "=": 0.6589688108977425
+    },
+    "rows": 93954,
+    "races": 7115
+   },
+   "2": {
+    "seconds": {
+     "()": 0.039443568320717076,
+     "": 0.1375873294393716,
+     ",": 0.11251713417164659,
+     "-": 0.2482347442889657,
+     "=": 0.7774227580714583
+    },
+    "rows": 108744,
+    "races": 8248
+   },
+   "3": {
+    "seconds": {
+     "()": 0.03546794365187303,
+     "": 0.14959689193052128,
+     ",": 0.14830744460442336,
+     "-": 0.4098741215499803,
+     "=": 1.2485968566726522
+    },
+    "rows": 224991,
+    "races": 16265
+   },
+   "4": {
+    "seconds": {
+     "()": 0.04173236089928706,
+     "": 0.14828582032325954,
+     ",": 0.15335465526743539,
+     "-": 0.35479734324238993,
+     "=": 1.1352978564788723
+    },
+    "rows": 224991,
+    "races": 16265
+   }
+  },
+  "pace_expected": {
+   "source": "outputs/v4/pace_expect.pkl pe_public",
+   "fit_end": {
+    "public": "20250601",
+    "P1": "20240101",
+    "P2": "20250601"
+   },
+   "periods": {
+    "P1": [
+     "20200101",
+     "20240101"
+    ],
+    "P2": [
+     "20240101",
+     "20250601"
+    ]
+   },
+   "chunk_starts": {
+    "public": [
+     "20200105",
+     "20200905",
+     "20210509",
+     "20220115",
+     "20220919",
+     "20230527",
+     "20240127",
+     "20240929"
+    ],
+    "P1": [
+     "20200105",
+     "20200628",
+     "20201227",
+     "20210704",
+     "20220108",
+     "20220709",
+     "20230107",
+     "20230708"
+    ],
+    "P2": [
+     "20240106",
+     "20240309",
+     "20240512",
+     "20240720",
+     "20240921",
+     "20241123",
+     "20250126",
+     "20250330"
+    ]
+   },
+   "max_source_date": "20261129",
+   "chunks": 8,
+   "rows_share": 0.9009278128493217,
+   "s0_rows_without_pace_expected": 31704,
+   "s0_share_without_pace_expected": 0.09970062139928049,
+   "s0_coverage_by_year": {
+    "2020": {
+     "rows": 46518,
+     "with_pace_expected": 14814,
+     "share": 0.3185
+    },
+    "2021": {
+     "rows": 46123,
+     "with_pace_expected": 46123,
+     "share": 1.0
+    },
+    "2022": {
+     "rows": 45591,
+     "with_pace_expected": 45591,
+     "share": 1.0
+    },
+    "2023": {
+     "rows": 45994,
+     "with_pace_expected": 45994,
+     "share": 1.0
+    },
+    "2024": {
+     "rows": 45551,
+     "with_pace_expected": 45551,
+     "share": 1.0
+    },
+    "2025": {
+     "rows": 46270,
+     "with_pace_expected": 46270,
+     "share": 1.0
+    },
+    "2026": {
+     "rows": 41945,
+     "with_pace_expected": 41945,
+     "share": 1.0
+    }
+   }
+  },
+  "pace_actual_z": {
+   "nan_rows": 323238,
+   "nan_rows_s1_s3": 5246,
+   "nan_rows_s1_s3_with_pace_actual": 0,
+   "nan_rows_s1_s3_without_pace_actual": 5246,
+   "scale_source_rows_s1_s3": {
+    "course_mark": 1038413,
+    "none": 5246,
+    "surface_distance_mark": 2071,
+    "surface_distance_mark_under_10_races": 1424
+   },
+   "min_races_per_key": 10
+  },
+  "segments_per_race": {
+   "2": 156,
+   "3": 6444,
+   "4": 5622,
+   "5": 6863,
+   "6": 3940
+  },
+  "seg_from_to": {
+   "S3 c4 goal": 246282,
+   "S0 start c1": 133194,
+   "S1 c1 c2": 133179,
+   "S2 c3 f600": 121254,
+   "S2 f600 c4": 121254,
+   "S0 start c3": 113743,
+   "S2 c3+f600 c4": 112184,
+   "S2 c2 c3": 78243,
+   "S2 c2 c3+f600": 67183,
+   "S2 c3 c4+f600": 61290,
+   "S3 c4+f600 goal": 61289,
+   "S0 start c3+f600": 45001,
+   "S0 start c2": 20530,
+   "S2 f600+c3 c4": 10933,
+   "S3 f600 goal": 9765,
+   "S2 c3 c4": 9124,
+   "S2 c2 f600+c3": 7975,
+   "S2 c4 f600": 7199,
+   "S0 start f600+c3": 2958,
+   "S0 start f600": 2566
+  },
+  "allowlist": {
+   "families": {
+    "id": [
+     "RACE_CODE",
+     "UMABAN",
+     "horse",
+     "jockey",
+     "trainer",
+     "date",
+     "seg_no",
+     "seg_cat",
+     "seg_from",
+     "seg_to",
+     "ride_id"
+    ],
+    "state": [
+     "rank_start",
+     "gap_start",
+     "gap_ahead",
+     "n_ahead_03",
+     "gap_behind_prev",
+     "lane_start",
+     "dist_remaining",
+     "seg_len",
+     "pace_actual",
+     "pace_actual_z",
+     "pace_mark",
+     "pace_expected",
+     "effort_proxy",
+     "past_first_rank",
+     "past_lead_rate",
+     "past_first_n"
+    ],
+    "context": [
+     "distance",
+     "surface",
+     "venue",
+     "track",
+     "kind",
+     "going",
+     "cls",
+     "field",
+     "waku",
+     "minarai",
+     "weight",
+     "age",
+     "sex",
+     "blinker",
+     "seg_max_curv",
+     "seg_grad",
+     "seg_grad_avail"
+    ],
+    "ability": [
+     "rating_pre",
+     "past_r1",
+     "past_r2",
+     "past_r3",
+     "past_r4",
+     "past_g1",
+     "past_g2",
+     "past_g3",
+     "past_g4",
+     "past_l1",
+     "past_l2",
+     "past_l3",
+     "past_l4",
+     "past_last3",
+     "bw_prior",
+     "bw_prior_imputed",
+     "figure_pre",
+     "figure_sd"
+    ],
+    "action": [
+     "d_rank",
+     "d_gap"
+    ],
+    "label": [
+     "act_02",
+     "act_01",
+     "act_03"
+    ]
+   },
+   "listed_but_absent": [],
+   "reserved_absent": []
+  },
+  "corners_without_position": 0,
+  "merged_points": {
+   "c3+f600": 7986,
+   "c4+f600": 4412,
+   "f600+c3": 893
+  },
+  "seconds": {
+   "pace_expected": 0.0,
+   "build": 52.4,
+   "total": 56.4
+  },
+  "check_start_states": {
+   "races": 300,
+   "sections_checked": 972,
+   "violations": [],
+   "n_violations": 0
+  },
+  "check_history": {
+   "cut": "20230101",
+   "rows_kept": 138854,
+   "columns_changed_before_cut": [],
+   "columns_changed_after_cut": [
+    "past_r1",
+    "past_r2",
+    "past_r3",
+    "past_r4",
+    "past_g1",
+    "past_g2",
+    "past_g3",
+    "past_g4",
+    "past_l1",
+    "past_l2",
+    "past_l3",
+    "past_l4",
+    "past_last3",
+    "past_first_rank",
+    "past_lead_rate"
+   ]
+  },
+  "check_allowlist_self_test": true
+ }
+}
