@@ -1,7 +1,7 @@
 """T4 追加指示（Issue #5、2026-12-11）：模式図の丸の縦位置が馬の横位置（内・外）を表すかの検証。
 
-  py -3.10 -I scripts/broadcast/lateral.py dist <RACE_CODE> ...       1. 既存の追跡（detections.csv.gz）から縦座標の分布 → docs/laps-broadcast/lateral-step1-tables.md
-  py -3.10 -I scripts/broadcast/lateral.py stability <RACE_CODE> ...  1. 進行方向で向きを直した「外らしさ」の安定性と発走直後の枠順との一致 → lateral-step1-oriented-tables.md
+  python -I scripts/broadcast/lateral.py dist <RACE_CODE> ...       1. 既存の追跡（detections.csv.gz）から縦座標の分布 → docs/laps-broadcast/lateral-step1-tables.md
+  python -I scripts/broadcast/lateral.py stability <RACE_CODE> ...  1. 進行方向で向きを直した「外らしさ」の安定性と発走直後の枠順との一致 → lateral-step1-oriented-tables.md
 
 縦座標 y_px は schematic.py track の字形の一致の最大点（整数の画素、丸の中心）。新しい追跡はしない。
 ラップ・横位置はレース結果である。当該レースの特徴量・public/data・予想の生成経路に入れてはならない。

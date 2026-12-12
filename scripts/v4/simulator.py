@@ -533,10 +533,25 @@ class Sim:
         # S0：最初の観測点の秒差を 1 回で引き、距離で比例配分する（S0 に走りの状態は無い）
         p1 = pts[1][1]
         vals = {**abil, **self._seg_vals(segs[0], D, 0.0, p1, K * n)}
-        y0 = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + self._noise('S0', K, n, rng, sample)
-        y0 = np.maximum(y0, 0.0)
+        eps0 = self._noise('S0', K, n, rng, sample)
+        y0_raw = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + eps0
+        y0 = np.maximum(y0_raw, 0.0)
         gap = y0 - y0.min(1, keepdims=True)
         if regime is not None:
+            if getattr(regime, 'conditional_s0', False):
+                # 先頭馬が実際に最小になる雑音だけを採る（最大 40 回の引き直し。残りは下の固定で扱う）
+                mu0, todo = y0_raw - eps0, np.flatnonzero(y0_raw.argmin(1) != leaders)
+                for _ in range(40):
+                    if not len(todo):
+                        break
+                    trial = mu0[todo] + self._noise('S0', len(todo), n, rng, sample)
+                    ok = trial.argmin(1) == leaders[todo]
+                    y0_raw[todo[ok]] = trial[ok]
+                    todo = todo[~ok]
+                regime.forced_share = len(todo) / K
+                y0 = np.maximum(y0_raw, 0.0)
+                gap = y0 - y0.min(1, keepdims=True)
+                gap = gap * regime.s0_scale(K)[:, None]
             gap += 1e-5
             gap[np.arange(K), leaders] = 0.0
         for x in marks[marks < p1 + 1e-6]:

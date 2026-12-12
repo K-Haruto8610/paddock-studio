@@ -1,10 +1,10 @@
 """放送映像の隊列模式図 → 各馬の 200m 標識の通過時刻（AGENT_TASKS T4 / Issue #5、手順1＝JC・CC での検証）。
 
-  py -3.10 -I scripts/broadcast/schematic.py clock CODE       時計の桁の切り替わり → 映像時刻と発走の対応 t0
-  py -3.10 -I scripts/broadcast/schematic.py templates CODE   disc_labels.csv の手ラベルから馬番マーカーの字形（テンプレート）を作る
-  py -3.10 -I scripts/broadcast/schematic.py track CODE       全フレームでマーカーと標識線を検出 → detections.csv.gz / markers.json
-  py -3.10 -I scripts/broadcast/schematic.py laps CODE        標識線とマーカーの交差 → 通過時刻・区間 → data/laps-broadcast/CODE.json
-  py -3.10 -I scripts/broadcast/schematic.py evaluate CODE... 公式ラップ（data/laps-official/）との照合 → docs/laps-broadcast/validation.md
+  python -I scripts/broadcast/schematic.py clock CODE       時計の桁の切り替わり → 映像時刻と発走の対応 t0
+  python -I scripts/broadcast/schematic.py templates CODE   disc_labels.csv の手ラベルから馬番マーカーの字形（テンプレート）を作る
+  python -I scripts/broadcast/schematic.py track CODE       全フレームでマーカーと標識線を検出 → detections.csv.gz / markers.json
+  python -I scripts/broadcast/schematic.py laps CODE        標識線とマーカーの交差 → 通過時刻・区間 → data/laps-broadcast/CODE.json
+  python -I scripts/broadcast/schematic.py evaluate CODE... 公式ラップ（data/laps-official/）との照合 → docs/laps-broadcast/validation.md
 
 方式（2026-12-10 の観察から。手順書 1.3〜1.4 の「スケール u→d の較正」を使わない形に変えた。理由は報告書）：
 - 模式図は先頭を進行方向の端に固定した窓で、馬番の丸（枠色の地に数字）が並ぶ。残り距離の標識（「1000m」の縦書きと縦線）が

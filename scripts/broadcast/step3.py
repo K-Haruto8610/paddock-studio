@@ -1,8 +1,8 @@
 """T4 手順3：過去走の映像を 1 本ずつ取って測り、測ったら映像を消す（Issue #5、2026-12-11 のオーナー決定）。
 
-  py -3.10 -I scripts/broadcast/step3.py run --priority jf2026 [--jobs 5] [--keep]
-  py -3.10 -I scripts/broadcast/step3.py run --priority gi2026 [--jobs 9]
-  py -3.10 -I scripts/broadcast/step3.py run <RACE_CODE> ...
+  python -I scripts/broadcast/step3.py run --priority jf2026 [--jobs 5] [--keep]
+  python -I scripts/broadcast/step3.py run --priority gi2026 [--jobs 9]
+  python -I scripts/broadcast/step3.py run <RACE_CODE> ...
 
 1 レースの流れ：yt-dlp で映像（1080p の映像だけのストリーム、format 137）→ schematic.py clock → templates-ref → track → laps
 → 映像を消す（`--keep` で残す）。SHA-256 と URL は laps が各レースの JSON に書く。ディスクの空きが少ない（約 40 GB）ので、

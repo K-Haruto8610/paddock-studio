@@ -7,6 +7,10 @@ import simulator as sm
 from regime import sample_table,features,predict,ordered
 
 
+def first3_end(distance):
+    return distance-200*(int(np.ceil(distance/200))-3)
+
+
 class Draw:
     def __init__(self,field,model):
         self.field,self.model = field,model
@@ -23,7 +27,8 @@ class Draw:
         todo=np.arange(k)
         for _ in range(10):
             pool,signals=pace.lead(race,pe,max(k,1000),rng,True,le=late)
-            early=np.array([sm.time_at(row,race.distance,600) for row in pool])
+            # races.early3 is the sum of the first three posts. On 1700 m etc. the first one is 100 m long, so it ends at 500 m, not 600 m.
+            early=np.array([sm.time_at(row,race.distance,first3_end(race.distance)) for row in pool])
             labels=np.where(early<lo,0,np.where(early>hi,2,1))
             done=[]
             for bucket in range(3):

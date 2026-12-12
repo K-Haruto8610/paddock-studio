@@ -1,6 +1,6 @@
 """T4 手順2：模式図で測るレースの台帳 data/laps-broadcast/races.json（DB から。映像の URL は手で書いた下の表）。
 
-  python -I scripts/broadcast/race_index.py        （DB に繋がる python で。schematic.py は cv2 のある py -3.10 で動かす）
+  python -I scripts/broadcast/race_index.py        （DB に繋がる python で。schematic.py は docs/python-env.md の環境なら両方動く）
 
 台帳の中身：レース名・日付・コース・距離・頭数・先頭のハロン（DB race_shosai.LAP_TIME、標識の名前付けと照合だけに使う）・
 馬番ごとの馬名・枠・着順・4 角の順位（測定の妥当性の確認だけに使う）・映像の URL。

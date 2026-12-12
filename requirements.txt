@@ -1,9 +1,17 @@
-# Python 3.14 で検証した版固定（2026-11-17）。展開予想モデル・データ生成スクリプト用。
+# 展開予想・v4・模式図の測定を 1 つの環境で動かす版固定（Python 3.14、2026-12-13、Issue #13）。
+# 作り方は docs/python-env.md。torch は GPU 版を別に先に入れる（CPU だけなら PyPI の torch==2.15.0 でよい）。
 numpy==2.4.4
 pandas==3.0.2
+scipy==1.17.1
 lightgbm==4.6.0
 scikit-learn==1.8.0   # LightGBM の sklearn API が必要とする
+pyro-ppl==1.9.2       # v4 の方策の学習
 PyMySQL==1.1.2        # mykeibadb（MySQL）への読み取り専用接続
-# コース図の取り込み（digitize_jra_courses.py / draw_route_overlays.py）だけで使う
 pillow==12.2.0
-scipy==1.17.1
+pdfplumber==0.11.9    # JRA 公式ラップの PDF
+pypdf==6.10.2
+pypdfium2==5.7.0
+python-dotenv==1.2.2   # mykeiba の接続設定
+statsmodels==0.15.0
+opencv-python-headless==4.11.0.86   # 模式図の読み取り。5.x に上げると測定値が変わる（docs/python-env.md）
+pyarrow==26.0.1

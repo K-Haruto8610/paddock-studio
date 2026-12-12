@@ -24,16 +24,16 @@
 
 ```powershell
 python -I scripts/broadcast/race_index.py                                     # 台帳（DB）
-py -3.10 -I scripts/broadcast/schematic.py clock <RACE_CODE>                  # 以下は cv2 のある 3.10 で
-py -3.10 -I scripts/broadcast/schematic.py templates <JC/CC>                  # 手ラベルの字形（JC・CC だけ）
-py -3.10 -I scripts/broadcast/schematic.py templates-ref <RACE_CODE>          # それ以外：JC・CC の字形を枠色で流用
-py -3.10 -I scripts/broadcast/schematic.py track <RACE_CODE>
-py -3.10 -I scripts/broadcast/schematic.py laps <RACE_CODE>
-py -3.10 -I scripts/broadcast/schematic.py summary <RACE_CODE> ...            # 確認表 docs/laps-broadcast/step2-tables.md
-py -3.10 -I scripts/broadcast/schematic.py evaluate <JC> <CC> --out ...       # 公式ラップとの照合（JC・CC）
+python -I scripts/broadcast/schematic.py clock <RACE_CODE>                  # 以下は docs/python-env.md の環境で
+python -I scripts/broadcast/schematic.py templates <JC/CC>                  # 手ラベルの字形（JC・CC だけ）
+python -I scripts/broadcast/schematic.py templates-ref <RACE_CODE>          # それ以外：JC・CC の字形を枠色で流用
+python -I scripts/broadcast/schematic.py track <RACE_CODE>
+python -I scripts/broadcast/schematic.py laps <RACE_CODE>
+python -I scripts/broadcast/schematic.py summary <RACE_CODE> ...            # 確認表 docs/laps-broadcast/step2-tables.md
+python -I scripts/broadcast/schematic.py evaluate <JC> <CC> --out ...       # 公式ラップとの照合（JC・CC）
 python -I scripts/broadcast/past_runs.py index <yt-dlp の一覧.txt>              # 手順3 の台帳（DB）→ race_index.py をもう一度
 python -I scripts/broadcast/past_runs.py report                                  # JF 優先分の映像の無いレースの一覧
-py -3.10 -I scripts/broadcast/step3.py run --priority jf2026|gi2026 [--jobs N]   # 取得 → 測定 → 映像を消す（$env:YTDLP に yt-dlp）
+python -I scripts/broadcast/step3.py run --priority jf2026|gi2026 [--jobs N]   # 取得 → 測定 → 映像を消す（$env:YTDLP に yt-dlp）
 ```
 
 映像は `$env:BROADCAST_VIDEO_DIR`（既定はリポジトリの隣の `broadcast-videos/`）に `<RACE_CODE>.mp4`。映像・フレームはコミットしない。
