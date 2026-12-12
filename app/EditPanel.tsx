@@ -1,4 +1,5 @@
 'use client';
+import WhatIf from './WhatIfPanel';
 import type {Race} from './types';
 import type {PlaybackPlan} from './playback';
 import {editPoints, editCount, type EditKey, type RaceEdits} from './manualEdit';
@@ -158,6 +159,7 @@ export default function EditPanel({
           </small>
         )}
       </div>
+      {horse && <WhatIf key={race.id} race={race} active={active} horse={horse.number} />}
     </section>
   );
 }

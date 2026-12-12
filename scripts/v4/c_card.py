@@ -212,7 +212,10 @@ def main():
     ap.add_argument('--out', default=str(cc.OUT / 'public'))
     ap.add_argument('--forecasts', help='forecasts.json to take the races from (default public/data/forecasts.json)')
     ap.add_argument('--v20-pace', help='v2.0 pace_forecasts.json of the same races: its last3 race mean is the P2 prior of the leader late clock')
+    ap.add_argument('--what-if', action='store_true', help='write separate K=1000 indexes')
     a = ap.parse_args()
+    if a.what_if and a.K != 1000:
+        ap.error('--what-if requires --K 1000')
     t0 = time.time()
     if a.cmd == 'check':
         rep = check(a.today, a.race)
@@ -232,7 +235,7 @@ def main():
     want = [r['id'] for r in fc['races'] if r['id'] not in have]
     fl = fields(a.today, want) if want else {}
     print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
-    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl)
+    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if)
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 

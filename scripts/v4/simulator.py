@@ -471,7 +471,7 @@ class Sim:
         pred = [self.pace.c[int(sf)]['c0'] + self.pace.c[int(sf)]['c1'] * v for sf, v in zip(gi.surface, pe) if not np.isnan(v)]
         return tuple(float(v) for v in np.quantile(pred, [1 / 3, 2 / 3])), len(pred)
 
-    def simulate(self, code, K=400, sample=True, rng=None, pe_override=None, field=None):
+    def simulate(self, code, K=400, sample=True, rng=None, pe_override=None, field=None, condition=None):
         """1 レースを K 本走らせる。sample=False は決定的モード（雑音・発揮度・γ の幅・ペースの残差なし）。
         field：発走前の列の表（既定は遷移表のそのレースの行。公開する将来のレースは出馬表から作ったもの）。"""
         rng = rng or np.random.default_rng(self.seed)
@@ -534,13 +534,26 @@ class Sim:
             at_mark[float(x)] = gap * min(x / p1, 1.0)
         at_point[0] = gap.copy()
         last_lane = None
+        if condition is not None:
+            from whatif_condition import place, reserve
+            if not any(f"c{condition['corner']}" in k.split("+") for k, _ in pts[1:-1]):
+                raise ValueError("Unavailable corner")
         for i in range(1, len(pts) - 1):
             s_kind, s_pos = pts[i]
             e_kind, e_pos = pts[i + 1]
             cls = 'S3' if e_kind.endswith('goal') else ('S2' if D - e_pos <= tr.LATE_M else 'S1')
             corner = [int(k[1]) for k in s_kind.split('+') if k.startswith('c')]
             if corner:
+                fixed = condition is not None and condition["corner"] in corner
+                if fixed:
+                    gap, fixed_horse = place(gap, nums, condition["corner"], condition)
+                    at_point[i-1] = gap.copy()
+                    if s_pos in at_mark:
+                        at_mark[s_pos] = gap.copy()
                 ln, last_lane = lanes(gap, habit[corner[0]], last_lane)
+                if fixed:
+                    last_lane = reserve(gap, last_lane, fixed_horse, condition.get("lane"), ABREAST_S)
+                    ln = last_lane.copy()
                 lane_at[i] = last_lane
             else:
                 ln = np.full((K, n), np.nan)
@@ -735,7 +748,7 @@ def clip_race(rj):
     return rj
 
 
-def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None):
+def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=False):
     """公開中の forecasts.json のレースを v4 で走らせ、pace_forecasts.json（paddock.pace-forecast/v1）と forecasts.json（positions・last3 を
     v4 の 1 本の走りで置き換えたもの）を out_dir に書く。fields：{race_id: 出馬表から作った発走前の列}（遷移表に無い将来のレース）。"""
     forecasts_path = forecasts_path or (cc.ROOT / 'public' / 'data' / 'forecasts.json')
@@ -757,6 +770,9 @@ def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None):
         if sorted(res['nums'].tolist()) != nums:
             skipped.append([code, race['name'], f'field mismatch {sorted(res["nums"].tolist())} vs {nums}'])
             continue
+        if what_if:
+            from whatif_index import write_index
+            write_index(res, Path(out_dir) / "what-if")
         rj = clip_race(race_json(res, h=sim.h, bands=gi_bands if int(res['race'].cls) == 7 else (-0.35, 0.2)))
         races[code] = rj
         k = rj['v4']['runShown']
