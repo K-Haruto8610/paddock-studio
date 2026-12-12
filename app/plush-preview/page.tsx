@@ -10,7 +10,7 @@ import {plush, posePlush, PREVIOUS_HEAD, CURRENT_HEAD, SAVED_HEAD, normalizeHead
 import './preview.css';
 import {disposeScene} from '../sceneBuilders';
 import type {Horse} from '../types';
-import {silkedHorses, silksFor} from '../silks';
+import {OWNER_SILKS, silkedHorses, silksFor} from '../silks';
 import {KICK_CADENCE, STRIDE_LENGTH, type Kick} from '../closingKick';
 
 const sliders: {key: keyof HeadSettings; label: string; left: string; right: string}[] = [
@@ -159,7 +159,8 @@ export default function PlushPreview() {
       discarded.add(modelRef.current);
       disposeScene(discarded);
     }
-    const horse: Horse = {number: 10, name: silksHorse || 'ぬいぐるみ', coat: '', coatCode, blinker, gate: 1, jockey: '', age: 4, weight: 500, positions: [], last3: 0, history: []};
+    const ownerCode = silksHorse.startsWith('owner:') ? silksHorse.slice(6) : undefined;
+    const horse: Horse = {number: 10, ownerCode, name: ownerCode ? 'ぬいぐるみ' : silksHorse || 'ぬいぐるみ', coat: '', coatCode, blinker, gate: 1, jockey: '', age: 4, weight: 500, positions: [], last3: 0, history: []};
     const model = plush(horse, {...renderSettings, bridle, model: blender && horseModel() ? 'blender' : 'code'});
     model.getObjectByName('nameplate')!.visible = false;
     model.getObjectByName('numberplate')!.visible = false;
@@ -202,7 +203,18 @@ export default function PlushPreview() {
       <section className="plush-viewer">
         <div className="plush-actions">
           <label>毛色 <select aria-label="毛色" value={coatCode} onChange={e => setCoatCode(e.target.value)}><option value="07">芦毛</option><option value="01">栗毛</option><option value="03">鹿毛</option><option value="05">青毛</option><option value="11">白毛</option></select></label>
-          <label>勝負服 <select aria-label="勝負服" value={silksHorse} onChange={e => setSilksHorse(e.target.value)}><option value="">なし（青）</option>{silkedHorses().map(name => <option key={name} value={name}>{name}（{silksFor(name)!.label}）</option>)}</select></label>
+          <label>勝負服
+            <select aria-label="勝負服" value={silksHorse} onChange={e => setSilksHorse(e.target.value)}>
+              <option value="">なし（青）</option>
+              <optgroup label="馬主・クラブ">
+                {Object.entries(OWNER_SILKS).sort((a, b) => a[1].owner.localeCompare(b[1].owner, 'ja')).map(([code, s]) =>
+                  <option key={code} value={'owner:' + code}>{s.owner}（{s.label}）</option>)}
+              </optgroup>
+              <optgroup label="馬名から選択">
+                {silkedHorses().map(name => <option key={name} value={name}>{name}（{silksFor(name)!.label}）</option>)}
+              </optgroup>
+            </select>
+          </label>
           <label><input type="checkbox" checked={blinker} onChange={e => setBlinker(e.target.checked)} /> メンコ</label>
           <label><input type="checkbox" checked={bridle} onChange={e => setBridle(e.target.checked)} /> 頭絡</label>
           <label><input type="checkbox" checked={blender} onChange={e => setBlender(e.target.checked)} /> Blender のモデル{!horseReady ? '（読み込み中）' : !horseModel() ? '（読み込めず、コード版）' : ''}</label>

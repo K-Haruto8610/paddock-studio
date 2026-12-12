@@ -1,6 +1,6 @@
 /**
  * Racing silks (勝負服), worn here by the saddle cloth since the plush horse has no jockey. They belong to the owner, so
- * they are kept by horse name and follow a horse from race to race; a horse not listed keeps the plain blue cloth.
+ * race-day registrations take priority over the original list of horse names.
  *
  * The cloth carries the silks as a jacket laid over each side: the body of the jacket fills the middle of the side, from
  * the spine (the collar) down to the hem (the waist), and the sleeves hang down the front and rear edges, from the
@@ -19,6 +19,10 @@ export const SILK_COLORS = {
   深緑: '#2b843b',
   桃: '#ef66d9',
   灰: '#bdbdbd',
+  鼠: '#91949a',
+  茶: '#844620',
+  薄紫: '#b79fdb',
+  ロイヤルブルー: '#123ec1',
   えんじ: '#9c133b',
   藤色: '#bb95e8',
 } as const;
@@ -27,7 +31,8 @@ type Dye = keyof typeof SILK_COLORS;
 /** The body's pattern, by its JRA name. */
 export type BodyPattern =
   | {kind: '無地'}
-  | {kind: '一本輪' | '二本輪'; color: Dye}
+  | {kind: '一本輪' | '二本輪' | '三本輪'; color: Dye}
+  | {kind: '襷'; color: Dye}
   | {kind: '山形一本輪' | '山形二本輪'; color: Dye}
   | {kind: '縦縞'; color: Dye}
   | {kind: '玉霰'; color: Dye}
@@ -41,7 +46,7 @@ export type BodyPattern =
 /** The sleeves' pattern; '胴と同柄' repeats the body's pattern on them. */
 export type SleevePattern =
   | {kind: '無地'}
-  | {kind: '一本輪'; color: Dye}
+  | {kind: '一本輪' | '二本輪' | '鋸歯形'; color: Dye}
   | {kind: '段違'; color: Dye}
   | {kind: '縦縞'; color: Dye}
   | {kind: '胴と同柄'};
@@ -59,14 +64,56 @@ export type Silks = {
 const silks = (owner: string, label: string, body: Dye, pattern: BodyPattern, sleeves: Dye, sleevePattern: SleevePattern = {kind: '無地'}): Silks =>
   ({owner, label, body, pattern, sleeves, sleevePattern});
 
-const CARROT = silks('キャロットファーム', '緑、白二本輪、袖白、赤一本輪', '緑', {kind: '二本輪', color: '白'}, '白', {kind: '一本輪', color: '赤'});
-const KATSUMI_YOSHIDA = silks('吉田勝己', '黄、赤縦縞、袖黒', '黄', {kind: '縦縞', color: '赤'}, '黒');
+const CARROT = silks('キャロットファーム', '緑、白二本輪、白袖赤一本輪', '緑', {kind: '二本輪', color: '白'}, '白', {kind: '一本輪', color: '赤'});
+const KATSUMI_YOSHIDA = silks('吉田勝己', '黄、赤縦縞、黒袖', '黄', {kind: '縦縞', color: '赤'}, '黒');
 const GODOLPHIN = silks('ゴドルフィン', '青、袖水色一本輪', '青', {kind: '無地'}, '青', {kind: '一本輪', color: '水色'});
+const SILK = silks('シルクレーシング', '水色、赤玉霰、袖赤一本輪', '水色', {kind: '玉霰', color: '赤'}, '水色', {kind: '一本輪', color: '赤'});
+const KANEKO = silks('金子真人ホールディングス', '黒、青袖、黄鋸歯形', '黒', {kind: '鋸歯形', color: '黄'}, '青', {kind: '鋸歯形', color: '黄'});
+const MEISHO = silks('松本好雄', '青、桃襷、桃袖', '青', {kind: '襷', color: '桃'}, '桃');
+const TERUYA = silks('吉田照哉', '黄、黒縦縞、赤袖', '黄', {kind: '縦縞', color: '黒'}, '赤');
+const HARUYA = silks('吉田晴哉', '青、白縦縞、袖水色一本輪', '青', {kind: '縦縞', color: '白'}, '青', {kind: '一本輪', color: '水色'});
+const TETSUYA = silks('吉田哲哉', '黄、茶縦縞、茶袖赤一本輪', '黄', {kind: '縦縞', color: '茶'}, '茶', {kind: '一本輪', color: '赤'});
+
+/** Six-digit BANUSHI_CODE, retaining leading zeroes. Named keys are for unnumbered historical entries. */
+export const OWNER_SILKS: Record<string, Silks> = {
+  '226800': silks('サンデーレーシング', '黒、赤十字襷、袖黄縦縞', '黒', {kind: '十字襷', color: '赤'}, '黒', {kind: '縦縞', color: '黄'}),
+  '415800': silks('社台レースホース', '黄、黒縦縞、袖青一本輪', '黄', {kind: '縦縞', color: '黒'}, '黄', {kind: '一本輪', color: '青'}),
+  '808800': silks('G1レーシング', '黒、赤襷、袖赤一本輪', '黒', {kind: '襷', color: '赤'}, '黒', {kind: '一本輪', color: '赤'}),
+  '486800': CARROT,
+  '506800': SILK,
+  '180800': silks('東京ホースレーシング', '赤、白星散、袖白一本輪', '赤', {kind: '星散', color: '白'}, '赤', {kind: '一本輪', color: '白'}),
+  '546800': silks('サラブレッドクラブ・ラフィアン', '赤、緑袖赤一本輪', '赤', {kind: '無地'}, '緑', {kind: '一本輪', color: '赤'}),
+  '170800': silks('ロードホースクラブ', '白、青一本輪、青袖', '白', {kind: '一本輪', color: '青'}, '青'),
+  '854800': silks('ノルマンディーサラブレッドレーシング', '水色、白山形二本輪、袖白縦縞', '水色', {kind: '山形二本輪', color: '白'}, '水色', {kind: '縦縞', color: '白'}),
+  '356803': silks('インゼルレーシング', '白、鼠元禄', '白', {kind: '元禄', color: '鼠'}, '白', {kind: '胴と同柄'}),
+  '547800': silks('ヒダカ・ブリーダーズ・ユニオン', '緑、赤襷、赤袖白一本輪', '緑', {kind: '襷', color: '赤'}, '赤', {kind: '一本輪', color: '白'}),
+  '148800': silks('グリーンファーム', '緑、黒三本輪', '緑', {kind: '三本輪', color: '黒'}, '緑', {kind: '胴と同柄'}),
+  '542800': silks('ライオンレースホース', '黄、黒山形二本輪、白袖赤一本輪', '黄', {kind: '山形二本輪', color: '黒'}, '白', {kind: '一本輪', color: '赤'}),
+  '790005': KATSUMI_YOSHIDA,
+  '758005': TERUYA,
+  '138007': silks('吉田和美', '赤、黄縦縞、袖緑二本輪', '赤', {kind: '縦縞', color: '黄'}, '赤', {kind: '二本輪', color: '緑'}),
+  '310007': silks('吉田千津', '黄、茶縦縞', '黄', {kind: '縦縞', color: '茶'}, '黄', {kind: '胴と同柄'}),
+  '231033': HARUYA,
+  '221007': silks('吉田安惠', '黄、青縦縞、青袖桃一本輪', '黄', {kind: '縦縞', color: '青'}, '青', {kind: '一本輪', color: '桃'}),
+  '151006': silks('吉田和子', '黄、黒縦縞、赤袖黄一本輪', '黄', {kind: '縦縞', color: '黒'}, '赤', {kind: '一本輪', color: '黄'}),
+  '346031': {...TETSUYA, owner: '吉田ひとみ'},
+  吉田哲哉: TETSUYA,
+  吉田正志: {...HARUYA, owner: '吉田正志'},
+  吉田善哉: {...TERUYA, owner: '吉田善哉'},
+  '708800': KANEKO,
+  '587006': {...KANEKO, owner: '金子真人'},
+  '523005': MEISHO,
+  '911008': {...MEISHO, owner: '松本好隆'},
+  '003060': GODOLPHIN,
+  '242800': silks('ゴドルフィン（海外）', 'ロイヤルブルー', 'ロイヤルブルー', {kind: '無地'}, 'ロイヤルブルー'),
+  '619800': silks('ダノックス', '白、赤一本輪、赤袖白一本輪', '白', {kind: '一本輪', color: '赤'}, '赤', {kind: '一本輪', color: '白'}),
+  '788800': silks('ノースヒルズ', '水色、赤十字襷、赤袖', '水色', {kind: '十字襷', color: '赤'}, '赤'),
+};
 
 /** マイルチャンピオンシップ 2026 (read from the 出馬表 icons shared on 2026-11-22). */
 const BY_HORSE: Record<string, Silks> = {
   エルデナリ: silks('Aga Khan Stud', '緑、赤肩章', '深緑', {kind: '肩章', color: '赤'}, '深緑'),
-  エンブロイダリー: silks('シルクレーシング', '水色、赤玉霰、袖赤一本輪', '水色', {kind: '玉霰', color: '赤'}, '水色', {kind: '一本輪', color: '赤'}),
+  エンブロイダリー: SILK,
   ドラゴンブースト: silks('ゼットステーブル', '黄、黒山形二本輪、袖赤、青一本輪', '黄', {kind: '山形二本輪', color: '黒'}, '赤', {kind: '一本輪', color: '青'}),
   シックスペンス: CARROT,
   アドマイヤズーム: silks('近藤旬子', '水色、青鋸歯形、袖白', '水色', {kind: '鋸歯形', color: '青'}, '白'),
@@ -85,7 +132,26 @@ const BY_HORSE: Record<string, Silks> = {
   オフトレイル: GODOLPHIN,
 };
 
-export const silksFor = (name: string): Silks | undefined => BY_HORSE[name];
+const LEGACY_CODES: Record<string, string> = {
+  エルデナリ: '403803', ドラゴンブースト: '569031', アドマイヤズーム: '535031', ピコローズ: '171803',
+  ココナッツブラウン: '272008', ジューンテイク: '017803', ウォーターリヒト: '312006', ガイアフォース: '300803',
+  レザベーション: '036034', エコロブルーム: '783033', スズハローム: '591033',
+};
+
+export function silksFor(name: string, code?: string, label?: string): Silks | undefined {
+  if (code === '911008' && label === '青、桃襷、桃袖青一本輪')
+    return silks('松本好隆', label, '青', {kind: '襷', color: '桃'}, '桃', {kind: '一本輪', color: '青'});
+  if (code === '346031' && label === '薄紫、黄星散、黄袖茶縦縞')
+    return silks('吉田ひとみ', label, '薄紫', {kind: '星散', color: '黄'}, '黄', {kind: '縦縞', color: '茶'});
+  if (code && Object.hasOwn(OWNER_SILKS, code)) {
+    const registered = OWNER_SILKS[code];
+    return !label || label === registered.label ? registered : undefined;
+  }
+  const legacy = Object.hasOwn(BY_HORSE, name) ? BY_HORSE[name] : undefined;
+  // A horse name must not override a transfer to another registered owner.
+  if (code && LEGACY_CODES[name] !== code) return undefined;
+  return legacy;
+}
 export const silkedHorses = () => Object.keys(BY_HORSE);
 
 /** Relative luminance of a dye (0..1), to pick a number colour that reads on the cloth. */
@@ -167,6 +233,9 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
         ctx.fillRect(x0, height * 0.26, w, band);
         ctx.fillRect(x0, height * 0.54, w, band);
         break;
+      case '三本輪':
+        for (const y of [0.17, 0.43, 0.69]) ctx.fillRect(x0, height * y, w, band);
+        break;
       case '山形一本輪':
         zigzagBand(height * 0.38, band, x0, w);
         break;
@@ -191,19 +260,20 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
           if ((r + c) % 2) ctx.fillRect(x0 + c * sq, r * sq, sq, sq);
         break;
       }
+      case '襷':
       case '十字襷': {
         const t = unit * 1.3;
         ctx.lineWidth = t;
         ctx.strokeStyle = dye(p.color);
         ctx.beginPath();
         ctx.moveTo(x0, 0); ctx.lineTo(x0 + w, height);
-        ctx.moveTo(x0 + w, 0); ctx.lineTo(x0, height);
+        if (p.kind === '十字襷') {ctx.moveTo(x0 + w, 0); ctx.lineTo(x0, height);}
         ctx.stroke();
         break;
       }
       case '鋸歯形': {
         // The upper part in the pattern colour, ending in a row of teeth pointing down.
-        const edge = height * 0.22, tooth = unit * 0.9;
+        const edge = height * (s.sleevePattern.kind === '鋸歯形' ? 0.29 : 0.22), tooth = unit * 0.9;
         ctx.beginPath();
         ctx.moveTo(x0, 0);
         ctx.lineTo(x0, edge);
@@ -242,6 +312,15 @@ export function drawSilks(ctx: CanvasRenderingContext2D, s: Silks, width: number
     switch (p.kind) {
       case '一本輪':
         ctx.fillRect(x, height * 0.42, sleeveW, height * 0.12);
+        break;
+      case '二本輪':
+        for (const y of [0.26, 0.54]) ctx.fillRect(x, height * y, sleeveW, height * 0.12);
+        break;
+      case '鋸歯形':
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, 0, sleeveW, height); ctx.clip();
+        paintBody(x, sleeveW);
+        ctx.restore();
         break;
       case '段違': {
         const h = height / 9;

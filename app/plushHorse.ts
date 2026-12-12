@@ -1948,7 +1948,7 @@ export function plush(h: Horse, options: PlushOptions = {}) {
   const hair = fabricMaterial('#29272a', fabrics.mane ?? 'current');
   const bodyFabric = fabrics.body ?? 'current';
   const piled = !!FABRIC_LOOKS[bodyFabric].pile;
-  const silks = silksFor(h.name);
+  const silks = silksFor(h.name, h.ownerCode, h.silkLabel);
   const hood = h.blinker ? fabricMaterial(seededPick(h.name, MENKO_COLORS), fabrics.menko ?? 'current') : brown;
   // Plastic safety eyes: a near-black dome polished to a mirror, so the highlight is the sky and the sun reflected in it.
   const eye = polishedEye();

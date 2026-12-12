@@ -15,6 +15,7 @@ sys.path.insert(0, os.environ.get('KEIBA_SOURCE', 'C:/Users/jouza/Downloads/keib
 from backend.config import settings
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g1_master
+from owner_silks import attach_silks
 
 COATS = {'01':'栗毛','02':'栃栗毛','03':'鹿毛','04':'黒鹿毛','05':'青鹿毛','06':'青毛','07':'芦毛','08':'栗粕毛','09':'鹿粕毛','10':'青粕毛','11':'白毛'}
 
@@ -186,6 +187,9 @@ def main():
           'entries':{'source':snap['source'],'fetchedAt':snap['fetchedAt'],'status':snap['status'],'scratched':scratched,'changes':snap.get('changes',[])[-12:]}})
     if upcoming: print('upcoming races:',[(u['name'],len(u['horses'])) for u in upcoming])
     races = upcoming + races
+    # Display metadata only, after training and predictions.
+    with pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor) as registrations:
+        attach_silks(races, registrations)
     report['publishedRaces']=len(races)
     out={'generatedAt':datetime.now().isoformat(timespec='seconds'),'model':report,'races':races}
     Path(args.out).parent.mkdir(parents=True,exist_ok=True)

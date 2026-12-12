@@ -4,6 +4,8 @@ export type Horse = {
   name: string;
   coat: string;
   coatCode: string;
+  ownerCode?: string;
+  silkLabel?: string;
   blinker: boolean | null;
   jockey: string;
   age: number;
