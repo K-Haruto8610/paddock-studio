@@ -525,7 +525,8 @@ export function addCourseSurfaces(
   // A pocket runs across the main rail's skirt of verge: there the pocket's turf is the surface, not the skirt.
   const pockets = [route?.chuteSurface, ...chutes.map((c) => c.surface)].filter((c) => !!c).map((c) => pocketHeight(c!));
   const inPocket = (a: T.Vector3[], b: T.Vector3[]) => [...a, ...b].some((q) => pockets.some((on) => on(q) !== null));
-  for (const t of courses.tracks) scene.add(verge(t, 0, -1, inPocket), verge(t, t.width, 1, inPocket));
+  const banks = courses.tracks.flatMap(t => [verge(t, 0, -1, inPocket), verge(t, t.width, 1, inPocket)]);
+  scene.add(...banks);
   // The pocket's turf follows the line the field runs, which leaves the plan's drawn pocket
   // to come onto the course smoothly.
   // Tokyo draws all three pockets from their routes, whichever race is shown.
@@ -557,7 +558,9 @@ export function addCourseSurfaces(
     add(TOKYO_APRON_A, '#ffffff', 5, apron);
     add(TOKYO_APRON_B, '#ffffff', 4, apron);
   }
-  return groundOf(surfaces);
+  // The skirts can obscure a low camera but are never a running surface.
+  const bank = groundOf(banks.map(m => ({geometry: m.geometry, lift: 0})));
+  return {surface: groundOf(surfaces), bank};
 }
 
 /** Inner and outer rails of every course drawn for the race. */

@@ -185,6 +185,7 @@ export function barkMaterial(shape: TreeShape) {
 export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, ground: (p: T.Vector3) => T.Vector3,
   day: number, snow: number) {
   const trees = plantTrees(site, track, ground);
+  const wind = {value: 0};
   const sight: TreeSight = {from: new T.Vector3(0, 1e4, 0), to: new T.Vector3(), reach: 14};
   const groups = new Map<string, number[]>();
   trees.forEach((tree, i) => {
@@ -224,7 +225,16 @@ export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, gr
     const leaves = leafInstances(model.leaves, shape, snow, looks, members.map(tree => matrices[tree]), 2203 + members[0]);
     leaves.name = `tree-leaves-${key}`;
     sightFade(leaves.material as T.Material, sight, SHAPES[shape]);
+    chainShader(leaves.material as T.Material, 'leaf-breeze', shader => {
+      shader.uniforms.uBreezeTime = wind;
+      shader.vertexShader = 'uniform float uBreezeTime;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', `#include <begin_vertex>
+        float breezePhase = dot(instanceMatrix[3].xz, vec2(0.054,0.039));
+        float gust = sin(uBreezeTime * 1.45 + breezePhase + position.y * 0.27);
+        float tremor = sin(uBreezeTime * 4.3 + breezePhase + dot(position.xz,vec2(1.6,1.3)));
+        transformed.xz += vec2(0.07,0.04) * (gust + 0.26 * tremor) * smoothstep(0., 4., position.y);`);
+    });
     scene.add(bark, leaves);
   }
-  return {count: trees.length, sight};
+  return {count: trees.length, sight, wind};
 }

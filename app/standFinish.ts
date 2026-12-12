@@ -198,7 +198,7 @@ export type StandMaterials = Record<'concrete' | 'cladding' | 'trim' | 'glass' |
  * The stand's materials for a venue's look. Vertex colours carry the shade of each piece (1 in the open, darker under a
  * deck or the roof: the sun's shadow map only reaches round the field, so the deep overhangs keep their shade baked).
  */
-export function standFinish(look: StandLook, snow: number): StandMaterials {
+export function standFinish(look: StandLook, snow: number, wet = 0): StandMaterials {
   const photos = photoTextures();
   const shaded = <M extends T.MeshStandardMaterial>(m: M, tile: number) => {
     m.vertexColors = true;
@@ -229,6 +229,12 @@ export function standFinish(look: StandLook, snow: number): StandMaterials {
   const roofTop = photos
     ? new T.MeshStandardMaterial({color: new T.Color(0.95, 1.0, 1.04), ...scan(photos.roof, 3), roughness: 1, metalness: 0.2})
     : new T.MeshStandardMaterial({color: '#b9bdbf', roughness: 0.6, metalness: 0.2});
+  // Rain darkens porous surfaces while a water film smooths exposed panels.
+  concrete.color.multiplyScalar(1 - 0.12 * wet);
+  roofTop.roughness *= 1 - 0.42 * wet;
+  roofTop.color.multiplyScalar(1 - 0.17 * wet);
+  glass.clearcoat = 0.25 + 0.55 * wet;
+  glass.clearcoatRoughness = 0.055 + 0.12 * wet;
   roofTop.color.lerp(new T.Color(2.2, 2.2, 2.3), snow * 0.8);
   const under = look.under === 'timber' && photos
     ? new T.MeshStandardMaterial({color: look.underColour, ...scan(photos.cedar, 4), roughness: 1})

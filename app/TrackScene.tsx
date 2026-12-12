@@ -238,7 +238,7 @@ export default function TrackScene({
     const wear = {amount: turfWearAmount(look, going, courseDay), wet: look.wet};
     const chutes = tokyo ? tokyoChutes(race) : [];
     const pockets = [...(route.chuteSurface && !tokyo ? [route.chuteSurface] : []), ...chutes.map(c => c.surface)];
-    const surface = addCourseSurfaces(scene, courses, terrain, tokyo, route, chutes, wear);
+    const {surface, bank} = addCourseSurfaces(scene, courses, terrain, tokyo, route, chutes, wear);
     addRails(scene, courses, track.width, route, race.distance);
     const gate = addMarkers(scene, race, track, route);
     const floor = Math.min(...terrain.samples.map(s => s.y));
@@ -399,6 +399,8 @@ export default function TrackScene({
     resize();
 
     // The cameras keep inside the outermost rail, in front of the avenue.
+    const bankHit = {y: 0, normal: new T.Vector3(), dirt: false};
+    const probe = new T.Vector3();
     const beyondRail = beyondRailOf(courses.tracks, pockets);
     const packCamera = createPackCamera(camera, controls, renderer.domElement, beyondRail);
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -485,6 +487,25 @@ export default function TrackScene({
         lastMode = cameraMode;
       }
 
+      // An adjacent course may be several metres higher than the race. Clear its bank
+      // while keeping the original aim, including in offline renders and after seeks.
+      if (!fixed && (verificationFrame || packCamera.automatic)) {
+        const target = verificationFrame ? canonical.target : controls.target;
+        let lift = 0;
+        for (let step = 0; step <= 40; step++) {
+          const t = step / 50;
+          probe.lerpVectors(camera.position, target, t);
+          if (bank(probe.x, probe.z, bankHit)) {
+            const margin = 1.9 * (1 - T.MathUtils.smoothstep(t, 0.28, 0.8));
+            lift = Math.max(lift, (bankHit.y + margin - probe.y) / (1 - t));
+          }
+        }
+        if (lift > 0) {
+          camera.position.y += lift;
+          camera.lookAt(target);
+        }
+      }
+      landscape.wind.value = reduced ? 0 : outputTime ?? seconds;
       const packCenter = new T.Box3().setFromPoints(horses.map(g => g.position)).getCenter(new T.Vector3());
       const gaps = placements.map(v => v.gap);
       labels.update(camera, outputWidth, outputHeight, travel, gaps, selected);

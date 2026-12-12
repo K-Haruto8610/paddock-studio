@@ -336,7 +336,7 @@ export function addRaceLandscape(scene: T.Scene, track: TrackModel, terrain: Ter
       (p: T.Vector3) => options.clear.some(c => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < 49),
     ],
   };
-  const {sight} = addTrees(scene, site, track, onGround, options.day, look.snowCover);
+  const {sight, wind} = addTrees(scene, site, track, onGround, options.day, look.snowCover);
 
   const hills = new T.MeshBasicMaterial({color: new T.Color('#97aba7').lerp(new T.Color('#d9dde0'), 0.7 * look.snowCover), toneMapped: false});
   for (let i = 0; i < 28; i++) {
@@ -367,5 +367,5 @@ export function addRaceLandscape(scene: T.Scene, track: TrackModel, terrain: Ter
     beds.push(bed.matrixWorld.clone().multiply(new T.Matrix4().makeTranslation(0, 0.52, 0)));
   }
   addShrubs(scene, site, onGround, beds, options.day, look.snowCover);
-  return {sight, paved: main?.paved ?? (() => false)};
+  return {sight, wind, paved: main?.paved ?? (() => false)};
 }
