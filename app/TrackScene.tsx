@@ -223,7 +223,7 @@ export default function TrackScene({
     const sun = addLights(scene, sunOffset, look, bounce);
     sun.shadow.mapSize.setScalar(quality.shadowSize);
     const followShadows = shadowTracker(sun, sunOffset);
-    addRaceSky(scene, sunOffset, look);
+    const sky = addRaceSky(scene, sunOffset, look);
     const environment = skyEnvironment(renderer, sunOffset, look, bounce);
     scene.environment = environment;
     scene.environmentIntensity = 0.75;
@@ -506,6 +506,7 @@ export default function TrackScene({
         }
       }
       landscape.wind.value = reduced ? 0 : outputTime ?? seconds;
+      sky.material.uniforms.skySeconds.value = landscape.wind.value;
       const packCenter = new T.Box3().setFromPoints(horses.map(g => g.position)).getCenter(new T.Vector3());
       const gaps = placements.map(v => v.gap);
       labels.update(camera, outputWidth, outputHeight, travel, gaps, selected);

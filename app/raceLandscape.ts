@@ -42,8 +42,9 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
       groundLight: {value: bounce ?? horizon},
       sun: {value: sunOffset.clone().normalize()},
       cover: {value: look.cover < 0 ? 0.5 - 0.12 * summer : look.cover},
+      skySeconds: {value: 0},
       grey: {value: look.grey}, sunShow: {value: look.sun},
-      turbidity: {value: 2}, rayleigh: {value: 2.4}, mieCoefficient: {value: 0.003},
+      turbidity: {value: 2 + 2.5 * look.murk}, rayleigh: {value: 2.4}, mieCoefficient: {value: 0.003},
     },
     // Atmospheric scattering after Preetham et al., as in three's Sky (MIT): the blue of the sky and the pale haze toward the
     // horizon come from Rayleigh and Mie scattering of the sun's light, not from a painted gradient.
@@ -61,7 +62,8 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
       const vec3 totalRayleigh = vec3(5.804542996261093E-6, 1.3562911419845635E-5, 3.0265902468824876E-5);
       const vec3 MieConst = vec3(1.8399918514433978E14, 2.7798023919660528E14, 4.0790479543861094E14);
       void main() {
-        direction = position;
+        // Keep sky directions fixed while the tracking camera traverses the course.
+        direction = position - cameraPosition;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         float zenithCos = clamp(sun.y, -1.0, 1.0);
         vSunE = 1000.0 * max(0.0, 1.0 - pow(e, -((1.6110731556870734 - acos(zenithCos)) / 1.5)));
@@ -76,6 +78,7 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
       uniform vec3 zenith;
       uniform vec3 sun;
       uniform float cover;
+      uniform float skySeconds;
       uniform float grey;
       uniform float sunShow;
       varying float vSunfade;
@@ -121,6 +124,9 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
         vec3 colour = mix(horizon, bright, smoothstep(0.0, 0.16, ray.y));
         float facing = max(dot(ray, sun), 0.0);
         float glow = pow(facing, 18.0);
+        float lowSun = (1.0 - smoothstep(0.10,0.44,sun.y)) * sunShow;
+        float haze = smoothstep(0.0,0.055,ray.y) * exp(-max(0.,ray.y) * 4.5);
+        colour = mix(colour, vec3(1.,0.68,0.4), lowSun * haze * pow(facing, 3.0) * 0.46);
         colour = mix(colour, vec3(1.0, 0.82, 0.55), 0.2 * glow * (0.4 + 0.6 * sunShow));
         // The sun: a disc about twice its true size (0.5 deg; true size reads as a dot on a phone), a tight bright corona
         // round it, both behind the clouds.
@@ -129,13 +135,21 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
         float density = 0.0;
         // Clouds on a flat layer: the further toward the horizon, the closer together and the fainter.
         if (ray.y > 0.0) {
-          vec2 p = ray.xz / (ray.y + 0.12) * 0.55;
+          // Two cloud decks at different heights and speeds, locked to the race clock.
+          vec2 drift = skySeconds * vec2(0.0014,0.00065);
+          vec2 p = ray.xz / (ray.y + 0.12) * 0.55 - drift;
+          vec2 high = ray.xz / (ray.y + 0.19) * vec2(0.46,1.65) - drift * 0.42;
+          float wisps = smoothstep(0.52,0.76,fbm(high + 13.4)) * smoothstep(0.025,0.22,ray.y);
+          colour = mix(colour, vec3(0.89,0.92,0.98), 0.3 * wisps * sunShow);
           float body = fbm(p + vec2(3.1, 1.7));
           density = smoothstep(1.0 - cover - 0.1, 1.0 - cover + 0.18, body + 0.18 * fbm(p * 3.0 + 5.0));
           // Lit from the sun's side, shaded and a little grey underneath; rain cloud is heavier and darker.
           float lit = clamp(0.62 + 0.9 * (fbm(p + sun.xz * 0.16 + vec2(3.1, 1.7)) - body), 0.0, 1.0);
           vec3 cloud = mix(vec3(0.66, 0.7, 0.76), vec3(1.0, 0.99, 0.96), lit);
           cloud = mix(cloud, mix(vec3(0.5, 0.53, 0.57), vec3(0.74, 0.76, 0.78), lit), grey);
+          float edge = 4.0 * density * (1.0 - density);
+          cloud *= mix(vec3(1.), vec3(1.05,0.87,0.73), lowSun * (0.3 + 0.7 * facing));
+          cloud += vec3(0.31,0.27,0.19) * edge * glow * sunShow;
           density *= smoothstep(0.02, 0.3, ray.y);
           // On a fine day the sun is out: the clouds thin out gradually toward it (over about 30 deg, so no hole shows) and
           // none sits on the disc.
