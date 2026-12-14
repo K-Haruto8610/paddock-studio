@@ -1,3 +1,5 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {cloth} from './courseCloth';
 import {stitchSign} from './scenery';
 import * as T from 'three';
 import type {Race} from './types';
@@ -267,8 +269,9 @@ function twoSided(geometry: T.BufferGeometry, map: T.Texture, gap: number) {
   return group;
 }
 
-function box(w: number, h: number, d: number, color: string, roughness = 0.8) {
-  const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({color, roughness}));
+function box(w: number, h: number, d: number, color: string) {
+  const m = new T.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.36),
+    cloth(color, 'hem', 'u', 1));
   m.castShadow = m.receiveShadow = true;
   return m;
 }
@@ -280,7 +283,7 @@ function arch(race: Race, theme: Theme) {
   const DEPTH = 0.3;
   const body = new T.Mesh(
     new T.ExtrudeGeometry(shape, {depth: DEPTH, bevelEnabled: false}),
-    new T.MeshStandardMaterial({color: GOLD, roughness: 0.5, metalness: 0.3}),
+    cloth(GOLD, 'wrap', 'u', 1),
   );
   body.position.z = -DEPTH / 2;
   body.castShadow = true;
@@ -298,7 +301,7 @@ function arch(race: Race, theme: Theme) {
   group.add(badge);
   const rim = new T.Mesh(
     new T.CylinderGeometry(1, 1, DEPTH + 0.3, 48),
-    new T.MeshStandardMaterial({color: GOLD, roughness: 0.5, metalness: 0.3}),
+    cloth(GOLD, 'wrap', 'u', 1),
   );
   rim.rotation.x = Math.PI / 2;
   rim.scale.set(1.75, 1, 1.2);
@@ -309,10 +312,10 @@ function arch(race: Race, theme: Theme) {
   const plinth = box(7.6, 3.4, 1.5, '#cfd2c9');
   plinth.position.y = -1.3;
   group.add(plinth);
-  const post = box(0.62, 7.4, 0.42, theme.deep, 0.6);
+  const post = box(0.62, 7.4, 0.42, theme.deep);
   post.position.y = 3.9;
   group.add(post);
-  const mirror = new T.MeshStandardMaterial({color: '#dcebf0', roughness: 0.12, metalness: 0.75});
+  const mirror = cloth('#e1ece6', 'wrap', 'v', 4);
   for (const z of [0.215, -0.215]) {
     const glass = new T.Mesh(new T.PlaneGeometry(0.34, 5.6), mirror);
     glass.position.set(0, 4.4, z);
@@ -448,7 +451,14 @@ export function addGoalBoard(scene: T.Scene, race: Race, track: TrackModel) {
   scene.add(sign);
   scene.add(flowerBed(track, -46, -1.2), flowerBed(track, 1.2, 34));
   // Banners hung on the course side of the inner rail, either side of the post.
-  const banner = new T.PlaneGeometry(13, 0.82);
+  // Attached along the top, with a shallow gather towards the free edge.
+  const banner = new T.PlaneGeometry(13, 0.82, 96, 4);
+  const vertices = banner.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const free = (0.41 - vertices.getY(i)) / 0.82;
+    vertices.setZ(i, 0.048 * free * Math.sin(vertices.getX(i) * 4));
+  }
+  banner.computeVertexNormals();
   for (const [distance, text] of [
     [-8.5, `${race.venue}競馬場`],
     [8.5, race.name],

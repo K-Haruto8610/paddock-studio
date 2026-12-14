@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type {TrackModel} from './trackGeometry';
 import type {Terrain} from './sceneBuilders';
-import {seeded} from './scenery';
+import {seeded, stitchSign} from './scenery';
 import {standSeatGeometry} from './standSeat';
 import {bevelBox, CONCRETE_TILE, standMaterials} from './surfaceFinish';
 import {addTrees} from './raceTrees';
@@ -234,47 +234,27 @@ function seatRows(geometry: T.BufferGeometry, terraces: Terrace[], half: number,
   return seats;
 }
 
-/**
- * The infield board's LED face: a dark panel of round lamps, 220 x 52, lit amber for the title and white for the lines
- * (race, course, weather and going, as the boards show them), dim where unlit. Emissive, so it reads in any light.
- */
-function ledBoard(title: string, lines: string[]) {
-  const cols = 220, rows = 52, pitch = 6;
-  const text = document.createElement('canvas');
-  text.width = cols;
-  text.height = rows;
-  const g = text.getContext('2d', {willReadFrequently: true})!;
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, cols, rows);
+// Embroidered lettering on dark felt, with a constant contrast in bad weather.
+function noticeBoard(title: string, lines: string[]) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1320;
+  canvas.height = 312;
+  const g = canvas.getContext('2d')!;
+  g.fillStyle = '#203f3c';
+  g.fillRect(0, 0, canvas.width, canvas.height);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = 'bold 15px sans-serif';
-  g.fillStyle = '#ffb030';
-  g.fillText(title, cols / 2, 10, cols - 8);
-  g.font = 'bold 12px sans-serif';
-  g.fillStyle = '#f2f2ea';
-  lines.slice(0, 2).forEach((line, k) => g.fillText(line, cols / 2, 27 + k * 15, cols - 8));
-  const lit = g.getImageData(0, 0, cols, rows).data;
-  const face = document.createElement('canvas');
-  face.width = cols * pitch;
-  face.height = rows * pitch;
-  const out = face.getContext('2d')!;
-  const image = out.createImageData(face.width, face.height);
-  for (let y = 0; y < face.height; y++)
-    for (let x = 0; x < face.width; x++) {
-      const c = Math.floor(x / pitch), r = Math.floor(y / pitch);
-      const lamp = Math.hypot(x % pitch - pitch / 2 + 0.5, y % pitch - pitch / 2 + 0.5) < pitch * 0.38;
-      const k = (r * cols + c) * 4, o = (y * face.width + x) * 4;
-      // Lamps take the lit colour (thresholded, as an LED is on or off); unlit lamps are a faint grey dot.
-      const on = Math.max(lit[k], lit[k + 1], lit[k + 2]) > 110;
-      for (let ch = 0; ch < 3; ch++) image.data[o + ch] = lamp ? (on ? Math.min(255, lit[k + ch] * 1.15) : 16) : 0;
-      image.data[o + 3] = 255;
-    }
-  out.putImageData(image, 0, 0);
-  const texture = new T.CanvasTexture(face);
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return new T.MeshStandardMaterial({color: '#060606', roughness: 0.3, emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: 1.3});
+  g.font = 'bold 90px sans-serif';
+  g.fillStyle = '#ffcf77';
+  g.fillText(title, 660, 65, 1260);
+  g.font = 'bold 72px sans-serif';
+  g.fillStyle = '#fff7e3';
+  lines.slice(0, 2).forEach((line, i) => g.fillText(line, 660, 162 + i * 86, 1260));
+  stitchSign(g);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 8;
+  return new T.MeshBasicMaterial({map, toneMapped: false});
 }
 
 export type LandscapeOptions = {
@@ -297,7 +277,7 @@ export function addRaceLandscape(scene: T.Scene, track: TrackModel, terrain: Ter
   const tree = new T.IcosahedronGeometry(1, 1);
   const box = new T.BoxGeometry(1, 1, 1);
   const soil = new T.MeshStandardMaterial({color: '#3b2f26', roughness: 1});
-  // Scanned concrete panels and corrugated roofing (procedural concrete if the photos did not load).
+  // Stitched panels for the infield buildings and the borders of the beds.
   const {concrete, roof} = standMaterials();
   const seats = new T.MeshStandardMaterial({color: '#809491', roughness: 0.95});
 
@@ -369,10 +349,10 @@ export function addRaceLandscape(scene: T.Scene, track: TrackModel, terrain: Ter
     scene.add(hill);
   }
 
-  // The infield board: a framed LED face toward the course (-z), on two legs.
+  // The infield board: a framed cloth face toward the course (-z), on two legs.
   const board = groupAt(-track.lap * 0.45, -50);
   piece(board, box, roof, 0, 7, 0, 22, 7, 1.8);
-  const face = new T.Mesh(new T.PlaneGeometry(19, 4.8), ledBoard(options.board.title, options.board.lines));
+  const face = new T.Mesh(new T.PlaneGeometry(19, 4.8), noticeBoard(options.board.title, options.board.lines));
   face.position.set(0, 7, -0.92);
   face.rotation.y = Math.PI;
   board.add(face);

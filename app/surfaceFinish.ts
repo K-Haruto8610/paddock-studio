@@ -1,6 +1,7 @@
+import {cloth} from './courseCloth';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {apronTexture, seeded, tileNoise} from './scenery';
+import {seeded, tileNoise} from './scenery';
 import {photoTextures, type PhotoSet} from './photoTextures';
 
 // Base colours and relief. TrackScene applies the final textile finish in courseFelt.ts.
@@ -184,58 +185,13 @@ export function sandRoughnessMap(size = 512) {
   return tex;
 }
 
-let railBase: T.CanvasTexture | null = null;
-
-/**
- * Painted rail: white paint with a little wear — faint grime streaks, darker toward the underside, a few chipped specks. A copy
- * per use; `repeatAlong` is how many times the pattern repeats along the rail (u), once around it (v).
- */
-export function railPaintMap(repeatAlong: number) {
-  if (!railBase) {
-    const size = 256, rand = seeded(113);
-    const n = [6, 24, 90].map(k => tileNoise(rand, k));
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const g = c.getContext('2d')!;
-    const img = g.createImageData(size, size);
-    for (let y = 0; y < size; y++)
-      for (let x = 0; x < size; x++) {
-        const u = x / size, v = y / size;
-        // v runs round the tube: the underside (v near 0.5 in a tube's own frame) collects more dirt than the top.
-        const under = 0.5 + 0.5 * Math.cos(2 * Math.PI * (v - 0.5));
-        // Streaks run along the rail (u): stretch the noise by sampling it at a wide aspect.
-        const streak = n[0](u, v * 0.5) * 0.5 + n[1](u * 0.5, v) * 0.35;
-        let k = 0.95 - 0.07 * under + 0.05 * streak + 0.03 * n[2](u, v);
-        if (rand() < 0.0016) k -= 0.18;                       // a chipped speck
-        const i = (y * size + x) * 4;
-        img.data[i] = Math.max(0, 247 * k);
-        img.data[i + 1] = Math.max(0, 246 * k);
-        img.data[i + 2] = Math.max(0, 234 * k);
-        img.data[i + 3] = 255;
-      }
-    g.putImageData(img, 0, 0);
-    railBase = new T.CanvasTexture(c);
-    railBase.colorSpace = T.SRGBColorSpace;
-    railBase.wrapS = railBase.wrapT = T.RepeatWrapping;
-    railBase.anisotropy = 8;
-  }
-  const tex = railBase.clone();
-  tex.needsUpdate = true;
-  tex.repeat.set(repeatAlong, 1);
-  return tex;
-}
-
-/** Painted steel: some sheen from the paint, never plastic. */
-export function paintedMetal(map: T.Texture) {
-  return new T.MeshPhysicalMaterial({color: '#ffffff', map, roughness: 0.52, metalness: 0.2, clearcoat: 0.12, clearcoatRoughness: 0.5});
-}
-
 /**
  * A rail post with a small bevel at both ends and smooth sides (a lathe, not a faceted cylinder): 1 m tall, centred,
- * 75 mm radius at the foot, 60 mm at the top.
+ * Padded cuffs at the foot and at the rail.
  */
 export function postGeometry() {
-  const profile = [[0, -0.5], [0.062, -0.5], [0.0745, -0.488], [0.0605, 0.488], [0.049, 0.5], [0, 0.5]]
+  const profile = [[0, -0.5], [0.078, -0.5], [0.096, -0.47], [0.096, -0.38], [0.084, -0.36],
+    [0.082, 0.34], [0.096, 0.36], [0.096, 0.47], [0.075, 0.5], [0, 0.5]]
     .map(([r, y]) => new T.Vector2(r, y));
   return new T.LatheGeometry(profile, 18);
 }
@@ -298,33 +254,10 @@ export function bevelBox(w: number, h: number, d: number, bevel = 0.18, tile = C
   return geometry;
 }
 
-/** Metres covered by one repeat of the scanned wall and roof photos (a precast panel, a few corrugations). */
-export const PHOTO_TILE = {concrete: 9, roof: 3};
-
-function photoMaterial(set: PhotoSet, repeatTile: number, tint: T.ColorRepresentation) {
-  // The maps are shared; a copy of each per material would only repeat them differently, and uv are already in metres / tile.
-  const material = new T.MeshStandardMaterial({
-    color: tint, map: set.map, roughnessMap: set.roughnessMap, roughness: 1, normalMap: set.normalMap,
-    normalScale: new T.Vector2(0.8, 0.8), metalness: 0,
-  });
-  material.userData.tile = repeatTile;
-  return material;
-}
-
-/**
- * Materials of the stands and buildings: the scanned photo PBR sets (concrete panels, corrugated roofing) when they have
- * loaded, the procedural concrete otherwise. `userData.tile` is the metres one uv repeat should cover (see `bevelBox`).
- */
 export function standMaterials() {
-  const photos = photoTextures();
-  if (photos) {
-    return {
-      // The scans are dark: lift them a little (colour values above 1 simply brighten the map).
-      concrete: photoMaterial(photos.concrete, PHOTO_TILE.concrete, new T.Color(1.55, 1.5, 1.4)),
-      roof: photoMaterial(photos.roof, PHOTO_TILE.roof, new T.Color(0.6, 0.85, 0.92)),
-    };
-  }
-  const concrete = concreteMaterial(apronTexture(), '#f2e8d2');
-  concrete.userData.tile = CONCRETE_TILE;
-  return {concrete, roof: new T.MeshStandardMaterial({color: '#405d62', roughness: 0.85})};
+  const concrete = cloth('#e8dbc6', 'hem', 'u', 1);
+  const roof = cloth('#497371', 'hem', 'u', 1);
+  concrete.userData.tile = 6;
+  roof.userData.tile = 4;
+  return {concrete, roof};
 }

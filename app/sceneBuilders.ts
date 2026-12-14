@@ -1,4 +1,4 @@
-import {stitchSign} from './scenery';
+import {cloth} from './courseCloth';
 import * as T from 'three';
 import {NO_WEAR, wearTurf, type TurfWear} from './turfWear';
 import type {Race} from './types';
@@ -14,6 +14,7 @@ import {
   GROUND_TILE,
   SURFACE_TILE,
   addFurlongPoles,
+  stitchSign,
   apronTexture,
   dirtTexture,
   groundTexture,
@@ -21,7 +22,7 @@ import {
   worldVariation,
 } from './scenery';
 import {dirtReliefMap, RELIEF_TILE} from './surfaceDetail';
-import {paintedMetal, postGeometry, railPaintMap, sandFinish, turfMaterial} from './surfaceFinish';
+import {postGeometry, sandFinish, turfMaterial} from './surfaceFinish';
 import {groundOf, type GroundSurface} from './courseGround';
 
 // The plush model's size on the true-scale course (raceLayout.ts). Never enlarged on selection.
@@ -242,17 +243,22 @@ const UP = new T.Vector3(0, 1, 0);
 function rail(track: TrackModel, lane: number, away: 1 | -1, open?: (p: T.Vector3) => boolean) {
   const group = new T.Group();
   const {closed, runs} = railRuns(track, lane, open);
-  // Painted steel with a little wear, round and smooth (never a faceted tube); the paint repeats every ~3 m along the rail.
-  const postMat = paintedMetal(railPaintMap(1));
+  const postMat = cloth('#76ac90', 'wrap', 'v', 1);
+  const end = new T.SphereGeometry(0.17, 12, 8);
   for (const run of runs) {
     const pts = run.map((p) => p.clone().setY(p.y + 1.1));
     const curve = new T.CatmullRomCurve3(pts, closed);
     const tube = new T.Mesh(
-      new T.TubeGeometry(curve, pts.length * 2, 0.16, 16, closed),
-      paintedMetal(railPaintMap(curve.getLength() / 3)),
+      new T.TubeGeometry(curve, pts.length * 2, 0.17, 16, closed),
+      cloth('#fffdf2', 'wrap', 'u', Math.ceil(curve.getLength() / 1.7)),
     );
     tube.castShadow = true;
     group.add(tube);
+    if (!closed) for (const point of [pts[0], pts[pts.length - 1]]) {
+      const cap = new T.Mesh(end, postMat);
+      cap.position.copy(point);
+      group.add(cap);
+    }
   }
   const count = Math.ceil(track.lap / 8);
   const posts = new T.InstancedMesh(postGeometry(), postMat, count);
@@ -595,12 +601,12 @@ function addStartSign(scene: T.Scene, route: RaceRoute, distance: number, width:
   const at = route.sample(0, width + 5);
   sign.position.copy(at.point);
   sign.rotation.y = -Math.atan2(at.tangent.z, at.tangent.x);
-  const board = mesh(new T.BoxGeometry(5.6, 1.5, 0.24), '#2f6a5c');
+  const board = new T.Mesh(new RoundedBoxGeometry(5.6, 1.5, 0.24, 3, 0.12), cloth('#2f6a5c', 'hem', 'u', 1));
   board.position.y = 2.6;
   board.castShadow = true;
   sign.add(board);
-  const postGeometry = new T.BoxGeometry(0.18, 4.5, 0.18);
-  const postMaterial = material('#e7e0cd');
+  const postGeometry = new T.CapsuleGeometry(0.115, 4.27, 4, 12);
+  const postMaterial = cloth('#eee4cf', 'wrap', 'v', 3);
   for (const x of [-2.2, 2.2]) {
     const post = new T.Mesh(postGeometry, postMaterial);
     post.position.set(x, 0.8, 0);
@@ -649,10 +655,11 @@ function addGates(scene: T.Scene, race: Race, route: RaceRoute) {
   gateGroup.rotation.y = -Math.atan2(at.tangent.z, at.tangent.x);
   // Local x runs with the race and local z to its left; lanes grow outward, on either side.
   const side = -at.tangent.z * at.outward.x + at.tangent.x * at.outward.z >= 0 ? 1 : -1;
-  const body = material('#2f6a5c'),
-    pad = material('#ece9d6'),
-    frame = new T.MeshStandardMaterial({color: '#dfe3da', roughness: 0.5}),
-    tyre = material('#3a3f3c');
+  const body = cloth('#367967', 'hem', 'u', 1),
+    pad = cloth('#fff2d5', 'hem', 'u', 1),
+    frame = cloth('#fff9e8', 'wrap', 'v', 3),
+    binding = cloth('#69a68b', 'hem', 'u', 1),
+    tyre = cloth('#594940', 'hem', 'u', 1);
   // The gate is built for the drawn horse: sizes are given for the model at scale 1, and `k`
   // keeps the stalls fitting the horses standing in them.
   const k = HORSE_SCALE,
@@ -665,19 +672,20 @@ function addGates(scene: T.Scene, race: Race, route: RaceRoute) {
     gateGroup.add(m);
     return m;
   };
-  const panel = new RoundedBoxGeometry(LENGTH, 1.7 * k, 0.16 * k, 3, 0.06 * k),
-    cushion = new RoundedBoxGeometry(LENGTH, 0.5 * k, 0.26 * k, 3, 0.1 * k),
-    post = new T.CylinderGeometry(0.07 * k, 0.07 * k, TOP, 8),
-    tie = new T.BoxGeometry(LENGTH, 0.12 * k, 0.12 * k);
+  const panel = new RoundedBoxGeometry(LENGTH, 1.7 * k, 0.22 * k, 3, 0.105 * k),
+    cushion = new RoundedBoxGeometry(LENGTH, 0.5 * k, 0.34 * k, 3, 0.16 * k),
+    post = new T.CapsuleGeometry(0.105 * k, TOP - 0.12 * k, 4, 12),
+    tie = new RoundedBoxGeometry(LENGTH, 0.19 * k, 0.19 * k, 2, 0.09 * k);
   for (const lane of edges) {
     const z = (lane - middle) * side;
     add(panel, body, 0, 1.05 * k, z);
     add(cushion, pad, 0, 2.1 * k, z);
     for (const x of [-LENGTH / 2, LENGTH / 2]) add(post, frame, x, TOP / 2, z);
-    add(tie, frame, 0, TOP, z);
+    add(tie, binding, 0, TOP, z);
   }
   // Each stall carries its horse number on the frame colour, with a face of its own toward the front and the rear.
   const plateGeometry = new T.PlaneGeometry(1, 1);
+  const backing = new RoundedBoxGeometry(0.12, 1.04, 1.04, 3, 0.06);
   race.horses.forEach((horse, i) => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 128;
@@ -698,22 +706,30 @@ function addGates(scene: T.Scene, race: Race, route: RaceRoute) {
     stitchSign(ctx);
     const map = new T.CanvasTexture(canvas);
     map.colorSpace = T.SRGBColorSpace;
-    const plate = new T.MeshBasicMaterial({map, toneMapped: false});
+    const plate = new T.MeshBasicMaterial({map, toneMapped: false, alphaTest: 0.45});
     const z = ((edges[i] + edges[i + 1]) / 2 - middle) * side;
-    for (const x of [-LENGTH / 2 - 0.12 * k, LENGTH / 2 + 0.12 * k]) for (const turn of [-1, 1]) {
-      const m = new T.Mesh(plateGeometry, plate);
-      m.rotation.y = turn * Math.PI / 2;
-      m.scale.setScalar(Math.min(0.95 * k, (edges[i + 1] - edges[i]) * 0.9));
-      m.position.set(x, TOP - 0.62 * k, z);
-      gateGroup.add(m);
+    const size = Math.min(0.95 * k, (edges[i + 1] - edges[i]) * 0.9);
+    for (const x of [-LENGTH / 2 - 0.12 * k, LENGTH / 2 + 0.12 * k]) {
+      const patch = add(backing, pad, x, TOP - 0.62 * k, z);
+      patch.scale.setScalar(size);
+      for (const side of [-1, 1]) {
+        const face = new T.Mesh(plateGeometry, plate);
+        face.rotation.y = side * Math.PI / 2;
+        face.position.x = side * 0.063;
+        patch.add(face);
+      }
     }
   });
-  const beam = new T.BoxGeometry(0.2 * k, 0.28 * k, span + 0.5 * k);
-  for (const x of [-LENGTH / 2, LENGTH / 2]) add(beam, frame, x, TOP, 0);
-  const wheel = new T.CylinderGeometry(0.55 * k, 0.55 * k, 0.3 * k, 16);
+  const beam = new RoundedBoxGeometry(0.33 * k, 0.34 * k, span + 0.5 * k, 3, 0.15 * k);
+  const sleeve = cloth('#f7efdc', 'wrap', 'u', race.horses.length);
+  for (const x of [-LENGTH / 2, LENGTH / 2]) add(beam, sleeve, x, TOP, 0);
+  const wheel = new T.TorusGeometry(0.39 * k, 0.16 * k, 10, 24);
+  const hub = new T.CylinderGeometry(0.29 * k, 0.29 * k, 0.24 * k, 24);
   for (const x of [-1.1 * k, 1.1 * k])
-    for (const z of [-span / 2 - 0.4 * k, span / 2 + 0.4 * k])
-      add(wheel, tyre, x, 0.55 * k, z).rotation.x = Math.PI / 2;
+    for (const z of [-span / 2 - 0.4 * k, span / 2 + 0.4 * k]) {
+      add(wheel, tyre, x, 0.55 * k, z);
+      add(hub, binding, x, 0.55 * k, z).rotation.x = Math.PI / 2;
+    }
   gateGroup.name = 'starting-gate';
   scene.add(gateGroup);
   return gateGroup;

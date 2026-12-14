@@ -1,3 +1,4 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as T from 'three';
 import type {TrackModel} from './trackGeometry';
 
@@ -189,12 +190,19 @@ export function addFarGround(scene: T.Scene, floor: number, snow = 0) {
 /** Red and white bands for a furlong pole. */
 function bandTexture() {
   const c = document.createElement('canvas');
-  c.width = 8;
-  c.height = 64;
+  c.width = 128;
+  c.height = 512;
   const g = c.getContext('2d')!;
   for (let i = 0; i < 8; i++) {
     g.fillStyle = i % 2 ? '#fffdf4' : '#c8202a';
-    g.fillRect(0, i * 8, 8, 8);
+    g.fillRect(0, i * 64, 128, 64);
+    g.setLineDash([10, 6]);
+    g.lineWidth = 3;
+    g.strokeStyle = i % 2 ? '#bd977e' : '#fff2ce';
+    g.beginPath();
+    g.moveTo(0, i * 64 + 6);
+    g.lineTo(128, i * 64 + 6);
+    g.stroke();
   }
   const tex = new T.CanvasTexture(c);
   tex.colorSpace = T.SRGBColorSpace;
@@ -230,8 +238,10 @@ function numberBoardTexture(text: string) {
  */
 export function addFurlongPoles(scene: T.Scene, track: TrackModel) {
   const bands = bandTexture();
-  const poleGeo = new T.CylinderGeometry(0.1, 0.1, 3.6, 10);
+  const poleGeo = new T.CylinderGeometry(0.125, 0.125, 3.6, 16);
   const poleMat = new T.MeshStandardMaterial({map: bands, roughness: 0.7});
+  const border = new RoundedBoxGeometry(1.58, 1.58, 0.21, 3, 0.1);
+  const trim = new T.MeshStandardMaterial({color: '#b62a37', roughness: 1});
   const boardGeo = new T.PlaneGeometry(1.5, 1.5);
   for (let remaining = 200; remaining < track.lap; remaining += 200) {
     const at = track.sample(track.lap - remaining, -1.6);
@@ -243,14 +253,19 @@ export function addFurlongPoles(scene: T.Scene, track: TrackModel) {
     pole.position.y = 1.8;
     pole.castShadow = true;
     group.add(pole);
+    const backing = new T.Mesh(border, trim);
+    backing.position.y = 4.3;
+    backing.castShadow = true;
+    group.add(backing);
     const face = new T.MeshStandardMaterial({
+      alphaTest: 0.45,
       map: numberBoardTexture(String(remaining / 100)),
       roughness: 0.7,
       toneMapped: false,
     });
     for (const turn of [0, Math.PI]) {
       const board = new T.Mesh(boardGeo, face);
-      board.position.y = 4.3;
+      board.position.set(0, 4.3, turn ? -0.11 : 0.11);
       board.rotation.y = turn;
       board.castShadow = true;
       group.add(board);

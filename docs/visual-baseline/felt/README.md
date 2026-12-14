@@ -1,13 +1,13 @@
 # フェルト版の定点画像
 
-[カメラと時刻](../README.md) は固定。2026-12-15、動画キャッシュ版23。各定点で4経路のRGBA画素ハッシュが一致した。値はPNGファイルのハッシュとは異なる。別GPUでの値は比較対象外。
+[カメラと時刻](../README.md) は固定。2026-12-15、動画キャッシュ版24。各定点で4経路のRGBA画素ハッシュが一致した。値はPNGファイルのハッシュとは異なる。別GPUでの値は比較対象外。
 
 |定点|RGBA SHA-256|
 |---|---|
-| [1](frame-1.png) | `69d785e51dc8a0e40f2b86e28bbf8927ad9dbec7b56abb894cab5b325f3cccf4` |
-| [2](frame-2.png) | `bf4a7e8184a09de2b06ef429e80099f5b05f3f128e9fa15eb81abb7713b7f8e6` |
-| [3](frame-3.png) | `4f9f873b71f4655f32c85781f5908036e1ef4858169317e1b12e32c11be2f29d` |
-| [4](frame-4.png) | `c7cfcd83762a3212b0aa11f41a842ae23a5ca7fb346cc0607a3d2ff994b38295` |
-| [5](frame-5.png) | `05bf8d92a037dd33e777b6ace9c7b2694ebd554229d5cdd521d56b2939c31a34` |
-| [6](frame-6.png) | `db7962410fd6fbee3f12cf5e907e2f7b2335da97833907cb92919e972238bb6e` |
-| [7](frame-7.png) | `632b6310317821c72362331afe61a7ef1e4b3be084a5fcc28c9611b8c125b153` |
+| [1](frame-1.png) | `fcf82abbb9ab00a8b64ab46fee675a1e9fd1386da6877324ce8126025fa97084` |
+| [2](frame-2.png) | `af00304e914b77445a6206bdf69f82f95ef2651c82ff92325251aae1a4549d9e` |
+| [3](frame-3.png) | `ab102271338824f3b096953407a1ff6340aaba0766227e47e9353ff2386d8927` |
+| [4](frame-4.png) | `7430532ba8308255b2dbf9ee512da4a14d9e807de61b4b7ca3dfeea1c0447a8e` |
+| [5](frame-5.png) | `35d9835e6dc087cf7b141934311bc2cf22afee15cfc5204587008680a114d40e` |
+| [6](frame-6.png) | `6f487fdafbb35caec8d17a7ae2e18938dab3f69e31bee6745379f45f2fb894c5` |
+| [7](frame-7.png) | `b96812addf8e55c8ccd5bb4b3e5922646425b1611ad31df00d5122cfcaede0be` |
