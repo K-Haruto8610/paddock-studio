@@ -6,7 +6,7 @@
 ## いまの状態
 
 - 済み：全体のつや消しと繊維の模様（PR #20、`app/courseFelt.ts`）。動画の版・芝の粒・雨の艶の不具合修正、発馬機の番号を馬番にして裏返しを直したこと（この文書を足した PR）。
-- 2026-12-15　F1〜F6をローカル実装。F7は[検証記録](felt-check.md)を参照。下記の「現状」は着手前の状態。
+- 2026-12-15　F1〜F6を実装（PR #23）。F7は[検証記録](felt-check.md)を参照。下記の「現状」は着手前の状態。
 
 ![残っている形：左上からスタンド、樹木、花壇、発馬機（番号を直す前）](style-check/felt-remaining-shapes.jpg)
 
@@ -17,13 +17,13 @@
 
 | 順 | ID | タスク | 主なファイル | 前提 | 状態 |
 |---|---|---|---|---|---|
-| 1 | F1 | 芝を起毛フェルトの形にする | `app/raceGrass.ts`、`app/surfaceDetail.ts` | なし | ローカル実装済 |
-| 2 | F2 | 樹木と生け垣を綿・羊毛の塊にする | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | ローカル実装済 |
-| 3 | F3 | 発馬機の番号板・花壇・看板を手芸にする | `app/sceneBuilders.ts`、`app/goalBoard.ts` | なし | ローカル実装済 |
-| 4 | F4 | 観客を綿人形にする | `app/raceStands.ts` の `person`・`crowdMeshes` | なし | ローカル実装済 |
-| 5 | F5 | スタンドを布張りの模型にする | `app/raceStands.ts`、`app/standFinish.ts` | F4 | ローカル実装済 |
-| 6 | F6 | ダートと空を仕上げる | `app/surfaceFinish.ts` の `sandFinish`、`app/raceLandscape.ts` の `skyDome` | なし | ローカル実装済 |
-| 7 | F7 | 全場・連続再生の通し確認と基準画像の更新 | `docs/visual-baseline/`、`docs/style-check/` | F1〜F6 | 基準画像更新済・ちらつき判定保留 |
+| 1 | F1 | 芝を起毛フェルトの形にする | `app/raceGrass.ts`、`app/surfaceDetail.ts` | なし | 完了（PR #23） |
+| 2 | F2 | 樹木と生け垣を綿・羊毛の塊にする | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | 完了（PR #23） |
+| 3 | F3 | 発馬機の番号板・花壇・看板を手芸にする | `app/sceneBuilders.ts`、`app/goalBoard.ts` | なし | 完了（PR #23） |
+| 4 | F4 | 観客を綿人形にする | `app/raceStands.ts` の `person`・`crowdMeshes` | なし | 完了（PR #23） |
+| 5 | F5 | スタンドを布張りの模型にする | `app/raceStands.ts`、`app/standFinish.ts` | F4 | 完了（PR #23） |
+| 6 | F6 | ダートと空を仕上げる | `app/surfaceFinish.ts` の `sandFinish`、`app/raceLandscape.ts` の `skyDome` | なし | 完了（PR #23） |
+| 7 | F7 | 全場・連続再生の通し確認と基準画像の更新 | `docs/visual-baseline/`、`docs/style-check/` | F1〜F6 | 基準画像更新済（PR #23）。書き出し動画のちらつきは京都・晴れで悪化なし。ほかの場・天候と 3D 表示は未計測 |
 
 ## 各タスク
 
