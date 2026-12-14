@@ -1,11 +1,10 @@
 import * as T from 'three';
 import type {TrackModel} from './trackGeometry';
 import {seeded} from './scenery';
-import {photoTextures} from './photoTextures';
 import {foliage, type Foliage, type Species} from './raceSeason';
 import {chainShader} from './surfaceFinish';
 import {AVENUE_LINES, avenueRuns, walkRuns, type AvenueSite} from './raceAvenue';
-import {barkTextures, foliageMaterial, leafAtlas, SHAPES, treeModel, type LeafKind, type TreeShape} from './treeModels';
+import {foliageMaterial, SHAPES, treeModel, type TreeShape} from './treeModels';
 
 type Tree = {position: T.Vector3; height: number; width: number; species: Species; shape: TreeShape; variant: number;
   jitter: number; tilt: number};
@@ -19,16 +18,6 @@ const WOOD_MIX: [Species, number][] = [['evergreen', 0.45], ['zelkova', 0.22], [
 const BARK: Record<TreeShape, string> = {
   zelkova: '#9a8f80', ginkgo: '#7d7264', cherry: '#5a4639', maple: '#8a8272', camphor: '#6e6253', pine: '#8c6650',
 };
-/**
- * Linear tints of the scanned barks: the scans were shot in their own light, most of them pale; these bring each one's
- * mean to the bark of the living tree (grey zelkova, dark red-brown cherry, grey-brown camphor and ginkgo, red-brown pine),
- * shifting the hue only halfway so the photograph's own colour survives. The ginkgo shares the camphor scan.
- */
-const PHOTO_BARK: Record<TreeShape, [number, number, number]> = {
-  zelkova: [0.55, 0.6, 0.66], cherry: [0.42, 0.37, 0.39], camphor: [0.38, 0.4, 0.42], ginkgo: [0.36, 0.4, 0.44],
-  pine: [1, 0.92, 0.94], maple: [1.4, 1.5, 1.6],
-};
-
 function pick(r: number): Species {
   for (const [species, share] of WOOD_MIX) if ((r -= share) < 0) return species;
   return 'evergreen';
@@ -132,9 +121,9 @@ function sightFade<M extends T.Material>(material: M, sight: TreeSight, size: {h
 }
 
 /**
- * Leaf cards for a set of instances sharing one model: the cards cloned for the instance attributes (season per instance).
+ * Tufts share their geometry, with seasonal colours and bloom per instance.
  */
-export function leafInstances(cards: T.BufferGeometry, kind: LeafKind, snow: number, looks: Foliage[], matrices: T.Matrix4[],
+export function leafInstances(cards: T.BufferGeometry, snow: number, looks: Foliage[], matrices: T.Matrix4[],
   seed: number) {
   const geometry = cards.clone();
   const n = looks.length;
@@ -153,34 +142,30 @@ export function leafInstances(cards: T.BufferGeometry, kind: LeafKind, snow: num
   geometry.setAttribute('aMain', new T.InstancedBufferAttribute(main, 3));
   geometry.setAttribute('aPatch', new T.InstancedBufferAttribute(patch, 3));
   geometry.setAttribute('aBlossom', new T.InstancedBufferAttribute(blossom, 3));
-  const mesh = new T.InstancedMesh(geometry, foliageMaterial(leafAtlas(kind), snow), n);
+  const mesh = new T.InstancedMesh(geometry, foliageMaterial(snow), n);
   matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
   mesh.computeBoundingSphere();
   return mesh;
 }
 
-/**
- * The bark material of a shape, tinted per instance: the species' scanned bark (Poly Haven; colour, roughness, relief) at
- * its true size on the tubes' uv (0.6 m round, 1.2 m up per repeat), or the procedural bark when the scans are not loaded.
- */
-export function barkMaterial(shape: TreeShape) {
-  const scan = photoTextures()?.bark[shape];
-  if (scan) {
-    const copy = (texture: T.Texture) => {
-      const c = texture.clone();
-      c.repeat.set(0.6 / scan.size, 1.2 / scan.size);
-      return c;
-    };
-    return new T.MeshStandardMaterial({color: '#fff', map: copy(scan.map), normalMap: copy(scan.normalMap),
-      roughnessMap: copy(scan.roughnessMap), roughness: 1, normalScale: new T.Vector2(1.3, 1.3)});
-  }
-  const {map, normalMap} = barkTextures();
-  return new T.MeshStandardMaterial({color: '#fff', map, normalMap, normalScale: new T.Vector2(1.2, 1.2), roughness: 0.95});
+function barkMaterial() {
+  const material = new T.MeshStandardMaterial({roughness: 1});
+  chainShader(material, 'wrapped-trunks', shader => {
+    shader.vertexShader = 'varying vec2 vWrap;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n vWrap = uv;');
+    shader.fragmentShader = 'varying vec2 vWrap;\n' + shader.fragmentShader.replace(
+      '#include <color_fragment>', `#include <color_fragment>
+      float band = vWrap.y * 5.0 - vWrap.x;
+      float edge = max(fwidth(band), 0.02);
+      diffuseColor.rgb *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, edge + 0.05, abs(fract(band) - 0.5)))
+        * (1.0 - smoothstep(0.1, 0.5, edge));`);
+  });
+  return material;
 }
 
 /**
  * The trees round the course, dressed for the race day (`day` of the year) and the weather's snow cover: for each shape and
- * layout, one instanced skeleton of bark and one of leaf cards (seasonal leaves, blossom, or bare twigs).
+ * layout, one instanced skeleton of bark and one of wool tufts (seasonal leaves or blossom).
  */
 export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, ground: (p: T.Vector3) => T.Vector3,
   day: number, snow: number) {
@@ -207,22 +192,21 @@ export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, gr
     return instance.matrix.clone();
   });
   const woods = new Map<TreeShape, T.MeshStandardMaterial>();
-  const photo = !!photoTextures();
   for (const [key, members] of groups) {
     const [shape, variant] = key.split(':') as [TreeShape, string];
     const model = treeModel(shape, Number(variant));
-    if (!woods.has(shape)) woods.set(shape, sightFade(barkMaterial(shape), sight, SHAPES[shape]));
+    if (!woods.has(shape)) woods.set(shape, sightFade(barkMaterial(), sight, SHAPES[shape]));
     const bark = new T.InstancedMesh(model.wood, woods.get(shape)!, members.length);
     const tint = new T.Color();
     members.forEach((tree, k) => {
       bark.setMatrixAt(k, matrices[tree]);
-      (photo ? tint.setRGB(...PHOTO_BARK[shape]) : tint.set(BARK[shape])).multiplyScalar(0.88 + 0.24 * random());
+      tint.set(BARK[shape]).multiplyScalar(0.88 + 0.24 * random());
       bark.setColorAt(k, tint);
     });
     bark.computeBoundingSphere();
     bark.name = `tree-bark-${key}`;
     const looks = members.map(tree => foliage(trees[tree].species, day, trees[tree].jitter));
-    const leaves = leafInstances(model.leaves, shape, snow, looks, members.map(tree => matrices[tree]), 2203 + members[0]);
+    const leaves = leafInstances(model.leaves, snow, looks, members.map(tree => matrices[tree]), 2203 + members[0]);
     leaves.name = `tree-leaves-${key}`;
     sightFade(leaves.material as T.Material, sight, SHAPES[shape]);
     chainShader(leaves.material as T.Material, 'leaf-breeze', shader => {

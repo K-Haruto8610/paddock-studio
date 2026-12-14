@@ -66,7 +66,7 @@ function printTextures() {
     const frog = Math.exp(-((u / 0.16) ** 2)) * T.MathUtils.smoothstep(v, -0.5, 0.1) * (1 - T.MathUtils.smoothstep(v, 0.3, 0.8));
     // The sand pushed out of the dent heaps in a low rim.
     const rim = Math.exp(-(((r - 1.12) / 0.14) ** 2));
-    return {r, h: -dent + 0.35 * frog * dent + 0.4 * rim};
+    return {r, h: -dent + 0.35 * frog * dent + 0.21 * rim};
   };
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
@@ -74,7 +74,7 @@ function printTextures() {
       height[y * size + x] = h;
       const i = (y * size + x) * 4;
       // Darker where deeper: damp sand from under the surface.
-      colour.set([88, 68, 48, Math.round(255 * 0.75 * T.MathUtils.smoothstep(1.06 - r, 0, 0.22))], i);
+      colour.set([88, 68, 48, Math.round(255 * 0.58 * T.MathUtils.smoothstep(1.06 - r, 0, 0.34))], i);
     }
   const normal = new Uint8Array(size * size * 4);
   const at = (x: number, y: number) => height[Math.min(size - 1, Math.max(0, y)) * size + Math.min(size - 1, Math.max(0, x))];
@@ -219,7 +219,7 @@ function makeSand(scene: T.Scene, wet: number) {
         float t = clamp(age, 0.0, flight);
         vec3 transformed = aFrom + aVel * t + vec3(0.0, -0.5 * ${GRAVITY.toFixed(1)} * t * t, 0.0);
         float grain = aGrain.y * step(0.0, age) * step(age, life) * (1.0 - smoothstep(flight, life, age));
-        vSand = mix(vec3(0.74, 0.7, 0.66), vec3(1.12, 1.07, 1.0), aGrain.z);
+        vSand = mix(vec3(0.83, 0.77, 0.71), vec3(1.02, 0.97, 0.9), aGrain.z);
         vCorner = position.xy * 2.0;`,
       )
       // Each grain is a small disc turned to face the camera.
@@ -231,7 +231,7 @@ function makeSand(scene: T.Scene, wet: number) {
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSand;\nvarying vec2 vCorner;')
-      .replace('#include <color_fragment>', 'if (dot(vCorner, vCorner) > 1.0) discard;\ndiffuseColor.rgb *= vSand;');
+      .replace('#include <color_fragment>', 'if (dot(vCorner, vCorner * vec2(1.0, 1.6)) > 1.0) discard;\ndiffuseColor.rgb *= vSand;');
   };
   const geometry = new T.InstancedBufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));

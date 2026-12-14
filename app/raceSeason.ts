@@ -59,7 +59,7 @@ export function foliage(species: Species, day: number, jitter = 0): Foliage {
     return {
       leaf: Math.min(1, Math.max(bloom * 0.92, leaves * 0.95)), twig: 0.45,
       main: autumn, patch: autumn.clone().lerp(colour('#c98a3c'), turn),
-      bloom: share, blossom: colour('#f6dde4'),
+      bloom: share, blossom: colour('#f5bccd'),
     };
   }
   const [out, turnFrom, turnTo, fallFrom, fallTo, autumn, patch] = {

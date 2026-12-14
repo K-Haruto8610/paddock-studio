@@ -179,18 +179,26 @@ export function bladeMaterial(uniforms: GrassUniforms) {
 
 /** Single blades of grass standing where `field` says, drawn as one instanced mesh. */
 export function bladeMesh(field: BladeField, material: T.Material) {
+  return fibreMesh(field, material, BLADE_TAPER.map((w, i) => [w, i / BLADE_TAPER.length]));
+}
+
+/** Broad shoulders and a shallow rounded cap, with the same vertex budget as a blade. */
+export function pileMesh(field: BladeField, material: T.Material) {
+  return fibreMesh(field, material, [[0.86, 0], [1, 0.72], [0.86, 0.91], [0.5, 0.98]]);
+}
+
+function fibreMesh(field: BladeField, material: T.Material, rings: number[][]) {
   const positions: number[] = [];
   const index: number[] = [];
-  BLADE_TAPER.forEach((w, i) => {
-    const t = i / BLADE_TAPER.length;
+  rings.forEach(([w, t], i) => {
     positions.push(-0.5 * w, t, 0, 0.5 * w, t, 0);
+    if (i > 0) {
+      const a = (i - 1) * 2;
+      index.push(a, a + 1, a + 3, a, a + 3, a + 2);
+    }
   });
   positions.push(0, 1, 0);
-  for (let i = 0; i < BLADE_TAPER.length - 1; i++) {
-    const a = i * 2;
-    index.push(a, a + 1, a + 3, a, a + 3, a + 2);
-  }
-  const top = (BLADE_TAPER.length - 1) * 2;
+  const top = (rings.length - 1) * 2;
   index.push(top, top + 1, top + 2);
   const geometry = new T.InstancedBufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));

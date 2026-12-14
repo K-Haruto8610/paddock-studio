@@ -1,3 +1,4 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as T from 'three';
 import type {TrackModel} from './trackGeometry';
 
@@ -95,7 +96,7 @@ export function turfTexture(stripes = true) {
 }
 
 /**
- * Dirt as the sand of a JRA dirt course: pale grey-beige with a speckle of darker and lighter grains, soft damp-dark
+ * Compressed felt in a pale sand dye, with soft damp-dark
  * patches, and faint harrow lines that wander along the course (v = across).
  */
 export function dirtTexture() {
@@ -106,8 +107,8 @@ export function dirtTexture() {
     const wet = T.MathUtils.smoothstep(0.6 * n[0](u, v) + 0.4 * n[1](u, v), 0.1, 0.8);
     const harrow = 0.025 * Math.sin(Math.PI * 64 * v + 1.5 * n[1](u, v));
     const r = rand();
-    // Single grains: most the sand's own tone, a few dark (stone, clay) and a few bright (quartz).
-    const grain = r < 0.06 ? -0.28 * rand() : r > 0.95 ? 0.18 * rand() : 0.08 * (rand() - 0.5);
+    // Low contrast in the dye. The fibre layer supplies the fine detail.
+    const grain = 0.022 * (r - 0.5);
     const k = 1 + harrow + grain + 0.04 * n[2](u, v) + 0.03 * n[3](u, v);
     return mix3(sand, damp, 0.55 * wet).map(c => c * k) as [number, number, number];
   });
@@ -189,12 +190,19 @@ export function addFarGround(scene: T.Scene, floor: number, snow = 0) {
 /** Red and white bands for a furlong pole. */
 function bandTexture() {
   const c = document.createElement('canvas');
-  c.width = 8;
-  c.height = 64;
+  c.width = 128;
+  c.height = 512;
   const g = c.getContext('2d')!;
   for (let i = 0; i < 8; i++) {
     g.fillStyle = i % 2 ? '#fffdf4' : '#c8202a';
-    g.fillRect(0, i * 8, 8, 8);
+    g.fillRect(0, i * 64, 128, 64);
+    g.setLineDash([10, 6]);
+    g.lineWidth = 3;
+    g.strokeStyle = i % 2 ? '#bd977e' : '#fff2ce';
+    g.beginPath();
+    g.moveTo(0, i * 64 + 6);
+    g.lineTo(128, i * 64 + 6);
+    g.stroke();
   }
   const tex = new T.CanvasTexture(c);
   tex.colorSpace = T.SRGBColorSpace;
@@ -218,6 +226,7 @@ function numberBoardTexture(text: string) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, 64, 70, 100);
+  stitchSign(g);
   const tex = new T.CanvasTexture(c);
   tex.colorSpace = T.SRGBColorSpace;
   return tex;
@@ -229,8 +238,10 @@ function numberBoardTexture(text: string) {
  */
 export function addFurlongPoles(scene: T.Scene, track: TrackModel) {
   const bands = bandTexture();
-  const poleGeo = new T.CylinderGeometry(0.1, 0.1, 3.6, 10);
+  const poleGeo = new T.CylinderGeometry(0.125, 0.125, 3.6, 16);
   const poleMat = new T.MeshStandardMaterial({map: bands, roughness: 0.7});
+  const border = new RoundedBoxGeometry(1.58, 1.58, 0.21, 3, 0.1);
+  const trim = new T.MeshStandardMaterial({color: '#b62a37', roughness: 1});
   const boardGeo = new T.PlaneGeometry(1.5, 1.5);
   for (let remaining = 200; remaining < track.lap; remaining += 200) {
     const at = track.sample(track.lap - remaining, -1.6);
@@ -242,18 +253,47 @@ export function addFurlongPoles(scene: T.Scene, track: TrackModel) {
     pole.position.y = 1.8;
     pole.castShadow = true;
     group.add(pole);
+    const backing = new T.Mesh(border, trim);
+    backing.position.y = 4.3;
+    backing.castShadow = true;
+    group.add(backing);
     const face = new T.MeshStandardMaterial({
+      alphaTest: 0.45,
       map: numberBoardTexture(String(remaining / 100)),
       roughness: 0.7,
       toneMapped: false,
     });
     for (const turn of [0, Math.PI]) {
       const board = new T.Mesh(boardGeo, face);
-      board.position.y = 4.3;
+      board.position.set(0, 4.3, turn ? -0.11 : 0.11);
       board.rotation.y = turn;
       board.castShadow = true;
       group.add(board);
     }
     scene.add(group);
   }
+}
+
+/** Fine satin thread across the ink, and a running stitch inside the felt edge. */
+export function stitchSign(g: CanvasRenderingContext2D) {
+  const {width, height} = g.canvas;
+  g.save();
+  g.resetTransform();
+  g.globalCompositeOperation = 'source-atop';
+  g.lineWidth = 1;
+  g.strokeStyle = 'rgba(255,248,217,.15)';
+  g.beginPath();
+  for (let x = -height; x < width; x += 4) {
+    g.moveTo(x, 0);
+    g.lineTo(x + height, height);
+  }
+  g.stroke();
+  const inset = Math.min(9, height * 0.08);
+  g.beginPath();
+  g.roundRect(inset, inset, width - 2 * inset, height - 2 * inset, inset * 1.6);
+  g.lineWidth = 2;
+  g.setLineDash([5, 4]);
+  g.strokeStyle = 'rgba(255,246,214,.72)';
+  g.stroke();
+  g.restore();
 }

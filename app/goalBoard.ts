@@ -1,3 +1,6 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {cloth} from './courseCloth';
+import {stitchSign} from './scenery';
 import * as T from 'three';
 import type {Race} from './types';
 import type {TrackModel} from './trackGeometry';
@@ -39,6 +42,7 @@ function canvas(width: number, height: number) {
 }
 
 function textureOf(c: HTMLCanvasElement) {
+  stitchSign(c.getContext('2d')!);
   const tex = new T.CanvasTexture(c);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -251,25 +255,6 @@ function bannerTexture(text: string, theme: Theme) {
   return textureOf(c);
 }
 
-/** Rows of red flowers with a white row between, seen from above. */
-function flowerTexture() {
-  const {c, g} = canvas(128, 128);
-  g.fillStyle = '#2f6b3a';
-  g.fillRect(0, 0, 128, 128);
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) % 1000) / 1000;
-  for (let row = 0; row < 8; row++)
-    for (let i = 0; i < 9; i++) {
-      g.fillStyle = row % 4 === 3 ? '#f6f2ea' : rand() > 0.5 ? '#d3182d' : '#b7102a';
-      g.beginPath();
-      g.arc(i * 14.2 + 7 + rand() * 4, row * 16 + 8 + rand() * 3, 5.5 + rand() * 2, 0, Math.PI * 2);
-      g.fill();
-    }
-  const tex = textureOf(c);
-  tex.wrapS = tex.wrapT = T.RepeatWrapping;
-  return tex;
-}
-
 /** The same face on both sides of a flat sign, `gap` apart, so its text never reads mirrored. */
 function twoSided(geometry: T.BufferGeometry, map: T.Texture, gap: number) {
   const group = new T.Group();
@@ -284,8 +269,9 @@ function twoSided(geometry: T.BufferGeometry, map: T.Texture, gap: number) {
   return group;
 }
 
-function box(w: number, h: number, d: number, color: string, roughness = 0.8) {
-  const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({color, roughness}));
+function box(w: number, h: number, d: number, color: string) {
+  const m = new T.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.36),
+    cloth(color, 'hem', 'u', 1));
   m.castShadow = m.receiveShadow = true;
   return m;
 }
@@ -297,7 +283,7 @@ function arch(race: Race, theme: Theme) {
   const DEPTH = 0.3;
   const body = new T.Mesh(
     new T.ExtrudeGeometry(shape, {depth: DEPTH, bevelEnabled: false}),
-    new T.MeshStandardMaterial({color: GOLD, roughness: 0.5, metalness: 0.3}),
+    cloth(GOLD, 'wrap', 'u', 1),
   );
   body.position.z = -DEPTH / 2;
   body.castShadow = true;
@@ -315,7 +301,7 @@ function arch(race: Race, theme: Theme) {
   group.add(badge);
   const rim = new T.Mesh(
     new T.CylinderGeometry(1, 1, DEPTH + 0.3, 48),
-    new T.MeshStandardMaterial({color: GOLD, roughness: 0.5, metalness: 0.3}),
+    cloth(GOLD, 'wrap', 'u', 1),
   );
   rim.rotation.x = Math.PI / 2;
   rim.scale.set(1.75, 1, 1.2);
@@ -326,10 +312,10 @@ function arch(race: Race, theme: Theme) {
   const plinth = box(7.6, 3.4, 1.5, '#cfd2c9');
   plinth.position.y = -1.3;
   group.add(plinth);
-  const post = box(0.62, 7.4, 0.42, theme.deep, 0.6);
+  const post = box(0.62, 7.4, 0.42, theme.deep);
   post.position.y = 3.9;
   group.add(post);
-  const mirror = new T.MeshStandardMaterial({color: '#dcebf0', roughness: 0.12, metalness: 0.75});
+  const mirror = cloth('#e1ece6', 'wrap', 'v', 4);
   for (const z of [0.215, -0.215]) {
     const glass = new T.Mesh(new T.PlaneGeometry(0.34, 5.6), mirror);
     glass.position.set(0, 4.4, z);
@@ -387,7 +373,7 @@ function venueSign(race: Race) {
  * Raised flower bed inside the inner rail from `from` to `to` (metres past the post),
  * banked to face the course.
  */
-function flowerBed(track: TrackModel, from: number, to: number, map: T.Texture) {
+function flowerBed(track: TrackModel, from: number, to: number) {
   const NEAR = -0.95,
     FAR = -3.5,
     RISE = 1.25,
@@ -422,8 +408,25 @@ function flowerBed(track: TrackModel, from: number, to: number, map: T.Texture) 
   geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  const bed = new T.Mesh(geo, new T.MeshStandardMaterial({map, roughness: 0.9, side: T.DoubleSide}));
+  const bed = new T.Mesh(geo, new T.MeshStandardMaterial({color: '#39683f', roughness: 1, side: T.DoubleSide}));
   bed.castShadow = bed.receiveShadow = true;
+  const columns = Math.ceil((to - from) / 0.31);
+  const balls = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6),
+    new T.MeshStandardMaterial({roughness: 1}), columns * 8);
+  const matrix = new T.Matrix4();
+  for (let row = 0; row < 8; row++) {
+    const t = (row + 0.5) / 8;
+    for (let i = 0; i < columns; i++) {
+      const j = row * columns + i;
+      const p = track.sample(from + (to - from) * (i + 0.5) / columns, NEAR + t * (FAR - NEAR)).point;
+      const r = 0.163 + 0.014 * Math.sin(j * 37);
+      matrix.makeScale(r, r * 0.92, r).setPosition(p.x, p.y + 0.2 + t * (RISE - 0.12), p.z);
+      balls.setMatrixAt(j, matrix);
+      balls.setColorAt(j, new T.Color(row % 4 === 3 ? '#fff4df' : j % 3 ? '#d62d48' : '#ad1936'));
+    }
+  }
+  balls.receiveShadow = true;
+  bed.add(balls);
   return bed;
 }
 
@@ -446,10 +449,16 @@ export function addGoalBoard(scene: T.Scene, race: Race, track: TrackModel) {
   sign.scale.setScalar(SCALE);
   sign.add(venueSign(race));
   scene.add(sign);
-  const flowers = flowerTexture();
-  scene.add(flowerBed(track, -46, -1.2, flowers), flowerBed(track, 1.2, 34, flowers));
+  scene.add(flowerBed(track, -46, -1.2), flowerBed(track, 1.2, 34));
   // Banners hung on the course side of the inner rail, either side of the post.
-  const banner = new T.PlaneGeometry(13, 0.82);
+  // Attached along the top, with a shallow gather towards the free edge.
+  const banner = new T.PlaneGeometry(13, 0.82, 96, 4);
+  const vertices = banner.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const free = (0.41 - vertices.getY(i)) / 0.82;
+    vertices.setZ(i, 0.048 * free * Math.sin(vertices.getX(i) * 4));
+  }
+  banner.computeVertexNormals();
   for (const [distance, text] of [
     [-8.5, `${race.venue}競馬場`],
     [8.5, race.name],
