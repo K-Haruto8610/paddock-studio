@@ -218,6 +218,7 @@ function numberBoardTexture(text: string) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, 64, 70, 100);
+  stitchSign(g);
   const tex = new T.CanvasTexture(c);
   tex.colorSpace = T.SRGBColorSpace;
   return tex;
@@ -256,4 +257,28 @@ export function addFurlongPoles(scene: T.Scene, track: TrackModel) {
     }
     scene.add(group);
   }
+}
+
+/** Fine satin thread across the ink, and a running stitch inside the felt edge. */
+export function stitchSign(g: CanvasRenderingContext2D) {
+  const {width, height} = g.canvas;
+  g.save();
+  g.resetTransform();
+  g.globalCompositeOperation = 'source-atop';
+  g.lineWidth = 1;
+  g.strokeStyle = 'rgba(255,248,217,.15)';
+  g.beginPath();
+  for (let x = -height; x < width; x += 4) {
+    g.moveTo(x, 0);
+    g.lineTo(x + height, height);
+  }
+  g.stroke();
+  const inset = Math.min(9, height * 0.08);
+  g.beginPath();
+  g.roundRect(inset, inset, width - 2 * inset, height - 2 * inset, inset * 1.6);
+  g.lineWidth = 2;
+  g.setLineDash([5, 4]);
+  g.strokeStyle = 'rgba(255,246,214,.72)';
+  g.stroke();
+  g.restore();
 }

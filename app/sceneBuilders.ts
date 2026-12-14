@@ -1,3 +1,4 @@
+import {stitchSign} from './scenery';
 import * as T from 'three';
 import {NO_WEAR, wearTurf, type TurfWear} from './turfWear';
 import type {Race} from './types';
@@ -620,6 +621,7 @@ function addStartSign(scene: T.Scene, route: RaceRoute, distance: number, width:
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(`START  ${distance}m`, canvas.width / 2, canvas.height / 2, canvas.width - 48);
+  stitchSign(ctx);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   const faceGeometry = new T.PlaneGeometry(5.45, 1.42);
@@ -693,6 +695,7 @@ function addGates(scene: T.Scene, race: Race, route: RaceRoute) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(horse.number), 64, 70, 104);
+    stitchSign(ctx);
     const map = new T.CanvasTexture(canvas);
     map.colorSpace = T.SRGBColorSpace;
     const plate = new T.MeshBasicMaterial({map, toneMapped: false});
