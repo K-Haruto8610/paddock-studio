@@ -39,6 +39,7 @@
 | 6 | #6 | 標高の数値化（別ファイル）、クッション値・気象・馬場バイアスの測定 | 完了 | docs/queue-results.md |
 | 7 | P6・休養 | 大敗・大勝ちの理由分析と休養間隔の測定（#16） | 完了 | docs/queue-results.md |
 | 8 | #11 | What-If 条件付きサンプリング | ローカル実装・検証済み（未公開） | docs/whatif-results.md |
+| 9 | F1〜F7 | フェルトの競馬場：残った形の作り直し（芝から） | 未着手。分割・手順・完了条件は `docs/felt-course-tasks.md` | `docs/felt-course-tasks.md` |
 
 ## 参考資料（Muse から渡す検証済みファイル）
 
