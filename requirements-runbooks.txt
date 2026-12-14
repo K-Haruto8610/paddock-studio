@@ -1,0 +1,3 @@
+# 残作業（docs/runbooks/）用。v2.0 の生成経路の requirements.txt とは分ける。確認日 2026-12-09
+opencv-python==4.11.0.86  # #5 放送映像（vision/requirements.txt と同じ版）
+pyarrow==26.0.1           # #5 の検出結果を parquet で保存
