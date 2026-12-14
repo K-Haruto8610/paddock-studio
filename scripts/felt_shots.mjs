@@ -48,7 +48,23 @@ function shotList() { return {
   dirtRain: {raceId: F, progress: 0.4, weather: 'rain', going: 4},
   broadcastRain: {raceId: Q, progress: 0.75, cameraMode: 'broadcast', weather: 'rain', going: 4},
   rain: {raceId: Q, progress: 0.45, weather: 'rain', going: 4},
+  wear: {raceId: Q, progress: 0.45, weather: 'rain', going: 4, courseDay: 8},
 }; }
+if (process.env.FELT_BENCH) {
+  console.log(await run(`(async()=>{
+    const req = ${JSON.stringify({...base,...shots.pack})};
+    await captureRaceFrame(req);
+    const times = [], start = performance.now();
+    do {
+      const t = performance.now();
+      const c = await captureRaceFrame({...req, progress: .45+(t-start)/200000, sequential:true, outputTime:(t-start)/1000});
+      c.getContext('2d').getImageData(0,0,1,1);
+      times.push(performance.now()-t);
+    } while (performance.now()-start < 10000);
+    times.sort((a,b)=>a-b);
+    return {frames:times.length, median:times[Math.ceil(times.length*.5)-1], p95:times[Math.ceil(times.length*.95)-1]};
+  })()`));
+}
 for (const [name, s] of Object.entries(shots)) {
   if (only.length && !only.includes(name)) continue;
   try {
