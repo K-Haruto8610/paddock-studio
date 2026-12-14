@@ -37,6 +37,7 @@ function shotList() { return {
   trees: {raceId: Q, progress: 0.2, fixed: {position: [-230, 5, 140], target: [-330, 8, 190]}},
   flowers: {raceId: Q, progress: 0.2, fixed: {position: [-90, 6, 190], target: [-95, 1, 160]}},
   start: {raceId: Q, progress: 0},
+  gateFront: {raceId: Q, progress: 0, fixed: {position: [172.4, 5.1, 192.6], target: [187.8, 0.6, 185.1]}},
   pack: {raceId: Q, progress: 0.45},
   broadcast: {raceId: Q, progress: 0.75, cameraMode: 'broadcast'},
   finish: {raceId: Q, progress: 0.985},

@@ -674,7 +674,7 @@ function addGates(scene: T.Scene, race: Race, route: RaceRoute) {
     for (const x of [-LENGTH / 2, LENGTH / 2]) add(post, frame, x, TOP / 2, z);
     add(tie, frame, 0, TOP, z);
   }
-  // Each stall carries its frame number on the beam, readable from behind and from the front.
+  // Each stall carries its horse number on the frame colour, with a face of its own toward the front and the rear.
   const plateGeometry = new T.PlaneGeometry(1, 1);
   race.horses.forEach((horse, i) => {
     const canvas = document.createElement('canvas');
@@ -692,14 +692,14 @@ function addGates(scene: T.Scene, race: Race, route: RaceRoute) {
     ctx.font = 'bold 88px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(horse.gate), 64, 70);
+    ctx.fillText(String(horse.number), 64, 70, 104);
     const map = new T.CanvasTexture(canvas);
     map.colorSpace = T.SRGBColorSpace;
-    const plate = new T.MeshBasicMaterial({map, toneMapped: false, side: T.DoubleSide});
+    const plate = new T.MeshBasicMaterial({map, toneMapped: false});
     const z = ((edges[i] + edges[i + 1]) / 2 - middle) * side;
-    for (const x of [-LENGTH / 2 - 0.12 * k, LENGTH / 2 + 0.12 * k]) {
+    for (const x of [-LENGTH / 2 - 0.12 * k, LENGTH / 2 + 0.12 * k]) for (const turn of [-1, 1]) {
       const m = new T.Mesh(plateGeometry, plate);
-      m.rotation.y = Math.PI / 2;
+      m.rotation.y = turn * Math.PI / 2;
       m.scale.setScalar(Math.min(0.95 * k, (edges[i + 1] - edges[i]) * 0.9));
       m.position.set(x, TOP - 0.62 * k, z);
       gateGroup.add(m);
