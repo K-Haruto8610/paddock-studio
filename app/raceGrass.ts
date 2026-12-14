@@ -41,12 +41,22 @@ const PREPARE = 40;
 /** Blades prepared at each 60 Hz tick, ahead of the visible range. */
 const BLADES_PER_TICK = 3200;
 
+// Near-field meshes stream in after the scene traversal. Give all three
+// grass passes the same muted wool dye and matte finish at creation.
+function pileMaterial(uniforms: Parameters<typeof bladeMaterial>[0]) {
+  const material = bladeMaterial(uniforms);
+  material.color.set('#97a85a');
+  material.roughness = 1;
+  material.envMapIntensity = 0.24;
+  return material;
+}
+
 export type RaceGrass = ReturnType<typeof addRaceGrass>;
 
 /** Sparse blades continue over the visible lap beyond the dense stand around the horses. */
 export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Ground, uniforms: ReturnType<typeof grassUniforms>,
   wear: TurfWear = NO_WEAR) {
-  const material = bladeMaterial({...uniforms, uFrom: {value: -1e6}, uTo: {value: 1e6}});
+  const material = pileMaterial({...uniforms, uFrom: {value: -1e6}, uTo: {value: 1e6}});
   const group = new T.Group();
   scene.add(group);
   const bounds = new T.Box3();
@@ -91,7 +101,9 @@ export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Groun
  */
 export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, ground: Ground, wear: TurfWear = NO_WEAR) {
   const uniforms = grassUniforms();
-  const material = bladeMaterial(uniforms);
+  uniforms.uHeight.value = 0.055;
+  uniforms.uWind.value = 0.08;
+  const material = pileMaterial(uniforms);
   const pressure = turfPressure(material);
   const group = new T.Group();
   scene.add(group);
@@ -229,7 +241,9 @@ export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) =
   /** Ground that is paved or built on (the main stand and its apron): no blades there. */
   paved: (x: number, z: number) => boolean = () => false) {
   const uniforms = grassUniforms();
-  const material = bladeMaterial(uniforms);
+  uniforms.uHeight.value = 0.055;
+  uniforms.uWind.value = 0.08;
+  const material = pileMaterial(uniforms);
   const group = new T.Group();
   scene.add(group);
   const tiles = new Map<string, T.Mesh>();

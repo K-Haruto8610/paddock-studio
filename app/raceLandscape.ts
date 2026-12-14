@@ -142,7 +142,7 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
           float wisps = smoothstep(0.52,0.76,fbm(high + 13.4)) * smoothstep(0.025,0.22,ray.y);
           colour = mix(colour, vec3(0.89,0.92,0.98), 0.3 * wisps * sunShow);
           float body = fbm(p + vec2(3.1, 1.7));
-          density = smoothstep(1.0 - cover - 0.1, 1.0 - cover + 0.18, body + 0.18 * fbm(p * 3.0 + 5.0));
+          density = smoothstep(1.0 - cover - 0.04, 1.0 - cover + 0.11, body + 0.12 * fbm(p * 3.0 + 5.0));
           // Lit from the sun's side, shaded and a little grey underneath; rain cloud is heavier and darker.
           float lit = clamp(0.62 + 0.9 * (fbm(p + sun.xz * 0.16 + vec2(3.1, 1.7)) - body), 0.0, 1.0);
           vec3 cloud = mix(vec3(0.66, 0.7, 0.76), vec3(1.0, 0.99, 0.96), lit);
@@ -162,6 +162,7 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
         colour += vec3(0.35, 0.33, 0.3) * pow(facing, 40.0) * sunShow * density * 0.5;
         // Only the environment capture sees the track beneath the horizon.
         ${bounce ? 'colour = mix(colour, groundLight, smoothstep(0.0, 0.32, -ray.y));' : ''}
+        colour = mix(colour, vec3(1.0,0.85,0.68), 0.09);
         gl_FragColor = vec4(colour, 1.0);
         #include <colorspace_fragment>
       }`,

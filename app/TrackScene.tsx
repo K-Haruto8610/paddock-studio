@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useRef, useSyncExternalStore} from 'react';
 import * as T from 'three';
+import {feltCourse} from './courseFelt';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {Race} from './types';
 import {makeTrack, availableKinds} from './trackGeometry';
@@ -244,7 +245,7 @@ export default function TrackScene({
           `天候 ${WEATHER_LABEL[weather]}${going ? `　${race.surface === 'ダート' ? 'ダート' : '芝'} ${GOING_LABEL[going]}` : ''}`],
       },
     });
-    // Blades of grass stand around the field when the race is run on turf (STYLE_GUIDE: the grass is grown blade by blade).
+    // Short fibre tufts retain hoof pressure and course wear.
     const grass = track.kind === 'dirt' ? null : addRaceGrass(scene, route, track.width, surface, wear);
     const disposeDistantGrass = grass && quality.extendedGrass ? addDistantGrass(scene, track, surface, grass.uniforms, wear) : null;
     // The infield and the land around the rails are grass as well, not only the course itself.
@@ -252,6 +253,7 @@ export default function TrackScene({
     const gateBox = new T.Box3().setFromObject(gate);
     // Everything built so far is the course and its surroundings: wet it in the rain (not the horses, added next).
     wetSurfaces(scene, look.wet);
+    const disposeFelt = feltCourse(scene);
     const falling = addPrecipitation(scene, look);
 
     // Horses and click-to-select.
@@ -648,6 +650,7 @@ export default function TrackScene({
       downsample?.material.dispose();
       downsample?.target.dispose();
       downsample?.previous.dispose();
+      disposeFelt();
       disposeScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();
