@@ -1,0 +1,86 @@
+"""出馬表から公開データまで、1 レースを決まった 1 本の手順で作る。
+
+  python scripts/publish_race.py <RACE_CODE>            作るだけ（outputs/release/<RACE_CODE>/）。public には触らない
+  python scripts/publish_race.py <RACE_CODE> --apply    作ったものを公開データへ入れ、天候・What-If を更新して全部の検査を通す
+                                                        （差し替えは --apply --replace）
+
+途中のどこかで失敗したら、そこで止まる。--today・本数・シード・使うモデルは人が選ばない：
+  ・今日の日付ではなくレースの日付で切る（その日より前の走だけを過去走に使う）
+  ・v2.0 は保存済みのモデル（models/）をそのまま使う。学習し直さない
+  ・v4 は 1,000 本、シード 42。結果が DB に入っていても消してから作る
+  ・馬場状態は出馬表の記録（data/entries の conditions.going）だけを使い、無ければ「未発表」。DB の値は作る時刻で変わるので読まない。
+    発走前に発表された馬場を入れるとき：python scripts/fetch_entries.py --set-going <RACE_CODE> 良
+入力は前日までの結果だけ。前日の結果が DB に入る前に作ると、その分だけ後で作ったものと違う。どの日までを使ったかは
+pace_forecasts.json のレースの v4.inputs に残る。
+commit・push・公開はしない。
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(*cmd):
+    print('>', *cmd, flush=True)
+    subprocess.run([str(c) for c in cmd], cwd=ROOT, check=True)
+
+
+def build(code, work):
+    card = ROOT / 'data' / 'entries' / f'{code}.json'
+    if not card.exists():
+        sys.exit(f'{card} が無い：先に scripts/fetch_entries.py')
+    snap = json.loads(card.read_text(encoding='utf-8'))
+    if snap['status'] != 'declared' or snap['race']['date'] != code[:8]:
+        sys.exit(f"{code}：出馬表が確定していません（{snap['status']}）")
+    going = (snap.get('conditions') or {}).get('going') or '未発表'
+    print('馬場状態', going)
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    day = datetime.strptime(code[:8], '%Y%m%d')
+    run(sys.executable, 'scripts/check_entries.py')
+    run(sys.executable, 'scripts/build_forecasts.py', '--race', code, '--today', f'{day:%Y-%m-%d}', '--out', work / 'forecasts.json')
+    run(sys.executable, 'scripts/pace_model.py', '--race', code, '--today', f'{day:%Y-%m-%d}', '--out', work / 'pace_v20.json')
+    # data.load は --today より前の日付の行だけを読むので、当日の出馬表を入れるには翌日を渡す
+    run(sys.executable, '-I', 'scripts/v4/c_card.py', 'publish', '--today', f'{day + timedelta(days=1):%Y%m%d}', '--K', 1000, '--seed', 42, '--what-if',
+        '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4')
+    print('作成：', work / 'v4')
+
+
+def apply(code, work, replace):
+    if not (work / 'v4' / 'pace_forecasts.json').exists():
+        sys.exit(f'{work} に予想が無い：先に --apply なしで作る')
+    npm = shutil.which('npm')
+    if not npm:
+        sys.exit('npm が見つからない：検査ができないので公開データに入れない')
+    run(sys.executable, 'scripts/v4/release.py', 'merge', '--from', work / 'v4', '--race', code, *(['--replace'] if replace else []))
+    run(sys.executable, 'scripts/v4/whatif_stage.py', work / 'v4' / 'what-if')
+    run(sys.executable, 'scripts/build_race_conditions.py')
+    run(npm, 'run', 'test:ci')
+    run(npm, 'run', 'build')
+    print('検査に合格。commit・公開はまだ。')
+
+
+def main():
+    sys.stdout.reconfigure(encoding='utf-8')
+    ap = argparse.ArgumentParser()
+    ap.add_argument('race')
+    ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--replace', action='store_true')
+    a = ap.parse_args()
+    if not re.fullmatch(r'\d{16}', a.race):
+        ap.error('RACE_CODE は 16 桁')
+    if a.replace and not a.apply:
+        ap.error('--replace は --apply と一緒に使う')
+    work = ROOT / 'outputs' / 'release' / a.race
+    apply(a.race, work, a.replace) if a.apply else build(a.race, work)
+
+
+if __name__ == '__main__':
+    main()

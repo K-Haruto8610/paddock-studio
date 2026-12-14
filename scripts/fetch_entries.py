@@ -43,12 +43,14 @@ def parse_links(s, page):
     return out
 
 
-def track_code(surface, detail):
-    right = '右' in detail
-    outer = '外' in detail
-    if surface == 'ダート':
-        return 24 if right else 23
-    return (18 if outer else 17) if right else (12 if outer else 11)
+def course_of(detail):
+    """(surface, JV-Data track code) of a flat course. Wording it does not know is an error, never a guess."""
+    dirt, right, outer = 'ダート' in detail, '右' in detail, '外' in detail
+    if dirt == ('芝' in detail) or right == ('左' in detail) or re.search('→|直|障', detail):
+        raise ValueError(f'コースの表記を判定できません：（{detail}）')
+    if dirt:
+        return 'ダート', 24 if right else 23
+    return '芝', (18 if outer else 17) if right else (12 if outer else 11)
 
 
 def parse_race_header(block):
@@ -64,9 +66,11 @@ def parse_race_header(block):
     if m:
         t['distance'] = int(m.group(1).replace(',', ''))
         detail = m.group(2)
-        t['surface'] = 'ダート' if 'ダート' in detail else '芝'
         t['detail'] = detail
-        t['trackCode'] = track_code(t['surface'], detail)
+        try:
+            t['surface'], t['trackCode'] = course_of(detail)
+        except ValueError as e:     # a jump race on the same page may be worded otherwise; to_snapshot stops if it is the GI itself
+            t['courseError'] = str(e)
     return t
 
 
@@ -229,7 +233,7 @@ def from_db(today, days, master):
                                'status': 'scratched' if gone else 'entered', 'statusReason': 'DB異常区分' if gone else None})
             tc = int(r['TRACK_CODE'])
             out.append({'status': 'declared', 'source': 'mykeiba DB (JV-Data)', 'mr': mr, 'name': r['KYOSOMEI_HONDAI'].strip(), 'date': r['KAISAI_NEN'] + r['KAISAI_GAPPI'],
-                        'venue': mr['venue'], 'kai': int(r['KAISAI_KAI']), 'nichi': int(r['KAISAI_NICHIME']), 'raceNumber': int(r['RACE_BANGO']),
+                        'venue': VENUES[r['KEIBAJO_CODE']], 'kai': int(r['KAISAI_KAI']), 'nichi': int(r['KAISAI_NICHIME']), 'raceNumber': int(r['RACE_BANGO']),
                         'distance': int(r['KYORI']), 'surface': 'ダート' if tc >= 23 else '芝', 'trackCode': tc, 'horses': horses, 'notices': []})
     c.close()
     return out, None if out else 'DBに期間内のGⅠ出馬表はありません'
@@ -239,18 +243,58 @@ def from_db(today, days, master):
 FIELDS = [('number', '馬番'), ('gate', '枠'), ('jockey', '騎手'), ('blinker', 'ブリンカー'), ('weight', '斤量')]
 
 
+VENUES = {code: name for name, code in VENUE_NAMES.items()}
+REQUIRED = ('number', 'gate', 'name', 'horseId', 'sex', 'age', 'weight', 'jockey')
+
+
+def check_declared(card):
+    """Every starter of a declared card must be complete; a page layout change must not turn into missing features."""
+    act = [h for h in card['horses'] if h['status'] != 'scratched']
+    gaps = [f"{h['number']}番 {h['name']}: {k}" for h in act for k in REQUIRED if h[k] in (None, '')]
+    gaps += [f"{h['number']}番 {h['name']}: blinker" for h in act if h['blinker'] not in (True, False)]
+    nums = [h['number'] for h in card['horses']]
+    if gaps or not act or len(set(nums)) != len(nums) or not all(n and 1 <= n <= 18 for n in nums):
+        raise ValueError(f"{card['name']} の出馬表が不完全です：{gaps or nums}")
+
+
+def scratched_in(text, names):
+    """Field horses a JRA notice says are out. Only a clause that names exactly one field horse and says nothing else is read;
+    anything wordier stops the run so that a person decides (record it in the snapshot by hand)."""
+    out = {}
+    for clause in re.split(r'[。\n]|(?=出走取消|競走除外)', text):
+        if not re.search(r'出走取消|競走除外', clause):
+            continue
+        # Whole katakana / Latin words only: マイ is not a mention of マイネル.
+        hit = [n for n in names if re.search(r'(?<![ァ-ヶーA-Za-z])' + re.escape(n) + r'(?![ァ-ヶーA-Za-z])', clause)]
+        if len(hit) != 1 or re.search(r'変更|訂正|乗替|騎手', clause):
+            raise ValueError(f'取消・除外のお知らせを 1 頭に決められません（人が確認）：{text}')
+        out[hit[0]] = text
+    return out
+
+
 def to_snapshot(card):
     mr = card['mr']
-    venue_code = mr['venueCode']
+    if 'courseError' in card:
+        raise ValueError(f"{mr['name']}：{card['courseError']}")
+    # The card and the master (with the year's relocation, if any) must agree; neither silently replaces the other.
+    venue_code, codes = g1_master.expected(card['master'], mr, card['date'][:4])
+    venue = VENUES[venue_code]
+    tcode = card['trackCode']
+    wrong = [f'{k}: {a} ≠ {b}' for k, a, b in (('場', card['venue'], venue), ('芝ダ', card['surface'], mr['surface']), ('距離', card['distance'], mr['distance']))
+             if a != b] + ([] if tcode in codes else [f'トラックコード: {tcode} は {codes} に無い'])
+    if wrong:
+        raise ValueError(f"{card['date']} {mr['name']} の出馬表が data/g1_races.json と食い違います（{'、'.join(wrong)}）")
+    if card['status'] == 'declared':
+        check_declared(card)
     kind_id = race_id(card['date'], venue_code, card['kai'], card['nichi'], card['raceNumber'])
-    tcode = card.get('trackCode') or mr['trackCodes'][0]
-    if tcode not in mr['trackCodes']:
-        tcode = mr['trackCodes'][0]
     return {'raceId': kind_id, 'masterId': mr['id'], 'status': card['status'], 'source': card['source'],
-            'race': {'name': card['name'] or mr['name'], 'date': card['date'], 'venueCode': venue_code, 'venue': mr['venue'], 'surface': mr['surface'],
+            'race': {'name': card['name'] or mr['name'], 'date': card['date'], 'venueCode': venue_code, 'venue': venue, 'surface': mr['surface'],
                      'distance': mr['distance'], 'trackCode': tcode, 'kai': card['kai'], 'nichi': card['nichi'], 'raceNumber': card['raceNumber'],
                      'idProvisional': card['status'] != 'declared'},
             'horses': card['horses'], 'notices': card.get('notices', [])}
+
+
+MAX_LOST = 1    # a starter that vanishes from a declared card is a scratch; several at once is a broken page
 
 
 def key_of(h):
@@ -267,10 +311,10 @@ def merge_with_previous(new, old, now):
             notices.append({'text': t, 'firstSeen': now})
     # A notice naming a field horse as 出走取消/競走除外 marks it scratched even if the card row is not marked.
     for n in notices:
-        if re.search(r'出走取消|競走除外', n['text']):
-            for h in new['horses']:
-                if h['status'] == 'entered' and h['name'] in n['text']:
-                    h['status'], h['statusReason'] = 'scratched', n['text']
+        out = scratched_in(n['text'], [h['name'] for h in new['horses']])
+        for h in new['horses']:
+            if h['status'] == 'entered' and h['name'] in out:
+                h['status'], h['statusReason'] = 'scratched', out[h['name']]
     if old and old['status'] == 'declared' and new['status'] == 'registered':
         new = old | {'fetchedAt': now}  # never regress from a declared card to the registration list
         return new
@@ -295,6 +339,9 @@ def merge_with_previous(new, old, now):
                 for f, label in FIELDS:
                     if p.get(f) != h.get(f) and p.get(f) is not None:
                         changes.append({'at': now, 'kind': f, 'label': label, 'number': h['number'], 'name': h['name'], 'before': p.get(f), 'after': h.get(f)})
+        lost = [p['name'] for k, p in prev.items() if k not in seen and p['status'] != 'scratched']
+        if old['status'] == new['status'] == 'declared' and len(lost) > MAX_LOST:
+            raise ValueError(f'前回の出馬表から {len(lost)} 頭が消えています。取得の失敗とみなして止めます：{lost}')
         for k, p in prev.items():
             if k not in seen:
                 if old['status'] == 'declared' and new['status'] == 'declared':
@@ -307,6 +354,8 @@ def merge_with_previous(new, old, now):
             changes.append({'at': now, 'kind': 'declared', 'count': len(new['horses'])})
     elif new['status'] == 'declared':
         changes.append({'at': now, 'kind': 'declared', 'count': len(new['horses'])})
+    if old and old.get('conditions'):      # entered by hand (--set-going): a refetch must not drop it
+        new['conditions'] = old['conditions']
     new['horses'].sort(key=lambda h: (h['number'] is None, h['number'] or 0, h['name']))
     new.update(fetchedAt=now, changes=changes, notices=notices)
     return new
@@ -323,13 +372,25 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--refresh', action='store_true', help='ignore cached JRA pages')
     ap.add_argument('--no-db', action='store_true')
+    ap.add_argument('--set-going', nargs=2, metavar=('RACE_CODE', 'GOING'), help='record the announced going (良・稍重・重・不良) in a declared card')
     ap.add_argument('--fixture', help='parse a saved 全てのレース or 登録馬 page instead of fetching (parser test)')
     a = ap.parse_args()
+    if a.set_going:
+        code, going = a.set_going
+        if going not in ('良', '稍重', '重', '不良'):
+            ap.error('GOING は 良・稍重・重・不良')
+        path = ENTRIES / f'{code}.json'
+        snap = json.loads(path.read_text(encoding='utf-8'))
+        snap['conditions'] = {**(snap.get('conditions') or {}), 'going': going, 'source': 'fetch_entries.py --set-going',
+                              'recordedAt': datetime.now().astimezone().isoformat(timespec='seconds')}
+        path.write_text(json.dumps(snap, ensure_ascii=False, indent=1), encoding='utf-8')
+        print(code, snap['race']['name'], going)
+        return 0
     today = datetime.strptime(a.today, '%Y-%m-%d').date() if a.today else date.today()
     master = g1_master.load()
     now = datetime.now().astimezone().isoformat(timespec='seconds')
     print(f'today={today} window={today}..{today + timedelta(days=a.days)}')
-    cards, reasons = [], []
+    cards, reasons, failed = [], [], False
     if a.fixture:
         s = Path(a.fixture).read_text(encoding='utf-8')
         for r in parse_day_page(s):
@@ -341,7 +402,7 @@ def main():
             reg = parse_registered(s)
             mr = g1_master.find_by_name(master, reg['name'])
             if mr:
-                reg.update(status='registered', source='fixture', mr=mr, raceNumber=11, kai=reg.get('kai', 0), nichi=reg.get('nichi', 0), date=reg.get('date', '00000000'), notices=[])
+                reg.update(status='registered', source='fixture', mr=mr, raceNumber=11, notices=[])
                 cards.append(reg)
     else:
         if not a.no_db:
@@ -352,13 +413,17 @@ def main():
                 cards, why = from_jra(today, a.days, a.refresh, master)
                 if why: reasons.append('JRA: ' + why)
             except Exception as e:
+                failed = True
                 reasons.append(f'JRA: 取得失敗 ({type(e).__name__}: {e})')
     print(f"JRA requests={jra_client.stats['requests']} cached={jra_client.stats['cached']}")
     if not cards:
-        print('No upcoming GI entries found.', *reasons, sep='\n  ')
-        return 0
+        print('取得に失敗しました。' if failed else 'No upcoming GI entries found.', *reasons, sep='\n  ')
+        return 2 if failed else 0
+    for r in reasons:
+        print('  ', r)
     ENTRIES.mkdir(parents=True, exist_ok=True)
     for card in cards:
+        card['master'] = master
         snap = to_snapshot(card)
         path = ENTRIES / f"{snap['raceId']}.json"
         old = json.loads(path.read_text(encoding='utf-8')) if path.exists() else None

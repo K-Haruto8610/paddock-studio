@@ -57,13 +57,28 @@ def blank_results(rows, codes):
     return rows
 
 
-def run_tables(today_s, targets, blank=()):
+GOING = {'未発表': '0', '良': '1', '稍重': '2', '重': '3', '不良': '4'}      # JV-Data 馬場状態コード
+
+
+def run_tables(today_s, targets, blank, going):
     """対象の出馬表のレースの行を含む走の表とレースの表（data.main と同じ手順。対象のレースは頭数を行の数に置き換える）。
     DB には結果の入っていない出馬表のレースがほかにもある（中止の開催日、結果の未登録の日。2026-11-30 時点で 108 レース）。
-    それらは data.build と同じく落とす（足すと、その馬の過去走の窓に結果の無い走が入り、表と値がずれる。check で確かめた）。"""
+    それらは data.build と同じく落とす（足すと、その馬の過去走の窓に結果の無い走が入り、表と値がずれる。check で確かめた）。
+    going：対象のレースの馬場状態。{RACE_CODE: GOING のどれか} か、DB の値をそのまま使う 'db'。DB には当日に入るので、公開では必ず前者で
+    渡す（'db' だと、作る時刻で予想が変わる。2026-12-14、阪神JF で確認）。"""
     all_rows = dd.load(today_s)
+    if going != 'db':       # 公開：レース当日の他のレースの結果は入れない（発走の後に作っても前日までの情報になる）
+        day = min(c[:8] for c in targets)
+        all_rows = all_rows[(all_rows.date < day) | all_rows.RACE_CODE.isin(list(targets))].reset_index(drop=True)
+    done = all_rows[~all_rows.RACE_CODE.isin(list(targets)) & (all_rows.KAKUTEI_CHAKUJUN.map(dd.number) > 0)]
+    through = str((done.KAISAI_NEN + done.KAISAI_GAPPI).max())      # 作った時点で DB にあった結果の最後の日
     if blank:
         all_rows = blank_results(all_rows, list(blank))
+    if going != 'db':
+        for code in targets:
+            m = all_rows.RACE_CODE == code
+            dirt = int(all_rows.loc[m, 'TRACK_CODE'].iloc[0]) >= 23
+            all_rows.loc[m, 'DIRT_BABAJOTAI_CODE' if dirt else 'SHIBA_BABAJOTAI_CODE'] = GOING[going[code]]
     cards = [c for c in card_codes(all_rows) if c in set(targets)]
     for code in cards:
         m = all_rows.RACE_CODE == code
@@ -71,18 +86,35 @@ def run_tables(today_s, targets, blank=()):
     races, runs, rows = dd.build(all_rows.copy())
     races, runs, _ = dd.extend(all_rows, rows, races, runs)
     rr = ri.load_runs(today_s)
+    rr = rr[rr.RACE_CODE.isin(all_rows.RACE_CODE)].reset_index(drop=True)
     if blank:
         rr.loc[rr.RACE_CODE.isin(list(blank)), 'KAKUTEI_CHAKUJUN'] = 0
     rt = ri.ratings(rr)
     runs = runs.merge(rt[['RACE_CODE', 'UMABAN', 'rating_pre']], on=['RACE_CODE', 'UMABAN'], how='left')
     runs = runs[list(dd.RUNS_SCHEMA)]
+    races.attrs['resultsThrough'] = through
     return races, runs, cards
+
+
+AGE_GROUP = {'11': 0, '12': 1, '13': 2, '14': 2}      # KYOSO_SHUBETSU_CODE：2 歳・3 歳・3 歳以上・4 歳以上。ほかのコードは止まる
+
+
+def age_groups():
+    """レースごとの年齢群とレース番号（figure_index.load_ageg と同じ形）。キャッシュは最近のレースを持たないので、毎回 DB から読む。"""
+    import pymysql
+    c = pymysql.connect(**dd.settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
+    with c.cursor() as q:
+        q.execute("""SELECT RACE_CODE, KYOSO_SHUBETSU_CODE s FROM race_shosai WHERE KAISAI_NEN BETWEEN '2020' AND '2026'
+          AND KEIBAJO_CODE BETWEEN '01' AND '10' AND TRACK_CODE BETWEEN '10' AND '29'""")
+        d = pd.DataFrame(q.fetchall()).drop_duplicates('RACE_CODE').set_index('RACE_CODE')
+    c.close()
+    return pd.DataFrame({'ageg': [AGE_GROUP[s.strip()] for s in d.s], 'RACE_BANGO': d.index.str[-2:].astype(float)}, index=d.index)
 
 
 def ability_rows(runs, races, codes):
     """公開系の B2 最終形を当てた、対象レースの能力の列（c_common.ability_table と同じ定義。fast_actual は出馬表では 0）。"""
     mdl = cc._main_pickle(cc.OUT4 / 'b2_models.pkl')['models']['public']
-    D = fi.Data(runs, races, fi.load_ageg())
+    D = fi.Data(runs, races, age_groups())
     o = mdl.apply(D, ('p',))
     fig = fb.to_frame(D, {'public': o}, {'public': mdl})
     q = mdl.scales.quantities(D)
@@ -122,9 +154,10 @@ def history_rows(runs, races, codes):
     return h[h.RACE_CODE.isin(codes)].set_index(['RACE_CODE', 'UMABAN']), rs
 
 
-def fields(today_s, codes=None, blank=()):
+def fields(today_s, codes, blank=(), *, going):
     """{RACE_CODE: 発走前の列の表}（codes：DB に出馬表のあるレース）。"""
-    races, runs, cards = run_tables(today_s, codes, blank)
+    races, runs, cards = run_tables(today_s, codes, blank, going)
+    through = races.attrs['resultsThrough']
     missing = [c for c in codes if c not in cards]
     if missing:
         raise ValueError(f'出馬表（結果の無い行）が DB に無いレース：{missing}')
@@ -148,6 +181,7 @@ def fields(today_s, codes=None, blank=()):
         for c in ('fig_pre_ctx', 'b_fast', 'figure_sd', 'fig_mean', 'n_obs'):
             f[c] = a[c].to_numpy()
         f.attrs['race'] = races.loc[code]
+        f.attrs['inputs'] = {'going': going if going == 'db' else going[code], 'resultsThrough': through}
         out[code] = f
     return out
 
@@ -170,7 +204,7 @@ def overseas_first(today_s):
 
 def check(today_s, codes):
     """出走済みのレースの結果を消して出馬表の経路で作り、遷移表の S0 の行・能力表と比べる。"""
-    got = fields(today_s, codes, blank=codes)
+    got = fields(today_s, codes, blank=codes, going='db')
     t = cc.policy_table()
     ab = cc.ability_table().set_index(['RACE_CODE', 'UMABAN'])
     pace_tab = pd.read_pickle(cc.OUT4 / 'pace_expect.pkl').pe_public
@@ -210,31 +244,39 @@ def main():
     ap.add_argument('--K', type=int, default=400)
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--out', default=str(cc.OUT / 'public'))
-    ap.add_argument('--forecasts', help='forecasts.json to take the races from (default public/data/forecasts.json)')
-    ap.add_argument('--v20-pace', help='v2.0 pace_forecasts.json of the same races: its last3 race mean is the P2 prior of the leader late clock')
+    ap.add_argument('--forecasts', help='forecasts.json to take the races from (required for publish)')
+    ap.add_argument('--v20-pace', help='v2.0 pace_forecasts.json of the same races: its last3 race mean is the P2 prior of the leader late clock (required for publish)')
     ap.add_argument('--what-if', action='store_true', help='write separate K=1000 indexes')
+    ap.add_argument('--going', choices=list(GOING), help='publish：出馬表のレースの馬場状態（1 レースずつ作る）。発走前に発表が無ければ 未発表')
     ap.add_argument('--blank-results', action='store_true', help='発走後に作り直すとき：対象レースの結果を消して、発走前の出馬表の経路で作る')
     a = ap.parse_args()
     if a.what_if and a.K != 1000:
         ap.error('--what-if requires --K 1000')
+    if a.cmd == 'publish' and not a.v20_pace:
+        ap.error('publish requires --v20-pace (P2)')
+    if a.cmd == 'publish' and not a.forecasts:
+        ap.error('publish requires --forecasts')
     t0 = time.time()
     if a.cmd == 'check':
+        if not a.race:
+            ap.error('check requires --race')
         rep = check(a.today, a.race)
         (cc.OUT / 'card_check.json').write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
-        print('ok' if not any(r['mismatch'] for r in rep.values()) else 'MISMATCH', f'{time.time() - t0:.0f}s')
-        return
-    fpath = Path(a.forecasts) if a.forecasts else cc.ROOT / 'public' / 'data' / 'forecasts.json'
+        bad = [c for c, r in rep.items() if r['mismatch']]
+        print('MISMATCH' if bad else 'ok', *bad, f'{time.time() - t0:.0f}s')
+        sys.exit(1 if bad else 0)
+    fpath = Path(a.forecasts)
     fc = json.loads(fpath.read_text(encoding='utf-8'))
     ov = overseas_first(a.today)
     print('horses with overseas runs', len(ov), flush=True)
     sim = sm.Sim('pub', a.seed)
-    if a.v20_pace:      # 論点 P2：v2.0 の上がりの予想のレース平均
-        v2 = json.loads(Path(a.v20_pace).read_text(encoding='utf-8'))['races']
-        sim.late_prior = pd.Series({k: float(np.mean([h['last3'] for h in r['horses'].values()])) for k, r in v2.items()})
-        print('P2 prior', sim.late_prior.round(2).to_dict(), 'late fit', sim.pace.late, flush=True)
+    sim.late_prior = sm.late_prior_from(a.v20_pace)      # 論点 P2
+    print('P2 prior', sim.late_prior.round(2).to_dict(), 'late fit', sim.pace.late, flush=True)
     have = set(sim.t.RACE_CODE.unique())
     want = [r['id'] for r in fc['races'] if r['id'] not in have]
-    fl = fields(a.today, want, blank=want if a.blank_results else ()) if want else {}
+    if want and (len(want) != 1 or not a.going):
+        ap.error(f'出馬表のレースは 1 つずつ、--going を付けて作る：{want}')
+    fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going}) if want else {}
     print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
     pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if)
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')

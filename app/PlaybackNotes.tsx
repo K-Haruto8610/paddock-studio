@@ -1,6 +1,6 @@
 import type {Race, Horse, ReplayRace, PlaybackMode} from './types';
 import type {PlaybackPlan} from './playback';
-import {laneLabel, last3RangeLabel, PACE_LABELS, rankRangeLabel, type RacePace} from './paceForecast';
+import {laneLabel, last3RangeLabel, PACE_BASIS, PACE_LABELS, rankRangeLabel, type RacePace} from './paceForecast';
 export default function PlaybackNotes({
   race,
   horse,
@@ -174,7 +174,7 @@ export default function PlaybackNotes({
           {paced?.racePace && (
             <div className="note-card" data-testid="pace-card">
               <span>RACE PACE</span>
-              <h4>予想ペース：{PACE_LABELS[paced.racePace.label]}（GⅠ比）</h4>
+              <h4>予想ペース：{PACE_LABELS[paced.racePace.label]}{paced.racePace.basis ? PACE_BASIS[paced.racePace.basis] : ''}</h4>
               <p>
                 前半3Fはコースの標準より{Math.abs(paced.racePace.early).toFixed(1)}秒
                 {paced.racePace.early < 0 ? '速い' : '遅い'}予想。

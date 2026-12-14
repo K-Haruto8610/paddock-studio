@@ -304,7 +304,7 @@ export function sampleLayouts(
 }
 /**
  * Pushes overlapping silhouettes apart sideways (mutates and returns the placements). It looks at
- * one moment only: on its own it is for a still field (a hand-edited point); playback goes through
+ * one moment only: on its own it is for a still field ; playback goes through
  * `sampleLayouts`, which first puts each passing horse on the side it is passing on.
  */
 export function separateLayouts(result: Placement[]): Placement[] {

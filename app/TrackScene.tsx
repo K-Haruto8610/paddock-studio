@@ -5,8 +5,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {Race} from './types';
 import {makeTrack, availableKinds} from './trackGeometry';
 import {makeRoute, type RaceRoute} from './raceRoutes';
-import {HORSE_SCALE, interpolateLayouts, sampleLayouts, separateLayouts, type Placement} from './raceLayout';
-import {clampPlacement} from './manualEdit';
+import {HORSE_SCALE, sampleLayouts} from './raceLayout';
 import type {PlaybackPlan} from './playback';
 import {createPackCamera} from './packCamera';
 import type {CameraMode} from './raceCamera';
@@ -70,8 +69,6 @@ type LiveState = {
   followKey: number;
   cameraMode: CameraMode;
   plan: PlaybackPlan;
-  /** Manual edit mode: distance of the edit point the race is paused on (null elsewhere). */
-  editAt: number | null;
   suspended: boolean;
 };
 
@@ -148,8 +145,6 @@ export default function TrackScene({
   followKey,
   cameraMode = 'pack',
   onSelect,
-  editAt = null,
-  onEdit,
   quality = PREVIEW_QUALITY,
   verification,
   suspended = false,
@@ -168,9 +163,6 @@ export default function TrackScene({
   followKey: number;
   cameraMode?: CameraMode;
   onSelect: (n: number) => void;
-  editAt?: number | null;
-  /** Called when a dragged horse is let go at an edit point: its new place in plan units. */
-  onEdit?: (index: number, placement: Placement) => void;
   quality?: SceneQuality;
   verification?: (draw: VerifyFrame | null) => void;
   suspended?: boolean;
@@ -186,13 +178,11 @@ export default function TrackScene({
 }) {
   const host = useRef<HTMLDivElement>(null);
   // The animation loop lives outside React's render cycle: it reads the latest props from refs.
-  const state = useRef<LiveState>({progress, playing, speed, selected, followKey, cameraMode, plan, editAt, suspended});
+  const state = useRef<LiveState>({progress, playing, speed, selected, followKey, cameraMode, plan, suspended});
   const select = useRef(onSelect);
-  const edit = useRef(onEdit);
   useEffect(() => {
-    state.current = {progress, playing, speed, selected, followKey, cameraMode, plan, editAt, suspended};
+    state.current = {progress, playing, speed, selected, followKey, cameraMode, plan, suspended};
     select.current = onSelect;
-    edit.current = onEdit;
   });
   const webgl = useSyncExternalStore(subscribeNever, hasWebGL, () => true);
 
@@ -264,7 +254,7 @@ export default function TrackScene({
     wetSurfaces(scene, look.wet);
     const falling = addPrecipitation(scene, look);
 
-    // Horses and click-to-select; in edit mode, drag a horse to move it.
+    // Horses and click-to-select.
     const horses = addHorses(scene, race, quality.pileLayers);
     const labels = addHorseLabels(scene, race, horses);
     const contact = addContactShadows(scene, horses);
@@ -298,78 +288,17 @@ export default function TrackScene({
       while (o.parent && !o.userData.number) o = o.parent;
       return (o.userData.number as number | undefined) ?? null;
     };
-    // A drag moves one horse on a level plane through it: along the course changes its gap,
-    // across the course changes its lane.
-    let drag: {
-      index: number;
-      start: Placement;
-      from: T.Vector3;
-      plane: T.Plane;
-      tangent: T.Vector3;
-      outward: T.Vector3;
-      now: Placement;
-      pointer: number;
-    } | null = null;
-    const hitPlane = (plane: T.Plane) => ray.ray.intersectPlane(plane, new T.Vector3());
     const onPointerDown = (e: PointerEvent) => {
       down = [e.clientX, e.clientY];
-      const {editAt, plan: live} = state.current;
-      if (editAt === null || !edit.current || e.button !== 0) return;
-      const number = horseAt(e);
-      if (number === null) return;
-      const k = live.knots.findIndex((d) => Math.abs(d - editAt) < 0.05);
-      const index = race.horses.findIndex((h) => h.number === number);
-      if (k < 0 || index < 0) return;
-      const start = live.layouts[k][index];
-      const at = Math.max(0, editAt - start.gap);
-      const here = route.sample(at, start.lane);
-      const outward = route.sample(at, start.lane + 1).point.clone().sub(here.point).setY(0);
-      const tangent = here.tangent.clone().setY(0).normalize();
-      const plane = new T.Plane(new T.Vector3(0, 1, 0), -horses[index].position.y);
-      const from = hitPlane(plane);
-      if (!from) return;
-      // Take the pointer before OrbitControls sees it, so the camera stays put while dragging.
-      controls.enabled = false;
-      e.stopPropagation();
-      el.setPointerCapture(e.pointerId);
-      drag = {index, start, from, plane, tangent, outward, now: start, pointer: e.pointerId};
-      select.current(number);
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.pointer) return;
-      aim(e);
-      const p = hitPlane(drag.plane);
-      if (!p) return;
-      const d = p.sub(drag.from);
-      const per = drag.outward.lengthSq() || 1;
-      drag.now = clampPlacement({
-        gap: drag.start.gap - d.dot(drag.tangent),
-        lane: drag.start.lane + d.dot(drag.outward) / per,
-      });
-    };
-    const endDrag = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.pointer) return false;
-      if (drag.now !== drag.start) edit.current?.(drag.index, drag.now);
-      drag = null;
-      controls.enabled = true;
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-      return true;
     };
     const onPointerUp = (e: PointerEvent) => {
-      if (endDrag(e)) return;
       if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
       const number = horseAt(e);
       if (number !== null) select.current(number);
     };
-    const onPointerCancel = (e: PointerEvent) => {
-      if (drag && e.pointerId === drag.pointer) drag.now = drag.start;
-      endDrag(e);
-    };
     // Capture phase on the host runs before OrbitControls' own listener on the canvas.
     el.addEventListener('pointerdown', onPointerDown, true);
-    el.addEventListener('pointermove', onPointerMove);
     el.addEventListener('pointerup', onPointerUp);
-    el.addEventListener('pointercancel', onPointerCancel);
 
     let sizeKey = '';
     let outputWidth = 1;
@@ -417,27 +346,20 @@ export default function TrackScene({
     let lastInput: LiveState | undefined;
     let lastSize = '';
     let lastReduced: boolean | undefined;
-    let lastDrag: Placement | undefined;
     let interactionChanged = true;
     const markInteraction = () => { interactionChanged = true; };
     controls.addEventListener('change', markInteraction);
     renderer.domElement.addEventListener('wheel', markInteraction);
 
     function update(input: LiveState, fixed?: FixedCamera, verificationFrame = false, prepare = true, outputTime?: number) {
-      const {progress, speed, plan: live, selected, cameraMode, followKey, playing, editAt} = input;
+      const {progress, speed, plan: live, selected, cameraMode, followKey, playing} = input;
       const travel = progress * race.distance;
       const seconds = outputSeconds(travel, speed);
       const tick = completeTick(seconds);
       const reduced = verificationMotion ?? motionPreference.matches;
       const canonical = timeline.advanceTo(tick, {speed, plan: live, aspect: camera.aspect, mode: cameraMode, reduced});
       if (!prepare) return;
-      const editing = !verificationFrame && (drag || (editAt !== null && !playing));
-      let placements: Placement[];
-      if (editing) {
-        const raw = interpolateLayouts(live.layouts, travel, live.knots);
-        if (drag) raw[drag.index] = drag.now;
-        placements = separateLayouts(raw);
-      } else placements = sampleLayouts(live.layouts, travel, live.knots);
+      const placements = sampleLayouts(live.layouts, travel, live.knots);
       placeHorses(horses, race, route, ring, placements, travel, selected, reduced, live.kicks, pose, surface);
 
       if (fixed) {
@@ -626,7 +548,7 @@ export default function TrackScene({
       resize();
       const input = state.current;
       if (input === lastInput && sizeKey === lastSize && lastReduced === motionPreference.matches &&
-        lastDrag === drag?.now && !transition && !interactionChanged &&
+        !transition && !interactionChanged &&
         packCamera.automatic) return;
       if (transition) transition.elapsed += Math.min((now - previousTime) / 1000, 0.1);
       previousTime = now;
@@ -635,7 +557,6 @@ export default function TrackScene({
       lastInput = input;
       lastSize = sizeKey;
       lastReduced = motionPreference.matches;
-      lastDrag = drag?.now;
       render();
     }
 
@@ -716,9 +637,7 @@ export default function TrackScene({
       trail?.dispose();
       labels.dispose();
       el.removeEventListener('pointerdown', onPointerDown, true);
-      el.removeEventListener('pointermove', onPointerMove);
       el.removeEventListener('pointerup', onPointerUp);
-      el.removeEventListener('pointercancel', onPointerCancel);
       occlusion.dispose();
       sun.shadow.dispose();
       environment.dispose();
@@ -734,7 +653,7 @@ export default function TrackScene({
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-    // The plan is read live from state, so a hand edit does not rebuild the scene or move the camera.
+    // The plan is read live from state, so a new forecast for the race does not rebuild the scene or move the camera.
   }, [race, webgl, quality, verification, elevationScale, weather, going, courseDay, postTime]);
 
   return (

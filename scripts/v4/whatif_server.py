@@ -13,24 +13,30 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--race", required=True)
     parser.add_argument("--today")
+    parser.add_argument("--going", choices=["未発表","良","稍重","重","不良"], help="going of an upcoming card")
     parser.add_argument("--window", choices=["rep","sel","pub"], default="pub")
+    parser.add_argument("--v20-pace", type=Path, help="v2.0 forecast of the race: the P2 prior (required for --window pub)")
     parser.add_argument("--outputs", type=Path)
     parser.add_argument("--origin", default="http://localhost:3000")
     args = parser.parse_args()
     if not re.fullmatch(r"http://(localhost|127\.0\.0\.1):[0-9]{1,5}",args.origin):
         parser.error("Expected a local HTTP origin")
+    if args.window=="pub" and not args.v20_pace:
+        parser.error("--window pub requires --v20-pace (P2)")
     if args.outputs:
         root = args.outputs.resolve()
         sm.cc.ROOT = root.parent
         sm.cc.OUT4 = sm.om.OUT = root/"v4"
         sm.cc.OUT = root/"v4/c"
     sim = sm.Sim(args.window,42)
+    if args.v20_pace:
+        sim.late_prior = sm.late_prior_from(args.v20_pace)
     field = None
     if args.race not in set(sim.t.RACE_CODE):
-        if not args.today:
-            parser.error("--today YYYYMMDD required for upcoming cards")
+        if not args.today or not args.going:
+            parser.error("--today YYYYMMDD and --going required for upcoming cards")
         from c_card import fields
-        field = fields(args.today,[args.race])[args.race]
+        field = fields(args.today,[args.race],going={args.race:args.going})[args.race]
 
     def compute(k, condition):
         res = sim.simulate(args.race,K=k,rng=np.random.default_rng(42 if condition is None else 43),

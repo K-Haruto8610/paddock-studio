@@ -32,13 +32,25 @@ const race = z.object({
   corners: z.array(z.number().int().min(1).max(4)).min(1),
   horses: z.record(z.string().regex(/^\d{1,2}$/), horse),
   // Optional race pace (前半のペース): early 3F vs the course's usual (s, negative = faster),
-  // H/M/S among comparable races (bands), and the horses that usually want the lead.
+  // H/M/S among comparable races (bands: H at or under the first, S at or over the second), what those races are
+  // (basis: past GⅠ races or all races; without it the screen names no basis), and the horses that usually want the lead.
   pace: z
     .object({
       early: z.number().min(-10).max(10),
       label: z.enum(['H', 'M', 'S']),
       bands: z.array(z.number()).length(2).optional(),
+      basis: z.enum(['gi', 'all']).optional(),
       frontRunners: z.array(z.number().int()).optional(),
+    })
+    .superRefine(({early, label, bands, basis}, ctx) => {
+      if (!bands) {
+        if (basis) ctx.addIssue({code: 'custom', message: 'basis（比較の基準）には bands（境界）が必要です'});
+        return;
+      }
+      const [fast, slow] = bands;
+      const e = 0.0101; // all three are published rounded to 0.01 s
+      const fits = {H: early <= fast + e, S: early >= slow - e, M: early >= fast - e && early <= slow + e}[label];
+      if (fast >= slow || !fits) ctx.addIssue({code: 'custom', message: `ペース区分 ${label} が early ${early} と境界 ${bands.join('〜')} に合いません`});
     })
     .optional(),
 });
@@ -143,6 +155,8 @@ export function paceForRace(
   return {pace: {model: file.model.name, corners, horses, racePace: entry.pace}};
 }
 
+/** What the H/M/S label compares with, as the file states it; nothing when it does not say. */
+export const PACE_BASIS = {gi: '（GⅠ比）', all: '（全レース比）'} as const;
 export const PACE_LABELS = {H: 'ハイペース', M: '平均ペース', S: 'スローペース'} as const;
 /** "3〜8番手" / "5番手" for a forecast position range. */
 export const rankRangeLabel = ([lo, hi]: readonly [number, number]) =>

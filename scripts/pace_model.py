@@ -930,7 +930,7 @@ def race_intervals(models, x, form, corners, pace, last3, margins):
     n, out = len(x), {}
     for t, (lo, hi) in raw_quantiles(models, x, form, corners, pace).items():
         point = np.round(last3, 1) if t == 'last3' else np.array(form[int(t[1])]['rank'], float)
-        a, b = shown_range(t, lo, hi, point, n, margins.get(t, 0.0))
+        a, b = shown_range(t, lo, hi, point, n, margins[t])
         out[t] = [[round(float(u), 1), round(float(v), 1)] if t == 'last3' else [int(u), int(v)] for u, v in zip(a, b)]
     return out
 
@@ -1323,13 +1323,16 @@ def _corner_sets(d):
     return lambda v, t, dist: list(exact.get((v, t, dist)) or loose.get((v, dist)) or (3, 4))
 
 
-def race_output(models, x, key, corners, P, gi_bands=PACE_BANDS, shown=(), margins=None):
+def race_output(models, x, key, corners, P, gi_bands, shown, margins):
     """One race: contention formation per corner, traffic-aware closing, finish estimate.
-    shown: interval targets ('r1'..'r4', 'last3') whose validation coverage passed; only those get ranges."""
+    shown: interval targets ('r1'..'r4', 'last3') whose validation coverage passed; only those get ranges.
+    gi_bands / shown / margins have no defaults on purpose: a caller that forgets them would publish another scale."""
+    if shown and margins is None:
+        raise ValueError('margins are required when ranges are shown')
     numbers, pred, spreads, early = prepare_race(models, x, key, corners)
     form = simulate(numbers, early, pred, spreads, corners, P)
     last3, free, fresh = closing(models, x, form, corners, pred['pace'], parts=True)
-    iv = race_intervals(models, x, form, corners, pred['pace'], last3, margins or {}) if shown else {}
+    iv = race_intervals(models, x, form, corners, pred['pace'], last3, margins) if shown else {}
     n = len(numbers)
     horses = {}
     for i, num in enumerate(numbers):
@@ -1362,14 +1365,20 @@ def race_output(models, x, key, corners, P, gi_bands=PACE_BANDS, shown=(), margi
     # races): GIs start faster than the all-class course norm, and predictions shrink toward the mean.
     # 'early' stays in seconds against the course norm.
     pace = {'early': round(pred['pace'], 2), 'label': pace_label(pred['pace'], gi_bands),
-            'bands': [round(b, 2) for b in gi_bands], 'frontRunners': front}
+            'bands': [round(b, 2) for b in gi_bands], 'basis': 'gi', 'frontRunners': front}
     return {'corners': corners, 'horses': horses, 'pace': pace}
 
 
 GOING = {'良': 1, '稍重': 2, '重': 3, '不良': 4}  # JV-Data 馬場状態コード
 
 
-def upcoming_rows(snap, d, rating_state=None):
+def going_code(snap):
+    """The card's going as a code; NaN when the card has none. An unknown word is an error, not a missing value."""
+    g = (snap.get('conditions') or {}).get('going')
+    return np.nan if g is None else GOING[g]
+
+
+def upcoming_rows(snap, d, rating_state):
     race = snap['race']
     active = [h for h in snap['horses'] if h['status'] != 'scratched']
     hist = d[d.KETTO_TOROKU_BANGO.isin([h['horseId'] for h in active]) & (d.date < race['date'])]
@@ -1385,14 +1394,33 @@ def upcoming_rows(snap, d, rating_state=None):
             row['past_' + t] = runs_summary(runs, t)  # same summary as training (HISTORY_ALPHA)
         for t in MOVE_LABELS:
             row['past_' + t] = float(past[t].mean()) if past[t].notna().any() else np.nan
-        row['rating_pre'] = ri.rating_of(rating_state, h['horseId']) if rating_state else np.nan  # the same state as training: results before the race day only
-        row['going'] = GOING.get((snap.get('conditions') or {}).get('going'), np.nan)  # absent on fetched cards
+        row['rating_pre'] = ri.rating_of(rating_state, h['horseId'])  # the same state as training: results before the race day only
+        row['going'] = going_code(snap)
         for t in ('pace', 'led'):
             row['past_' + t] = float(past[t].mean()) if past[t].notna().any() else np.nan
         row['past_up'] = float(past.mall.min()) if past.mall.notna().any() else np.nan
         row['past_down'] = float(past.mall.max()) if past.mall.notna().any() else np.nan
         rows.append(row)
     return add_race_relative(pd.DataFrame(rows), 'race')
+
+
+def stored_forecast(args, today_s, d, rating_state):
+    """One declared race forecast by the published v2.0 models as they are (no retraining, models/ untouched)."""
+    from lightgbm import Booster
+    snaps = [s for s in load_upcoming_entries(args.entries_dir, today_s) if s['raceId'] == args.race]
+    if len(snaps) != 1:
+        raise SystemExit(f'{args.race}: no declared card in {args.entries_dir}')
+    report = json.loads((ROOT / 'models' / 'pace' / 'report.json').read_text(encoding='utf-8'))
+    if report['version'] != VERSION:
+        raise SystemExit(f"models/pace is v{report['version']}, the code is v{VERSION}")
+    models = {p.stem: Booster(model_str=p.read_text(encoding='utf-8')) for p in (ROOT / 'models' / 'pace').glob('*.txt')}
+    x = upcoming_rows(snaps[0], d, rating_state)
+    corners = corner_sets(d)(int(x.venue.iloc[0]), int(x.track.iloc[0]), int(x.distance.iloc[0]))
+    race = race_output(models, x, 'race', corners, report['contention'], tuple(report['pace']['giBands']), (), None)
+    out = {'schema': SCHEMA, 'generatedAt': datetime.now().isoformat(timespec='seconds'),
+           'model': {'name': report['name'], 'version': report['version']}, 'races': {args.race: race}}
+    Path(args.out).write_text(json.dumps(out, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+    print('wrote', args.race, 'corners', corners, 'last3 mean', round(float(np.mean([h['last3'] for h in race['horses'].values()])), 4))
 
 
 def main():
@@ -1404,6 +1432,7 @@ def main():
     ap.add_argument('--frame', help='a stored labelled frame (pickle) instead of the DB, e.g. to rebuild a version on the '
                                     'data it was adopted on; history features are rebuilt from its labels')
     ap.add_argument('--raw-rows', type=int, help='with --frame: the DB rows the frame was cut from (for excludedRows)')
+    ap.add_argument('--race', help='only this declared race, with the stored models (models/pace): the v2.0 prior of the v4 simulator (P2)')
     args = ap.parse_args()
     today_s = (args.today or date.today().isoformat()).replace('-', '')
     if args.frame:
@@ -1418,6 +1447,9 @@ def main():
     rating_table, rating_state = ri.ratings(ri.load_runs(today_s), return_state=True)
     d = ri.attach(d, rating_table)
     print(f"rating_pre: {d.rating_pre.notna().mean():.4f} of {len(d)} frame rows rated", flush=True)
+    if args.race:
+        stored_forecast(args, today_s, d, rating_state)
+        return
     print(d[TARGETS].notna().sum().to_string(), flush=True)
     contention, tuning = tune_contention(d)
     params = tune_moves(d, contention)
@@ -1440,21 +1472,18 @@ def main():
     for race in published:
         if race.get('historical') is False:
             if race['id'] not in upcoming:
-                continue
+                raise ValueError(f"no declared entry card for {race['id']} {race['name']}")
             x = upcoming_rows(upcoming[race['id']], d, rating_state)
         else:
             x = d[d.RACE_CODE == race['id']]
         if x.empty:
-            print('WARNING no feature rows for', race['id'], race['name'])
-            continue
+            raise ValueError(f"no feature rows for {race['id']} {race['name']}")
         nums = [int(v) for v in x.UMABAN]
         if sorted(nums) != sorted(h['number'] for h in race['horses']):
-            print('WARNING field mismatch, skipped', race['id'], race['name'])
-            continue
+            raise ValueError(f"field mismatch: {race['id']} {race['name']}")
         corners = sets(int(x.venue.iloc[0]), int(x.track.iloc[0]), int(x.distance.iloc[0]))
         if len(corners) < 2:
-            print('WARNING no formation for a course without corners (straight), skipped', race['id'], race['name'])
-            continue
+            raise ValueError(f"no formation for a course without corners: {race['id']} {race['name']}")
         key = 'RACE_CODE' if 'RACE_CODE' in x else 'race'
         out_races[race['id']] = race_output(models, x, key, corners, params, gi_bands, shown, margins)
         print(race['name'], 'corners', corners)

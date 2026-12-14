@@ -235,7 +235,9 @@ class PaceModel:
         m = lead_marks(D)
         sf = int(race.surface)
         c = self.c[sf]
-        P = np.full(K, c['c0'] + c['c1'] * (0.0 if np.isnan(pe) else pe))
+        if not np.isfinite(pe):
+            raise ValueError(f'予想のペースが無い：{race.name}')
+        P = np.full(K, c['c0'] + c['c1'] * pe)
         Z = np.zeros(K)
         if sample:
             P = P + c['sd'] * rng.standard_normal(K)
@@ -408,26 +410,33 @@ def lanes(gap, habit, prev=None):
 
 # ------------------------------------------------------------------------------------------------ 1 レース
 def v20_late3(window, seed):
-    """v2.0 の上がりの予想のレース平均（秒）。v3 が保存した v2.0 の窓の予想（締切前で学習）。seed の版が無ければ 42。"""
-    p = cc.ROOT / 'outputs' / 'v3' / f'v20_{window}_seed{seed}.pkl'
-    if not p.exists():
-        p = cc.ROOT / 'outputs' / 'v3' / f'v20_{window}_seed42.pkl'
-    b = pd.read_pickle(p)
+    """v2.0 の上がりの予想のレース平均（秒）。v3 が保存した v2.0 の窓の予想（締切前で学習）。その seed の版が無ければ止まる。"""
+    b = pd.read_pickle(cc.ROOT / 'outputs' / 'v3' / f'v20_{window}_seed{seed}.pkl')
     return b.groupby('RACE_CODE').last3.mean()
+
+
+def late_prior_from(path):
+    """v2.0 の公開形式のファイルから、上がりの予想のレース平均（P2 の事前）。"""
+    v2 = json.loads(Path(path).read_text(encoding='utf-8'))['races']
+    return pd.Series({k: float(np.mean([h['last3'] for h in r['horses'].values()])) for k, r in v2.items()})
 
 
 class Sim:
     def __init__(self, window, seed, t=None, races=None, pol=None, noise=None, m2_k=None, calib=True, rho_scale=None, p2=True):
-        """noise・m2_k を省くと、選定期間の較正（outputs/v4/c/calib_s<seed>.json、c_calibrate.py）を使う。無ければ 1.0・0。"""
+        """noise・m2_k を省くと、選定期間の較正（outputs/v4/c/calib_s<seed>.json、c_calibrate.py）を使う。較正が無ければ止まる。
+        calib=False は較正そのものを作るときだけ：noise・m2_k・rho_scale を全部渡し、範囲の半幅は UNCALIBRATED_H。"""
         self.window, self.seed = window, seed
-        cal = {}
-        cp = cc.OUT / f'calib_s{seed}.json'
-        if calib and cp.exists():
-            cal = json.loads(cp.read_text(encoding='utf-8'))
+        if calib:
+            cal = json.loads((cc.OUT / f'calib_s{seed}.json').read_text(encoding='utf-8'))
+            noise = cal['noise'] if noise is None else noise
+            m2_k = cal['m2_k'] if m2_k is None else m2_k
+            rho_scale = cal['rho_scale'] if rho_scale is None else rho_scale
+            self.h = cal['h']
+        else:
+            if noise is None or m2_k is None or rho_scale is None:
+                raise ValueError('calib=False では noise・m2_k・rho_scale を渡す')
+            cal, self.h = {}, UNCALIBRATED_H
         self.calib = cal
-        noise = cal.get('noise', 1.0) if noise is None else noise
-        m2_k = cal.get('m2_k', 0.0) if m2_k is None else m2_k
-        self.h = cal.get('h', {})
         self.fit_end = cc.WINDOWS[window]['fit_end']
         self.t = cc.policy_table() if t is None else t
         self.races = pd.read_pickle(cc.OUT4 / 'races.pkl') if races is None else races
@@ -450,15 +459,17 @@ class Sim:
         rho = (ar.rho - ar.groupby('RACE_CODE').rho.transform('mean')).to_numpy()
         lo, hi = np.quantile(rho, RHO_CLIP)
         self.rho_pool = rho[(rho >= lo) & (rho <= hi)]
-        self.rho_scale = cal.get('rho_scale', 1.0) if rho_scale is None else rho_scale
+        self.rho_scale = rho_scale
         self.fig_clip = tuple(np.quantile(ab[ab.date < self.fit_end].fig_mean.dropna(), FIG_CLIP))
         # 海外の走のある、JRA の出走が無い馬（論点 P11、オーナーの回答「そのレースの平均」2026-12-06）：B2 の状態の初期値は JRA の初出走の
         # 水準なので、そのレースの JRA の出走がある馬の fig_pre_ctx の平均で置く。必要な表：B2 の観測前の走の数（figure_b2.pkl）と、
-        # 馬ごとの最初の海外の走の日（c_card.py が DB から作る overseas_first.pkl。無ければこの規則は効かない）
+        # 馬ごとの最初の海外の走の日（c_card.py が DB から作る overseas_first.pkl。無ければ止まる）
         fb2 = pd.read_pickle(cc.OUT4 / 'figure_b2.pkl')
         self.n_obs = pd.Series(fb2.n_obs_before_p_public.to_numpy(), index=pd.MultiIndex.from_arrays([fb2.RACE_CODE, fb2.UMABAN.astype(int)]))
         op = cc.OUT / 'overseas_first.pkl'
-        self.overseas_first = pd.read_pickle(op) if op.exists() else pd.Series(dtype=object)
+        if not op.exists():
+            raise FileNotFoundError(f'{op} が無い：c_card.overseas_first(<today>) で作るか、outputs/v4/c から複写する（論点 P11 の規則に要る）')
+        self.overseas_first = pd.read_pickle(op)
         self.thr = ab.attrs['fast_threshold']
         self.noise, self.m2_k = noise, m2_k
         self.substeps = True          # 200m 標識ごとに状態を作り直す（False は観測点の区間を 1 歩で進める。確認用）
@@ -470,6 +481,13 @@ class Sim:
         pe = s0.pace_expected.reindex(gi.index)
         pred = [self.pace.c[int(sf)]['c0'] + self.pace.c[int(sf)]['c1'] * v for sf, v in zip(gi.surface, pe) if not np.isnan(v)]
         return tuple(float(v) for v in np.quantile(pred, [1 / 3, 2 / 3])), len(pred)
+
+    def pace_scale(self, race):
+        """表示のペースの H/M/S の物差し（どの基準か basis と境界 bands）。GⅠ は GⅠ どうしの帯、ほかは全レース共通の固定の帯。
+        画面の「GⅠ比」は basis を見て出す。基準と境界は必ずこの 1 か所で決める。"""
+        if int(race.cls) == 7:
+            return {'basis': 'gi', 'bands': self.gi_bands()[0]}
+        return {'basis': 'all', 'bands': PACE_BANDS}
 
     def simulate(self, code, K=400, sample=True, rng=None, pe_override=None, field=None, condition=None, regime=None):
         """1 レースを K 本走らせる。sample=False は決定的モード（雑音・発揮度・γ の幅・ペースの残差なし）。
@@ -497,6 +515,8 @@ class Sim:
             n_obs = f.n_obs.to_numpy(float)
         pe = float(f.pace_expected.iloc[0]) if pe_override is None else pe_override
         late = float(self.late_prior.get(code, np.nan))
+        if self.window == 'pub' and self.pace.late is not None and np.isnan(late):
+            raise ValueError(f'{code}：v2.0 の上がりの事前（P2）が無い。sim.late_prior に足す')     # sel・rep は v2.0 の対象外のレースがあるので P2 なしで走る
         if regime is None:
             lead, P = self.pace.lead(race, pe, K, rng, sample, le=late)
         else:
@@ -683,11 +703,13 @@ def per_horse(res, k=None):
     return pd.DataFrame(rows)
 
 
-def dist_summary(res, h=None):
+UNCALIBRATED_H = {'rank': 0.25, 'last3': 0.25}     # 較正を作るときだけ（Sim(calib=False)）
+
+
+def dist_summary(res, h):
     """サンプルの分布：最初の観測点で先頭の確率、勝つ確率、各角の順位と上がりの (0.5 − h, 0.5, 0.5 + h) 点。
-    h は選定期間で表示上の被覆率が 50% になるよう合わせた半幅（calib の h_rank・h_last3。既定 0.25）。"""
-    h = h or {}
-    hr, hl = h.get('rank', 0.25), h.get('last3', 0.25)
+    h は選定期間で表示上の被覆率が 50% になるよう合わせた半幅（Sim.h）。"""
+    hr, hl = h['rank'], h['last3']
     K, n = res['T'].shape
     first = res['gap'][res['points'][1][0]]
     lead_p = (first <= first.min(1, keepdims=True) + 1e-9).mean(0)
@@ -701,8 +723,12 @@ def dist_summary(res, h=None):
     return out
 
 
-def race_json(res, k=None, h=None, bands=(-0.35, 0.2)):
-    """公開形式（pace_forecasts.json の races[<id>] と同じ形）に、分布と 200m ごとの通過時刻を足したもの。"""
+PACE_BANDS = (-0.35, 0.2)       # GⅠ 以外の表示のペースの帯（v2.0 の pace_model.PACE_BANDS と同じ固定値）
+
+
+def race_json(res, k=None, *, h, scale):
+    """公開形式（pace_forecasts.json の races[<id>] と同じ形）に、分布と 200m ごとの通過時刻を足したもの。
+    scale：ペースの H/M/S の物差し（Sim.pace_scale）。h：予想レンジの半幅（Sim.h）。渡し忘れると別の基準で表示されるので、どちらも既定値を置かない。"""
     k = medoid(res) if k is None else k
     cmap = corner_of(res)
     corners = sorted(cmap)
@@ -730,10 +756,11 @@ def race_json(res, k=None, h=None, bands=(-0.35, 0.2)):
     fin = om.finish_seconds_to_lengths(T - T.min())
     for pos_, i in enumerate(sorted(range(n), key=lambda i: (T[i], res['nums'][i]))):
         horses[str(res['nums'][i])]['finish'] = {'rank': pos_ + 1, 'gap': round(float(fin[i]), 2)}
+    bands = scale['bands']
     early = float(np.median(res['P']))          # レース単位の予想（上がりと同じく中央値。表示する 1 本の P は v4.runP）
     front = [int(res['nums'][i]) for i in np.argsort(-ds['firstLeadProb']) if ds['firstLeadProb'][i] >= 0.15]
     pace = {'early': round(early, 2), 'label': 'H' if early <= bands[0] else ('S' if early >= bands[1] else 'M'), 'bands': [round(b, 2) for b in bands],
-            'frontRunners': front,
+            'basis': scale['basis'], 'frontRunners': front,
             'v4': {'prior': round(float(res['pe']), 2) if not np.isnan(res['pe']) else None,
                    'q': [round(float(v), 2) for v in np.quantile(res['P'], [.25, .5, .75])]}}
     return {'corners': corners, 'horses': horses, 'pace': pace,
@@ -774,7 +801,7 @@ def clip_race(rj):
 
 def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=False):
     """公開中の forecasts.json のレースを v4 で走らせ、pace_forecasts.json（paddock.pace-forecast/v1）と forecasts.json（positions・last3 を
-    v4 の 1 本の走りで置き換えたもの）を out_dir に書く。fields：{race_id: 出馬表から作った発走前の列}（遷移表に無い将来のレース）。"""
+    v4 の 1 本の走りで置き換えたもの）を out_dir に書く。1 レースでも出せなければ、何も書かずに止まる。fields：{race_id: 出馬表から作った発走前の列}（遷移表に無い将来のレース）。"""
     forecasts_path = forecasts_path or (cc.ROOT / 'public' / 'data' / 'forecasts.json')
     fc = json.loads(Path(forecasts_path).read_text(encoding='utf-8'))
     have = set(sim.t.RACE_CODE.unique())
@@ -797,7 +824,9 @@ def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=Fal
         if what_if:
             from whatif_index import write_index
             write_index(res, Path(out_dir) / "what-if")
-        rj = clip_race(race_json(res, h=sim.h, bands=gi_bands if int(res['race'].cls) == 7 else (-0.35, 0.2)))
+        rj = clip_race(race_json(res, h=sim.h, scale=sim.pace_scale(res['race'])))
+        if f is not None:       # 出馬表のレース：何を入力にしたか（馬場、どの日までの結果か）を残す。同じ入力なら同じ予想になる
+            rj['v4']['inputs'] = f.attrs['inputs']
         races[code] = rj
         k = rj['v4']['runShown']
         cmap = corner_of(res)
@@ -812,7 +841,9 @@ def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=Fal
             h['positions'] = pos
             h['last3'] = rj['horses'][str(h['number'])]['last3']
         print(race['name'], 'corners', rj['corners'], flush=True)
-    cov = sim.calib.get('coverage_at_h', {})
+    if skipped:
+        raise ValueError(f'公開できないレースがある（対象から外すなら forecasts の入力から外す）：{skipped}')
+    cov = sim.calib['coverage_at_h']
     width = {f'r{c}': [] for c in (1, 2, 3, 4)}
     width['last3'] = []
     for rj in races.values():
@@ -820,10 +851,10 @@ def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=Fal
             width['last3'].append(h['last3Range'][1] - h['last3Range'][0])
             for q in h['positions']:
                 width[f'r{q["corner"]}'].append(q['rankRange'][1] - q['rankRange'][0])
-    targets = {t: {'coverage': float(cov.get('last3' if t == 'last3' else 'rank', np.nan)), 'meanWidth': float(np.mean(w)) if w else 0.0,
-                   'shown': bool(0.4 <= cov.get('last3' if t == 'last3' else 'rank', 0) <= 0.6), 'window': '2025-06〜08（選定期間）'}
+    targets = {t: {'coverage': float(cov['last3' if t == 'last3' else 'rank']), 'meanWidth': float(np.mean(w)) if w else 0.0,
+                   'shown': bool(0.4 <= cov['last3' if t == 'last3' else 'rank'] <= 0.6), 'window': '2025-06〜08（選定期間）'}
                for t, w in width.items()}
-    hr, hl = sim.h.get('rank', .25), sim.h.get('last3', .25)
+    hr, hl = sim.h['rank'], sim.h['last3']
     intervals = {'alpha': [0.5 - hr, 0.5 + hr], 'alphaLast3': [0.5 - hl, 0.5 + hl], 'band': [0.4, 0.6], 'targets': targets}
     for rj in races.values():     # 被覆が帯に入らなかった対象の範囲は出さない（v2.0 と同じ決まり）
         for h in rj['horses'].values():
@@ -833,10 +864,10 @@ def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=Fal
                 if not targets[f'r{q["corner"]}']['shown']:
                     q.pop('rankRange', None)
     model = {'name': 'Paddock展開予想モデル', 'version': VERSION, 'trainingEnd': '2025-12-31', 'validation': '2025-09〜12', 'intervals': intervals,
-             'kind': 'v4 simulator (docs/race-simulator-v4-c.md)', 'samples': K, 'calibration': sim.calib.get('noise'), 'm2_k': sim.m2_k, 'rho_scale': sim.rho_scale,
+             'kind': 'v4 simulator (docs/race-simulator-v4-c.md)', 'samples': K, 'calibration': sim.calib['noise'], 'm2_k': sim.m2_k, 'rho_scale': sim.rho_scale,
              'rangeHalfWidth': sim.h, 'notes': NOTES, 'skipped': skipped,
              'p2Late': {**(sim.pace.late or {}), 'appliedTo': [c for c in races if not np.isnan(float(sim.late_prior.get(c, np.nan)))]} if sim.pace.late else None,
-             'v4Pace': {'giBands': list(gi_bands), 'giRaces': n_gi, 'bands': [-0.35, 0.2], 'rule': 'GⅠ は締切前の GⅠ の予想のペースの 3 分位点（v2.0 と同じ決め方）'}}
+             'v4Pace': {'giBands': list(gi_bands), 'giRaces': n_gi, 'bands': list(PACE_BANDS), 'rule': 'GⅠ は締切前の GⅠ の予想のペースの 3 分位点（v2.0 と同じ決め方）'}}
     pace = {'schema': 'paddock.pace-forecast/v1', 'revision': '1.1', 'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%S'), 'model': model,
             'units': {'gap': '馬身（先頭から）', 'lane': '併走群の中の位置（0=内側、幾何の参考）', 'last3': '秒'}, 'races': races}
     fc['generatedAt'] = pace['generatedAt']
@@ -897,7 +928,7 @@ def main():
     print(f'loaded in {time.time() - t0:.0f}s; pace {json.dumps(sim.pace.c)}', flush=True)
     if a.cmd == 'one':
         res = sim.simulate(a.race, K=a.K, rng=np.random.default_rng(a.seed))
-        out = race_json(res, h=sim.h)
+        out = race_json(res, h=sim.h, scale=sim.pace_scale(res['race']))
         p = cc.OUT / f'one_{a.race}.json'
         p.write_text(json.dumps(out, ensure_ascii=False, allow_nan=False, indent=1), encoding='utf-8')
         print(per_horse(res).to_string())

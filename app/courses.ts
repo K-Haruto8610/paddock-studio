@@ -35,6 +35,8 @@ const specs: Record<
 // 12 芝左外, 13 芝左内→外, 16 芝左外2周, 18 芝右外, 19 芝右内→外, 22 芝右外2周.
 // (17 is 芝右 = inner; 14/20 are 外→内 and finish on the inner course.)
 const OUTER_TRACK_CODES = [12, 13, 16, 18, 19, 22];
+const TURF_TRACK_CODES = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+const DIRT_TRACK_CODES = [23, 24];
 export type CourseKind = 'turf' | 'outer' | 'dirt';
 // Courses drawn per venue: only those JRA flat GⅠ races use (see digitize_jra_courses.py).
 export const G1_COURSES: Record<string, CourseKind[]> = {
@@ -46,6 +48,10 @@ export const G1_COURSES: Record<string, CourseKind[]> = {
 };
 export function courseFor(r: Race) {
   const s = specs[r.venueCode];
+  const codes = r.surface === 'ダート' ? DIRT_TRACK_CODES : r.surface === '芝' ? TURF_TRACK_CODES : [];
+  // An unknown venue, surface or track code must not be drawn as some other course.
+  if (!s || !codes.includes(r.trackCode))
+    throw Error(`コースを判定できません：場 ${r.venueCode}・${r.surface}・トラックコード ${r.trackCode}`);
   const outer = OUTER_TRACK_CODES.includes(r.trackCode) && !!s.outer;
   const kind: CourseKind = r.surface === 'ダート' ? 'dirt' : outer ? 'outer' : 'turf';
   const [lap, straight, rise] = kind === 'dirt' ? s.dirt : kind === 'outer' ? s.outer! : s.turf;

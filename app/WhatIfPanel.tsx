@@ -1,11 +1,11 @@
 'use client';
 import {useMemo, useState} from 'react';
 import {summarize, type Samples} from './whatIf';
-import type {EditKey} from './manualEdit';
 import type {Race} from './types';
 import bundled from './whatIfRaces.json';
 
-export default function WhatIf({race, active, horse}: {race: Race; active?: EditKey; horse: number}) {
+export default function WhatIf({race, horse}: {race: Race; horse: number | null}) {
+  const [corner, setCorner] = useState<number>();
   const [samples, setSamples] = useState<Samples>();
   const [status, setStatus] = useState<'off'|'loading'|'on'|'error'>('off');
   const [metric, setMetric] = useState<'rank'|'gap'>('rank');
@@ -16,13 +16,12 @@ export default function WhatIf({race, active, horse}: {race: Race; active?: Edit
   const [failed, setFailed] = useState(false);
   const [local, setLocal] = useState(false);
   const corners = samples?.corners ?? [];
-  const point = active === 'corner4' ? corners.find(c => c.corner === 4)
-    : active === 'early' ? corners[0] : active === 'middle' ? (corners.filter(c => c.middle).at(-1) ?? corners[0]) : undefined;
+  const point = corners.find(c => c.corner === corner) ?? corners[0];
   const valid = Number.isFinite(value) && (metric === 'gap' ? value >= 0 : Number.isInteger(value) && value >= 1 && value <= race.horses.length);
-  const initial = useMemo(() => samples && point && status === 'on' && valid
+  const initial = useMemo(() => samples && point && horse !== null && status === 'on' && valid
     ? summarize(samples, point, {horse, metric, value, lane: lane === '' ? null : Number(lane)})
     : null, [samples, point, status, valid, value, horse, metric, lane]);
-  const condition = {corner: point?.corner, horse, metric, value, lane: lane === '' ? null : Number(lane)};
+  const condition = {corner: point?.corner, horse: horse ?? 0, metric, value, lane: lane === '' ? null : Number(lane)};
   const key = JSON.stringify(condition);
   const fixed = extra?.key === key ? extra.data : undefined;
   const fixedPoint = fixed?.corners.find(c => c.corner === point?.corner);
@@ -67,18 +66,22 @@ export default function WhatIf({race, active, horse}: {race: Race; active?: Edit
   const available = roster && race.horses.length === Object.keys(roster).length &&
     race.horses.every(h => roster[h.number] === h.name);
   const loopback = typeof window !== 'undefined' && ['localhost','127.0.0.1'].includes(window.location.hostname);
-  if (!active || active === 'stretch' || (!available && !loopback)) return null;
+  if (!available && !loopback) return null;
   return <div style={{maxHeight: 300, overflow: 'auto'}}>
     {status !== 'on' && status !== 'loading' && loopback &&
       <label><input type="checkbox" checked={local} onChange={e => {
         setLocal(e.target.checked); setSamples(undefined); setExtra(undefined); setStatus('off');
       }}/> ローカル再生成を使う</label>}
     <button type="button" disabled={status === 'loading' || (!available && !local)} onClick={toggle}>
-      {status === 'on' ? '通常予想に戻る' : status === 'loading' ? '集計用データ読込中' : 'What-If 条件付き分布'}
+      {status === 'on' ? 'What-If を閉じる' : status === 'loading' ? '集計用データ読込中' : 'What-If 条件付き分布'}
     </button>
     {status === 'error' && <small role="alert"> この出走表のサンプルを読み込めません。</small>}
-    {status === 'on' && point && <>
-      <p>{horse}番の{point.corner}角での条件（映像の手動編集とは独立）</p>
+    {status === 'on' && horse === null && <p>映像か隊列で馬を選ぶと、その馬の条件を指定できます。</p>}
+    {status === 'on' && point && horse !== null && <>
+      <p>{horse}番の{point.corner}角での条件（映像には反映されません）</p>
+      <select aria-label="地点" value={point.corner} onChange={e => setCorner(Number(e.target.value))}>
+        {corners.map(c => <option key={c.corner} value={c.corner}>{c.corner}角</option>)}
+      </select>
       <select aria-label="条件" value={metric} onChange={e => {
         setMetric(e.target.value === 'rank' ? 'rank' : 'gap');
         setValue(e.target.value === 'rank' ? 1 : 0);

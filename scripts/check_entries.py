@@ -6,6 +6,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import fetch_entries as fe
+import g1_master
 
 ENTRIES = HERE.parent / 'data' / 'entries'
 
@@ -44,6 +45,8 @@ def run():
     fourth = fe.merge_with_previous(snap(base, notices=['出走取消 馬6 （疾病のため）']), first, 't4')
     assert {h['name']: h['status'] for h in fourth['horses']}['馬6'] == 'scratched'
     assert fourth['notices'][0]['firstSeen'] == 't4'
+    # a going recorded by hand survives a refetch
+    assert fe.merge_with_previous(snap(base), first | {'conditions': {'going': '重'}}, 't4b')['conditions'] == {'going': '重'}
     # a registration list never overwrites a declared card
     reg = fe.merge_with_previous(snap([dict(h, number=None, gate=None) for h in base], status='registered'), first, 't5')
     assert reg['status'] == 'declared' and reg['horses'][0]['number'] == 1
@@ -52,6 +55,30 @@ def run():
     r1 = fe.merge_with_previous(snap(base), r0, 't1')
     assert any(c['kind'] == 'declared' for c in r1['changes'])
     print('PASS: change tracking (blinker, number/frame, jockey, scratch, notices, no regression to registration)')
+    # Nothing is guessed: ambiguous wording, an incomplete card or a disagreement with the GI master stops the run.
+    def refuses(f, *a):
+        try:
+            f(*a)
+        except ValueError:
+            return
+        raise AssertionError(f'{f.__name__} accepted {a}')
+    assert fe.course_of('芝・右 外') == ('芝', 18) and fe.course_of('ダート・左') == ('ダート', 23)
+    for detail in ('芝', '右', '芝・右 外→内', '芝・直線', '芝・ダート・右'):
+        refuses(fe.course_of, detail)
+    assert fe.scratched_in('出走取消 マイネル （疾病のため）', ['マイネル', 'マイ']) == {'マイネル': '出走取消 マイネル （疾病のため）'}
+    refuses(fe.scratched_in, '出走取消 アルファ 騎手変更 ベータ', ['アルファ', 'ベータ'])
+    refuses(fe.scratched_in, '出走取消 ガンマ', ['アルファ'])
+    refuses(fe.merge_with_previous, snap(base[:3]), first, 't6')
+    master = g1_master.load()
+    jf = next(r for r in master['races'] if r['id'] == 'hanshin-juvenile-fillies')
+    card = {'mr': jf, 'master': master, 'status': 'declared', 'source': 'test', 'name': jf['name'], 'date': '20261213', 'venue': '阪神', 'kai': 5,
+            'nichi': 4, 'raceNumber': 11, 'distance': 1600, 'surface': '芝', 'trackCode': 18, 'horses': copy.deepcopy(base)}
+    assert fe.to_snapshot(card)['raceId'] == '2026121309050411'
+    assert fe.to_snapshot(card | {'date': '20241208', 'venue': '京都'})['race']['venueCode'] == '08', 'relocated year'
+    for wrong in ({'venue': '京都'}, {'distance': 1800}, {'trackCode': 17}, {'surface': 'ダート'}, {'courseError': 'x'},
+                  {'horses': [base[0] | {'weight': None}]}, {'horses': [base[0], base[0]]}):
+        refuses(fe.to_snapshot, card | wrong)
+    print('PASS: ambiguous notices, unknown courses, incomplete cards and master mismatches are refused')
     # snapshots on disk
     for p in sorted(ENTRIES.glob('*.json')):
         s = json.loads(p.read_text(encoding='utf-8'))

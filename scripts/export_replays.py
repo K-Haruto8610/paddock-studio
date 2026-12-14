@@ -12,10 +12,11 @@ def positive(v,maximum=18):
     s=str(v or '').strip()
     return int(s) if s.isdigit() and 1<=int(s)<=maximum else None
 
-def export():
+def export(skip=()):
     forecasts=json.loads((ROOT/'public/data/forecasts.json').read_text(encoding='utf-8'))
     c=pymysql.connect(**settings.pymysql_kwargs,cursorclass=pymysql.cursors.DictCursor)
     replays={}
+    unusable=[]
     with c.cursor() as q:
         for race in forecasts['races']:
             if race.get('historical') is False: continue  # upcoming race: no result exists
@@ -43,7 +44,8 @@ def export():
                     h['finish'] = finished + 1
             full_finish=all(h['finish'] is not None for h in horses.values())
             if not available or not full_finish:
-                print(f"WARNING partial result, replay skipped: {race['id']} {race['name']} corners={available} finish={full_finish}")
+                if not (ROOT/'data/results'/f"{race['id']}.json").exists():
+                    unusable.append(f"{race['id']} {race['name']} corners={available} finish={full_finish}")
                 continue
             replays[race['id']]={'horses':horses,'corners':available,'partialCorners':missing,'completeFinish':full_finish,
                 'source':'mykeibadb.umagoto_race_joho (JV-Data)','raceDate':race['date']}
@@ -60,12 +62,24 @@ def export():
         if sorted(manual['horses'],key=int)!=sorted((str(h['number']) for h in race['horses']),key=int):
             raise ValueError('Manual result field mismatch: '+race['id'])
         horses=manual['horses']
+        n=len(horses)
+        for key in ('finish','officialFinish'):
+            got=[h[key] for h in horses.values() if h[key] is not None]
+            if any(not 1<=v<=n for v in got) or (key=='officialFinish' and 1 not in got):
+                raise ValueError(f"Manual result {key} out of range: "+race['id'])
         available=[i+1 for i in range(4) if all(h['corners'][i] is not None for h in horses.values())]
         replays[race['id']]={'horses':horses,'corners':available,'partialCorners':[],
             'completeFinish':all(h['finish'] is not None for h in horses.values()),'source':manual['source'],'raceDate':manual['raceDate']}
         print(f"{race['name']}: manual result, corners={available}")
+    unusable=[u for u in unusable if u.split()[0] not in skip]
+    if unusable:
+        raise SystemExit('結果が不完全です。data/results に手入力するか、--skip <race id> で明示的に外してください：'+'; '.join(unusable))
     output={'generatedAt':datetime.now(timezone.utc).isoformat(),'races':replays,
         'note':'Observed corner positions and arrival order. Between-checkpoint motion, gaps and lanes are interpolated, not recorded tracking coordinates.'}
     (ROOT/'public/data/replays.json').write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding='utf-8')
 
-if __name__=='__main__':export()
+if __name__=='__main__':
+    import argparse
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--skip',action='append',default=[],help='race id whose incomplete result is knowingly left without a replay')
+    export(ap.parse_args().skip)

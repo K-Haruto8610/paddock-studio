@@ -40,7 +40,8 @@ const horses = races.flatMap(race => race.horses.map(h => h.ownerCode || h.silkL
   {...h, ...fallback[[race.id, h.number, h.name].join('/')]}));
 const targets = horses.filter(h => OWNER_SILKS[h.ownerCode]);
 assert.ok(targets.length, 'Expected DB owner registrations in published races');
-for (const h of horses.filter(h => h.silkLabel || OWNER_SILKS[h.ownerCode])) {
+// Every published starter wears its own colours; an unknown pattern is an error here, not a blank cloth in the scene.
+for (const h of horses) {
   const s = silksFor(h.name, h.ownerCode, h.silkLabel);
   assert.ok(s, h.name + ' ' + h.silkLabel);
   if (h.silkLabel) assert.equal(s.label, h.silkLabel);

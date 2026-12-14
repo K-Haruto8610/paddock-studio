@@ -64,7 +64,10 @@ class Data:
         self.runs = r
         self.orig = r.orig.to_numpy()
         t = races[['date', 'venue', 'track', 'surface', 'distance', 'cls', 'going', 'early3', 'field']].copy()
-        t['ageg'] = ageg.ageg.reindex(t.index).fillna(2).astype(int)
+        missing = t.index.difference(ageg.index)
+        if len(missing):       # 黙って「古馬」にしない（2026-12-14：11/15 で止まったキャッシュのまま、以後の 2 歳戦が古馬の基準で計算されていた）
+            raise ValueError(f'年齢群の無いレースが {len(missing)}（{missing.min()}〜{missing.max()}）。context_index.load_runs(refresh=True) でキャッシュを作り直す')
+        t['ageg'] = ageg.ageg.reindex(t.index).astype(int)
         t['race_no'] = ageg.RACE_BANGO.reindex(t.index)
         ok = r.normal & (r.fin == 1)
         win = r[ok].groupby('RACE_CODE').soha.min()

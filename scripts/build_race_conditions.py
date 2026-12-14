@@ -85,9 +85,11 @@ def main():
             weather = int(row['TENKO_CODE'] or 0)
             dirt = int(row['TRACK_CODE']) >= 23
             going = int((row['DIRT_BABAJOTAI_CODE'] if dirt else row['SHIBA_BABAJOTAI_CODE']) or 0)
-            if 1 <= weather <= 6:
+            if not 0 <= weather <= 6 or not 0 <= going <= 4:      # 0 = not recorded yet
+                raise ValueError(f'{rid}: unknown weather/going code {weather}/{going}')
+            if weather:
                 out['weather'] = weather
-            if 1 <= going <= 4:
+            if going:
                 out['going'] = going
         days = turf_days.get(venue, [])
         letter = (row['COURSE_KUBUN'] or '').strip() if row else ''
