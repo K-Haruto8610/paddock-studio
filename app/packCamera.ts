@@ -100,6 +100,8 @@ export function createPackCamera(
   const desired = new T.Vector3();
   const ray = new T.Raycaster();
   const transition = createShotTransition();
+  // The leader's course point in the previous frame: the broadcast camera travels along with it.
+  const lastLeader = new T.Vector3();
 
   const onControlStart = () => {
     if (dragging) following = false;
@@ -226,6 +228,16 @@ export function createPackCamera(
       if (beyondRail) insideRail(desired, packOffset, frame.outward, beyondRail);
       if (following) {
         const snap = first || Math.abs(progress - lastProgress) > 0.03;
+        // Move with the race first, so that the smoothing below only smooths changes of the shot. Smoothing the
+        // travel itself leaves the camera metres behind, and a shot change would add that lag a second time: the
+        // field then slides out of the picture. Only the way along the course counts, as a new leader may be in
+        // another lane. A still frame (dt 0) moves nothing.
+        if (mode === 'broadcast' && !snap && dt > 0) {
+          const along = leader.tangent.clone().setY(0).normalize();
+          along.multiplyScalar(leader.point.clone().sub(lastLeader).dot(along));
+          controls.target.add(along);
+          camera.position.add(along);
+        }
         const blended = transition(`${mode}:${mode === 'broadcast' ? shot : 'pack'}:${followKey}`,
           dt, snap, leader, controls.target, camera.position, desired, desired.clone().add(packOffset));
         if (blended.active) controls.maxPolarAngle = Math.PI * 0.55;
@@ -236,9 +248,11 @@ export function createPackCamera(
         // Up the final straight the camera keeps up with the leader instead of trailing it: the leader
         // stays one horse length in from the edge it runs towards, until its nose is past the post.
         const pinned = !adjusted && shot === 'finish' && toFinish > LEADER_NOSE;
-        pinTime = !pinned ? 0 : snap ? PIN_BLEND : Math.min(PIN_BLEND, pinTime + dt);
+        // Past the post the broadcast camera lets go as gently as it took hold: let go at once, the picture jerks back.
+        const releasing = mode === 'broadcast' && !adjusted && !snap && shot === 'finish' && !pinned && pinTime > 0;
+        pinTime = releasing ? Math.max(0, pinTime - dt) : !pinned ? 0 : snap ? PIN_BLEND : Math.min(PIN_BLEND, pinTime + dt);
         const tangent = leader.tangent.clone().setY(0).normalize();
-        const shift = pinned ? leaderPinShift(camera, camera.position, controls.target, tangent, horses) : null;
+        const shift = pinned || releasing ? leaderPinShift(camera, camera.position, controls.target, tangent, horses) : null;
         if (shift !== null) {
           const t = pinTime / PIN_BLEND,
             along = tangent.multiplyScalar(shift * t * t * (3 - 2 * t));
@@ -247,6 +261,7 @@ export function createPackCamera(
         }
       }
       lastProgress = progress;
+      lastLeader.copy(leader.point);
     },
     dispose() {
       controls.removeEventListener('start', onControlStart);
