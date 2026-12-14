@@ -91,7 +91,7 @@ class Wood {
 }
 
 // Sample the same seeded canopy sites without changing the layout of the branches.
-const puff = new T.SphereGeometry(1, 6, 4);
+const puff = new T.SphereGeometry(1, 10, 7);
 class Wool {
   pos: number[] = []; nor: number[] = []; card: number[] = []; col: number[] = []; idx: number[] = [];
   sites = 0;
