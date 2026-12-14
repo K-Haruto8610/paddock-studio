@@ -106,7 +106,7 @@ function ribbon(
     p.y += 0.02;
     return {p, uv: [d / SURFACE_TILE, lane / SURFACE_TILE]};
   }, covered && ((a, b) => [...a, ...b].every(covered)));
-  // Turf is grass (scanned blades and soil under the standing ones); dirt is sand (scanned grain and roughness).
+  // Dye and shallow relief sit under the course-wide fibre layer.
   const surface = worldVariation(dirtTone && relief
     ? sandFinish(material('#ffffff', lift, map), SURFACE_TILE, SURFACE_TILE, relief, DIRT_RELIEF)
     : turfMaterial(map, SURFACE_TILE, SURFACE_TILE, lift), dirtTone ? 0.07 : 0.12);

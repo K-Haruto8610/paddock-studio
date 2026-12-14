@@ -95,7 +95,7 @@ export function turfTexture(stripes = true) {
 }
 
 /**
- * Dirt as the sand of a JRA dirt course: pale grey-beige with a speckle of darker and lighter grains, soft damp-dark
+ * Compressed felt in a pale sand dye, with soft damp-dark
  * patches, and faint harrow lines that wander along the course (v = across).
  */
 export function dirtTexture() {

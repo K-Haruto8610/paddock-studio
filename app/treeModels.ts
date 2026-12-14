@@ -1,3 +1,4 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as T from 'three';
 import {seeded} from './scenery';
 
@@ -25,7 +26,7 @@ type Shape = {
   leader?: {step: number; perWhorl: number};
   /** Children per level below the scaffold, their angle off the parent, upward bias and length ratio. */
   children: number[]; spread: number; rise: number; ratio: number;
-  /** Leaf cards per tree and their size (m). Pads: cards gather in flat pads at the tips (pine). */
+  /** Candidate sites per tree and their size (m). Pads: sites gather in flat pads at the tips (pine). */
   cards: number; card: number; pads?: boolean;
 };
 
@@ -94,9 +95,9 @@ const puff = new T.SphereGeometry(1, 6, 4);
 class Wool {
   pos: number[] = []; nor: number[] = []; card: number[] = []; col: number[] = []; idx: number[] = [];
   sites = 0;
+  constructor(private readonly stride: number) {}
   add(center: T.Vector3, facing: T.Vector3, outward: T.Vector3, size: number, roll: number, card: [number, number, number], shade: number) {
-    // 36 triangles replace 18 two-sided leaf quads.
-    if (this.sites++ % 18) return;
+    if (this.sites++ % this.stride) return;
     const base = this.pos.length / 3;
     const n = new T.Vector3();
     for (let i = 0; i < puff.attributes.position.count; i++) {
@@ -237,8 +238,9 @@ export function treeModel(name: TreeShape, variant: number): TreeModel {
     grow(points[3].clone(), new T.Vector3(0, 1, 0), shape.reach * H * 0.5, R * 0.45, 1);
   }
 
-  // Leaf cards in clusters: most at the twig tips, the rest filling out the outline so the silhouette is the species'.
-  const cards = new Wool();
+  // Tuft sites in clusters: most at the twig tips, the rest filling out the outline so the silhouette is the species'.
+  // 36 triangles replace 18 quads per tuft.
+  const cards = new Wool(18);
   const clusters = Math.round(shape.cards / 5);
   const fromTips = shape.pads ? clusters : Math.round(clusters * 0.5);
   const order = tips.map((tip, i) => ({tip, key: random() + i * 0})).sort((a, b) => a.key - b.key).map(t => t.tip);
@@ -292,7 +294,7 @@ export function shrubModel(form: ShrubForm, variant: number) {
   const cached = shrubs.get(key);
   if (cached) return cached;
   const random = seeded(6007 + variant * 409 + (form === 'hedge' ? 77 : 0));
-  const cards = new Wool();
+  const cards = new Wool(10);
   let core: T.BufferGeometry;
   const card = form === 'hedge' ? 0.4 : 0.34;
   if (form === 'ball') {
@@ -314,7 +316,7 @@ export function shrubModel(form: ShrubForm, variant: number) {
     }
   } else {
     const L = 3.6, D = 1.0, Hh = 1.0, round = 0.28;
-    core = new T.BoxGeometry(L - 0.1, Hh - 0.12, D - 0.14);
+    core = new RoundedBoxGeometry(L - 0.04, Hh - 0.08, D - 0.08, 2, round);
     core.translate(0, (Hh - 0.12) / 2, 0);
     const half = new T.Vector3(L / 2, Hh / 2, D / 2), inner = half.clone().subScalar(round);
     // Surface area of the visible faces (top, both sides, ends); cards in proportion.
@@ -394,7 +396,7 @@ export function foliageMaterial(snow: number) {
         }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool flower = vCard.y < vBloom;
-        if (vCard.x >= vLeaf && !flower) discard;
+        if (vCard.x >= vLeaf) discard;
         float patchy = smoothstep(0.3, 0.7, 0.6 * leafNoise(vSpot) + 0.4 * vCard.z);
         diffuseColor.rgb *= flower ? vBlossom : mix(vMain, vPatch, patchy);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.88, 0.9), uSnow * smoothstep(0.15, 0.75, vUp));`)

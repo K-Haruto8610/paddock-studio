@@ -121,7 +121,7 @@ function sightFade<M extends T.Material>(material: M, sight: TreeSight, size: {h
 }
 
 /**
- * Leaf cards for a set of instances sharing one model: the cards cloned for the instance attributes (season per instance).
+ * Tufts share their geometry, with seasonal colours and bloom per instance.
  */
 export function leafInstances(cards: T.BufferGeometry, snow: number, looks: Foliage[], matrices: T.Matrix4[],
   seed: number) {
@@ -165,7 +165,7 @@ function barkMaterial() {
 
 /**
  * The trees round the course, dressed for the race day (`day` of the year) and the weather's snow cover: for each shape and
- * layout, one instanced skeleton of bark and one of leaf cards (seasonal leaves, blossom, or bare twigs).
+ * layout, one instanced skeleton of bark and one of wool tufts (seasonal leaves or blossom).
  */
 export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, ground: (p: T.Vector3) => T.Vector3,
   day: number, snow: number) {
