@@ -106,8 +106,8 @@ export function dirtTexture() {
     const wet = T.MathUtils.smoothstep(0.6 * n[0](u, v) + 0.4 * n[1](u, v), 0.1, 0.8);
     const harrow = 0.025 * Math.sin(Math.PI * 64 * v + 1.5 * n[1](u, v));
     const r = rand();
-    // Single grains: most the sand's own tone, a few dark (stone, clay) and a few bright (quartz).
-    const grain = r < 0.06 ? -0.28 * rand() : r > 0.95 ? 0.18 * rand() : 0.08 * (rand() - 0.5);
+    // Low contrast in the dye. The fibre layer supplies the fine detail.
+    const grain = 0.022 * (r - 0.5);
     const k = 1 + harrow + grain + 0.04 * n[2](u, v) + 0.03 * n[3](u, v);
     return mix3(sand, damp, 0.55 * wet).map(c => c * k) as [number, number, number];
   });

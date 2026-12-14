@@ -146,22 +146,11 @@ export function turfMaterial(map: T.Texture | null, spanX: number, spanY: number
 }
 
 /**
- * Finishes a dirt course's material (uv 0..1 spans `spanX` x `spanY` metres; its map carries the colour, damp patches
- * and harrow lines): the scanned raked dirt as detail, normals and roughness, or, without it, the procedural `relief`
- * normal map (at `reliefScale`) and patchy roughness.
+ * Shallow compressed pile under the world-space fibres added by feltCourse.
  */
 export function sandFinish(material: T.MeshStandardMaterial, spanX: number, spanY: number, relief: T.Texture, reliefScale: number) {
-  const dirt = photoTextures()?.dirt;
-  if (dirt) {
-    const scan = scanMaps(dirt, spanX, spanY);
-    material.normalMap = scan.normalMap;
-    material.normalScale.setScalar(1.1);
-    material.roughnessMap = scan.roughnessMap;
-    material.roughness = 1;
-    return scanDetail(material, dirt, scan.map, 0.75, 0.35);
-  }
   material.normalMap = relief;
-  material.normalScale.setScalar(reliefScale);
+  material.normalScale.setScalar(reliefScale * 0.28);
   material.roughnessMap = sandRoughnessMap();
   material.roughnessMap.repeat.set(spanX / 8, spanY / 8);
   return material;

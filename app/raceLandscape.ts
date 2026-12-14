@@ -141,10 +141,15 @@ function skyDome(sunOffset: T.Vector3, look: WeatherLook = FAIR, bounce?: T.Colo
           vec2 high = ray.xz / (ray.y + 0.19) * vec2(0.46,1.65) - drift * 0.42;
           float wisps = smoothstep(0.52,0.76,fbm(high + 13.4)) * smoothstep(0.025,0.22,ray.y);
           colour = mix(colour, vec3(0.89,0.92,0.98), 0.3 * wisps * sunShow);
-          float body = fbm(p + vec2(3.1, 1.7));
-          density = smoothstep(1.0 - cover - 0.04, 1.0 - cover + 0.11, body + 0.12 * fbm(p * 3.0 + 5.0));
-          // Lit from the sun's side, shaded and a little grey underneath; rain cloud is heavier and darker.
-          float lit = clamp(0.62 + 0.9 * (fbm(p + sun.xz * 0.16 + vec2(3.1, 1.7)) - body), 0.0, 1.0);
+          // Soft lobes with a short falloff at the sewn silhouette.
+          vec2 q = p + vec2(3.1, 1.7);
+          float body = 0.68 * noise(q) + 0.32 * noise(q * 2.8);
+          float fringe = 0.035 * (fbm(p * 9.0) - 0.5);
+          float cut = 1.0 - cover;
+          density = smoothstep(cut - 0.024, cut + 0.024, body + fringe);
+          vec2 side = q + sun.xz * 0.16;
+          float slope = 0.68 * noise(side) + 0.32 * noise(side * 2.8) - body;
+          float lit = clamp(0.54 + 1.3 * slope + 0.22 * body + fringe, 0.0, 1.0);
           vec3 cloud = mix(vec3(0.66, 0.7, 0.76), vec3(1.0, 0.99, 0.96), lit);
           cloud = mix(cloud, mix(vec3(0.5, 0.53, 0.57), vec3(0.74, 0.76, 0.78), lit), grey);
           float edge = 4.0 * density * (1.0 - density);
