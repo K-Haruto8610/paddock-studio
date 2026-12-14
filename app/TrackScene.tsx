@@ -249,11 +249,12 @@ export default function TrackScene({
     const grass = track.kind === 'dirt' ? null : addRaceGrass(scene, route, track.width, surface, wear);
     const disposeDistantGrass = grass && quality.extendedGrass ? addDistantGrass(scene, track, surface, grass.uniforms, wear) : null;
     // The infield and the land around the rails are grass as well, not only the course itself.
-    const verge = addVergeGrass(scene, terrain.heightAt, surface, !!grass, landscape.paved);
+    const verge = addVergeGrass(scene, terrain.heightAt, surface, !!grass, look.wet, landscape.paved);
     const gateBox = new T.Box3().setFromObject(gate);
-    // Everything built so far is the course and its surroundings: wet it in the rain (not the horses, added next).
+    // Everything built so far is the course and its surroundings: turn it to felt, then wet it in the rain (not the
+    // horses, added next). In this order, so the felt's matte finish does not undo the wet gloss.
+    const disposeFelt = feltCourse(scene, look.wet);
     wetSurfaces(scene, look.wet);
-    const disposeFelt = feltCourse(scene);
     const falling = addPrecipitation(scene, look);
 
     // Horses and click-to-select.
