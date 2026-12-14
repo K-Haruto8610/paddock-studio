@@ -68,18 +68,23 @@ export const WEATHER_LOOKS: Record<Weather, WeatherLook> = {
  * (`userData.turf`) darkens less and keeps more of its roughness: wet grass glistens, it does not turn to glass. Applied
  * once to the scene's own materials, before the horses are added (a plush horse in the rain stays a dry toy).
  */
+export function wetMaterial(m: T.MeshStandardMaterial, wet: number) {
+  const turf = !!m.userData.turf;
+  m.color.multiplyScalar(1 - (turf ? 0.18 : 0.3) * wet);
+  // How much smoother a surface gets when wet (`userData.wetGloss`: porous paving drinks the rain in and stays matt).
+  m.roughness *= 1 - ((m.userData.wetGloss as number | undefined) ?? (turf ? 0.3 : 0.45)) * wet;
+}
+
+/** `userData.finished` marks the standing grass, which is wetted where it is made because it streams in later. */
 export function wetSurfaces(scene: T.Scene, wet: number) {
   if (wet <= 0) return;
   const done = new Set<T.Material>();
   scene.traverse(o => {
     if (!(o instanceof T.Mesh)) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-      if (done.has(m) || !(m instanceof T.MeshStandardMaterial) || m.emissiveMap) continue;
+      if (done.has(m) || !(m instanceof T.MeshStandardMaterial) || m.emissiveMap || m.userData.finished) continue;
       done.add(m);
-      const turf = !!m.userData.turf;
-      m.color.multiplyScalar(1 - (turf ? 0.18 : 0.3) * wet);
-      // How much smoother a surface gets when wet (`userData.wetGloss`: porous paving drinks the rain in and stays matt).
-      m.roughness *= 1 - ((m.userData.wetGloss as number | undefined) ?? (turf ? 0.3 : 0.45)) * wet;
+      wetMaterial(m, wet);
     }
   });
 }

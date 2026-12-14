@@ -7,6 +7,8 @@ import {HORSE_SCALE} from './raceLayout';
 import {STRIDE_LENGTH, type Kick} from './closingKick';
 import {seeded} from './scenery';
 import {type BladeField, bladeMaterial, bladeMesh, emptyBladeField, grassUniforms, mowBand, scatterBlade} from './surfaceDetail';
+import {feltReflection} from './courseFelt';
+import {wetMaterial} from './raceWeather';
 import {NO_WEAR, wearAt, type TurfWear} from './turfWear';
 
 /**
@@ -41,14 +43,51 @@ const PREPARE = 40;
 /** Blades prepared at each 60 Hz tick, ahead of the visible range. */
 const BLADES_PER_TICK = 3200;
 
-// Near-field meshes stream in after the scene traversal. Give all three
-// grass passes the same muted wool dye and matte finish at creation.
-function pileMaterial(uniforms: Parameters<typeof bladeMaterial>[0]) {
+/** Fibre colours: the mean of the turf under them (app/scenery.ts turfTexture, groundTexture), so the pile reads as one cloth. */
+const COURSE_PILE = '#638a42', LAWN_PILE = '#6b8345';
+
+/**
+ * Felt pile: short fibres dyed like the cloth they stand on. Long grass takes its looks from blades that differ in hue,
+ * in light and from root to tip; on fibres this short the same differences leave only the bright tips showing, as specks.
+ * Near-field meshes stream in after the scene traversals, so all three grass passes get their felt and wet finish here.
+ */
+function pileMaterial(uniforms: Parameters<typeof bladeMaterial>[0], colour: string, wet: number) {
   const material = bladeMaterial(uniforms);
-  material.color.set('#97a85a');
+  material.color.set(colour);
   material.roughness = 1;
-  material.envMapIntensity = 0.24;
+  material.envMapIntensity = feltReflection(wet);
+  material.userData.turf = material.userData.finished = true;
+  wetMaterial(material, wet);
+  const base = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    base.call(material, shader, renderer);
+    const swap = (source: string, from: string, to: string) => {
+      if (!source.includes(from)) throw Error('Felt pile: the blade shader no longer contains ' + from);
+      return source.replace(from, to);
+    };
+    let vertex = shader.vertexShader;
+    // Nearly the cloth's own normal: a low sun would otherwise light one fibre fully and leave the next one dark.
+    vertex = swap(vertex, '(fract(aLay.w * 7.31) - 0.5) * 1.1;', '(fract(aLay.w * 7.31) - 0.5) * 0.16;');
+    vertex = swap(vertex, 'vec3(bendN.x * 0.7 + faceN.x, 1.0, bendN.y * 0.7 + faceN.y)', 'vec3(bendN.x * 0.12 + faceN.x, 1.0, bendN.y * 0.12 + faceN.y)');
+    vertex = swap(vertex, 'mix(vec3(0.3, 0.38, 0.26), vec3(1.1, 1.16, 0.92), sqrt(t)) * hue * tipHue', 'mix(0.92, 1.03, t) * mix(vec3(1.0), hue, 0.12)');
+    vertex = swap(vertex, 'position.x * 0.0340', 'position.x * 0.0180');
+    shader.vertexShader = vertex;
+    // Wool lets far less light through than a leaf.
+    const fragment = swap(shader.fragmentShader, '(0.05 + 0.16 * vTip)', '(0.01 + 0.02 * vTip)');
+    // The warm tint and edge light app/courseFelt.ts gives the cloth, seen at the cloth's angle.
+    shader.fragmentShader = swap(fragment, '#include <opaque_fragment>', `
+        float rim = 1.0 - abs(dot((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, geometryViewDir));
+        outgoingLight *= vec3(1.06, 1.01, 0.93);
+        outgoingLight += (0.15 * outgoingLight + vec3(0.036, 0.028, 0.019)) * rim * rim;
+        #include <opaque_fragment>`);
+  };
   return material;
+}
+
+/** Scatters fibre `i`, with a slight shade of its own on top of the mowing stripe of the cloth (turfTexture's 9%). */
+function scatterFibre(field: BladeField, i: number, rand: () => number, band: number) {
+  scatterBlade(field, i, rand);
+  field.blade[i * 4 + 3] = 0.3 * field.blade[i * 4 + 3] + 0.09 * band;
 }
 
 export type RaceGrass = ReturnType<typeof addRaceGrass>;
@@ -56,7 +95,7 @@ export type RaceGrass = ReturnType<typeof addRaceGrass>;
 /** Sparse blades continue over the visible lap beyond the dense stand around the horses. */
 export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Ground, uniforms: ReturnType<typeof grassUniforms>,
   wear: TurfWear = NO_WEAR) {
-  const material = pileMaterial({...uniforms, uFrom: {value: -1e6}, uTo: {value: 1e6}});
+  const material = pileMaterial({...uniforms, uFrom: {value: -1e6}, uTo: {value: 1e6}}, COURSE_PILE, wear.wet);
   const group = new T.Group();
   scene.add(group);
   const bounds = new T.Box3();
@@ -78,7 +117,7 @@ export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Groun
       if (found) field.up.set([hit.normal.x, hit.normal.z], i * 2);
       const band = mowBand(lane);
       field.lay.set([tangent.x * band, tangent.z * band, at, 0], i * 4);
-      scatterBlade(field, i, random);
+      scatterFibre(field, i, random, band);
       wearBlade(field, i, point.x, point.z, lane, wear);
     }
     const mesh = bladeMesh(field, material);
@@ -103,7 +142,7 @@ export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, gr
   const uniforms = grassUniforms();
   uniforms.uHeight.value = 0.055;
   uniforms.uWind.value = 0.08;
-  const material = pileMaterial(uniforms);
+  const material = pileMaterial(uniforms, COURSE_PILE, wear.wet);
   const pressure = turfPressure(material);
   const group = new T.Group();
   scene.add(group);
@@ -161,8 +200,7 @@ export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, gr
       field.lay[n * 4] = t.x * band;
       field.lay[n * 4 + 1] = t.z * band;
       field.lay[n * 4 + 2] = from + a * STRETCH;
-      scatterBlade(field, n, rand);
-      field.blade[n * 4 + 3] += 0.04 * band;
+      scatterFibre(field, n, rand, band);
       wearBlade(field, n, p.x, p.z, l * width, wear);
     }
     g.done = end;
@@ -237,13 +275,13 @@ const VERGE_RADIUS = 64;
  * grass) and dropped once the field has moved on. Course turf stands blades too, except the lanes of the race's own turf (`ownTurf`),
  * which carry denser ones; dirt stays bare.
  */
-export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) => number, ground: Ground, ownTurf: boolean,
+export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) => number, ground: Ground, ownTurf: boolean, wet: number,
   /** Ground that is paved or built on (the main stand and its apron): no blades there. */
   paved: (x: number, z: number) => boolean = () => false) {
   const uniforms = grassUniforms();
   uniforms.uHeight.value = 0.055;
   uniforms.uWind.value = 0.08;
-  const material = pileMaterial(uniforms);
+  const material = pileMaterial(uniforms, LAWN_PILE, wet);
   const group = new T.Group();
   scene.add(group);
   const tiles = new Map<string, T.Mesh>();
@@ -256,7 +294,7 @@ export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) =
     for (let k = 0; k < field.count; k++) {
       const x = (i + rand()) * VERGE_TILE,
         z = (j + rand()) * VERGE_TILE;
-      scatterBlade(field, n, rand);
+      scatterFibre(field, n, rand, 0);
       // Turf of the courses the race is not run on (every course, when it is run on dirt) is grass too.
       const found = ground(x, z, hit);
       if (found && (ownTurf || hit.dirt)) continue;
@@ -268,11 +306,10 @@ export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) =
         field.up[n * 2] = hit.normal.x;
         field.up[n * 2 + 1] = hit.normal.z;
       }
-      // Unmown: no lean along a course, and a slightly duller shade than the striped turf.
+      // Unmown: no lean along a course.
       field.lay[n * 4] = 0;
       field.lay[n * 4 + 1] = 0;
       field.lay[n * 4 + 2] = 0;
-      field.blade[n * 4 + 3] -= 0.05;
       n++;
     }
     field.count = n;

@@ -35,22 +35,26 @@ function feltSwatch() {
   return map;
 }
 
-// Run after weather tinting and before horses, shadows and HUD are added.
-export function feltCourse(scene: T.Scene) {
+/** Share of the sky's reflection felt keeps: little when dry, more as a film of water covers the fibres. */
+export const feltReflection = (wet: number) => T.MathUtils.lerp(0.24, 0.8, wet);
+
+// Run before weather tinting (which takes the roughness set here down in the rain) and before horses, shadows and HUD
+// are added. The standing grass (`userData.finished`) makes its own finish, so every stretch of it looks the same.
+export function feltCourse(scene: T.Scene, wet: number) {
   const swatch = feltSwatch();
   const seen = new Set<T.Material>();
   scene.traverse(object => {
     if (!(object instanceof T.Mesh)) return;
     for (const m of Array.isArray(object.material) ? object.material : [object.material]) {
-      if (seen.has(m)) continue;
+      if (seen.has(m) || m.userData.finished) continue;
       seen.add(m);
       if (m instanceof T.MeshStandardMaterial) {
         m.metalness = 0;
         m.roughness = 1;
         m.roughnessMap = null;
         m.normalScale.multiplyScalar(0.12);
-        m.envMapIntensity *= 0.24;
-        if (m instanceof T.MeshPhysicalMaterial) m.clearcoat = 0;
+        m.envMapIntensity *= feltReflection(wet);
+        if (m instanceof T.MeshPhysicalMaterial) m.clearcoat *= wet;
       } else if (!(m instanceof T.MeshBasicMaterial)) continue;
 
       const compile = m.onBeforeCompile.bind(m);

@@ -1,0 +1,64 @@
+// Fixed shots of the felt racecourse for before/after comparison (docs/felt-course-tasks.md).
+//   node scripts/felt_shots.mjs http://localhost:5173/visual-check <prefix> outputs/felt-shots [names...]
+// Needs the dev server and a Chrome started with --headless=new --remote-debugging-port=9234.
+import fs from 'node:fs/promises';
+const [url, prefix, out, ...only] = process.argv.slice(2);
+if (!out) throw Error('usage: felt_shots.mjs <url> <prefix> <outdir> [names...]');
+const port = process.env.PADDOCK_CHROME_PORT ?? '9234';
+let failed = 0;
+await fs.mkdir(out, {recursive: true});
+const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, {method: 'PUT'})).json();
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise((a, b) => {ws.onopen = a; ws.onerror = b;});
+let id = 0; const wait = new Map(); const logs = [];
+ws.onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) logs.push(m.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 600));
+  if (m.method === 'Runtime.exceptionThrown') logs.push('EXC ' + JSON.stringify(m.params.exceptionDetails).slice(0, 400));
+  if (wait.has(m.id)) {wait.get(m.id)(m); wait.delete(m.id);}
+};
+const send = (method, params = {}) => new Promise(r => {wait.set(++id, r); ws.send(JSON.stringify({id, method, params}));});
+const run = async x => {
+  const r = (await send('Runtime.evaluate', {expression: x, awaitPromise: true, returnByValue: true})).result;
+  if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+  return r.result.value;
+};
+await send('Runtime.enable');
+await send('Page.navigate', {url});
+for (let i = 0; i < 300 && !await run("typeof captureRaceFrame === 'function'").catch(() => 0); i++) await new Promise(r => setTimeout(r, 300));
+console.log('gpu', await run(`(()=>{const g=document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');return g.getParameter(e.UNMASKED_RENDERER_WEBGL)})()`));
+const Q = '2026111508050411', F = '2026022205010811', D = '2026053105021211';
+const base = {speed: 2, selected: null, width: 1600, height: 850, reduced: false, cameraMode: 'pack', quality: 'export'};
+const unknown = only.filter(name => !Object.hasOwn(shotList(), name));
+if (unknown.length) throw Error('Unknown shots: ' + unknown.join(', '));
+const shots = shotList();
+function shotList() { return {
+  stand: {raceId: Q, progress: 0.2, fixed: {position: [-60, 10, 120], target: [-60, 16, 230]}},
+  trees: {raceId: Q, progress: 0.2, fixed: {position: [-230, 5, 140], target: [-330, 8, 190]}},
+  flowers: {raceId: Q, progress: 0.2, fixed: {position: [-90, 6, 190], target: [-95, 1, 160]}},
+  start: {raceId: Q, progress: 0},
+  gateFront: {raceId: Q, progress: 0, fixed: {position: [172.4, 5.1, 192.6], target: [187.8, 0.6, 185.1]}},
+  pack: {raceId: Q, progress: 0.45},
+  broadcast: {raceId: Q, progress: 0.75, cameraMode: 'broadcast'},
+  finish: {raceId: Q, progress: 0.985},
+  top: {raceId: Q, progress: 0.5, fixed: {position: [0, 1020, 720], target: [0, 0, 0]}},
+  dirt: {raceId: F, progress: 0.4},
+  derby: {raceId: D, progress: 0.9, cameraMode: 'broadcast'},
+  packPreview: {raceId: Q, progress: 0.45, quality: 'preview'},
+  dirtRain: {raceId: F, progress: 0.4, weather: 'rain', going: 4},
+  broadcastRain: {raceId: Q, progress: 0.75, cameraMode: 'broadcast', weather: 'rain', going: 4},
+  rain: {raceId: Q, progress: 0.45, weather: 'rain', going: 4},
+}; }
+for (const [name, s] of Object.entries(shots)) {
+  if (only.length && !only.includes(name)) continue;
+  try {
+    const t = Date.now();
+    const b64 = await run(`captureRaceFrame(${JSON.stringify({...base, ...s})}).then(c => c.toDataURL('image/jpeg', .9).split(',')[1])`);
+    await fs.writeFile(`${out}/${prefix}-${name}.jpg`, Buffer.from(b64, 'base64'));
+    console.log(name, Date.now() - t, 'ms');
+  } catch (e) {failed++; console.error(name, 'FAIL', e.message);}
+}
+console.log('console:', [...new Set(logs)].join('\n'));
+await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`);
+ws.close();
+if (failed) process.exitCode = 1;
