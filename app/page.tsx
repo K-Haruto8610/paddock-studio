@@ -9,24 +9,14 @@ import HorseTable, {dateLabel} from './HorseTable';
 import {framePalette} from './frameColors';
 import ModelNotes from './ModelNotes';
 import {courseFor} from './courses';
+import {checkConditions, checkDataset, checkReplays} from './dataSchema';
 import {availableKinds, raceElevationScale} from './trackGeometry';
 import {buildPlayback, playbackFrame, playbackEndProgress} from './playback';
 import type {Dataset, Replays, PlaybackMode} from './types';
 import {parsePaceForecast, paceForRace, type PaceForecast} from './paceForecast';
-import EditPanel from './EditPanel';
+import WhatIf from './WhatIfPanel';
 import raceSilks from './raceSilks.json';
 import {variants, supportsVariants, thresholds, remainder} from './regimes';
-import {
-  applyEdits,
-  loadEdits,
-  saveEdits,
-  clampPlacement,
-  editCount,
-  editsFile,
-  parseEditsFile,
-  type RaceEdits,
-} from './manualEdit';
-import type {Placement} from './raceLayout';
 import {completeTick, outputSeconds, progressAtTime, RACE_FPS} from './raceClock';
 import {EXPORT_QUALITY} from './sceneQuality';
 import {WEATHERS, WEATHER_LABEL, weatherFromCode, type RaceConditionsFile, type Weather} from './raceWeather';
@@ -46,10 +36,10 @@ import {
   type VideoFolder,
 } from './prerender';
 
-async function readJson<T>(url: string): Promise<T> {
+async function readJson(url: string): Promise<unknown> {
   const r = await fetch(url);
   if (!r.ok) throw Error('データの読み込みに失敗しました');
-  return r.json() as Promise<T>;
+  return r.json();
 }
 
 /** The export banner: what is being made, frames done and, once under way, the time left. */
@@ -83,14 +73,8 @@ export default function Home() {
     [bundledPace, setBundledPace] = useState<PaceForecast | null>(null),
     [importedPace, setImportedPace] = useState<{file: PaceForecast; name: string} | null>(null),
     [paceMessage, setPaceMessage] = useState(''),
+    [conditionsError, setConditionsError] = useState(''),
     [useLegacy, setUseLegacy] = useState(false),
-    // Manual edit mode: the forecast with hand-placed horses at four moments of the race.
-    [editing, setEditing] = useState(false),
-    // Read on the client only; nothing edited is rendered until edit mode is switched on.
-    [allEdits, setAllEdits] = useState<Record<string, RaceEdits>>(() =>
-      typeof window === 'undefined' ? {} : loadEdits(),
-    ),
-    [editMessage, setEditMessage] = useState(''),
     [recordMessage, setRecordMessage] = useState(''),
     [canEncode, setCanEncode] = useState<boolean | null>(null),
     [exportStatus, setExportStatus] = useState<{
@@ -156,18 +140,19 @@ export default function Home() {
   };
   useEffect(() => {
     Promise.allSettled([
-      readJson<Dataset>('/data/forecasts.json'),
-      readJson<Replays>('/data/replays.json'),
-      readJson<unknown>('/data/pace_forecasts.json'),
-      readJson<RaceConditionsFile>('/data/race_conditions.json'),
+      readJson('/data/forecasts.json').then(checkDataset),
+      readJson('/data/replays.json').then(checkReplays),
+      readJson('/data/pace_forecasts.json'),
+      readJson('/data/race_conditions.json').then(checkConditions),
     ]).then(([f, r, p, w]) => {
-      // Without the file every race is drawn in fine weather on a fresh rail.
+      // Without the file every race is drawn in fine weather on a fresh rail, and the page says so.
       if (w.status === 'fulfilled') setConditions(w.value.races);
+      else setConditionsError(`天候・馬場を読み込めないため、晴れで表示しています（${String(w.reason)}）`);
       if (p.status === 'fulfilled') {
         const parsed = parsePaceForecast(p.value);
         if (parsed.ok) setBundledPace(parsed.data);
-        else setPaceMessage(`同梱の展開予想を読み込めません（${parsed.error}）`);
-      }
+        else setPaceMessage(`同梱の展開予想を読み込めないため、旧モデルで表示しています（${parsed.error}）`);
+      } else setPaceMessage(`同梱の展開予想を読み込めないため、旧モデルで表示しています（${String(p.reason)}）`);
       if (f.status === 'fulfilled') {
         const registrations: Record<string, {ownerCode?: string; silkLabel?: string}> = raceSilks;
         setData({...f.value, races: f.value.races.map(race => ({...race, horses: race.horses.map(h =>
@@ -197,9 +182,9 @@ export default function Home() {
     replay = replays?.races[raceId],
     // A race forecast from its entry card has no replay until a result is added (data/results).
     mode: PlaybackMode =
-      editing || (race && !replay && (race.historical === false || replays !== null)) ? 'forecast' : modeChoice;
+      race && !replay && (race.historical === false || replays !== null) ? 'forecast' : modeChoice;
   const [scenario, setScenario] = useState(-1);
-  const showScenarios = supportsVariants(race) && mode === 'forecast' && !editing && !useLegacy && !importedPace;
+  const showScenarios = supportsVariants(race) && mode === 'forecast' && !useLegacy && !importedPace;
   const variant = showScenarios ? variants[scenario] : undefined;
   const paceFile = variant?.file ?? importedPace?.file ?? bundledPace;
   const paceMatch = useMemo(
@@ -207,12 +192,10 @@ export default function Home() {
     [race, paceFile],
   );
   const pace = useLegacy ? null : paceMatch.pace;
-  const raceEdits = allEdits[raceId];
   const plan = useMemo(() => {
     if (!race) return null;
-    const base = buildPlayback(race, mode, replay, pace);
-    return editing ? applyEdits(race, base, raceEdits ?? {}) : base;
-  }, [race, mode, replay, pace, editing, raceEdits]);
+    return buildPlayback(race, mode, replay, pace);
+  }, [race, mode, replay, pace]);
   const endProgress = useMemo(
     () => (race && plan ? playbackEndProgress(race, plan) : 1),
     [race, plan],
@@ -221,11 +204,9 @@ export default function Home() {
     () => (race && plan ? playbackFrame(race, plan, progress) : null),
     [race, plan, progress],
   );
-  // The edit point the race is paused on, if any: horses can be dragged only there.
-  const editPoint = editing && !playing ? frame?.exact?.edit : undefined;
   const videoUrl = prerendered?.url;
   const videoReady = !!prerendered && prerendered.key === currentKey;
-  const videoActive = videoReady && smooth && !liveView && !editPoint && !exportStatus;
+  const videoActive = videoReady && smooth && !liveView && !exportStatus;
   // The kept video for what is on screen now, if any.
   useEffect(() => {
     setCurrentKey(null);
@@ -248,7 +229,7 @@ export default function Home() {
     ? [
         race.date,
         race.name,
-        editing ? '手動エディット' : mode === 'forecast' ? (variant?.name ?? 'モデル予想') : '実績',
+        mode === 'forecast' ? (variant?.name ?? 'モデル予想') : '実績',
         cameraMode === 'pack' ? '馬群を追尾' : '自動演出',
         `${speed}倍速`,
         WEATHER_LABEL[weather],
@@ -338,51 +319,6 @@ export default function Home() {
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
   }, [playing, speed, distance, endProgress, videoActive]);
-  const updateEdits = (change: (e: RaceEdits) => RaceEdits) =>
-    setAllEdits((all) => {
-      const next = {...all, [raceId]: change(all[raceId] ?? {})};
-      saveEdits(next);
-      return next;
-    });
-  const exportEdits = () => {
-    if (!race || !raceEdits) return;
-    const blob = new Blob([JSON.stringify(editsFile({[raceId]: raceEdits}), null, 1)], {
-      type: 'application/json',
-    });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `manual-edits_${raceId}_${race.name}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    setEditMessage(`${a.download} を保存しました`);
-  };
-  const importEdits = async (file: File) => {
-    let parsed: ReturnType<typeof parseEditsFile>;
-    try {
-      parsed = parseEditsFile(JSON.parse(await file.text()));
-    } catch (e) {
-      return setEditMessage(`${file.name} はJSONとして読めません（${String(e)}）`);
-    }
-    if (!parsed.ok) return setEditMessage(`${file.name} は読み込めません：${parsed.error}`);
-    const ids = Object.keys(parsed.races);
-    const overwritten = ids.filter((id) => editCount(allEdits[id]) > 0);
-    if (
-      overwritten.length &&
-      !confirm(`${overwritten.length}レースの今の手動エディットをファイルの内容で置き換えますか？`)
-    )
-      return;
-    const races = parsed.races;
-    setAllEdits((all) => {
-      const next = {...all, ...races};
-      saveEdits(next);
-      return next;
-    });
-    const names = ids.map((id) => data?.races.find((r) => r.id === id)?.name ?? id);
-    setEditMessage(
-      `${names.join('・')}の編集を読み込みました` +
-        (ids.includes(raceId) ? '' : '（このレースの編集は入っていません）'),
-    );
-  };
   const importPace = async (file: File) => {
     try {
       const parsed = parsePaceForecast(JSON.parse(await file.text()));
@@ -414,12 +350,6 @@ export default function Home() {
       setPlaying(false);
       updateProgress(p);
     };
-  const editKnot = editPoint ? plan!.knots.indexOf(frame!.exact!.distance) : -1;
-  const moveHorse = (index: number, placement: Placement) => {
-    if (!race || !editPoint) return;
-    const number = String(race.horses[index].number);
-    updateEdits((e) => ({...e, [editPoint]: {...e[editPoint], [number]: clampPlacement(placement)}}));
-  };
   const startExport = async () => {
     if (!race || !plan || !course || exportAbort.current) return;
     const key = currentKey;
@@ -506,13 +436,6 @@ export default function Home() {
     }
     showVideo(null);
     refreshUsage();
-  };
-  const startEditing = () => {
-    setScenario(-1);
-    if (!race) return;
-    setEditing(true);
-    setPlaying(false);
-    updateProgress(0);
   };
   return (
     <main>
@@ -607,30 +530,23 @@ export default function Home() {
                 disabled={!replay}
                 onClick={() => {
                   setMode('replay');
-                  setEditing(false);
                   seek(0);
                 }}
               >
                 実績再生
               </button>
               <button
-                aria-pressed={!actual && !editing}
+                aria-pressed={!actual}
                 onClick={() => {
                   setMode('forecast');
-                  setEditing(false);
                   seek(0);
                 }}
               >
                 モデル予想
               </button>
-              <button aria-pressed={editing} onClick={startEditing}>
-                手動エディット
-              </button>
             </div>
             <p>
-              {editing
-                ? '予想をもとに、序盤・中盤・4角・最終直線の4地点で馬を手で動かせます。編集は自動保存されます。'
-                : actual
+              {actual
                 ? '各コーナーと入線順位は実データ。その間の動きは補間。'
                 : pace
                   ? `展開予想モデル（${pace.model}）の途中順位・前後の馬身差・内外・上がりで再生。実績は使用しません。`
@@ -692,7 +608,7 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <p>その他 {remainder}。割合は3角先頭馬と前半600mの組み合わせの推定値です。ミドルは{thresholds[0]}〜{thresholds[1]}秒。勝率ではありません。</p>
+              <p>その他 {remainder}。割合は3角先頭馬と前半600mの組み合わせの推定値です。ミドルは{thresholds[0]}〜{thresholds[1]}秒（このコースの全クラスの過去レースが基準で、予想ペースの「GⅠ比」とは別の区分）。勝率ではありません。</p>
               {variant && <p role="status">{variant.samples}通りから選んだ代表展開を再生します。動画は展開ごとに保存されます。</p>}
             </section>
           )}
@@ -704,6 +620,11 @@ export default function Home() {
                 : paceFile && !paceMatch.pace
                   ? `${paceMessage ? '　' : ''}このレースは展開予想データに含まれていないため旧モデルで表示しています。`
                   : ''}
+            </p>
+          )}
+          {conditionsError && (
+            <p role="alert" className="notice">
+              {conditionsError}
             </p>
           )}
           {actual && replayError && (
@@ -731,8 +652,6 @@ export default function Home() {
                   followKey={followKey}
                   cameraMode={cameraMode}
                   onSelect={setSelected}
-                  editAt={editPoint ? frame.exact!.distance : null}
-                  onEdit={moveHorse}
                   suspended={!!exportStatus || videoActive}
                   weather={weather}
                   going={going}
@@ -760,12 +679,10 @@ export default function Home() {
                     className={`scene-status ${actual ? 'recorded-status' : ''}`}
                     data-testid="playback-status"
                   >
-                    ● {editing ? 'エディット' : actual ? '実績' : '予想'} · {frame.label}
+                    ● {actual ? '実績' : '予想'} · {frame.label}
                     {actual && frame.exact?.observed
                       ? '（記録地点）'
-                      : editPoint
-                        ? '（ドラッグで移動）'
-                        : progress > 0
+                      : progress > 0
                         ? '（補間）'
                         : ''}
                   </span>
@@ -795,9 +712,7 @@ export default function Home() {
                 </div>
                 <div className="scene-bottom">
                   <span>
-                    {editPoint
-                      ? '馬をドラッグ：前後＝進行方向 · 左右＝内外 · 背景ドラッグで回転'
-                      : videoActive
+                    {videoActive
                         ? '滑らか再生（保存した動画）· クリックで3D操作に切り替え'
                         : 'ドラッグで回転 · スクロールで拡大 · 馬を選択'}
                   </span>
@@ -855,11 +770,7 @@ export default function Home() {
                         style={{
                           left: `${(reversed ? 1 - c.distance / race.distance : c.distance / race.distance) * 100}%`,
                         }}
-                        className={[
-                          frame.exact === c ? 'checkpoint-active' : '',
-                          c.edit ? 'checkpoint-edit' : '',
-                          c.edited ? 'checkpoint-edited' : '',
-                        ].join(' ')}
+                        className={frame.exact === c ? 'checkpoint-active' : ''}
                       >
                         {c.label}
                       </button>
@@ -905,7 +816,7 @@ export default function Home() {
               )}
               {(videoReady || !!usage?.count || store?.kind === 'local' || (store?.kind === 'browser' && store.canPick)) && (
                 <p className="notice record-message prerender-store">
-                  {videoReady ? 'この条件の動画は保存済みです。' : 'この条件の動画はまだありません（カメラ・再生速度・天候・編集を変えると別の動画になります）。'}
+                  {videoReady ? 'この条件の動画は保存済みです。' : 'この条件の動画はまだありません（カメラ・再生速度・天候を変えると別の動画になります）。'}
                   {usage?.count ? `保存した動画：${usage.count}本・${formatBytes(usage.bytes)}` : ''}
                   {videoReady && videoUrl && <a href={videoUrl} download={videoLabel + '.mp4'}>MP4を保存</a>}
                   {videoReady && canEncode && (
@@ -937,31 +848,7 @@ export default function Home() {
                   {recordMessage}
                 </p>
               )}
-              {editing && (
-                <EditPanel
-                  race={race}
-                  plan={plan}
-                  edits={raceEdits ?? {}}
-                  active={editPoint}
-                  layout={editKnot >= 0 ? plan.layouts[editKnot] : null}
-                  selected={selected}
-                  onSeek={(d) => seek(d / race.distance)}
-                  onMove={moveHorse}
-                  onReset={(key, number) =>
-                    updateEdits((e) => {
-                      if (!key) return {};
-                      if (number === undefined) return {...e, [key]: undefined};
-                      const rest = {...e[key]};
-                      delete rest[String(number)];
-                      return {...e, [key]: rest};
-                    })
-                  }
-                  onExit={() => setEditing(false)}
-                  onExport={exportEdits}
-                  onImport={importEdits}
-                  message={editMessage}
-                />
-              )}
+              {!actual && <WhatIf key={race.id} race={race} horse={selected} />}
               <div className="live-order-panel">
                 <div className="live-order-heading">
                   <b>

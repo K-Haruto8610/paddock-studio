@@ -28,7 +28,7 @@ def attach_silks(races, connection, *, refresh_registry=False):
         for h in race['horses']:
             entry = entries.get((race['id'], h['number'], h['name']))
             if not entry:
-                continue
+                raise ValueError(f"DB の出馬表と一致しません：{race['id']} {h['number']} {h['name']}")
             code = (entry['BANUSHI_CODE'] or '').strip()
             name = ' '.join((entry['BANUSHIMEI_HOJINKAKU_NASHI'] or '').split())
             label = (entry['FUKUSHOKU_HYOJI'] or '').strip().replace('，', '、')

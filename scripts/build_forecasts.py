@@ -7,7 +7,7 @@ from datetime import datetime, date
 import numpy as np
 import pandas as pd
 import pymysql
-from lightgbm import LGBMRegressor
+from lightgbm import Booster, LGBMRegressor
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,11 +61,48 @@ def upcoming_features(snap, history, final, features, past_targets):
     x['front_pressure'] = x.past_c4.lt(.3).mean()
     return active, past, x[features], {t: final[t].predict(x[features]) for t in final}
 
+def upcoming_race(snap, history, final, features, targets):
+    """One published entry of a race that has not been run, from its declared card."""
+    race = snap['race']
+    active, _, x, pred = upcoming_features(snap, history, final, features, targets)
+    horses = []
+    for i,h in enumerate(active):
+        past=[v for v in history.get(h['horseId'],[]) if v['date']<race['date']][-5:][::-1]
+        def val(v): return None if pd.isna(v) else round(float(v),3)
+        horses.append({'number':h['number'],'gate':h['gate'],'name':h['name'],'coat':COATS.get(past[0]['MOSHOKU_CODE'],'不明') if past else '不明','coatCode':past[0]['MOSHOKU_CODE'] if past else '',
+          'blinker':h['blinker'],'jockey':h['jockey'],'age':h['age'],'weight':h['weight'],
+          'positions':[round(float(np.clip(pred['c'+str(k)][i],0,1)),4) for k in range(1,5)],'last3':round(float(pred['last3'][i]),1),
+          'history':[{'date':v['date'],'name':v['KYOSOMEI_HONDAI'].strip(),'distance':int(v['distance']),'field':int(v['field']),'corners':[val(v[f'CORNER{k}_JUNI']) for k in range(1,5)],'last3':val(v['last3'])} for v in past]})
+    scratched=[{'number':h['number'],'name':h['name'],'reason':h.get('statusReason')} for h in snap['horses'] if h['status']=='scratched']
+    return {'id':snap['raceId'],'date':race['date'],'name':race['name'],'venue':race['venue'],'venueCode':race['venueCode'],'distance':race['distance'],
+      'surface':race['surface'],'trackCode':race['trackCode'],'course':'','horses':horses,'historical':False,
+      'entries':{'source':snap['source'],'fetchedAt':snap['fetchedAt'],'status':snap['status'],'scratched':scratched,'changes':snap.get('changes',[])[-12:]}}
+
+
+def history_of(d):
+    history = {}
+    for row in d.to_dict('records'): history.setdefault(row['KETTO_TOROKU_BANGO'],[]).append(row)
+    return history
+
+
+def publish_upcoming(args, today_s, d, final, features, targets, report):
+    snaps = [s for s in load_upcoming_entries(args.entries_dir, today_s) if s['raceId'] == args.race]
+    if len(snaps) != 1:
+        raise SystemExit(f'{args.race}: no declared card in {args.entries_dir}')
+    races = [upcoming_race(snaps[0], history_of(d), final, features, targets)]
+    with pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor) as registrations:
+        attach_silks(races, registrations)
+    out = {'generatedAt':datetime.now().isoformat(timespec='seconds'),'model':report,'races':races}
+    Path(args.out).write_text(json.dumps(out,ensure_ascii=False,allow_nan=False),encoding='utf-8')
+    print('wrote', args.race, races[0]['name'], len(races[0]['horses']), 'horses')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--today', help='YYYY-MM-DD; rows dated on/after it are not treated as history (default: today)')
     ap.add_argument('--entries-dir', default=str(ROOT / 'data' / 'entries'))
     ap.add_argument('--out', default=str(ROOT / 'public' / 'data' / 'forecasts.json'))
+    ap.add_argument('--race', help='only this declared race, with the stored models (nothing is retrained or written under models/)')
     args = ap.parse_args()
     today_s = (args.today or date.today().isoformat()).replace('-', '')
     master = g1_master.load()
@@ -130,6 +167,11 @@ def main():
     va = d.date.between('20250901','20251231')
     print(d.groupby('KAISAI_NEN')[targets].count().to_string(),flush=True)
     report = {'features':features,'trainingEnd':'2025-08-31','validation':'2025-09〜12','inferenceTrainingEnd':'2025-12-31','rows':int(d.complete.sum()),'races':int(d.loc[d.complete,'RACE_CODE'].nunique()),'historyRows':len(d),'excludedRows':len(rows)-len(d),'metrics':{},'notes':['過去5走の馬柱を使用。オッズ・人気・払戻は特徴量に含めない。','位置取りは通過順位を頭数で正規化して学習。馬間距離・内外の進路は演出用の補間。','2025年9〜12月を時系列検証に使用。掲載する2026年の対象レース結果は学習に含めない。','欠損・文字化け・出走頭数の不一致を検出したレースは掲載対象外。']}
+    if args.race:
+        final = {t: Booster(model_str=(ROOT/'models'/f'{t}.txt').read_text(encoding='utf-8')) for t in targets}
+        assert all(m.feature_name() == features for m in final.values()), 'models/ was trained on other features'
+        publish_upcoming(args, today_s, d, final, features, targets, report)
+        return
     (ROOT/'models').mkdir(exist_ok=True)
     final = {}
     for t in targets:
@@ -156,10 +198,9 @@ def main():
         r=g.iloc[0]
         if g1_master.match_db_race(master,r.KYOSOMEI_HONDAI,r.KEIBAJO_CODE,int(r.distance),int(r.TRACK_CODE),r.KAISAI_NEN): keep.append(code)
         else: skipped.append(f"{r.date} {r.KYOSOMEI_HONDAI.strip()} (venue {r.KEIBAJO_CODE} {int(r.distance)}m track {int(r.TRACK_CODE)})")
-    if skipped: print('WARNING grade-A races not in g1_races.json (excluded):',skipped)
+    if skipped: raise SystemExit(f'data/g1_races.json と合わないGⅠがあります（マスターを直してから作り直す）：{skipped}')
     latest = cand[cand.RACE_CODE.isin(keep)]
-    history={}
-    for row in d.to_dict('records'): history.setdefault(row['KETTO_TOROKU_BANGO'],[]).append(row)
+    history=history_of(d)
     for code,g in latest.groupby('RACE_CODE',sort=False):
         r=g.iloc[0]
         horses=[]
@@ -171,20 +212,7 @@ def main():
     races = races[::-1]
     upcoming = []
     for snap in load_upcoming_entries(args.entries_dir, today_s):
-        race = snap['race']
-        active, _, x, pred = upcoming_features(snap, history, final, features, targets)
-        horses = []
-        for i,h in enumerate(active):
-            past=[v for v in history.get(h['horseId'],[]) if v['date']<race['date']][-5:][::-1]
-            def val(v): return None if pd.isna(v) else round(float(v),3)
-            horses.append({'number':h['number'],'gate':h['gate'],'name':h['name'],'coat':coats.get(past[0]['MOSHOKU_CODE'],'不明') if past else '不明','coatCode':past[0]['MOSHOKU_CODE'] if past else '',
-              'blinker':h['blinker'],'jockey':h['jockey'],'age':h['age'],'weight':h['weight'],
-              'positions':[round(float(np.clip(pred['c'+str(k)][i],0,1)),4) for k in range(1,5)],'last3':round(float(pred['last3'][i]),1),
-              'history':[{'date':v['date'],'name':v['KYOSOMEI_HONDAI'].strip(),'distance':int(v['distance']),'field':int(v['field']),'corners':[val(v[f'CORNER{k}_JUNI']) for k in range(1,5)],'last3':val(v['last3'])} for v in past]})
-        scratched=[{'number':h['number'],'name':h['name'],'reason':h.get('statusReason')} for h in snap['horses'] if h['status']=='scratched']
-        upcoming.append({'id':snap['raceId'],'date':race['date'],'name':race['name'],'venue':race['venue'],'venueCode':race['venueCode'],'distance':race['distance'],
-          'surface':race['surface'],'trackCode':race['trackCode'],'course':'','horses':horses,'historical':False,
-          'entries':{'source':snap['source'],'fetchedAt':snap['fetchedAt'],'status':snap['status'],'scratched':scratched,'changes':snap.get('changes',[])[-12:]}})
+        upcoming.append(upcoming_race(snap, history, final, features, targets))
     if upcoming: print('upcoming races:',[(u['name'],len(u['horses'])) for u in upcoming])
     races = upcoming + races
     # Display metadata only, after training and predictions.

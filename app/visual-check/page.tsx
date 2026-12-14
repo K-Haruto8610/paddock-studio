@@ -5,7 +5,6 @@ import {ensureHorseModel} from '../blenderHorse';
 import {buildPlayback, playbackEndProgress} from '../playback';
 import {parsePaceForecast, paceForRace} from '../paceForecast';
 import type {Dataset, PlaybackMode, Replays} from '../types';
-import {applyEdits, type RaceEdits} from '../manualEdit';
 import {EXPORT_QUALITY, PREVIEW_QUALITY} from '../sceneQuality';
 import {drawRecordingFrame, prepareRecordingOverlay, VIDEO_HEIGHT} from '../recorder';
 import {raceOverlay} from '../raceOverlay';
@@ -18,7 +17,6 @@ type VerifyRequest = Parameters<VerifyFrame>[0] & {
   raceId: string;
   mode?: PlaybackMode;
   forecast?: unknown;
-  edits?: RaceEdits;
   quality?: 'preview' | 'export';
   composite?: boolean;
   elevationScale?: 2 | 4 | 8;
@@ -50,7 +48,7 @@ export default function VisualCheck() {
   const [input, setInput] = useState<SceneInput>();
   const verification = useRef<VerifyFrame | null>(null);
   const registerFrame = useCallback((draw: VerifyFrame | null) => { verification.current = draw; }, []);
-  const loaded = useRef<{raceId: string; mode: PlaybackMode; forecast: unknown; edits: string | undefined;
+  const loaded = useRef<{raceId: string; mode: PlaybackMode; forecast: unknown;
     quality: string; elevationScale?: number; weather: string; going?: number; courseDay?: number; postTime?: string} | null>(null);
 
   useEffect(() => {
@@ -74,8 +72,7 @@ export default function VisualCheck() {
         const replay = mode === 'replay'
           ? (await (await fetch('/data/replays.json')).json() as Replays).races[race.id]
           : undefined;
-        const base = buildPlayback(race, mode, replay, pace);
-        const plan = request.edits ? applyEdits(race, base, request.edits) : base;
+        const plan = buildPlayback(race, mode, replay, pace);
         if (!plan.available) throw Error('Playback data is unavailable for this race');
         const end = playbackEndProgress(race, plan);
         if ([request.progress, ...(request.history ?? [])].some(p => !Number.isFinite(p) || p < 0 || p > end) ||
@@ -85,21 +82,20 @@ export default function VisualCheck() {
         }
         await document.fonts.ready;
         await ensureHorseModel();     // every horse in the scene is made from the same model
-        const edits = JSON.stringify(request.edits);
         const prior = loaded.current;
         if (!prior || prior.raceId !== race.id || prior.mode !== mode ||
-          prior.forecast !== request.forecast || prior.edits !== edits || prior.quality !== quality ||
+          prior.forecast !== request.forecast || prior.quality !== quality ||
           prior.elevationScale !== request.elevationScale || prior.weather !== (request.weather ?? 'clear') ||
           prior.going !== request.going || prior.courseDay !== request.courseDay || prior.postTime !== request.postTime) {
           const {elevationScale} = request;
           const weather = request.weather ?? 'clear';
           await new Promise<void>(resolve => setInput({race, plan, quality, elevationScale, weather,
             going: request.going ?? null, courseDay: request.courseDay ?? null, postTime: request.postTime, resolve}));
-          loaded.current = {raceId: race.id, mode, forecast: request.forecast, edits, quality, elevationScale, weather,
+          loaded.current = {raceId: race.id, mode, forecast: request.forecast, quality, elevationScale, weather,
             going: request.going, courseDay: request.courseDay, postTime: request.postTime};
         }
         if (!verification.current) throw Error('WebGL renderer is unavailable');
-        const overlay = raceOverlay(race, plan, request.progress, !!request.edits, pace?.model);
+        const overlay = raceOverlay(race, plan, request.progress, pace?.model);
         if (request.composite) await prepareRecordingOverlay(overlay.seek.profileImage);
         const frame = await verification.current(request);
         if (!request.composite) {

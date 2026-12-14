@@ -30,7 +30,6 @@ const file = parsed.data;
 const heldCost = [];
 for (const race of data.races) {
   const {pace, reason} = paceForRace(file, race);
-  if (race.historical === false && !pace) continue; // upcoming race not yet modelled
   assert.ok(pace, `${race.name}: usable pace forecast (${reason ?? 'missing'})`);
   const n = race.horses.length;
   pace.corners.forEach((corner, k) => {

@@ -34,7 +34,7 @@ draw=Draw(f,model)
 res=sim.simulate(code,field=card,K=1000,rng=np.random.default_rng(42),regime=draw)
 clocks=np.array([sm.time_at(t,1600,600) for t in res["lead"]])
 assert np.array_equal(np.where(clocks<f.lo.iloc[0],0,np.where(clocks>f.hi.iloc[0],2,1)),draw.ids%3)
-save_replays(code,res,draw)
+save_replays(code,res,draw,scale=sim.pace_scale(res["race"]),h=sim.h)
 folder=Path("outputs/regimes")/code
 index=json.loads((folder/"index.json").read_text())
 for item in index["top"]:

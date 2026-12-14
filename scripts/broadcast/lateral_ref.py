@@ -4,7 +4,8 @@
   python -I scripts/broadcast/lateral_ref.py card <RACE_CODE> ...        出馬表（馬番・枠・帽子の色・馬名・騎手・服色）。DB に繋がる python で
   python -I scripts/broadcast/lateral_ref.py sheet <RACE_CODE> ...     候補の時刻（レースの時計で 2 秒ごと）の縮小一覧
   python -I scripts/broadcast/lateral_ref.py crop <RACE_CODE> <秒> [x0 y0 x1 y1]   原寸の切り出し（秒 = レースの時計）
-  python -I scripts/broadcast/lateral_ref.py score <RACE_CODE> ...     読み取りの内外の組（手順書 v2、data/laps-broadcast/lateral-ref/<CODE>.json）と模式図の比較
+  python -I scripts/broadcast/lateral_ref.py validate <RACE_CODE> ...  記録が手順書の規則に合うか（読み手が提出の前に通す）
+  python -I scripts/broadcast/lateral_ref.py score <RACE_CODE> ...     読み取りの内外の組（手順書 v2・v3、data/laps-broadcast/lateral-ref/<CODE>.json）と模式図の比較
   python -I scripts/broadcast/lateral_ref.py readers <RACE_CODE> ...   二重読み（<CODE>.json と <CODE>.reader-B.json）の読み手どうしの一致
 
 **盲検**：一覧と切り出しは、画面の下（y ≥ 830、1080p。模式図・先頭 3 頭の表示・標識の文字がある帯）を必ず黒く塗る。読み取る人は
@@ -19,6 +20,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import lateral_rules as rules  # noqa: E402
+from lateral_rules import LEFT_TRACKS, RIGHT_TRACKS  # noqa: E402
+
 ROOT = HERE.parent.parent
 sys.stdout.reconfigure(encoding='utf-8')
 RACES = ROOT / 'data' / 'laps-broadcast' / 'races.json'
@@ -70,10 +75,6 @@ def cmd_card(codes):
         (out / 'card.md').write_text('\n'.join(L) + '\n', encoding='utf-8')
         print(out / 'card.md')
     c.close()
-
-
-LEFT_TRACKS = set(range(11, 17)) | {23, 25, 27}
-RIGHT_TRACKS = set(range(17, 23)) | {24, 26, 28}
 
 
 # ------------------------------------------------------------------------------------------------ frames（cv2）
@@ -148,6 +149,25 @@ def cmd_crop(args):
     print(p)
 
 
+# ------------------------------------------------------------------------------------------------ 規則の確認
+def valid(path):
+    """規則に合う記録だけを返す。反していれば止める（数えてから直さない）。"""
+    code = path.name.split('.')[0]
+    card = WORK / code / 'card.json'
+    bad = rules.check(path, {code: race(code)}, json.loads(card.read_text(encoding='utf-8')) if card.exists() else None)
+    if bad:
+        raise SystemExit(f'{path.name} が手順書の規則に合わない：\n  ' + '\n  '.join(bad))
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def cmd_validate(codes):
+    for code in codes:
+        for p in sorted(REF.glob(f'{code}*.json')):
+            if p.name not in rules.PILOTS:
+                valid(p)
+                print(p.name, 'OK')
+
+
 # ------------------------------------------------------------------------------------------------ score
 def schematic_at(d, t_video, fps, half=0.25):
     """その映像時刻の前後 half 秒の検出から、馬ごとの外らしさ（中央値）と張り付きの有無。"""
@@ -168,20 +188,21 @@ def cmd_score(codes):
         if not p.exists():
             print(f'{code}: 読み取りが無い')
             continue
-        ref = json.loads(p.read_text(encoding='utf-8'))
-        assert ref.get('protocol') == 'v2', f'{code}: 手順書 v2 の読み取りではない'
+        ref = valid(p)
+        side = rules.turn_of(race(code)['track_code'])
         m = meas(code)
         t0, lag = m['t0']['t0_video_sec'], m['t0']['display_lag_median_sec']
         d, segs, meta, turn, fps = lt.lateral_frame(code)
         for fr in ref['frames']:
             out, pin = schematic_at(d, t0 + fr['race_sec'] + lag, fps)
-            for q in fr.get('pairs', []):
-                oi, oo = out.get(q['inner'], np.nan), out.get(q['outer'], np.nan)
+            for q in fr['pairs']:
+                inner, outer, confidence = rules.resolve(fr, q, side, ref['protocol'])
+                oi, oo = out.get(inner, np.nan), out.get(outer, np.nan)
                 diff = oo - oi
                 rows.append({'race_code': code, 'race_sec': fr['race_sec'], 'shot': fr['shot'], 'camera': fr.get('camera'),
-                             'inner': q['inner'], 'outer': q['outer'], 'basis': q['basis'], 'confidence': q['confidence'],
+                             'inner': inner, 'outer': outer, 'basis': q['basis'], 'confidence': confidence,
                              'out_inner': float(oi), 'out_outer': float(oo), 'diff_px': float(diff),
-                             'pinned': bool(pin.get(q['inner'], False) or pin.get(q['outer'], False)),
+                             'pinned': bool(pin.get(inner, False) or pin.get(outer, False)),
                              'agree': np.nan if np.isnan(diff) else (1.0 if diff > 0 else (0.5 if diff == 0 else 0.0))})
             frames.append({'race_code': code, 'race_sec': fr['race_sec'], 'shot': fr['shot'], 'camera': fr.get('camera'),
                            'n_identified': len(fr.get('identified', [])), 'n_pairs': len(fr.get('pairs', [])), 'field': meta['field']})
@@ -241,15 +262,14 @@ def cmd_readers(codes):
         pb = REF / f'{code}.reader-B.json'
         if not pb.exists():
             continue
-        a = json.loads((REF / f'{code}.json').read_text(encoding='utf-8'))
-        b = json.loads(pb.read_text(encoding='utf-8'))
+        a, b = valid(REF / f'{code}.json'), valid(pb)
+        side = rules.turn_of(race(code)['track_code'])
         same, n, only_a, only_b = 0, 0, 0, 0
         for fa in a['frames']:
             fb = min(b['frames'], key=lambda x: abs(x['race_sec'] - fa['race_sec']), default=None)
             if fb is None or abs(fb['race_sec'] - fa['race_sec']) > 1.0:
                 continue
-            pa = {frozenset((q['inner'], q['outer'])): q['inner'] for q in fa.get('pairs', [])}
-            pb_ = {frozenset((q['inner'], q['outer'])): q['inner'] for q in fb.get('pairs', [])}
+            pa, pb_ = ({frozenset(r[:2]): r[0] for r in (rules.resolve(fr, q, side, d['protocol']) for q in fr['pairs'])} for fr, d in ((fa, a), (fb, b)))
             for k in set(pa) & set(pb_):
                 n += 1
                 same += pa[k] == pb_[k]
@@ -266,4 +286,4 @@ def cmd_readers(codes):
 
 if __name__ == '__main__':
     cmd, rest = sys.argv[1], sys.argv[2:]
-    {'card': cmd_card, 'sheet': cmd_sheet, 'crop': cmd_crop, 'score': cmd_score, 'readers': cmd_readers}[cmd](rest)
+    {'card': cmd_card, 'sheet': cmd_sheet, 'crop': cmd_crop, 'validate': cmd_validate, 'score': cmd_score, 'readers': cmd_readers}[cmd](rest)

@@ -28,7 +28,7 @@ export type RecordingOverlay = {
     profileImage: string;
     /** One lap as a fraction of the race distance (tile width). */
     lapFraction: number;
-    checkpoints: {label: string; at: number; active: boolean; edit: boolean; edited: boolean}[];
+    checkpoints: {label: string; at: number; active: boolean}[];
   };
 };
 
@@ -160,10 +160,10 @@ function drawSeekBar(c: CanvasRenderingContext2D, seek: RecordingOverlay['seek']
   // Checkpoint labels under the bar; the first and last stay inside the edges.
   seek.checkpoints.forEach((cp, i) => {
     c.font = font(16, cp.active ? 700 : 400);
-    c.fillStyle = cp.active ? '#2e5845' : cp.edit ? '#8a5a1f' : '#8c9584';
+    c.fillStyle = cp.active ? '#2e5845' : '#8c9584';
     const edge = i === 0 ? 'left' : i === seek.checkpoints.length - 1 ? 'right' : 'center';
     c.textAlign = seek.reversed && edge !== 'center' ? (edge === 'left' ? 'right' : 'left') : edge;
-    c.fillText(cp.label + (cp.edited ? '●' : ''), at(cp.at), y0 + h + 24);
+    c.fillText(cp.label, at(cp.at), y0 + h + 24);
   });
   c.textAlign = 'left';
 }
