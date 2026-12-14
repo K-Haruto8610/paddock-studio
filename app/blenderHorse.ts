@@ -1,6 +1,5 @@
 import {useSyncExternalStore} from 'react';
 import * as T from 'three';
-import {loadPhotoTextures} from './photoTextures';
 import {loadStandSeat} from './standSeat';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
@@ -84,22 +83,16 @@ export function loadHorseModel(url = HORSE_MODEL_URL): Promise<HorseModel> {
 }
 
 /**
- * Loads the model (and the scanned textures and the stand seat) and never rejects: if the model cannot be read, horses fall back
- * to the code-built shapes, if the textures cannot, the stands fall back to procedural concrete, and without the seat they keep
- * flat seat blocks; any failure is logged. Await it before building any scene, so every horse in a scene is made the same way.
+ * Load the horse and seat with procedural fallbacks. Keep the course on
+ * procedural base colours so photographic scans do not show through the felt.
  */
 export function ensureHorseModel(): Promise<void> {
-  // The scanned textures for the stands load alongside: a scene builds once both are in (or have failed, and fall back).
-  const textures = loadPhotoTextures().then(() => undefined, error => {
-    console.error('Photo textures unavailable; using the procedural concrete.', error);
-  });
-  // And the Blender stadium seat: without it the stand keeps flat seat blocks.
   const seat = loadStandSeat().then(() => undefined, error => {
     console.error('Stand seat model unavailable; using flat seat blocks.', error);
   });
   return Promise.all([loadHorseModel().then(() => undefined, error => {
     console.error('Blender horse model unavailable; using the code-built horse.', error);
-  }), textures, seat]).then(() => undefined).finally(() => {
+  }), seat]).then(() => undefined).finally(() => {
     settled = true;
     listeners.forEach(listener => listener());
   });

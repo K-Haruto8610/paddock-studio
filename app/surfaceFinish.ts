@@ -3,8 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {apronTexture, seeded, tileNoise} from './scenery';
 import {photoTextures, type PhotoSet} from './photoTextures';
 
-// Surface finishes from docs/STYLE_GUIDE.md: everything but the horses is photoreal. The turf is real grass (dense green,
-// thatch, mottling and mowing stripes), the dirt is real sand (grain, and roughness that varies from patch to patch).
+// Base colours and relief. TrackScene applies the final textile finish in courseFelt.ts.
 
 export function normalFromHeight(height: Float32Array, size: number, strength: number) {
   const c = document.createElement('canvas');
