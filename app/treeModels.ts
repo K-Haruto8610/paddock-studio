@@ -1,12 +1,8 @@
 import * as T from 'three';
-import {seeded, tileNoise} from './scenery';
-import {normalFromHeight} from './surfaceFinish';
+import {seeded} from './scenery';
 
 /**
- * Realistic trees and clipped shrubs, built the way real-time foliage usually is: a wooden skeleton of tapering tubes
- * (trunk, scaffold limbs, branches forking down to twigs) and, over it, a few hundred leaf cards — small quads carrying a
- * drawn spray of leaves (cut out by alpha) — clustered at the branch tips and filling the species' crown outline. The cards
- * are lit with normals pointing out of the crown, so the crown shades as a volume while its edge stays leafy.
+ * Rounded wool tufts on cloth-wrapped limbs follow the original species silhouettes.
  *
  * Everything is generated in metres at a species' nominal size; instances scale it by a little. Leaves carry only lightness;
  * their colour (season, autumn patches, blossom) comes from the instance (see `foliageMaterial`).
@@ -55,6 +51,7 @@ export type TreeModel = {wood: T.BufferGeometry; leaves: T.BufferGeometry; shape
 class Wood {
   pos: number[] = []; nor: number[] = []; uv: number[] = []; idx: number[] = [];
   tube(points: T.Vector3[], radii: number[], sides: number) {
+    radii = radii.map(r => r * 1.25 + 0.018);
     const base = this.pos.length / 3;
     let along = 0;
     let reference = new T.Vector3(1, 0, 0.3).normalize();
@@ -92,34 +89,31 @@ class Wood {
   }
 }
 
-/**
- * Leaf cards: four vertices each, `aUv` in the card (0..1), `aCard` = (when it drops, which spray, which colour patch).
- * Normals point out of the crown (a little toward the card's own facing), colour holds the shade (darker inside).
- */
-class Cards {
-  pos: number[] = []; nor: number[] = []; uv: number[] = []; card: number[] = []; col: number[] = []; idx: number[] = [];
+// Sample the same seeded canopy sites without changing the layout of the branches.
+const puff = new T.SphereGeometry(1, 6, 4);
+class Wool {
+  pos: number[] = []; nor: number[] = []; card: number[] = []; col: number[] = []; idx: number[] = [];
+  sites = 0;
   add(center: T.Vector3, facing: T.Vector3, outward: T.Vector3, size: number, roll: number, card: [number, number, number], shade: number) {
+    // 36 triangles replace 18 two-sided leaf quads.
+    if (this.sites++ % 18) return;
     const base = this.pos.length / 3;
-    const helper = Math.abs(facing.y) > 0.9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0);
-    const u = new T.Vector3().crossVectors(helper, facing).normalize().applyAxisAngle(facing, roll);
-    const v = new T.Vector3().crossVectors(facing, u);
-    const light = outward.clone().multiplyScalar(0.75).addScaledVector(facing, 0.25).normalize();
-    const corners: [number, number][] = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]];
-    for (const [a, b] of corners) {
-      const p = center.clone().addScaledVector(u, a * size).addScaledVector(v, b * size);
-      this.pos.push(p.x, p.y, p.z);
-      this.nor.push(light.x, light.y, light.z);
-      this.uv.push(a + 0.5, b + 0.5);
+    const n = new T.Vector3();
+    for (let i = 0; i < puff.attributes.position.count; i++) {
+      n.fromBufferAttribute(puff.attributes.position, i).applyAxisAngle(facing, roll);
+      const r = size * (0.89 + 0.09 * card[2]);
+      this.pos.push(center.x + n.x * r, center.y + n.y * r * 0.88, center.z + n.z * r);
+      n.addScaledVector(outward, 0.22).normalize();
+      this.nor.push(n.x, n.y, n.z);
       this.card.push(...card);
       this.col.push(shade, shade, shade);
     }
-    this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    for (const index of puff.index!.array) this.idx.push(base + index);
   }
   geometry() {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
-    g.setAttribute('aUv', new T.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('aCard', new T.Float32BufferAttribute(this.card, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
     g.setIndex(this.idx);
@@ -244,7 +238,7 @@ export function treeModel(name: TreeShape, variant: number): TreeModel {
   }
 
   // Leaf cards in clusters: most at the twig tips, the rest filling out the outline so the silhouette is the species'.
-  const cards = new Cards();
+  const cards = new Wool();
   const clusters = Math.round(shape.cards / 5);
   const fromTips = shape.pads ? clusters : Math.round(clusters * 0.5);
   const order = tips.map((tip, i) => ({tip, key: random() + i * 0})).sort((a, b) => a.key - b.key).map(t => t.tip);
@@ -291,14 +285,14 @@ const shrubs = new Map<string, {core: T.BufferGeometry; leaves: T.BufferGeometry
 /**
  * A clipped shrub, in metres, standing on y = 0: a rounded azalea ball (玉作り, 1.4 m across, 0.85 m tall) or a 3.6 m piece of
  * clipped hedge (1 m wide and tall, square with rounded edges; pieces overlap a little and read as one hedge). A dark core
- * keeps it from being seen through; small leaf cards sit over its surface, facing out, as a clipped face looks.
+ * keeps it from being seen through; wool tufts sit over its surface, facing out, as a clipped face looks.
  */
 export function shrubModel(form: ShrubForm, variant: number) {
   const key = `${form}:${variant}`;
   const cached = shrubs.get(key);
   if (cached) return cached;
   const random = seeded(6007 + variant * 409 + (form === 'hedge' ? 77 : 0));
-  const cards = new Cards();
+  const cards = new Wool();
   let core: T.BufferGeometry;
   const card = form === 'hedge' ? 0.4 : 0.34;
   if (form === 'ball') {
@@ -354,186 +348,19 @@ export function shrubModel(form: ShrubForm, variant: number) {
   return model;
 }
 
-/* ---------- Leaf sprays ---------- */
-
-type Leaf = (g: CanvasRenderingContext2D, size: number) => void;
-
-const ovate = (narrow: number, tip = 0.15): Leaf => (g, s) => {
-  g.beginPath();
-  g.moveTo(0, 0);
-  g.bezierCurveTo(s * narrow, s * 0.25, s * narrow * 0.9, s * (0.75 - tip), 0, s);
-  g.bezierCurveTo(-s * narrow * 0.9, s * (0.75 - tip), -s * narrow, s * 0.25, 0, 0);
-  g.fill();
-};
-const fan: Leaf = (g, s) => {
-  g.beginPath();
-  g.moveTo(0, 0);
-  g.lineTo(-s * 0.5, s * 0.78);
-  g.quadraticCurveTo(-s * 0.25, s * 1.02, -s * 0.03, s * 0.86);
-  g.lineTo(0, s * 0.74);
-  g.lineTo(s * 0.03, s * 0.86);
-  g.quadraticCurveTo(s * 0.25, s * 1.02, s * 0.5, s * 0.78);
-  g.closePath();
-  g.fill();
-};
-const palmate: Leaf = (g, s) => {
-  g.beginPath();
-  const lobes = 7;
-  for (let i = 0; i <= lobes * 2; i++) {
-    const a = -Math.PI * 0.85 + (i / (lobes * 2)) * Math.PI * 1.7;
-    const r = i % 2 === 0 ? s * 0.55 : s * 0.2;
-    g.lineTo(Math.sin(a) * r, s * 0.35 + Math.cos(a) * r);
-  }
-  g.closePath();
-  g.fill();
-};
-const needles: Leaf = (g, s) => {
-  g.lineWidth = Math.max(1, s * 0.035);
-  for (let i = 0; i < 26; i++) {
-    const a = -Math.PI * 0.9 + (i / 25) * Math.PI * 1.8;
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(Math.sin(a) * s, Math.cos(a) * s * 0.9 + s * 0.15);
-    g.stroke();
-  }
-};
-const blossom: Leaf = (g, s) => {
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2;
-    g.beginPath();
-    g.ellipse(Math.cos(a) * s * 0.28, Math.sin(a) * s * 0.28, s * 0.24, s * 0.18, a, 0, Math.PI * 2);
-    g.fill();
-  }
-};
-const funnel: Leaf = (g, s) => {
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2;
-    g.beginPath();
-    g.ellipse(Math.cos(a) * s * 0.26, Math.sin(a) * s * 0.26, s * 0.26, s * 0.2, a, 0, Math.PI * 2);
-    g.fill();
-  }
-};
-
-/** Per kind: leaf, leaf length (px in a 256 cell), leaves per spray, and the fourth cell (flowers, or a fourth spray). */
-const SPRAYS: Record<LeafKind, {leaf: Leaf; size: number; count: number; flower?: {leaf: Leaf; size: number; count: number}}> = {
-  zelkova: {leaf: ovate(0.32, 0.22), size: 30, count: 110},
-  ginkgo: {leaf: fan, size: 30, count: 90},
-  cherry: {leaf: ovate(0.36, 0.2), size: 38, count: 80, flower: {leaf: blossom, size: 24, count: 130}},
-  maple: {leaf: palmate, size: 36, count: 80},
-  camphor: {leaf: ovate(0.34, 0.12), size: 34, count: 110},
-  pine: {leaf: needles, size: 46, count: 44},
-  azalea: {leaf: ovate(0.3, 0.1), size: 20, count: 120, flower: {leaf: funnel, size: 30, count: 46}},
-  enkianthus: {leaf: ovate(0.38, 0.08), size: 18, count: 130},
-  box: {leaf: ovate(0.42, 0.02), size: 12, count: 260},
-};
-
-const atlases = new Map<LeafKind, T.Texture>();
-
-/**
- * A 2×2 atlas of leaf sprays for a kind: cells 0–2 are sprays, cell 3 its flowers (cherry, azalea) or a fourth spray.
- * Channels are data: R the leaf's lightness, G the leaf mask, B the mask of the twigs that carry them (shown when the leaves
- * have fallen). Alpha is opaque, so the canvas keeps the values exactly.
- */
-export function leafAtlas(kind: LeafKind) {
-  const cached = atlases.get(kind);
-  if (cached) return cached;
-  const size = 512, cell = 256;
-  const make = () => {
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    return c;
-  };
-  const leaves = make(), twigs = make();
-  const lg = leaves.getContext('2d')!, tg = twigs.getContext('2d')!;
-  const random = seeded(311 + kind.length * 97 + kind.charCodeAt(1) * 13);
-  const spray = SPRAYS[kind];
-  for (let n = 0; n < 4; n++) {
-    const ox = (n % 2) * cell, oy = Math.floor(n / 2) * cell;
-    const flower = n === 3 && spray.flower;
-    const {leaf, size: leafSize, count} = flower || spray;
-    lg.save(); tg.save();
-    lg.beginPath(); lg.rect(ox + 4, oy + 4, cell - 8, cell - 8); lg.clip();
-    tg.beginPath(); tg.rect(ox + 4, oy + 4, cell - 8, cell - 8); tg.clip();
-    // Twigs: a main twig across the cell and side twigs, thinning out.
-    const stems: [number, number][] = [];
-    const branch = (x: number, y: number, a: number, len: number, width: number, depth: number) => {
-      const steps = 6;
-      for (let i = 0; i < steps; i++) {
-        const nx = x + Math.sin(a) * (len / steps), ny = y - Math.cos(a) * (len / steps);
-        tg.strokeStyle = '#fff';
-        tg.lineWidth = width * (1 - i / (steps * 1.6));
-        tg.lineCap = 'round';
-        tg.beginPath(); tg.moveTo(x, y); tg.lineTo(nx, ny); tg.stroke();
-        x = nx; y = ny; a += (random() - 0.5) * 0.35;
-        stems.push([x, y]);
-        if (depth > 0 && random() < 0.4) branch(x, y, a + (random() < 0.5 ? -1 : 1) * (0.5 + random() * 0.5), len * 0.5, width * 0.6, depth - 1);
-      }
-    };
-    branch(ox + cell * (0.3 + 0.4 * random()), oy + cell - 6, (random() - 0.5) * 0.8, cell * 0.95, 7, 2);
-    branch(ox + cell * (0.2 + 0.6 * random()), oy + cell - 6, (random() - 0.5) * 1.4, cell * 0.6, 4, 1);
-    // Leaves on the twigs, each its own lightness, with a darker midrib.
-    for (let i = 0; i < count; i++) {
-      const [sx, sy] = stems[Math.floor(random() * stems.length)];
-      const x = sx + (random() - 0.5) * 34, y = sy + (random() - 0.5) * 34;
-      const l = flower ? 200 + random() * 55 : 120 + random() * 135;
-      lg.save();
-      lg.translate(x, y);
-      lg.rotate(random() * Math.PI * 2);
-      const s = leafSize * (0.75 + 0.5 * random());
-      lg.fillStyle = `rgb(${l},${l},${l})`;
-      lg.strokeStyle = `rgb(${l},${l},${l})`;
-      leaf(lg, s);
-      if (!flower && leaf !== needles) {
-        lg.strokeStyle = `rgb(${l * 0.7},${l * 0.7},${l * 0.7})`;
-        lg.lineWidth = 1;
-        lg.beginPath(); lg.moveTo(0, 0); lg.lineTo(0, s * 0.85); lg.stroke();
-      }
-      lg.restore();
-    }
-    lg.restore(); tg.restore();
-  }
-  const L = lg.getImageData(0, 0, size, size).data, Tw = tg.getImageData(0, 0, size, size).data;
-  const out = document.createElement('canvas');
-  out.width = out.height = size;
-  const og = out.getContext('2d')!;
-  const image = og.createImageData(size, size);
-  for (let i = 0; i < size * size; i++) {
-    image.data[i * 4] = L[i * 4];
-    image.data[i * 4 + 1] = L[i * 4 + 3];
-    image.data[i * 4 + 2] = Tw[i * 4 + 3];
-    image.data[i * 4 + 3] = 255;
-  }
-  og.putImageData(image, 0, 0);
-  const texture = new T.CanvasTexture(out);
-  texture.colorSpace = T.NoColorSpace;
-  texture.anisotropy = 4;
-  atlases.set(kind, texture);
-  return texture;
-}
-
-/**
- * The material of leaf cards. Per instance, `aState` packs how full the crown is (x: cards drop in clusters as it falls), how
- * much of the bare twigs shows (y), the share of blossom (z) and a seed (w); `aMain`, `aPatch` are the leaf colours (autumn
- * turns in patches) and `aBlossom` the flowers'. Snow lies on the upward cards. (Packed: WebGL allows 16 attributes and the
- * instance matrix takes four.)
- */
-export function foliageMaterial(atlas: T.Texture, snow: number) {
-  const material = new T.MeshStandardMaterial({color: '#fff', roughness: 0.85, vertexColors: true, side: T.DoubleSide});
+export function foliageMaterial(snow: number) {
+  const material = new T.MeshStandardMaterial({color: '#fff', roughness: 1, vertexColors: true});
   material.onBeforeCompile = shader => {
-    shader.uniforms.uLeaves = {value: atlas};
     shader.uniforms.uSnow = {value: snow};
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute vec2 aUv;
         attribute vec3 aCard;
         attribute vec4 aState;
         attribute vec3 aMain;
         attribute vec3 aPatch;
         attribute vec3 aBlossom;
-        varying vec2 vLeafUv;
         varying vec3 vCard;
         varying float vLeaf;
-        varying float vTwig;
         varying float vBloom;
         varying vec3 vMain;
         varying vec3 vPatch;
@@ -541,18 +368,15 @@ export function foliageMaterial(atlas: T.Texture, snow: number) {
         varying vec3 vSpot;
         varying float vUp;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vLeafUv = aUv; vCard = aCard; vLeaf = aState.x; vTwig = aState.y; vBloom = aState.z;
+        vCard = aCard; vLeaf = aState.x; vBloom = aState.z;
         vMain = aMain; vPatch = aPatch; vBlossom = aBlossom;
         vSpot = position * 0.3 + aState.w * 23.0;
         vUp = normal.y;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uLeaves;
         uniform float uSnow;
-        varying vec2 vLeafUv;
         varying vec3 vCard;
         varying float vLeaf;
-        varying float vTwig;
         varying float vBloom;
         varying vec3 vMain;
         varying vec3 vPatch;
@@ -570,60 +394,13 @@ export function foliageMaterial(atlas: T.Texture, snow: number) {
         }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool flower = vCard.y < vBloom;
-        float cell = flower ? 3.0 : floor(vCard.z * 2.999 + fract(vCard.y * 7.0) * 0.999);
-        cell = flower ? 3.0 : mod(cell, 3.0);
-        vec2 atlasUv = (clamp(vLeafUv, 0.01, 0.99) + vec2(mod(cell, 2.0), floor(cell / 2.0))) * 0.5;
-        vec3 spray = texture2D(uLeaves, atlasUv).rgb;
-        bool on = vCard.x < vLeaf;
-        float twig = vTwig * spray.b * (1.0 - 0.75 * vLeaf);
-        if (!(on && spray.g > 0.42) && twig < 0.3) discard;
-        vec3 tint;
-        if (on && spray.g > 0.42) {
-          float patchy = smoothstep(0.3, 0.7, 0.6 * leafNoise(vSpot) + 0.4 * vCard.z);
-          tint = (flower ? vBlossom : mix(vMain, vPatch, patchy)) * (0.5 + 0.62 * spray.r);
-        } else {
-          tint = vec3(0.085, 0.07, 0.06);
-        }
-        diffuseColor.rgb *= tint;
+        if (vCard.x >= vLeaf && !flower) discard;
+        float patchy = smoothstep(0.3, 0.7, 0.6 * leafNoise(vSpot) + 0.4 * vCard.z);
+        diffuseColor.rgb *= flower ? vBlossom : mix(vMain, vPatch, patchy);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.88, 0.9), uSnow * smoothstep(0.15, 0.75, vUp));`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         normal = normalize(vNormal);`);
   };
-  material.customProgramCacheKey = () => 'leaf-cards';
+  material.customProgramCacheKey = () => 'wool-crown';
   return material;
-}
-
-let barkMaps: {map: T.CanvasTexture; normalMap: T.CanvasTexture} | null = null;
-
-/** Bark: furrows running up the trunk and flakes between them; lightness and relief, tinted per species by the instance. */
-export function barkTextures() {
-  if (barkMaps) return barkMaps;
-  const size = 256, random = seeded(887);
-  const [coarse, fine, flake] = [6, 40, 24].map(n => tileNoise(random, n));
-  const height = new Float32Array(size * size);
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const g = canvas.getContext('2d')!;
-  const image = g.createImageData(size, size);
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const u = x / size, v = y / size;
-      // Furrows: ridges of noise squeezed across the bark (u), long up it (v).
-      // (Three times across, once up, so the pattern still tiles.)
-      const across = (((u * 3 + 0.12 * fine(u, v)) % 1) + 1) % 1;
-      const furrow = 1 - Math.abs(coarse(across, v));
-      const h = 0.7 * Math.pow(furrow, 3) + 0.25 * fine(u, v) + 0.2 * Math.max(0, flake(u, v));
-      height[y * size + x] = h;
-      const l = T.MathUtils.clamp(0.55 + 0.45 * h + 0.08 * (random() - 0.5), 0.25, 1) * 255;
-      const i = (y * size + x) * 4;
-      image.data[i] = image.data[i + 1] = image.data[i + 2] = l;
-      image.data[i + 3] = 255;
-    }
-  g.putImageData(image, 0, 0);
-  const map = new T.CanvasTexture(canvas);
-  map.wrapS = map.wrapT = T.RepeatWrapping;
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
-  barkMaps = {map, normalMap: normalFromHeight(height, size, 3)};
-  return barkMaps;
 }

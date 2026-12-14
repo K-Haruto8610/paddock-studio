@@ -62,18 +62,18 @@ export function addShrubs(scene: T.Scene, site: AvenueSite, ground: (p: T.Vector
   const coreMaterial = new T.MeshStandardMaterial({color: '#fff', roughness: 1});
   const hidden = new T.Matrix4().makeScale(0, 0, 0);
   for (const [key, members] of groups) {
-    const {form, kind, variant} = members[0];
+    const {form, variant} = members[0];
     const model = shrubModel(form, variant);
     // The dark inside of the bush; gone when a deciduous hedge is bare (its twigs show through).
     const core = new T.InstancedMesh(model.core, coreMaterial, members.length);
     const tint = new T.Color();
     members.forEach((plant, k) => {
       core.setMatrixAt(k, plant.look.leaf < 0.35 ? hidden : plant.matrix);
-      core.setColorAt(k, tint.copy(plant.look.main).multiplyScalar(0.32));
+      core.setColorAt(k, tint.copy(plant.look.main).multiplyScalar(0.72));
     });
     core.computeBoundingSphere();
     core.name = `shrub-core-${key}`;
-    const leaves = leafInstances(model.leaves, kind, snow, members.map(p => p.look), members.map(p => p.matrix), 5501 + plants.indexOf(members[0]));
+    const leaves = leafInstances(model.leaves, snow, members.map(p => p.look), members.map(p => p.matrix), 5501 + plants.indexOf(members[0]));
     leaves.name = `shrub-leaves-${key}`;
     scene.add(core, leaves);
   }
