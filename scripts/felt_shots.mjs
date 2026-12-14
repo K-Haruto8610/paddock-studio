@@ -33,6 +33,10 @@ const unknown = only.filter(name => !Object.hasOwn(shotList(), name));
 if (unknown.length) throw Error('Unknown shots: ' + unknown.join(', '));
 const shots = shotList();
 function shotList() { return {
+  rail: {raceId: Q, progress: 0.2, fixed: {position: [-50, 1.45, 166], target: [-54, 0.7, 164]}},
+  pole: {raceId: Q, progress: 0.2, fixed: {position: [83, 4, 195], target: [81, 3.2, 179]}},
+  goal: {raceId: Q, progress: 0.2, fixed: {position: [-115, 7, 195], target: [-116, 5, 164]}},
+  stalls: {raceId: Q, progress: 0, fixed: {position: [179, 3.1, 201], target: [187, 2.8, 195]}},
   stand: {raceId: Q, progress: 0.2, fixed: {position: [-60, 10, 120], target: [-60, 16, 230]}},
   hedge: {raceId: Q, progress: 0.2, fixed: {position: [-84, 2, 195], target: [-84, 1.4, 204]}},
   crowd: {raceId: Q, progress: 0.2, fixed: {position: [-84, 1.9, 219], target: [-84, 1.2, 226]}},
