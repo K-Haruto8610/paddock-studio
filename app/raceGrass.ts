@@ -6,7 +6,7 @@ import {hoofCount, hoofSpot, stridePhase} from './plushHorse';
 import {HORSE_SCALE} from './raceLayout';
 import {STRIDE_LENGTH, type Kick} from './closingKick';
 import {seeded} from './scenery';
-import {type BladeField, bladeMaterial, bladeMesh, emptyBladeField, grassUniforms, mowBand, scatterBlade} from './surfaceDetail';
+import {type BladeField, bladeMaterial, pileMesh, emptyBladeField, grassUniforms, mowBand, scatterBlade} from './surfaceDetail';
 import {feltReflection} from './courseFelt';
 import {wetMaterial} from './raceWeather';
 import {NO_WEAR, wearAt, type TurfWear} from './turfWear';
@@ -120,7 +120,7 @@ export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Groun
       scatterFibre(field, i, random, band);
       wearBlade(field, i, point.x, point.z, lane, wear);
     }
-    const mesh = bladeMesh(field, material);
+    const mesh = pileMesh(field, material);
     mesh.geometry.boundingSphere = bounds.getBoundingSphere(new T.Sphere());
     mesh.geometry.boundingSphere.radius += 1;
     mesh.frustumCulled = true;
@@ -140,7 +140,7 @@ export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Groun
  */
 export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, ground: Ground, wear: TurfWear = NO_WEAR) {
   const uniforms = grassUniforms();
-  uniforms.uHeight.value = 0.055;
+  uniforms.uHeight.value = 0.034;
   uniforms.uWind.value = 0.08;
   const material = pileMaterial(uniforms, COURSE_PILE, wear.wet);
   const pressure = turfPressure(material);
@@ -207,7 +207,7 @@ export function addRaceGrass(scene: T.Scene, route: RaceRoute, width: number, gr
   };
 
   const stand = (g: Growing) => {
-    const mesh = bladeMesh(g.field, material);
+    const mesh = pileMesh(g.field, material);
     mesh.renderOrder = g.k + 1;
     stretches.set(g.k, mesh);
     group.add(mesh);
@@ -279,7 +279,7 @@ export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) =
   /** Ground that is paved or built on (the main stand and its apron): no blades there. */
   paved: (x: number, z: number) => boolean = () => false) {
   const uniforms = grassUniforms();
-  uniforms.uHeight.value = 0.055;
+  uniforms.uHeight.value = 0.034;
   uniforms.uWind.value = 0.08;
   const material = pileMaterial(uniforms, LAWN_PILE, wet);
   const group = new T.Group();
@@ -313,7 +313,7 @@ export function addVergeGrass(scene: T.Scene, heightAt: (x: number, z: number) =
       n++;
     }
     field.count = n;
-    const mesh = bladeMesh(field, material);
+    const mesh = pileMesh(field, material);
     mesh.frustumCulled = true;
     mesh.geometry.boundingSphere = new T.Sphere(
       new T.Vector3((i + 0.5) * VERGE_TILE, heightAt((i + 0.5) * VERGE_TILE, (j + 0.5) * VERGE_TILE), (j + 0.5) * VERGE_TILE),
