@@ -395,13 +395,14 @@ const HAIR = ['#17130f', '#1d1915', '#2a211a', '#3a2e24', '#e8e6e0', '#20304a', 
  * A person's outline turned about the vertical (height 0..1, radius in metres), wider at the shoulders than front to back:
  * standing (legs, hips, waist, chest, shoulders, neck) or seated (from the seat). Below `legs` they wear darker trousers.
  */
-const STANDING = {profile: [[0.07, 0], [0.1, 0.03], [0.12, 0.45], [0.17, 0.5], [0.15, 0.62], [0.19, 0.8], [0.2, 0.9], [0.12, 0.95],
-  [0.06, 0.97], [0.05, 1]], legs: 0.49};
-const SEATED = {profile: [[0.05, -0.12], [0.18, -0.05], [0.18, 0.05], [0.15, 0.32], [0.19, 0.66], [0.2, 0.84], [0.12, 0.92],
-  [0.06, 0.96], [0.05, 1]], legs: 0.03};
+// Rounded stuffed bodies, seven rings each. Keep the seat and foot anchors.
+const STANDING = {profile: [[0.085, 0], [0.13, 0.06], [0.14, 0.39], [0.197, 0.48],
+  [0.215, 0.69], [0.17, 0.91], [0.06, 1]], legs: 0.4};
+const SEATED = {profile: [[0.08, -0.12], [0.176, -0.06], [0.2, 0.08], [0.218, 0.4],
+  [0.2, 0.7], [0.16, 0.9], [0.06, 1]], legs: 0.03};
 function person({profile, legs}: {profile: number[][]; legs: number}) {
-  const g = new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), 7);
-  g.scale(1.15, 1, 0.8);
+  const g = new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), 8);
+  g.scale(1.08, 1, 0.98);
   const y = g.attributes.position;
   const shade = new Float32Array(y.count * 3);
   for (let i = 0; i < y.count; i++) shade.fill(y.getY(i) < legs ? 0.32 : 1, i * 3, i * 3 + 3);
@@ -437,7 +438,7 @@ function crowdMeshes(k: Kit, day: number, look: WeatherLook, lift: (x: number) =
   const people = k.people.filter(p => !p.open || random() < away);
   if (people.length) {
     const standing = person(STANDING), seated = person(SEATED);
-    const head = new T.SphereGeometry(0.115, 6, 4);
+    const head = new T.SphereGeometry(0.168, 8, 4);
     const clothes = new T.MeshStandardMaterial({color: '#ffffff', vertexColors: true, roughness: 0.9});
     const sitters = people.filter(p => p.seated), standers = people.filter(p => !p.seated);
     const bodies = [new T.InstancedMesh(seated, clothes, sitters.length), new T.InstancedMesh(standing, clothes, standers.length)];
@@ -453,8 +454,8 @@ function crowdMeshes(k: Kit, day: number, look: WeatherLook, lift: (x: number) =
       const mesh = p.seated ? bodies[0] : bodies[1], j = p.seated ? i : i - sitters.length;
       mesh.setMatrixAt(j, matrix.compose(position.set(p.x, y + foot, p.z), turn, scale.set(tall, length, tall)));
       mesh.setColorAt(j, colour.set(palette[Math.floor(random() * palette.length)]).offsetHSL(0, 0, (random() - 0.5) * 0.06));
-      heads.setMatrixAt(i, matrix.compose(position.set(p.x, y + foot + length + 0.1, p.z), turn, scale.set(1, 1.1, 1)));
-      heads.setColorAt(i, colour.set(HAIR[Math.floor(random() ** 2 * HAIR.length)]));
+      heads.setMatrixAt(i, matrix.compose(position.set(p.x, y + foot + length + 0.1, p.z), turn, scale.set(1, 0.98, 1)));
+      heads.setColorAt(i, colour.set(HAIR[Math.floor(random() ** 2 * HAIR.length)]).lerp(new T.Color('#edc9a2'), 0.48));
     });
     for (const m of [...bodies, heads]) {
       if (!m.count) continue;
