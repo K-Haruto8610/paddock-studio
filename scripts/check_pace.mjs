@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 
 const out = path.resolve('outputs/pace-check');
 await fs.mkdir(out, {recursive: true});
-for (const name of ['courseData', 'alignmentData', 'alignment', 'courses', 'raceLayout', 'playback', 'paceForecast', 'closingKick']) {
+for (const name of ['courseData', 'alignmentData', 'alignment', 'courses', 'raceLayout', 'playback', 'paceForecast', 'closingKick', 'regimes']) {
   const src = await fs.readFile(`app/${name}.ts`, 'utf8');
   const js = ts
     .transpileModule(src, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}})
@@ -17,7 +17,12 @@ for (const name of ['courseData', 'alignmentData', 'alignment', 'courses', 'race
 }
 const {buildPlayback, playbackFrame} = await import(pathToFileURL(path.join(out, 'playback.js')));
 const {HORSE_LENGTH, HORSE_WIDTH} = await import(pathToFileURL(path.join(out, 'raceLayout.js')));
-const {parsePaceForecast, paceForRace} = await import(pathToFileURL(path.join(out, 'paceForecast.js')));
+for (const name of ['jfRegimes', 'whatIfRaces']) {
+  const json = await fs.readFile(`app/${name}.json`, 'utf8');
+  await fs.writeFile(path.join(out, name + '.json.js'), 'export default ' + json);
+}
+const {variantsFor} = await import(pathToFileURL(path.join(out, 'regimes.js')));
+const {parsePaceForecast, paceForRace, regimesSchema} = await import(pathToFileURL(path.join(out, 'paceForecast.js')));
 
 // FORECASTS_FILE / PACE_FILE: check another model's files (e.g. the v4 simulator's outputs/v4/c/public) instead of the bundled ones
 const data = JSON.parse(await fs.readFile(process.env.FORECASTS_FILE ?? 'public/data/forecasts.json', 'utf8'));
@@ -26,6 +31,26 @@ const raw = JSON.parse(await fs.readFile(process.env.PACE_FILE ?? 'public/data/p
 const parsed = parsePaceForecast(raw);
 assert.ok(parsed.ok, 'Bundled file matches paddock.pace-forecast/v1: ' + (parsed.error ?? ''));
 const file = parsed.data;
+
+// A valid forecast can still carry shapes for a different field.
+{
+  const race = data.races.find((r) => file.races[r.id]);
+  const entry = file.races[race.id];
+  const top = ['fast', 'medium', 'slow'].map((pace, sample) => ({
+    horse: race.horses[0].number, pace, probability: 0.2, samples: 2, sample, race: entry,
+  }));
+  const shapes = regimesSchema.parse({
+    top, other: 0.4, cuts: [34, 35], cutsFrom: {basis: 'allVenues', races: 100}, samples: 10,
+  });
+  assert.equal(regimesSchema.safeParse({...shapes, top: top.slice(1)}).success, false);
+  assert.equal(regimesSchema.safeParse({...shapes, top: [{...top[0], samples: 0}, ...top.slice(1)]}).success, false);
+  const input = { ...file, races: {[race.id]: {...entry, regimes: shapes}} };
+  assert.equal(variantsFor(null, race, false), null);
+  assert.equal(variantsFor(input, race, false).variants.length, 3);
+  assert.ok(variantsFor(input, {...race, horses: race.horses.slice(1)}, false).error);
+  shapes.top[1].race = {};
+  assert.ok(variantsFor(input, race, false).error);
+}
 
 const heldCost = [];
 for (const race of data.races) {

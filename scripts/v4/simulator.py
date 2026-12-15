@@ -799,7 +799,7 @@ def clip_race(rj):
     return rj
 
 
-def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=False):
+def publish(sim, K, seed, out_dir, *, regime_model, forecasts_path=None, fields=None, what_if=False):
     """公開中の forecasts.json のレースを v4 で走らせ、pace_forecasts.json（paddock.pace-forecast/v1）と forecasts.json（positions・last3 を
     v4 の 1 本の走りで置き換えたもの）を out_dir に書く。1 レースでも出せなければ、何も書かずに止まる。fields：{race_id: 出馬表から作った発走前の列}（遷移表に無い将来のレース）。"""
     forecasts_path = forecasts_path or (cc.ROOT / 'public' / 'data' / 'forecasts.json')
@@ -821,12 +821,16 @@ def publish(sim, K, seed, out_dir, forecasts_path=None, fields=None, what_if=Fal
         if sorted(res['nums'].tolist()) != nums:
             skipped.append([code, race['name'], f'field mismatch {sorted(res["nums"].tolist())} vs {nums}'])
             continue
+        rj = clip_race(race_json(res, h=sim.h, scale=sim.pace_scale(res['race'])))
+        if f is not None:       # 出馬表のレース：何を入力にしたか（馬場、どの日までの結果か）を残す。同じ入力なら同じ予想になる
+            import regime_card
+            rj['v4']['inputs'] = f.attrs['inputs']
+            rj['regimes'] = regime_card.regimes(sim, code, f, regime_model, K=K, seed=seed)
+            print(code, 'regimes', [(i['horse'], i['pace'], round(i['probability'], 4), i['samples'])
+                                    for i in rj['regimes']['top']], 'other', round(rj['regimes']['other'], 4), flush=True)
         if what_if:
             from whatif_index import write_index
             write_index(res, Path(out_dir) / "what-if")
-        rj = clip_race(race_json(res, h=sim.h, scale=sim.pace_scale(res['race'])))
-        if f is not None:       # 出馬表のレース：何を入力にしたか（馬場、どの日までの結果か）を残す。同じ入力なら同じ予想になる
-            rj['v4']['inputs'] = f.attrs['inputs']
         races[code] = rj
         k = rj['v4']['runShown']
         cmap = corner_of(res)
@@ -935,7 +939,7 @@ def main():
         print('wrote', p, f'{time.time() - t0:.0f}s')
         return
     if a.cmd == 'publish':
-        pace, skipped = publish(sim, a.K, a.seed, Path(a.out))
+        pace, skipped = publish(sim, a.K, a.seed, Path(a.out), regime_model=None)
         print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
         return
     codes = Path(a.codes).read_text().split() if a.codes else window_codes(sim, a.window)
