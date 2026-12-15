@@ -19,6 +19,7 @@
 | #15 展開別予想 | 今後の予想全体に適用（2026-12-15 決定）。予想は枠順が出てから順次 | 決定済み・実施待ち | `docs/jf-regime-release.md`、`docs/followups-2026-12-13.md` |
 | フェルト F7 | 雨・雪・他場の書き出し動画、3D 表示のちらつきが未計測 | 一部未了 | `docs/felt-course-tasks.md`、`docs/felt-check.md` |
 | フェルト F2 | 樹木の形の再作業。追加の決まりは PR #25（マージ済み） | 着手可 | `docs/STYLE_GUIDE.md`、`docs/felt-course-tasks.md` |
+| スプリンターズS予想動画 | Claude：レジーム適用の予想＋ローカル生成（形ごとに保存）。Codex：清書＋頭数・馬番・勝負服・隊列の照合 | 未着手 | Issue #28。決まりは `docs/STYLE_GUIDE.md`、`docs/video-polish.md` |
 
 Issue 整理済み（2026-12-15）：#3・#6・#11・#12・#16 は完了としてクローズ。オープン Issue は #4・#5・#7・#15 の 4 件。
 
