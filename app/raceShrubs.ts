@@ -2,7 +2,7 @@ import * as T from 'three';
 import {seeded} from './scenery';
 import {shrubFoliage, type Foliage, type Shrub} from './raceSeason';
 import {shrubModel, type ShrubForm} from './treeModels';
-import {leafInstances} from './raceTrees';
+import {barkMaterial, leafInstances} from './raceTrees';
 import {AVENUE_LINES, avenueRuns, walkRuns, type AvenueSite} from './raceAvenue';
 
 type Plant = {matrix: T.Matrix4; form: ShrubForm; kind: Shrub; variant: number; look: Foliage};
@@ -76,6 +76,15 @@ export function addShrubs(scene: T.Scene, site: AvenueSite, ground: (p: T.Vector
     const leaves = leafInstances(model.leaves, snow, members.map(p => p.look), members.map(p => p.matrix), 5501 + plants.indexOf(members[0]));
     leaves.name = `shrub-leaves-${key}`;
     scene.add(core, leaves);
+    if (members[0].kind === 'enkianthus') {
+      const twigs = new T.InstancedMesh(model.twigs, barkMaterial(), members.length);
+      members.forEach((plant, k) => {
+        twigs.setMatrixAt(k, plant.matrix);
+        twigs.setColorAt(k, new T.Color('#775640'));
+      });
+      twigs.name = 'shrub-twigs-' + key;
+      scene.add(twigs);
+    }
   }
   return plants.length;
 }

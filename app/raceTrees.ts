@@ -10,12 +10,12 @@ type Tree = {position: T.Vector3; height: number; width: number; species: Specie
   jitter: number; tilt: number};
 
 /** Layouts per shape: enough that neighbours in a row never look like copies. */
-const VARIANTS = 3;
+export const VARIANTS = 3;
 
 const WOOD_MIX: [Species, number][] = [['evergreen', 0.45], ['zelkova', 0.22], ['maple', 0.12], ['cherry', 0.13], ['ginkgo', 0.08]];
 
 /** Bark colour of each shape (multiplies the procedural bark texture): grey zelkova, dark cherry, red-brown pine. */
-const BARK: Record<TreeShape, string> = {
+export const BARK: Record<TreeShape, string> = {
   zelkova: '#9a8f80', ginkgo: '#7d7264', cherry: '#5a4639', maple: '#8a8272', camphor: '#6e6253', pine: '#8c6650',
 };
 function pick(r: number): Species {
@@ -148,7 +148,7 @@ export function leafInstances(cards: T.BufferGeometry, snow: number, looks: Foli
   return mesh;
 }
 
-function barkMaterial() {
+export function barkMaterial() {
   const material = new T.MeshStandardMaterial({roughness: 1});
   chainShader(material, 'wrapped-trunks', shader => {
     shader.vertexShader = 'varying vec2 vWrap;\n' + shader.vertexShader.replace(
