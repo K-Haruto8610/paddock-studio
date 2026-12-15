@@ -79,6 +79,8 @@ const hash3 = (x: number, y: number, z: number) =>
   ((Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453) % 1 + 1) % 1;
 
 class Crown {
+  // Positive for trees, negative for clipped shrubs whose length must stay fixed.
+  constructor(readonly anchorY: number) {}
   pos: number[] = []; nor: number[] = []; card: number[] = []; col: number[] = []; idx: number[] = [];
   addMass(centreX: number, centreY: number, centreZ: number, ax: number, ay: number, az: number, random: () => number) {
     const base = this.pos.length / 3;
@@ -97,11 +99,9 @@ class Crown {
       const nx = vx / ax, ny = vy / ay, nz = vz / az;
       const nl = Math.hypot(nx, ny, nz) || 1;
       this.nor.push(nx / nl, ny / nl, nz / nl);
-      // aCard: x = fall threshold (the vertex drops when `vLeaf` falls below it), y = blossom threshold, z = patch mix.
-      const fall = hash3(x * 1.7 + seed * 11, y * 2.1, z * 1.3);
       const bloom = hash3(x * 2.3, y * 1.9 + seed, z * 2.1);
       const patch = hash3(x * 1.1, y * 1.3, z * 1.5 + seed);
-      this.card.push(fall, bloom, patch);
+      this.card.push(this.anchorY, bloom, patch);
       // Darker toward the inside of the crown (low |normal| in the horizontal plane) and the underside.
       const depth = Math.max(0, Math.min(1, 0.5 + 0.5 * (ny / nl)));
       const shade = 0.55 + 0.45 * depth;
@@ -179,7 +179,7 @@ export function treeModel(name: TreeShape, variant: number): TreeModel {
     }
   }
 
-  const crown = new Crown();
+  const crown = new Crown(shape.leader ? H * 0.5 : shape.trunk * H);
   for (const b of shape.blobs) {
     const cx = b.cx * W, cy = b.cy * H, cz = b.cz * W;
     const ax = b.ax * W, ay = b.ay * H, az = b.az * W;
@@ -204,7 +204,7 @@ export function shrubModel(form: ShrubForm, variant: number) {
   const cached = shrubs.get(key);
   if (cached) return cached;
   const random = seeded(6007 + variant * 409 + (form === 'hedge' ? 77 : 0));
-  const crown = new Crown();
+  const crown = new Crown(-0.5);
   let core: T.BufferGeometry;
   if (form === 'ball') {
     const [a, b] = [0.7 * (0.92 + 0.16 * random()), 0.46 * (0.9 + 0.2 * random())];
@@ -224,7 +224,7 @@ export function shrubModel(form: ShrubForm, variant: number) {
       const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
       crown.pos.push(x, y, z);
       crown.nor.push(normal.getX(i), normal.getY(i), normal.getZ(i));
-      crown.card.push(hash3(x + seed, y, z), hash3(y, z + seed, x), hash3(z, x, y + seed));
+      crown.card.push(crown.anchorY, hash3(y, z + seed, x), hash3(z, x, y + seed));
       const shade = 0.78 + 0.22 * normal.getY(i);
       crown.col.push(shade, shade, shade);
       crown.idx.push(i);
@@ -248,7 +248,7 @@ export function shrubModel(form: ShrubForm, variant: number) {
 }
 
 /**
- * The wool crown material: a sheen-free felt, darker in the inner colour band, dropped in patches as leaves fall through the
+ * The wool crown material: a sheen-free felt, darker in the inner colour band, contracting as leaves fall through the
  * autumn. Takes `snow` for the top-facing white cover and leaves season per instance (see raceTrees.ts: aState, aMain, aPatch,
  * aBlossom). A soft seam line runs round the mass for the 検収 close-up read.
  */
@@ -275,6 +275,10 @@ export function foliageMaterial(snow: number) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vCard = aCard; vLeaf = aState.x; vBloom = aState.z;
         vMain = aMain; vPatch = aPatch; vBlossom = aBlossom;
+        // Keep each mass connected during leaf-out. Clipped bands retain their span along x.
+        float fullness = pow(aState.x, 1.0 / 3.0);
+        vec3 anchor = vec3(aCard.x < 0.0 ? position.x : 0.0, abs(aCard.x), 0.0);
+        transformed = mix(anchor, transformed, fullness);
         vSpot = position * 0.3 + aState.w * 23.0;
         vLocal = position;
         vUp = normal.y;`);
@@ -301,7 +305,7 @@ export function foliageMaterial(snow: number) {
         }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool flower = vCard.y < vBloom;
-        if (vCard.x >= vLeaf) discard;
+        if (vLeaf <= 0.0) discard;
         float patchy = smoothstep(0.3, 0.7, 0.6 * leafNoise(vSpot) + 0.4 * vCard.z);
         diffuseColor.rgb *= flower ? vBlossom : mix(vMain, vPatch, patchy);
         // Seam lines: a thin dark band running round the mass, like the stitches on a cotton model.

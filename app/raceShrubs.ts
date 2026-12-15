@@ -7,6 +7,11 @@ import {AVENUE_LINES, avenueRuns, walkRuns, type AvenueSite} from './raceAvenue'
 
 type Plant = {matrix: T.Matrix4; form: ShrubForm; kind: Shrub; variant: number; look: Foliage};
 
+export function shrubCoreTransform(leaf: number) {
+  const scale = Math.cbrt(leaf);
+  return new T.Matrix4().makeScale(1, scale, scale).setPosition(0, 0.5 * (1 - scale), 0);
+}
+
 /** The hedge under each stretch of avenue: azalea under the cherries, box under the ginkgo, enkianthus under the zelkova. */
 const HEDGE: Record<string, Shrub> = {cherry: 'azalea', ginkgo: 'box', zelkova: 'enkianthus'};
 
@@ -68,7 +73,7 @@ export function addShrubs(scene: T.Scene, site: AvenueSite, ground: (p: T.Vector
     const core = new T.InstancedMesh(model.core, coreMaterial, members.length);
     const tint = new T.Color();
     members.forEach((plant, k) => {
-      core.setMatrixAt(k, plant.look.leaf < 0.35 ? hidden : plant.matrix);
+      core.setMatrixAt(k, plant.look.leaf < 0.35 ? hidden : plant.matrix.clone().multiply(shrubCoreTransform(plant.look.leaf)));
       core.setColorAt(k, tint.copy(plant.look.main).multiplyScalar(0.72));
     });
     core.computeBoundingSphere();
