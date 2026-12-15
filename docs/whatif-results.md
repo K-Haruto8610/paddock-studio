@@ -4,7 +4,7 @@
 
 ## 利用方法
 
-- 静的配信は c_card.py publish の既存引数に --K 1000 --what-if を追加すると出力先の what-if/ にレース別JSONを作る。同じ版で python scripts/v4/whatif_stage.py <出力先>/what-if を実行し、public/what-if/ と app/whatIfRaces.json をまとめて反映する。初期ロードは増やさず、ボタンを押した時だけ取得する。12/12は阪神JFの保存済みカードから1,000件を別途作成。元の400件の予想と同じ標本ではない。
+- 静的配信用のレース別 JSON は、公開の手順（`AGENTS.md` の 3 節、`publish_race.py`）が予想と一緒に作り、`--apply` で public/what-if/ と app/whatIfRaces.json に入れる。初期ロードは増やさず、ボタンを押した時だけ取得する。阪神JFの分は、保存済みカードから1,000件を別途作成したもので、予想の400件と同じ標本ではない。
 - 再生成を使うときは統合ツリー直下で次のコマンドを実行し、localhost:5173 の画面で「ローカル再生成を使う」を選ぶ。別ポートなら --origin で指定。実行時にメモリ上でモデルを読み込む。公開用の出馬表は --window pub と --today YYYYMMDD が必要。確認済みなのは報告期間の既走レース。サーバーは終了時に Ctrl+C で停止。
 
         python scripts/v4/whatif_server.py --outputs ../../../outputs --window rep --race 2025090701020610 --origin http://localhost:5173

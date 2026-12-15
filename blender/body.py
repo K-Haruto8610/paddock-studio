@@ -1,6 +1,6 @@
 """Body of the plush horse: torso, chest, neck, head AND legs as ONE seamless shell (docs/STYLE_GUIDE.md).
 
-The app has always drawn the head and body as one stuffed cloth skin (`bodyDistance` in app/plushHorse.ts: the torso, the
+The app has always drawn the head and body as one stuffed cloth skin (`bodyDistance` in app/horseShape.ts: the torso, the
 chest that leans up into the neck, and the face, melted together), nodding the head by bending that skin about the neck.
 So the Blender body is one mesh too: `horse_body`. The legs are fused into it as well (owner's decision 2026-11-19); the app
 swings them by vertex position (legRig), as it does today.
@@ -25,7 +25,7 @@ LEG_X = (-0.82, 0.64)                                # hind, fore leg positions 
 LEG_WIDTH = 0.8                                      # DEFAULT_LEG_WIDTH
 
 
-# --- bodyDistance of app/plushHorse.ts, vectorised ------------------------------------------------
+# --- bodyDistance of app/horseShape.ts, vectorised ------------------------------------------------
 def _ss(x, e0, e1):
     t = np.clip((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)

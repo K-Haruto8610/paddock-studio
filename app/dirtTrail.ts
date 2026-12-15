@@ -1,6 +1,6 @@
 import * as T from 'three';
 import type {Ground, GroundHit} from './courseGround';
-import {HOOF_COUNT, gallopAmount, hoofCount, hoofSpot, isHindHoof, stridePhase} from './plushHorse';
+import {HOOF_COUNT, gallopAmount, hoofCount, hoofSpot, isHindHoof, stridePhase} from './horseGait';
 import type {Kick} from './closingKick';
 import {seeded} from './scenery';
 import {HORSE_SCALE} from './raceLayout';
@@ -8,7 +8,7 @@ import {raceSeconds} from './raceClock';
 
 // What the horses leave on a dirt course: hoofprints that stay behind the field, and sand thrown
 // back from the hooves as they push off. Both come from the same footfalls the legs are posed with
-// (plushHorse.ts), and both rest on the drawn surface (courseGround.ts), so they follow the slope.
+// (horseGait.ts), and both rest on the drawn surface (courseGround.ts), so they follow the slope.
 //
 // The scene rebuilds the footfalls from fixed ticks after a seek. Sand already in the air is
 // evaluated against the race clock, so it freezes when playback stops.

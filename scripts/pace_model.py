@@ -8,7 +8,7 @@ Labels come from JV-Data:
 - last3: KOHAN_3F
 
 Only strictly prior starts enter the features; odds, popularity and payouts are never read.
-The output follows the import schema `paddock.pace-forecast/v1` (see README) so the app can load it,
+The output follows the import schema `paddock.pace-forecast/v1` (see docs/pace-model.md) so the app can load it,
 and so can any other model that writes the same file.
 """
 import sys, json, argparse, heapq, re
@@ -25,7 +25,7 @@ import rating_index as ri  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = 'paddock.pace-forecast/v1'
-# Revision of the v1 format (README): 1.1 adds the optional rankRange / last3Range fields; v1 readers ignore them.
+# Revision of the v1 format (docs/pace-model.md): 1.1 adds the optional rankRange / last3Range fields; v1 readers ignore them.
 SCHEMA_REVISION = '1.1'
 VERSION = '2.0'  # 2.0: rating_pre (opponent-adjusted rating, scripts/rating_index.py) in the rank, closing and move models; gap and lane models unchanged (追加指示11, G1)
 # 1.9: past_<target> = EWM of all earlier runs (alpha 0.2), RANK_BLEND 0.75, E0 validation procedure (E1)
@@ -38,7 +38,7 @@ LENGTHS_PER_SECOND = 5.0  # JRA rule of thumb: 1 length is about 0.2 s
 # -0.07 lengths but finish-order correlation -0.002 to -0.010 (scripts/experiment_spread_after_expansion.py).
 CORNERS = (1, 2, 3, 4)
 TARGETS = [f'{kind}{c}' for c in CORNERS for kind in ('r', 'g', 'l')] + ['last3']
-# Evaluation / validation procedure (E0 audit 2026-11-18, corrected after the Codex review 2026-11-19; README
+# Evaluation / validation procedure (E0 audit 2026-11-18, corrected after the Codex review 2026-11-19; docs/model-history.md
 # 「評価の監査（E0）」). The defaults are the reviewed procedure. The older values reproduce earlier records exactly:
 # ('labels', 'kfold') = v1.8 and the experiments before E0; ('course_e0', 'forward_ids') = E0 as committed (a6c38ce)
 # and the E1-E3 records made with it.
@@ -517,7 +517,7 @@ def reconstruct(rank_pred, gap_pred, spread, numbers):
 
 
 TRAFFIC = ['traffic_out', 'traffic_close']
-# Energy spent before the straight (脚が溜まらない). Tested on Sep-Dec 2025 (see README): being near the front
+# Energy spent before the straight (脚が溜まらない). Tested on Sep-Dec 2025 (see docs/pace-model.md): being near the front
 # in a fast early pace costs most; being further forward early than usual (二の足 / かかり) a little. Moving up
 # mid-race (早仕掛け) and slow-pace keenness showed no cost in the data and are left out.
 ENERGY = ['e_exposure', 'e_ahead']

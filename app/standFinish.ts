@@ -1,8 +1,6 @@
 import * as T from 'three';
-import {seeded} from './scenery';
-import {photoTextures, type PhotoSet} from './photoTextures';
+import {apronTexture, seeded} from './scenery';
 import {CONCRETE_TILE, concreteMaterial} from './surfaceFinish';
-import {apronTexture} from './scenery';
 
 // UVs use metres divided by the material tile size.
 const canvas = (w: number, h: number) => {
@@ -18,17 +16,6 @@ function texture(c: HTMLCanvasElement, colour = true) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = 8;
   return t;
-}
-
-/** Copies of a scan's maps for uv in metres / `tile` (the images are shared; only the repeat differs). */
-function scan(set: PhotoSet, tile: number) {
-  const copy = (t: T.Texture) => {
-    const c = t.clone();
-    c.repeat.setScalar(tile / set.size);
-    c.needsUpdate = true;
-    return c;
-  };
-  return {map: copy(set.map), roughnessMap: copy(set.roughnessMap), normalMap: copy(set.normalMap)};
 }
 
 function stitchedCloth() {
@@ -116,18 +103,12 @@ export type StandMaterials = Record<'concrete' | 'cladding' | 'trim' | 'glass' |
  * deck or the roof: the sun's shadow map only reaches round the field, so the deep overhangs keep their shade baked).
  */
 export function standFinish(look: StandLook, snow: number, wet = 0): StandMaterials {
-  const photos = photoTextures();
   const shaded = <M extends T.MeshStandardMaterial>(m: M, tile: number) => {
     m.vertexColors = true;
     m.userData.tile = tile;
     return m;
   };
-  const concrete = photos
-    ? new T.MeshStandardMaterial({color: look.concrete, ...scan(photos.concrete, 9), roughness: 1,
-      normalScale: new T.Vector2(0.7, 0.7)})
-    : concreteMaterial(apronTexture(), look.concrete);
-  // The concrete scan is dark: lift it toward the look's colour.
-  if (photos) concrete.color.multiplyScalar(1.5);
+  const concrete = concreteMaterial(apronTexture(), look.concrete);
   const cladTile = look.panel[0] * 4;
   const cloth = stitchedCloth();
   const fabric = (color: T.ColorRepresentation) => new T.MeshStandardMaterial({color, map: cloth, roughness: 1});
@@ -148,11 +129,7 @@ export function standFinish(look: StandLook, snow: number, wet = 0): StandMateri
   const ribs = fabric(look.ribs);
   const membrane = new T.MeshStandardMaterial({color: '#e9e6df', map: membraneMap(1.5, 6), emissive: '#fff8ec',
     emissiveIntensity: look.under === 'membrane' ? 0.22 : 0.08, roughness: 0.7, side: T.DoubleSide});
-  const paving = photos
-    ? new T.MeshStandardMaterial({color: look.paving, ...scan(photos.paving, 3.6), roughness: 1, normalScale: new T.Vector2(0.8, 0.8)})
-    : new T.MeshStandardMaterial({color: look.paving, map: apronTexture(), roughness: 0.9});
-  // The paver scan is warm and dark: grey it toward the look's colour and lift it.
-  if (photos) paving.color.multiplyScalar(1.5).multiply(new T.Color(0.92, 0.98, 1.08));
+  const paving = new T.MeshStandardMaterial({color: look.paving, map: apronTexture(), roughness: 0.9});
   paving.userData.wetGloss = 0.12;
   paving.polygonOffset = true;
   paving.polygonOffsetFactor = -2;

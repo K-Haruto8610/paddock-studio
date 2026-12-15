@@ -18,7 +18,7 @@ Frame: the v1.8 training frame (outputs/data-expansion-v18/frame_2022.pkl); repo
             variant x seed: legacy (must reproduce v1.8), fixA (course corner sets), fixB (forward pace OOF), fixAB = E0
             as committed (a6c38ce); reviewed = after the Codex review of 2026-11-19 (straight courses not formed, pace
             OOF by race day with forward norms, every chunk race predicted). --nopin: the whole report window.
-  summary   combine the files into outputs/e0-audit/result.json and print the tables used in the README.
+  summary   combine the files into outputs/e0-audit/result.json and print the tables used in docs/model-history.md.
 
 Run:  python scripts/audit_e0.py measure
       python scripts/audit_e0.py pipeline --variant legacy --seed 42     (fixA, fixB, fixAB; seed 7 for legacy/fixAB)

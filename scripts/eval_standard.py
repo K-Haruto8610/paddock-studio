@@ -1,7 +1,7 @@
 """Standard evaluation measures for the pace-forecast experiments (E0 audit, 2026-11-18).
 
 Pure numpy / scipy helpers, no model code, so pace_model.validate() and every experiment script can share them.
-What they standardise (README「評価の監査（E0）」):
+What they standardise (docs/model-history.md「評価の監査（E0）」):
 
 - Ranks: the primary measures are the within-race Kendall tau of the published (integer) formation and its integer
   rank MAE. Continuous MAE is secondary and is taken on the model BEFORE the past-mean blend (`model_r<c>`), because the

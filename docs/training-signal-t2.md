@@ -1,6 +1,6 @@
 # T2 調教シグナル測定（Issue #9）— 結果
 
-生成：`python -I scripts/training_signal.py`（2026-12-09 10:41）。定義：AGENT_TASKS.md T2 節と [docs/training-signal-t2-prereg.md](training-signal-t2-prereg.md)（実装上の解釈、結果の前に固定）。
+生成：`python -I scripts/training_signal.py`（2026-12-09 10:41）。定義：docs/archive/agent-tasks-2026-12-15.md の T2 節と [docs/training-signal-t2-prereg.md](training-signal-t2-prereg.md)（実装上の解釈、結果の前に固定）。
 
 ## 判定：**信号なし**
 

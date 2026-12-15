@@ -1,6 +1,6 @@
 # T4 手順1：放送映像の模式図からの各馬ラップ — JC・CC での検証（2026-12-10）
 
-AGENT_TASKS T4 / Issue #5。手順書 `docs/runbooks/issue-05-broadcast-schematic.md`（PR #8 のブランチ）の手順1。
+AGENT_TASKS T4 / Issue #5。手順書 `docs/archive/runbooks/issue-05-broadcast-schematic.md`（PR #8 のブランチ）の手順1。
 数字の表は [validation-tables.md](validation-tables.md)（`schematic.py evaluate` の生成物）。
 
 ## 結論

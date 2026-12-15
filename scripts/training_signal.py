@@ -2,7 +2,7 @@
 
   python -I scripts/training_signal.py      -> outputs/training-signal/（signals.pkl, result.json）と docs/training-signal-t2.md
 
-定義：AGENT_TASKS.md T2 節（Muse の事前登録）と docs/training-signal-t2-prereg.md（実装上の解釈、結果の前に固定）。
+定義：docs/archive/agent-tasks-2026-12-15.md の T2 節（Muse の事前登録）と docs/training-signal-t2-prereg.md（実装上の解釈、結果の前に固定）。
 DB は読み取り専用。public / v2.0 / v4 の公開経路には触らない。調教はレース前日までの記録だけ、ベースラインは対象日より前だけ。
 オッズ・人気・払戻・マイニング予想は使わない。
 """
@@ -281,7 +281,7 @@ def write_doc(meta, res, cov):
     w = L.append
     w('# T2 調教シグナル測定（Issue #9）— 結果')
     w('')
-    w(f'生成：`python -I scripts/training_signal.py`（{meta["generated"]}）。定義：AGENT_TASKS.md T2 節と '
+    w(f'生成：`python -I scripts/training_signal.py`（{meta["generated"]}）。定義：docs/archive/agent-tasks-2026-12-15.md の T2 節と '
       '[docs/training-signal-t2-prereg.md](training-signal-t2-prereg.md)（実装上の解釈、結果の前に固定）。')
     w('')
     w(f'## 判定：**{res["verdict"]}**')

@@ -5,7 +5,7 @@
   horse_bridle_noseband / _headstall / _browband   leather straps lying on the head and hood. Slots: MAT_leather
   horse_bridle_joint_*   the flat leather patches where straps meet.
 
-Ported from hoodDistance() and addBridle() in app/plushHorse.ts: same outline, same strap layout (noseband ring around the
+Ported from hoodDistance() in app/horseShape.ts and addBridle() in app/horseParts.ts: same outline, same strap layout (noseband ring around the
 muzzle, cheek pieces up to a crown ring behind the ears, browband in front of them), in the head's own frame.
 
     python blender/run_in_blender.py blender/horse.py [hood_cage=22] [bridle=1] [cell=0.07]

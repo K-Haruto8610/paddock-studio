@@ -4,7 +4,7 @@
 
 ## データと更新
 
-- scripts/build_forecasts.py は予想計算後に scripts/owner_silks.py で出走時の馬主コードと服色を付加します。既存の予想だけを更新する場合はプロジェクト直下で python scripts/owner_silks.py を実行します。接続設定は予想作成と共通です。
+- scripts/build_forecasts.py は予想計算後に scripts/owner_silks.py で出走時の馬主コードと服色を付加します。python scripts/owner_silks.py は公開済みの forecasts.json を直接書き換えるので、オーナーの指示があるときだけ使います（`AGENTS.md` の 3 節）。接続設定は予想作成と共通です。
 - umagoto_race_joho のレースコード、馬番、馬名が一致した行の BANUSHI_CODE と FUKUSHOKU_HYOJI を使います。先頭ゼロを保持します。未採番の場合も服色があれば描画します。名義は登録一覧で一意に特定できる氏名か既知の旧名義との一致で補います。冠名や姓だけでの判定はしません。
 - app/silks.ts で出走時の服色から胴と袖の地色、柄、配色を読み取ります。新規馬主も対象です。服色がないときに馬主コードと従来の馬名別設定を順に参照します。未知の柄は青いゼッケンになります。
 - python scripts/owner_silks.py は公開予想からプレビュー用の app/silkRegistrations.json も更新します。各コードの収録分の最新柄を使い、手動設定の32名義はプレビューで優先します。2026年12月の確認時点で計144名義、20レース延べ345頭に対応しています。

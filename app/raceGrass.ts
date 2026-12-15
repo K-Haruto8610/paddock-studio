@@ -2,7 +2,7 @@ import * as T from 'three';
 import type {Ground, GroundHit} from './courseGround';
 import type {RaceRoute} from './raceRoutes';
 import type {TrackModel, TrackPoint} from './trackGeometry';
-import {hoofCount, hoofSpot, stridePhase} from './plushHorse';
+import {hoofCount, hoofSpot, stridePhase} from './horseGait';
 import {HORSE_SCALE} from './raceLayout';
 import {STRIDE_LENGTH, type Kick} from './closingKick';
 import {seeded} from './scenery';
@@ -90,7 +90,6 @@ function scatterFibre(field: BladeField, i: number, rand: () => number, band: nu
   field.blade[i * 4 + 3] = 0.3 * field.blade[i * 4 + 3] + 0.09 * band;
 }
 
-export type RaceGrass = ReturnType<typeof addRaceGrass>;
 
 /** Sparse blades continue over the visible lap beyond the dense stand around the horses. */
 export function addDistantGrass(scene: T.Scene, track: TrackModel, ground: Ground, uniforms: ReturnType<typeof grassUniforms>,

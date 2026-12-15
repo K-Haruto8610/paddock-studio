@@ -1,6 +1,6 @@
 // Import format for race-flow (展開予想) models: `paddock.pace-forecast/v1`.
 // Any model that writes this shape can be loaded, either bundled at /data/pace_forecasts.json
-// or picked from disk in the UI. See README「展開予想モデルの取り込み形式」.
+// or picked from disk in the UI. See docs/pace-model.md.
 import {z} from 'zod';
 import type {Race} from './types';
 
@@ -112,7 +112,6 @@ export const paceForecastSchema = z.object({
   races: z.record(z.string(), race),
 });
 export type PaceForecast = z.infer<typeof paceForecastSchema>;
-export type PacePosition = z.infer<typeof position>;
 export type PaceHorse = z.infer<typeof horse>;
 /** One race resolved against the published field, horses in race.horses order. */
 export type RacePace = {

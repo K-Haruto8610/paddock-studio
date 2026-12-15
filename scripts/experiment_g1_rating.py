@@ -1,6 +1,6 @@
 """G1 (追加指示11, 2026-11-19): the opponent-adjusted rating (context_index.ratings) as a horse-ability feature.
 
-Found as a by-product of F2 (README「追加指示10」, rating(info)): rating_pre / rating_pct / field_rating moved tau, integer MAE and the closing 3F the right way at
+Found as a by-product of F2 (docs/model-history.md「追加指示10」, rating(info)): rating_pre / rating_pct / field_rating moved tau, integer MAE and the closing 3F the right way at
 every corner in both seeds, but it broke two guards (lane MAE at corner 4, gap MAE at corner 2). So the same experiment, now formal, with variants that
 keep the rating out of the gap and lane models:
 

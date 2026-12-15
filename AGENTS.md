@@ -2,6 +2,28 @@
 
 文脈から意図を推して埋めない。決まっていない値・条件に当たったら、下の表のとおりに動く。
 
+## 0. どの文書に従うか
+
+食い違ったら上を優先する。同じ段どうしの食い違いが日付の新しいオーナー決定で決まらなければ、1 節に従って聞く。
+
+1. オーナーのその場の指示
+2. この文書
+3. 分野ごとの正本（下の表）
+4. `AGENT_TASKS.md`（残っている作業と、有効なオーナー決定）、GitHub Issue
+
+| 分野 | 正本 |
+|---|---|
+| 設計の理由と方針 | `docs/design-guideline.md` |
+| v4（シミュレーター） | `docs/race-simulator-v4-c.md`（今の形）、`docs/race-simulator-v4-design.md`（設計） |
+| v2.0（学習モデル）、公開 JSON の形式、GⅠマスター、出馬表 | `docs/pace-model.md` |
+| 3D の見た目と描画 | `docs/STYLE_GUIDE.md` |
+| 動画の清書 | `docs/video-polish.md`、`docs/video-polish-ue59.md` |
+| 横位置の読み取り | `docs/laps-broadcast/lateral-reader-v3.md` |
+| Python の環境 | `docs/python-env.md` |
+
+`docs/archive/` と、日付の付いた報告・事前登録（`*-prereg.md` など）は**記録**で、指示としては読まない。
+決まりを変えるときは正本の該当箇所を書き換える。「追記」「付記」を重ねて古い文を残さない。終わった指示は `docs/archive/` に移す。
+
 ## 1. 迷ったときの動き
 
 | 起きたこと | すること |
@@ -22,6 +44,8 @@
 - 同じ判断は 1 か所に書く：ペースの H/M/S の物差しは `Sim.pace_scale`、GⅠ かどうかは `data/g1_races.json`、公開 JSON の形は `app/dataSchema.ts` と `app/paceForecast.ts`。
 - 画面の言葉（「GⅠ比」など）は、データに書かれた値（`pace.basis`）から出す。画面側で決め打ちしない。
 - 失敗を `print` の警告だけで済ませない。空の結果を成功として返さない。
+- DB は読み取り専用（SELECT・SHOW だけ）。外部サイトの取得は `scripts/jra_client.py` と同じ作法（2.5 秒以上の間隔、キャッシュ）で、同時に 1 本だけ。
+- ラップ・映像の測定・外部データ（`data/laps-official`・`data/laps-broadcast`・`data/external`）は、予想の生成経路から読まない。使うかは別に決める。
 
 ## 3. 公開の手順（途中を手作業で代えない）
 

@@ -171,7 +171,7 @@ def print_summary(res):
 
 
 # ------------------------------------------------------------------------------------------------ feature variants
-# What the measurement supports (README F1): the outside-gate cost is concentrated in forward / mid runners (front and back runners show
+# What the measurement supports (docs/model-history.md F1): the outside-gate cost is concentrated in forward / mid runners (front and back runners show
 # none; interaction p = 0.0009), it is small (about 0.03 normalised rank over the whole gate range) and only one course cell replicates
 # (Chukyo turf, middle distance). So the features are general forms, not per-course rules:
 #   hump    gate_out, gate_out x a bump around the usual forward / mid position, gate_out x early position
