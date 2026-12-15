@@ -46,8 +46,7 @@ if (only.length === 1 && only[0] === 'models') {
     await fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id);
     ws.close();
   }
-  process.exit(0);
-}
+} else {
 const unknown = only.filter(name => !Object.hasOwn(shotList(), name));
 if (unknown.length) throw Error('Unknown shots: ' + unknown.join(', '));
 const shots = shotList();
@@ -125,3 +124,4 @@ console.log('console:', [...new Set(logs)].join('\n'));
 await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`);
 ws.close();
 if (failed) process.exitCode = 1;
+}

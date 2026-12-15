@@ -18,7 +18,7 @@
 | #5 模式図の各馬ラップ | 重賞は今後も継続（212 レース測定済み、今後の重賞を随時追加）。リステッド残り 15 レースは当面止める（2026-12-15 決定） | 継続 | `scripts/broadcast/step3.py`、`data/laps-broadcast/README.md`。**二重に起動しない**（始める前にプロセスを確かめる） |
 | #15 展開別予想 | 今後の予想全体に適用（2026-12-15 決定）。予想は枠順が出てから順次 | 決定済み・実施待ち | `docs/jf-regime-release.md`、`docs/followups-2026-12-13.md` |
 | フェルト F7 | 雨・雪・他場の書き出し動画、3D 表示のちらつきが未計測 | 一部未了 | `docs/felt-course-tasks.md`、`docs/felt-check.md` |
-| フェルト F2 | 樹木の形の再作業。追加の決まりは PR #25（マージ済み） | Codex 再作業中（#29） | `docs/STYLE_GUIDE.md`、`docs/felt-course-tasks.md` |
+| フェルト F2 | 樹木の形の再作業。追加の決まりは PR #25（マージ済み） | 検収待ち（Codex、#29、abd9758） | `docs/STYLE_GUIDE.md`、`docs/felt-course-tasks.md` |
 | スプリンターズS予想動画 | Claude：レジーム適用の予想＋ローカル生成（形ごとに保存）。Codex：清書＋頭数・馬番・勝負服・隊列の照合 | Codex がローカル再生成を担当。F2 合格まで生成停止、清書は神の合図待ち | Issue #28。決まりは `docs/STYLE_GUIDE.md`、`docs/video-polish.md` |
 
 Issue 整理済み（2026-12-15）：#3・#6・#11・#12・#16 は完了としてクローズ。オープン Issue は #4・#5・#7・#15 の 4 件。
@@ -52,7 +52,7 @@ Issue 整理済み（2026-12-15）：#3・#6・#11・#12・#16 は完了とし�
 
 ## 質問・障害
 
-（番号は 23 から）
+23. #28 初回の造形判定（2026-12-15）。[検査記録](docs/sprinters-2026-regime-video.md) と outputs/felt-shots/index.html の旧版・候補（abd9758）を比較し、A＝旧版を不合格見本、候補を合格見本として承認、B＝不合格箇所を指定して再作業、のどちらですか。全検査の合格とオーナー承認がそろうまで通常・A・B・C の生成、清書への引き渡しを停止。
 
 ## 分業と全体像の維持（Claude / Codex 共通、2026-12-15 追記）
 
