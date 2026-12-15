@@ -8,6 +8,7 @@
   ・今日の日付ではなくレースの日付で切る（その日より前の走だけを過去走に使う）
   ・v2.0 は保存済みのモデル（models/）をそのまま使う。学習し直さない
   ・v4 は 1,000 本、シード 42。結果が DB に入っていても消してから作る
+  ・展開別予想（3 角先頭 × 前半の時計区分の上位 3 つ）を同じ 1,000 本・シード 42 で付ける。モデルは models/regime/regime-model.json（2026-12-15 決定）
   ・馬場状態は出馬表の記録（data/entries の conditions.going）だけを使い、無ければ「未発表」。DB の値は作る時刻で変わるので読まない。
     発走前に発表された馬場を入れるとき：python scripts/fetch_entries.py --set-going <RACE_CODE> 良
 入力は前日までの結果だけ。前日の結果が DB に入る前に作ると、その分だけ後で作ったものと違う。どの日までを使ったかは
@@ -49,7 +50,8 @@ def build(code, work):
     run(sys.executable, 'scripts/pace_model.py', '--race', code, '--today', f'{day:%Y-%m-%d}', '--out', work / 'pace_v20.json')
     # data.load は --today より前の日付の行だけを読むので、当日の出馬表を入れるには翌日を渡す
     run(sys.executable, '-I', 'scripts/v4/c_card.py', 'publish', '--today', f'{day + timedelta(days=1):%Y%m%d}', '--K', 1000, '--seed', 42, '--what-if',
-        '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4')
+        '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4',
+        '--regimes', 'models/regime/regime-model.json')
     print('作成：', work / 'v4')
 
 

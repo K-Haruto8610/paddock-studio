@@ -68,15 +68,11 @@ def main():
     save_replays(code,r,draw,scale=sim.pace_scale(r["race"]),h=sim.h)
 
 
-def save_replays(code,r,draw,*,scale,h):
+def summarize(r,draw,*,scale,h,K):
+    """Shapes (3角先頭 × 前半の時計区分) by probability. The top three carry the medoid run of their own samples (race JSON)."""
     assert (np.argmin(next(iter(r["gap"].values())),axis=1)==draw.ids//3).all()
     assert all(np.isfinite(g).all() and g.min()>=0 for g in r["gap"].values())
-    dst=Path("outputs/regimes")/code
-    dst.mkdir(parents=True,exist_ok=True)
-    def save(name,value):
-        (dst/name).write_text(json.dumps(value,allow_nan=False,ensure_ascii=False,indent=1),encoding="utf8")
-    save("overall.json",sm.race_json(r,h=h,scale=scale))
-    items=[]
+    items,files=[],{}
     for idx in np.argsort(-draw.prob.ravel(),kind="stable"):
         horse=int(r["nums"][idx//3])
         pace=["fast","medium","slow"][idx%3]
@@ -86,10 +82,22 @@ def save_replays(code,r,draw,*,scale,h):
             sub=subset(r,ix)
             m=sm.medoid(sub)
             row.update(file=f"{horse}-{pace}.json",sample=int(ix[m]))
-            save(row["file"],sm.clip_race(sm.race_json(sub,k=m,h=h,scale=scale)))
+            files[row["file"]]=sm.clip_race(sm.race_json(sub,k=m,h=h,scale=scale))
         items.append(row)
+    assert np.isclose(sum(i["probability"] for i in items),1) and sum(i["samples"] for i in items)==K
+    return items,files
+
+
+def save_replays(code,r,draw,*,scale,h):
+    dst=Path("outputs/regimes")/code
+    dst.mkdir(parents=True,exist_ok=True)
+    def save(name,value):
+        (dst/name).write_text(json.dumps(value,allow_nan=False,ensure_ascii=False,indent=1),encoding="utf8")
+    save("overall.json",sm.race_json(r,h=h,scale=scale))
+    items,files=summarize(r,draw,scale=scale,h=h,K=1000)
+    for name,value in files.items():
+        save(name,value)
     summary=dict(race=code,seed=42,top=items[:3],other=sum(i["probability"] for i in items[3:]),tail=items[3:])
-    assert np.isclose(sum(i["probability"] for i in items),1) and sum(i["samples"] for i in items)==1000
     save("index.json",summary)
     print(summary["top"],summary["other"])
 

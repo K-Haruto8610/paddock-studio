@@ -34,6 +34,7 @@ import figure_index as fi  # noqa: E402
 import pace_expect as pe  # noqa: E402
 import rating_index as ri  # noqa: E402
 import simulator as sm  # noqa: E402
+import regime_card  # noqa: E402
 import transitions as tr  # noqa: E402
 
 # DB の出馬表の行の値（2026112905050812 で確かめた形）
@@ -249,6 +250,7 @@ def main():
     ap.add_argument('--what-if', action='store_true', help='write separate K=1000 indexes')
     ap.add_argument('--going', choices=list(GOING), help='publish：出馬表のレースの馬場状態（1 レースずつ作る）。発走前に発表が無ければ 未発表')
     ap.add_argument('--blank-results', action='store_true', help='発走後に作り直すとき：対象レースの結果を消して、発走前の出馬表の経路で作る')
+    ap.add_argument('--regimes', help='publish：展開別予想のモデル（models/regime/regime-model.json）。出馬表のレースに展開別予想を付ける（2026-12-15 決定で全レースに適用）')
     a = ap.parse_args()
     if a.what_if and a.K != 1000:
         ap.error('--what-if requires --K 1000')
@@ -256,6 +258,8 @@ def main():
         ap.error('publish requires --v20-pace (P2)')
     if a.cmd == 'publish' and not a.forecasts:
         ap.error('publish requires --forecasts')
+    if a.cmd == 'publish' and not a.regimes:
+        ap.error('publish requires --regimes（展開別予想のモデル）')
     t0 = time.time()
     if a.cmd == 'check':
         if not a.race:
@@ -279,6 +283,12 @@ def main():
     fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going}) if want else {}
     print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
     pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if)
+    for code, field in fl.items():      # 展開別予想：公開する予想と同じ発走前の列・同じ較正で、形ごとに走らせる
+        pace['races'][code]['regimes'] = regime_card.regimes(sim, code, field, a.regimes, K=a.K, seed=a.seed)
+        print(code, 'regimes', [(i['horse'], i['pace'], round(i['probability'], 4), i['samples']) for i in pace['races'][code]['regimes']['top']],
+              'other', round(pace['races'][code]['regimes']['other'], 4), f'{time.time() - t0:.0f}s', flush=True)
+    if fl:
+        (Path(a.out) / 'pace_forecasts.json').write_text(json.dumps(pace, ensure_ascii=False, allow_nan=False), encoding='utf-8')
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 

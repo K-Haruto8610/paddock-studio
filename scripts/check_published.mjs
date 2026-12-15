@@ -72,17 +72,21 @@ assert.deepEqual(raw.model.v4.races, v4, 'v4 races named in pace_forecasts.json'
 assert.deepEqual([...raw.model.v4.p2Late.appliedTo].sort(), v4, 'P2 applied to every v4 race');
 assert.deepEqual(raw.model.v4.samplesByRace, Object.fromEntries(v4.map((id) => [id, raw.races[id].v4.samples])), 'samples per race');
 
-// The scenarios of 阪神JF stand beside the normal forecast: same field, same scale.
-const normal = raw.races[regimes.race];
-assert.ok(normal, 'scenario race is published');
-assert.equal(regimes.cuts.length, 2);
-assert.equal(regimes.top.length, 3);
-for (const {horse, pace, data: scenario} of regimes.top) {
-  const at = `scenario ${horse} ${pace}`;
-  assert.ok(['fast', 'medium', 'slow'].includes(pace), at);
-  assert.deepEqual([scenario.pace.basis, scenario.pace.bands], [normal.pace.basis, normal.pace.bands], `${at}: same pace scale as the normal forecast`);
-  assert.deepEqual(Object.keys(scenario.horses).sort(), Object.keys(normal.horses).sort(), `${at}: same field`);
-  assert.deepEqual(scenario.corners, normal.corners, at);
+// The scenarios (展開別予想) stand beside the normal forecast: same field, same scale. The 阪神JF trial is bundled in the app;
+// later races carry theirs in the forecast file (regimes; scripts/v4/release.py refuses a race without them).
+const shapes = [[regimes.race, regimes.top.map(({horse, pace, data}) => ({horse, pace, race: data}))],
+  ...Object.entries(raw.races).filter(([, r]) => r.regimes).map(([id, r]) => [id, r.regimes.top])];
+for (const [id, top] of shapes) {
+  const normal = raw.races[id];
+  assert.ok(normal, `${id}: scenario race is published`);
+  assert.equal(top.length, 3, `${id}: three scenarios`);
+  for (const {horse, pace, race: scenario} of top) {
+    const at = `${id} scenario ${horse} ${pace}`;
+    assert.ok(['fast', 'medium', 'slow'].includes(pace), at);
+    assert.deepEqual([scenario.pace.basis, scenario.pace.bands], [normal.pace.basis, normal.pace.bands], `${at}: same pace scale as the normal forecast`);
+    assert.deepEqual(Object.keys(scenario.horses).sort(), Object.keys(normal.horses).sort(), `${at}: same field`);
+    assert.deepEqual(scenario.corners, normal.corners, at);
+  }
 }
 for (const [id, names] of Object.entries(roster)) {
   const race = data.races.find((r) => r.id === id);

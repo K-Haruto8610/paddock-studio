@@ -16,7 +16,7 @@ import type {Dataset, Replays, PlaybackMode} from './types';
 import {parsePaceForecast, paceForRace, type PaceForecast} from './paceForecast';
 import WhatIf from './WhatIfPanel';
 import raceSilks from './raceSilks.json';
-import {variants, supportsVariants, thresholds, remainder} from './regimes';
+import {variantsFor} from './regimes';
 import {completeTick, outputSeconds, progressAtTime, RACE_FPS} from './raceClock';
 import {EXPORT_QUALITY} from './sceneQuality';
 import {WEATHERS, WEATHER_LABEL, weatherFromCode, type RaceConditionsFile, type Weather} from './raceWeather';
@@ -184,8 +184,13 @@ export default function Home() {
     mode: PlaybackMode =
       race && !replay && (race.historical === false || replays !== null) ? 'forecast' : modeChoice;
   const [scenario, setScenario] = useState(-1);
-  const showScenarios = supportsVariants(race) && mode === 'forecast' && !useLegacy && !importedPace;
-  const variant = showScenarios ? variants[scenario] : undefined;
+  // Shapes come with the forecast file in use (imported or bundled); the Hanshin JF trial only with the bundled one.
+  const scenarios = useMemo(
+    () => variantsFor(importedPace?.file ?? bundledPace, race, !importedPace),
+    [importedPace, bundledPace, race],
+  );
+  const showScenarios = !!scenarios && mode === 'forecast' && !useLegacy;
+  const variant = showScenarios ? scenarios.variants[scenario] : undefined;
   const paceFile = variant?.file ?? importedPace?.file ?? bundledPace;
   const paceMatch = useMemo(
     () => (race ? paceForRace(paceFile, race) : {pace: null}),
@@ -596,11 +601,11 @@ export default function Home() {
           </section>
           {showScenarios && (
             <section className="scenario-strip" aria-label="展開別の予想">
-              <div className="scenario-title"><b>展開別の予想</b><span>試験版 · 1,000通り</span></div>
+              <div className="scenario-title"><b>展開別の予想</b><span>試験版 · {scenarios.samples.toLocaleString('ja-JP')}通り</span></div>
               <div className="scenario-options">
                 <button type="button" aria-pressed={!variant} disabled={!!exportStatus}
                   onClick={() => { setScenario(-1); seek(0); setRecordMessage(''); }}>通常予想</button>
-                {variants.map((v,i) => (
+                {scenarios.variants.map((v,i) => (
                   <button key={v.name} type="button" aria-pressed={variant === v} disabled={!!exportStatus}
                     onClick={() => { setScenario(i); seek(0); setRecordMessage(''); }}>
                     <strong>{'ABC'[i]}　{v.horse}番先頭 · {v.label}</strong><span>{v.share}</span>
@@ -608,7 +613,7 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <p>その他 {remainder}。割合は3角先頭馬と前半600mの組み合わせの推定値です。ミドルは{thresholds[0]}〜{thresholds[1]}秒（このコースの全クラスの過去レースが基準で、予想ペースの「GⅠ比」とは別の区分）。勝率ではありません。</p>
+              <p>その他 {scenarios.remainder}。割合は3角先頭馬と前半600mの組み合わせの推定値です。ミドルは{scenarios.thresholds[0]}〜{scenarios.thresholds[1]}秒（{scenarios.basis === 'venue' ? 'このコース' : '同じ芝・ダートと距離の全競馬場'}の全クラスの過去レースが基準で、予想ペースの「GⅠ比」とは別の区分）。勝率ではありません。</p>
               {variant && <p role="status">{variant.samples}通りから選んだ代表展開を再生します。動画は展開ごとに保存されます。</p>}
             </section>
           )}
