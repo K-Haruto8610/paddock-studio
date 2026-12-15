@@ -60,6 +60,9 @@ try {
   // A folder picker cannot be answered here: save in the browser's own storage (the app's fallback when it cannot pick a folder),
   // then download each MP4 from the page. The picture is made the same way either way.
   await send('Page.addScriptToEvaluateOnNewDocument', {source: 'window.showDirectoryPicker = undefined;'});
+  // The video is the stage at the screen's pixel ratio (the app caps it at 2). A 1600-wide window at ratio 2: the wide layout's
+  // 560 px stage, about 2,200 × 1,120 pixels, so the polish has detail to compare against.
+  await send('Emulation.setDeviceMetricsOverride', {width: 1600, height: 1000, deviceScaleFactor: 2, mobile: false});
   await send('Page.navigate', {url});
   await until(`!!document.querySelector('select[aria-label="レースを選択"]')`, '画面の読み込み');
   await run(`(() => {
