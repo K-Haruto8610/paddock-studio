@@ -3,7 +3,7 @@
 pace_model.reconstruct divides the gap model's shape by `anchor` (the shape at the 80% horse) whenever anchor > 1e-6. When the per-horse gap predictions
 are nearly flat that is a division by a tiny number: in the 2025-10-26 Sep-Dec race 2025102608030909 (8 runners, predicted field length 3.68 lengths) the
 largest predicted gap came out at 22,813 lengths, which alone moves the corner-3 gap MAE of the whole window by up to 6 lengths and has nothing to do with
-the feature under test. The raw guard is reported in the README as it is; this script recomputes the gap (and lane) differences on the races where neither
+the feature under test. The raw guard is reported in docs/model-history.md as it is; this script recomputes the gap (and lane) differences on the races where neither
 system has a predicted gap above BLOWUP lengths (each system with its own re-tuned contention parameters, the seeds as in exp_common).
 
   python scripts/experiment_g1_gapcheck.py            # variants r1 and r1_rl, seeds 42 and 7, writes outputs/g1-rating/gapcheck.json

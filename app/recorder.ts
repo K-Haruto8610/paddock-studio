@@ -2,7 +2,6 @@
 /** Output size. H.264 needs even dimensions. */
 const WIDTH = 1920;
 const SCENE_HEIGHT = 1020;
-export const RECORDING_SCENE_SIZE = {width: WIDTH, height: SCENE_HEIGHT};
 const SEEK_HEIGHT = 120;
 const ORDER_HEIGHT = 150;
 const SEEK_TOP = SCENE_HEIGHT;

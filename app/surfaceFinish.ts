@@ -2,7 +2,6 @@ import {cloth} from './courseCloth';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {seeded, tileNoise} from './scenery';
-import {photoTextures, type PhotoSet} from './photoTextures';
 
 // Base colours and relief. TrackScene applies the final textile finish in courseFelt.ts.
 
@@ -93,57 +92,18 @@ export function chainShader<M extends T.Material>(material: M, key: string, chan
 }
 
 /**
- * Copies of a scan's maps repeating once per `set.size` metres on a surface whose uv 0..1 spans `spanX` x `spanY` metres
- * (the images are shared, only the repeat differs).
- */
-function scanMaps(set: PhotoSet, spanX: number, spanY: number) {
-  const copy = (texture: T.Texture) => {
-    const c = texture.clone();
-    c.repeat.set(spanX / set.size, spanY / set.size);
-    return c;
-  };
-  return {map: copy(set.map), roughnessMap: copy(set.roughnessMap), normalMap: copy(set.normalMap)};
-}
-
-/**
- * Lays a scan's colour over a material as detail: the material's own map keeps the colour over metres (mowing stripes,
- * damp patches), the scan adds what a photograph shows within a metre (blades and soil, grains and straw), divided by
- * its own mean so the colour stays the same on average and fades to it in the distance (mipmaps). `saturation` keeps
- * that much of the scan's own hue; `strength` 1 is the scan's full contrast. Read with the normal map's uv (same repeat).
- */
-function scanDetail<M extends T.MeshStandardMaterial>(material: M, set: PhotoSet, detail: T.Texture, strength: number, saturation: number) {
-  return chainShader(material, `scan-detail-${strength}-${saturation}`, shader => {
-    Object.assign(shader.uniforms, {uDetail: {value: detail}, uDetailMean: {value: set.average}});
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nuniform vec3 uDetailMean;')
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        {
-          vec3 detail = texture2D(uDetail, vNormalMapUv).rgb / max(uDetailMean, vec3(1e-3));
-          detail = mix(vec3(dot(detail, uDetailMean) / dot(uDetailMean, vec3(1.0))), detail, ${saturation.toFixed(2)});
-          diffuseColor.rgb *= mix(vec3(1.0), detail, ${strength.toFixed(2)});
-        }`);
-  });
-}
-
-/**
- * The material of the turf ground under and beyond the standing blades: real grass seen from a few metres — dense green,
- * the colour and mowing stripes carried by `map` (uv 0..1 spans `spanX` x `spanY` metres), and the faint waxy sheen of
- * living leaves (roughness a little under 1), which rain turns to a wet gloss (app/raceWeather.ts). With the scanned
- * grass loaded, its blades and soil are the detail, normals and roughness; otherwise the procedural thatch.
+ * The material of the turf ground under and beyond the standing blades: the colour and mowing stripes are carried by `map`
+ * (uv 0..1 spans `spanX` x `spanY` metres), the relief by the procedural thatch; rain adds a wet gloss (app/raceWeather.ts).
  */
 export function turfMaterial(map: T.Texture | null, spanX: number, spanY: number, lift = 0, color = '#ffffff') {
-  const grass = photoTextures()?.grass;
-  const scan = grass && scanMaps(grass, spanX, spanY);
   const material = new T.MeshStandardMaterial({
     color, map, metalness: 0,
-    ...(scan
-      ? {roughness: 0.95, roughnessMap: scan.roughnessMap, normalMap: scan.normalMap, normalScale: new T.Vector2(0.9, 0.9)}
-      : {roughness: 0.86, normalMap: thatchNormalMap(spanX / TURF_TILE, spanY / TURF_TILE), normalScale: new T.Vector2(0.7, 0.7)}),
+    roughness: 0.86, normalMap: thatchNormalMap(spanX / TURF_TILE, spanY / TURF_TILE), normalScale: new T.Vector2(0.7, 0.7),
     side: T.DoubleSide,
     polygonOffset: lift !== 0, polygonOffsetFactor: -lift, polygonOffsetUnits: -lift,
   });
   material.userData.turf = true;
-  return grass && scan ? scanDetail(material, grass, scan.map, 0.6, 0.3) : material;
+  return material;
 }
 
 /**

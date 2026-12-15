@@ -10,8 +10,6 @@ import {seeded} from './scenery';
  */
 
 export type TreeShape = 'zelkova' | 'ginkgo' | 'cherry' | 'maple' | 'camphor' | 'pine';
-export type ShrubLeaf = 'azalea' | 'enkianthus' | 'box';
-export type LeafKind = TreeShape | ShrubLeaf;
 
 type Shape = {
   /** Nominal height and crown width (m). */

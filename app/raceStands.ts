@@ -8,8 +8,8 @@ import {bevelBox} from './surfaceFinish';
 import {standFinish, type StandLook, type StandMaterials} from './standFinish';
 import {acrossOf} from './raceAvenue';
 
-// The main stand (正面スタンド) of each GⅠ venue, photoreal, after photographs of the real buildings (Wikimedia Commons,
-// 2007-2023): their silhouette, levels and materials, at true size. Built in the stand's own frame: x along the home
+// The main stand (正面スタンド) of each GⅠ venue as a cloth-covered model (docs/STYLE_GUIDE.md). Silhouette and levels follow
+// photographs of the real buildings (Wikimedia Commons, 2007-2023), at true size. Built in the stand's own frame: x along the home
 // straight in the running direction, z away from the course (0 at the foot of the stand's front), y up from the apron.
 // The courses are drawn with exaggerated heights, so the building follows the ground along its length (each x is lifted
 // to the apron there) instead of standing level on a slope it would float over.

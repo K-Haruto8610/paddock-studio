@@ -1,6 +1,6 @@
 """Sewn seams of the plush horse beyond the centre line and the leg rings (docs/STYLE_GUIDE.md: 縫い目をディテールとして入れる).
 
-The app sews the centre line (z = 0) and the four leg rings itself, from formulas (stitchSeam in app/plushHorse.ts). Every
+The app sews the centre line (z = 0) and the four leg rings itself, from formulas (stitchSeam in app/horsePile.ts). Every
 other seam is drawn here, in Blender, as a guide curve on the body, and baked onto `horse_body` as two vertex attributes the
 app's stitch shader reads:
 

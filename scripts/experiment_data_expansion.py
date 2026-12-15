@@ -17,7 +17,7 @@ Also reports the distribution shift that comes with the data: the course norm of
 Run:  python scripts/experiment_data_expansion.py --before outputs/data-expansion/frame_before_20261118_0126.pkl \
         --after outputs/data-expansion/frame_after.pkl --out outputs/data-expansion/result.json [--only after,...]
 
-Result 2026-11-18 -> ADOPTED as v1.7 (no code change; README「データ拡充（追加指示5）」):
+Result 2026-11-18 -> ADOPTED as v1.7 (no code change; docs/model-history.md「データ拡充（追加指示5）」):
   Frames: before 27468 history / 19006 training rows (1426 complete named races), after 48729 / 46401 (3442).
   The 273 validation races are the same in both frames, with identical labels; only past-run features and the training
   data changed (mean prior starts 5.1 -> 7.1). 'before' reproduces v1.6's report on all 13 metrics to 4 decimals.

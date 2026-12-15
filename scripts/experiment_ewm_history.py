@@ -1,5 +1,5 @@
 """E1 (2026-11-18): past_<target> as an exponentially weighted mean of ALL prior runs instead of the plain mean of the
-last 5 runs, with the rank blend re-selected. Formal experiment after the design review's quick check (README「E1」).
+last 5 runs, with the rank blend re-selected. Formal experiment after the design review's quick check (docs/model-history.md「E1」).
 
 Why this is not the closed sequence-feature test (追加指示4 フェーズ1): that one weighted the runs INSIDE the 5-run
 window, ran on the pre-import frame (mean prior starts 5.1) and was judged on the continuous MAE after the blend. Here

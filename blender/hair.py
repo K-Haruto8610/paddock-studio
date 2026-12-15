@@ -1,6 +1,6 @@
 """Guide hairs for the plush horse's mane and tail (docs/STYLE_GUIDE.md).
 
-The mane and tail are real hairs: tens of thousands of thin tubes that sway in a vertex shader (app/plushHorse.ts). They are
+The mane and tail are real hairs: tens of thousands of thin tubes that sway in a vertex shader (app/horseHair.ts). They are
 not meshes to model by hand, so Blender holds the GUIDES the app grows them around:
 
   horse_mane_guides        one polyline per lock, from the crest root outward (17 points), for a bare head
@@ -10,7 +10,7 @@ not meshes to model by hand, so Blender holds the GUIDES the app grows them arou
 They are loose-edge meshes with a per-vertex `_strand` index; points run root to tip. Edit them in Blender (move points, delete or
 add locks) and re-export; the app scatters its hairs around whatever it finds.
 
-Ported from growGuide(), the crest sampling in maneGeometry() and growStrand() in app/plushHorse.ts (the drawn outline, the ears,
+Ported from growGuide(), the crest sampling in maneGeometry() and growStrand() in app/horseHair.ts (the drawn outline, the ears,
 the 'outside the shell' pushing), with the same SAVED_HEAD. Locks differ from the code's random ones because the code seeds
 differently; the method is the same.
 

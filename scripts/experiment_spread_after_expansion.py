@@ -23,7 +23,7 @@ baselines recomputed on the same frame. One set of contention parameters for bot
 Run:  python scripts/experiment_spread_after_expansion.py --before outputs/data-expansion/frame_before_20261118_0126.pkl \
         --after outputs/data-expansion/frame_after.pkl --out outputs/data-expansion/spread_result.json
 
-Result 2026-11-18 -> diagnosis only, no model change (README「データ拡充後の隊列長（追加指示7）」):
+Result 2026-11-18 -> diagnosis only, no model change (docs/model-history.md「データ拡充後の隊列長（追加指示7）」):
   1. Spread training races c1-c4: fit<2025-06 43/53/110/110 -> 979/1151/2060/2060; <2025-09 163/185/341/341 ->
      1099/1283/2291/2291; <2026 278/323/616/616 -> 1214/1421/2566/2566.
   2. Validation spread MAE model vs constant: before 2.94/3.44/2.40/2.08 vs 2.97/3.25/2.33/2.00, after 2.90/3.07/2.27/1.96

@@ -17,7 +17,7 @@ norm today is predicted, fit_slow = past_l3rel_slow x how much slower.
 Variants: stam (indicators only), pace_only (the predicted pace alone: control), stam+pace (indicators + pace_pred + the two products).
 Focus: rank at corner 4 and the closing 3F. Guards: gaps, lanes, the pace forecast itself.
 
-Side parts of the brief (README F3):
+Side parts of the brief (docs/model-history.md F3):
   survive   前に出た馬の逃げ残り率 by course x sole front-runner x pace (measured first; a real pattern would be handed to F3)
   pace      the category pace prior (grade, age, sex limit, distance, surface) on the pace-model side, scored with the pace measures
 

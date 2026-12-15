@@ -12,7 +12,7 @@ It never writes to the DB. It reports:
      how many horses have garbled names, missing corner ranks,
      missing finish, and field-count mismatches. This shows whether
      the corruption is bounded to a period (e.g. 2026-06 onward, as
-     the README suspects) or spread throughout.
+     docs/model-history.md suspects) or spread throughout.
 """
 import os, sys, json
 from pathlib import Path

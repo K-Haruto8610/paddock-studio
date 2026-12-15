@@ -17,7 +17,7 @@ a second seed (7) on both windows. Adoption rule: continuous blended rank MAE be
 validation, last3 / lane not worse by more than 0.01.
 
 Result 2026-11-18 (tuning 230 / validation 273 races, current DB) -> NOT ADOPTED; FEATURES unchanged. This was the
-last model-side experiment for the rank models: adding features to them is closed (README).
+last model-side experiment for the rank models: adding features to them is closed (docs/model-history.md).
   Tuning, mean continuous rank MAE r1-r4: base 0.2330, seed 7 0.2331 (noise per corner 0.0004-0.0009).
   +last1 0.2330, +last2 0.2331, +trend 0.2333, +std 0.2331, wmean(swap) 0.2329, +all 0.2329: no group moves the
   mean by more than 0.0003; +all selected by 0.0001.

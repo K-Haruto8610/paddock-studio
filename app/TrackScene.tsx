@@ -18,7 +18,7 @@ import {addHorseLabels} from './horseLabels';
 import {addRaceLandscape, addRaceSky, skyEnvironment} from './raceLandscape';
 import {courseFor} from './courses';
 import {raceOcclusion} from './raceOcclusion';
-import {posePlush} from './plushHorse';
+import {posePlush} from './horseRig';
 import {kickAt, NO_KICK, type Kick, type KickPlan} from './closingKick';
 import type {Ground} from './courseGround';
 import {addFarGround} from './scenery';

@@ -7,7 +7,7 @@ Objects (all parented to `horse_head`, which sits at the neck pivot so the head 
   horse_nostril_L/R small dark ovals. Slots: MAT_nostril
 
 Frame: metres, +X forward, +Z up, ground Z=0, left of the horse is +Y. In glTF (+Y up) that is x, z, -y.
-The shape is the same signed-distance head as app/plushHorse.ts (faceDistance, SAVED_HEAD), sampled onto a quad sphere,
+The shape is the same signed-distance head as app/horseShape.ts (faceDistance, SAVED_HEAD), sampled onto a quad sphere,
 so it fills the same space as the head the code builds today.
 """
 import math
@@ -15,7 +15,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-# --- the head of app/plushHorse.ts, in its own units (HEAD_ORIGIN 0.67/1.91, scale 1.18) -------------------------
+# --- the head of app/horseShape.ts, in its own units (HEAD_ORIGIN 0.67/1.91, scale 1.18) -------------------------
 HEAD_X, HEAD_Y, HEAD_S = 0.67, 1.91, 1.18
 PIVOT = (0.55, 1.6)                       # HEAD_PIVOT: inside the neck, the head nods about it
 WIDTH, NOSE_SIZE, NOSE_TAPER, FORE_SLOPE, FACE_BLEND = 0.95, 0.25, 0.5, 0.15, 0.15
@@ -41,7 +41,7 @@ def superellipsoid(x, y, z, rx, ry, rz, p):
 
 
 def face_distance_app(px, py, pz):
-    """Exact port of faceDistance() in app/plushHorse.ts with SAVED_HEAD: the head the app drew before the Blender work.
+    """Exact port of faceDistance() in app/horseShape.ts with SAVED_HEAD: the head the app drew before the Blender work.
     px forward, py up, pz sideways (world metres). Negative inside the head."""
     power = 2 / 0.82
     hx, hy, hz = (px - HEAD_X) / HEAD_S, (py - HEAD_Y) / HEAD_S, pz / (HEAD_S * WIDTH)
@@ -210,7 +210,7 @@ def head_shell(pivot):
 
 
 def ear_mesh(side):
-    """Port of earGeometry() in app/plushHorse.ts (head units, scaled by HEAD_S), tilted outward; EAR sets the variant."""
+    """Port of earGeometry() in app/horseParts.ts (head units, scaled by HEAD_S), tilted outward; EAR sets the variant."""
     rows, cols = 10, 8
     bm = bmesh.new()
     layers = []

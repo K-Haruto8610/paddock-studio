@@ -29,7 +29,7 @@ Result 2026-11-18 (tuning 230 / validation 273 races, current DB) -> NOT ADOPTED
   g2 does not move, g4 is worse by 0.058 (> 0.05) -> fails both rules.
   Training races for the spread models: 43/53/110/110 (fit < 2025-06), 163/185/341/341 (< 2025-09), 278/323/616/616
   (< 2026, published). The field length is learned from a few hundred races at most and is barely better than a
-  constant (diagnose_margins.py); this is a data-size limit, recorded in README, not chased further.
+  constant (diagnose_margins.py); this is a data-size limit, recorded in docs/model-history.md, not chased further.
 
 Run:  python scripts/experiment_spread_features.py [--cache frame.pkl] [--out result.json]
 """

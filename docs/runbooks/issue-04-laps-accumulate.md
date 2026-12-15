@@ -1,6 +1,6 @@
 # Issue #4 手順：各馬ラップの蓄積（GⅠ ごと）
 
-前提：[README.md](README.md) の 0〜2。経路は #3 で完成済み（`scripts/laps/official.py`、`scripts/laps/pace_response.py`）。
+前提：`AGENTS.md`、Python の環境は [python-env.md](../python-env.md)（`KEIBA_SOURCE` の設定が要る）。経路は #3 で完成済み（`scripts/laps/official.py`、`scripts/laps/pace_response.py`）。
 判定（信号あり/なし）はしない。表と記述を積むだけ。
 
 ## 予定
@@ -12,12 +12,9 @@ DB と `data/g1_races.json` で確かめる。
 ## 1 レースごとの手順
 
 ```powershell
-git switch exp/agent-tasks-1209; git pull --ff-only
+git switch -c data/laps-<日付> origin/main
 python -I scripts/laps/official.py ingest <RACE_CODE>        # PDF 取得 → 字形で読む → 照合 → data/laps-official/<RACE_CODE>.json、index.json
 python -I scripts/laps/pace_response.py                       # docs/laps-official/pace-response-*.md / csv を全レースで作り直す
-git add data/laps-official docs/laps-official
-git commit -m "Official laps: <レース名> <日付>"
-git push
 ```
 
 - DB にそのレースの結果が入ってから行う（照合に DB の着順・走破・上がり3F・LAP_TIME を使う）。入っていなければ `fetch` だけ先にして、
@@ -27,7 +24,9 @@ git push
 - **有馬記念（2500m）**：最初の区間が 100m の端数になる想定だが、実物の PDF で未確認（T1 報告）。`segments_200m_sec[0]` が端数区間か、
   区間数が `ceil(2500/200) = 13` か、`pace_response.py` の 600〜1200m・0〜400m の補間が正しく効くかを最初に確かめる
 
-## 報告（Issue #4 に 1 レース 1 コメント）
+commit・push はオーナーの指示を受けてから。
+
+## 報告
 
 - 照合の結果（頭数・区間数・区間合計・上がり3F・DB との一致、問題の件数）
 - `pace-response-table.md` の、そのレースと同じ条件のまとまりの行
