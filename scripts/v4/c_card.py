@@ -34,7 +34,6 @@ import figure_index as fi  # noqa: E402
 import pace_expect as pe  # noqa: E402
 import rating_index as ri  # noqa: E402
 import simulator as sm  # noqa: E402
-import regime_card  # noqa: E402
 import transitions as tr  # noqa: E402
 
 # DB の出馬表の行の値（2026112905050812 で確かめた形）
@@ -155,6 +154,16 @@ def history_rows(runs, races, codes):
     return h[h.RACE_CODE.isin(codes)].set_index(['RACE_CODE', 'UMABAN']), rs
 
 
+def previous_distances(runs, races, horses, code):
+    """出馬表と同じDBから前日までの直近走を引く。初出走だけ欠損。"""
+    past = runs.loc[runs.horse.isin(horses) & (runs.date < code[:8]), ['horse', 'date', 'RACE_CODE']]
+    last = past.sort_values('date').drop_duplicates('horse', keep='last')
+    distances = last.set_index('horse').RACE_CODE.map(races.distance)
+    if distances.isna().any():
+        raise ValueError(f'{code}：前走距離が無い馬 {distances[distances.isna()].index.tolist()}')
+    return horses.map(distances)
+
+
 def fields(today_s, codes, blank=(), *, going):
     """{RACE_CODE: 発走前の列の表}（codes：DB に出馬表のあるレース）。"""
     races, runs, cards = run_tables(today_s, codes, blank, going)
@@ -174,6 +183,7 @@ def fields(today_s, codes, blank=(), *, going):
             f[k] = x[v].to_numpy()
         for k in tr.RACE_COLS:
             f[k] = races.loc[code, k]
+        f['previous_distance'] = previous_distances(runs, races, x.horse, code)
         f['pace_expected'] = float(pace[code])
         h = hist.reindex(key)
         for c in h.columns:
@@ -283,13 +293,8 @@ def main():
         ap.error(f'出馬表のレースは 1 つずつ、--going を付けて作る：{want}')
     fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going}) if want else {}
     print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
-    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if)
-    for code, field in fl.items():      # 展開別予想：公開する予想と同じ発走前の列・同じ較正で、形ごとに走らせる
-        pace['races'][code]['regimes'] = regime_card.regimes(sim, code, field, a.regimes, K=a.K, seed=a.seed)
-        print(code, 'regimes', [(i['horse'], i['pace'], round(i['probability'], 4), i['samples']) for i in pace['races'][code]['regimes']['top']],
-              'other', round(pace['races'][code]['regimes']['other'], 4), f'{time.time() - t0:.0f}s', flush=True)
-    if fl:
-        (Path(a.out) / 'pace_forecasts.json').write_text(json.dumps(pace, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if,
+                               regime_model=a.regimes)
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 

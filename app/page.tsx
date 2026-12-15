@@ -185,12 +185,14 @@ export default function Home() {
       race && !replay && (race.historical === false || replays !== null) ? 'forecast' : modeChoice;
   const [scenario, setScenario] = useState(-1);
   // Shapes come with the forecast file in use (imported or bundled); the Hanshin JF trial only with the bundled one.
-  const scenarios = useMemo(
+  const scenarioResult = useMemo(
     () => variantsFor(importedPace?.file ?? bundledPace, race, !importedPace),
     [importedPace, bundledPace, race],
   );
+  const scenarios = scenarioResult && 'variants' in scenarioResult ? scenarioResult : null;
+  const scenarioError = scenarioResult && 'error' in scenarioResult ? scenarioResult.error : null;
   const showScenarios = !!scenarios && mode === 'forecast' && !useLegacy;
-  const variant = showScenarios ? scenarios.variants[scenario] : undefined;
+  const variant = showScenarios && scenario >= 0 ? scenarios.variants[scenario] : undefined;
   const paceFile = variant?.file ?? importedPace?.file ?? bundledPace;
   const paceMatch = useMemo(
     () => (race ? paceForRace(paceFile, race) : {pace: null}),
@@ -328,6 +330,7 @@ export default function Home() {
     try {
       const parsed = parsePaceForecast(JSON.parse(await file.text()));
       if (!parsed.ok) return setPaceMessage(`${file.name} は取り込めません：${parsed.error}`);
+      setScenario(-1);
       setImportedPace({file: parsed.data, name: file.name});
       setUseLegacy(false);
       setMode('forecast');
@@ -589,6 +592,7 @@ export default function Home() {
                   <button
                     className="text-button"
                     onClick={() => {
+                      setScenario(-1);
                       setImportedPace(null);
                       setPaceMessage('取り込んだ展開予想を外し、同梱データに戻しました');
                     }}
@@ -616,6 +620,9 @@ export default function Home() {
               <p>その他 {scenarios.remainder}。割合は3角先頭馬と前半600mの組み合わせの推定値です。ミドルは{scenarios.thresholds[0]}〜{scenarios.thresholds[1]}秒（{scenarios.basis === 'venue' ? 'このコース' : '同じ芝・ダートと距離の全競馬場'}の全クラスの過去レースが基準で、予想ペースの「GⅠ比」とは別の区分）。勝率ではありません。</p>
               {variant && <p role="status">{variant.samples}通りから選んだ代表展開を再生します。動画は展開ごとに保存されます。</p>}
             </section>
+          )}
+          {mode === 'forecast' && !useLegacy && scenarioError && (
+            <p className="notice" role="status">展開別の予想を表示できません：{scenarioError}</p>
           )}
           {!actual && (paceMessage || paceMatch.reason || (paceFile && !paceMatch.pace)) && (
             <p className="notice" role="status">

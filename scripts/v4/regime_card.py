@@ -7,7 +7,7 @@
     同じ競馬場で 100 レース以上あればその場だけ、無ければ全場（regime.sample_table と同じ決め方）。全場でも 100 未満なら止める
   ・前走からの距離の変化は、レースの日より前の走だけから取る
   ・K 本を、確率どおりに引いた形ごとに走らせ（先頭と時計区分を先に決める）、確率の上位 3 つに各形の代表の 1 本（medoid）を付ける
-上位 3 つのどれかに標本が 1 本も無ければ止める。何も書かず、呼ぶ側（c_card.py publish）が pace_forecasts.json のレースに付ける。
+上位 3 つのどれかに標本が 1 本も無ければ止める。何も書かず、呼ぶ側（simulator.publish）が pace_forecasts.json のレースに付ける。
 """
 import hashlib
 import json
@@ -43,10 +43,7 @@ def regimes(sim, code, field, model_path, *, K, seed):
     model = json.loads(raw)
     f = field.copy()
     races = pd.read_pickle(sm.cc.OUT4 / 'races.pkl')
-    past = pd.read_pickle(sm.cc.OUT4 / 'runs.pkl')
-    past = past[past.date.astype(int) < int(code[:8])].sort_values('date').drop_duplicates('horse', keep='last')
-    prev = past.join(races[['distance']], on='RACE_CODE').set_index('horse').distance
-    f['change'] = ((f.distance - f.horse.map(prev)) / 400).fillna(0)      # 初出走の馬は変化なし（regime.sample_table と同じ）
+    f['change'] = ((f.distance - f.previous_distance) / 400).where(f.previous_distance.notna(), 0)  # 初出走
     f['speed'] = 1 - f.past_first_rank.fillna(.5)
     f['prior'] = f.past_lead_rate.fillna(.1)
     f['pressure'] = f.prior.sum()
