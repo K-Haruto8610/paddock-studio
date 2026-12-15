@@ -277,7 +277,8 @@ def main():
     sim.late_prior = sm.late_prior_from(a.v20_pace)      # 論点 P2
     print('P2 prior', sim.late_prior.round(2).to_dict(), 'late fit', sim.pace.late, flush=True)
     have = set(sim.t.RACE_CODE.unique())
-    want = [r['id'] for r in fc['races'] if r['id'] not in have]
+    # 結果が遷移表に入ったレースも、--blank-results なら結果を消して出馬表の経路で作る（遷移表の行は使わない。展開別予想と入力の記録が付く）
+    want = [r['id'] for r in fc['races'] if r['id'] not in have or a.blank_results]
     if want and (len(want) != 1 or not a.going):
         ap.error(f'出馬表のレースは 1 つずつ、--going を付けて作る：{want}')
     fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going}) if want else {}
