@@ -15,7 +15,7 @@ const groups = [
   ['normal','法線',files('normal'),6,240,128],
   ['outline','輪郭',files('outline'),6,240,128],
 ];
-let html = '<!doctype html><meta charset="utf-8"><title>F2 検収</title><style>body{font:16px sans-serif;margin:24px;background:#f3f2ef}section{display:grid;gap:4px}img{width:100%;display:block}a{color:#234}body.full img{width:1600px}body.full section{grid-template-columns:repeat(2,1600px)!important}button{position:sticky;top:0;padding:12px}</style><h1>F2 検収候補　版27</h1><button onclick="document.body.classList.toggle(\'full\')">等倍／一覧</button>　画像を選ぶと原寸で開きます。<p>左から2/22、4/5、4/12、5/31、11/15、9/27。樹種はケヤキ、イチョウ、桜、モミジ、クスノキ、マツ、ツツジ、ドウダンツツジ、イヌツゲの順。</p>';
+let html = '<!doctype html><meta charset="utf-8"><title>F2 検収</title><style>body{font:16px sans-serif;margin:24px;background:#f3f2ef}section{display:grid;gap:4px}img{width:100%;display:block}a{color:#234}body.full img{width:1600px}body.full section{grid-template-columns:repeat(2,1600px)!important}button{position:sticky;top:0;padding:12px}</style><h1>F2 検収候補　版28</h1><button onclick="document.body.classList.toggle(\'full\')">等倍／一覧</button>　画像を選ぶと原寸で開きます。<p>左から2/22、4/5、4/12、5/31、11/15、9/27。樹種はケヤキ、イチョウ、桜、モミジ、クスノキ、マツ、ツツジ、ドウダンツツジ、イヌツゲの順。</p>';
 for(const [key,title,list,n,w,h] of groups){
   html+='<h2>'+title+'</h2><section style="grid-template-columns:repeat('+n+',1fr)">';
   const layers=[];

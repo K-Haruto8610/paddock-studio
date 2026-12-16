@@ -78,7 +78,8 @@ export function addShrubs(scene: T.Scene, site: AvenueSite, ground: (p: T.Vector
     });
     core.computeBoundingSphere();
     core.name = `shrub-core-${key}`;
-    const leaves = leafInstances(model.leaves, snow, members.map(p => p.look), members.map(p => p.matrix), 5501 + plants.indexOf(members[0]));
+    const leaves = leafInstances(model.leaves, snow, members.map(p => p.look), members.map(p => p.matrix), 5501 + plants.indexOf(members[0]),
+      'boa');
     leaves.name = `shrub-leaves-${key}`;
     scene.add(core, leaves);
     if (members[0].kind === 'enkianthus') {

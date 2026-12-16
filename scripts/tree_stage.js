@@ -33,7 +33,10 @@ export function inspectionStage() {
       core.applyMatrix4(shrubCoreTransform(look.leaf));
       scene.add(core);
     }
-    const leaves=leafInstances(model.leaves,0,[look],[new T.Matrix4()],2203);
+    // As in the race: a bare deciduous tree draws no crown (STYLE_GUIDE「季節と枝」).
+    const bare=tree&&look.leaf<=0&&look.bloom<=0;
+    const leaves=leafInstances(model.leaves,0,[look],[bare?new T.Matrix4().makeScale(0,0,0):new T.Matrix4()],2203,
+      tree&&model.shape.form==='dome'?'leaf':'boa');
     scene.add(leaves);
     feltCourse(scene,0);
     if(mode==='normal')scene.overrideMaterial=new T.MeshNormalMaterial();
@@ -47,9 +50,9 @@ export function inspectionStage() {
     renderer.render(scene,camera);
     ctx.drawImage(renderer.domElement,0,0);
     ctx.fillStyle='#242831';ctx.font='22px monospace';
-    ctx.fillText([name,variant,date,side?'side':'front',mode].join('  '),18,32);
-    if(tree&&mode==='numbered')model.shape.blobs.forEach((b,i)=>{
-      const p=new T.Vector3(b.cx*model.shape.width,b.cy*h,b.cz*model.shape.width).project(camera);
+    ctx.fillText([name,tree?model.type.name:variant,date,side?'side':'front',mode].join('  '),18,32);
+    if(tree&&mode==='numbered')model.type.masses.forEach((b,i)=>{
+      const p=new T.Vector3(...b.c).project(camera);
       const x=800+800*p.x,y=425-425*p.y;
       ctx.beginPath();ctx.arc(x,y,16,0,Math.PI*2);ctx.fillStyle='#202836';ctx.fill();
       ctx.fillStyle='white';ctx.fillText(String(i+1),x-7,y+7);

@@ -11,7 +11,7 @@
 | 順 | ID | タスク | 主なファイル | 前提 | 状態 |
 |---|---|---|---|---|---|
 | 1 | F1 | 芝を起毛フェルトの形にする | `app/raceGrass.ts`、`app/surfaceDetail.ts` | なし | 完了（PR #23） |
-| 2 | F2 | 樹木と生け垣の造形を直す | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | **検収待ち**（abd9758、質問23） |
+| 2 | F2 | 樹木と生け垣の造形を直す | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | **検収待ち**（工程3の実装、2026-12-16。[記録](sprinters-2026-regime-video.md#水曜朝の工程3樹木の実装2026-12-16claude)） |
 | 3 | F3 | 発馬機の番号板・花壇・看板を手芸にする | `app/sceneBuilders.ts`、`app/goalBoard.ts` | なし | 完了（PR #23） |
 | 4 | F4 | 観客を綿人形にする | `app/raceStands.ts` の `person`・`crowdMeshes` | なし | 完了（PR #23） |
 | 5 | F5 | スタンドを布張りの模型にする | `app/raceStands.ts`、`app/standFinish.ts` | F4 | 完了（PR #23） |
