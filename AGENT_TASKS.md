@@ -18,8 +18,6 @@
 | #5 模式図の各馬ラップ | 重賞は今後も継続（212 レース測定済み、今後の重賞を随時追加）。リステッド残り 15 レースは当面止める（2026-12-15 決定） | 継続 | `scripts/broadcast/step3.py`、`data/laps-broadcast/README.md`。**二重に起動しない**（始める前にプロセスを確かめる） |
 | #15 展開別予想 | 今後の予想全体に適用（2026-12-15 決定）。予想は枠順が出てから順次 | 決定済み・実施待ち | `docs/jf-regime-release.md`、`docs/followups-2026-12-13.md` |
 | フェルト F7 | 雨・雪・他場の書き出し動画、3D 表示のちらつきが未計測 | 一部未了 | `docs/felt-course-tasks.md`、`docs/felt-check.md` |
-| フェルト F2 | 樹木の形の再作業。追加の決まりは PR #25（マージ済み） | 検収合格（工程4、Codex、29f4928。[記録](docs/sprinters-2026-regime-video.md#水曜朝の工程4独立検収2026-12-16codex)）。造形はオーナー承認済み | `docs/STYLE_GUIDE.md`、`docs/felt-course-tasks.md` |
-| スプリンターズS予想動画 | Claude：レジーム適用の予想＋ローカル生成（形ごとに保存）。Codex：清書＋頭数・馬番・勝負服・隊列の照合 | 工程5（プラン作り直し・ローカル生成）は済み（Claude、2026-12-16。[記録](docs/sprinters-2026-regime-video.md#水曜朝の工程5プランの作り直しとローカル生成2026-12-16claude)）。開始票照合済み。清書は質問28を反映。松の幹・枝の面数差を調査中 | Issue #28。決まりは `docs/STYLE_GUIDE.md`、`docs/video-polish.md` |
 
 Issue 整理済み（2026-12-15）：#3・#6・#11・#12・#16 は完了としてクローズ。オープン Issue は #4・#5・#7・#15 の 4 件。
 
