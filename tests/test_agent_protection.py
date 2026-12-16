@@ -138,6 +138,20 @@ class MainProtectionTest(unittest.TestCase):
         self.assertEqual({body["name"] for body in writes}, {"product-ci-main", "review-binding-main"})
         self.assertIn("rulesets/42", reads)
 
+    def test_expanded_github_rules_allow_only_missing_rulesets_to_be_created(self):
+        data = responses()
+        data[LIST].append(ROW)
+        for rules in (data["rulesets/42"]["rules"], data[EFFECTIVE]):
+            params = next(r["parameters"] for r in rules if r["type"] == "pull_request")
+            params.update(required_approving_review_count=0, require_last_push_approval=False,
+                          required_reviewers=[], require_extra_approval_for_unattributed_changes=True)
+            params["allowed_merge_methods"].reverse()
+            rules.reverse()
+        self.exercise(data, [], success=True, posts=0)
+        _, writes = self.exercise(data, ["--apply"], success=True, posts=2)
+        self.assertEqual({body["name"] for body in writes}, {"product-ci-main", "review-binding-main"})
+        self.exercise(data, ["--apply"], success=True, posts=0)
+
     def test_product_checks_must_come_from_their_own_workflow_run(self):
         for changes in ({"check_suite": {"id": 123}}, {"head_sha": "b" * 40},
                         {"app": {"id": 1, "slug": "github-actions"}}, {"name": "test"}):
@@ -171,6 +185,31 @@ class MainProtectionTest(unittest.TestCase):
         params["dismissal_restriction"]["enabled"] = False
         params["required_reviewers"].append({"minimum_approvals": 1})
         self.exercise(data, ["--apply"], success=False, posts=0)
+
+    def test_extra_approval_matters_when_approvals_are_required(self):
+        params = {"required_approving_review_count": 1, "require_last_push_approval": False}
+        rule = {"type": "pull_request", "parameters": params}
+        extra = {**params, "require_extra_approval_for_unattributed_changes": True}
+        self.assertNotEqual(gate.canonical(rule), gate.canonical({**rule, "parameters": extra}))
+
+    def test_review_changes_in_either_response_stop_creation(self):
+        for changes in (
+            {"require_last_push_approval": True},
+            {"require_extra_approval_for_unattributed_changes": 1},
+            {"require_extra_approval_for_unattributed_changes": 0},
+            {"required_approving_review_count": 1},
+            {"allowed_merge_methods": ["merge", "squash"]},
+            {"unknown_review_requirement": True},
+        ):
+            for path in ("rulesets/42", EFFECTIVE):
+                with self.subTest(path=path, changes=changes):
+                    data = responses()
+                    data[LIST].append(ROW)
+                    rules = data[EFFECTIVE] if path == EFFECTIVE else data[path]["rules"]
+                    params = next(r["parameters"] for r in rules if r["type"] == "pull_request")
+                    params["require_extra_approval_for_unattributed_changes"] = True
+                    params.update(changes)
+                    self.exercise(data, ["--apply"], success=False, posts=0)
 
     def test_auth_target_and_workflow_must_be_verified_before_writing(self):
         for path, changes in (
@@ -217,7 +256,8 @@ class MainProtectionTest(unittest.TestCase):
 
     def test_existing_product_ruleset_with_other_checks_is_a_stop(self):
         data = responses()
-        data[LIST] += ROWS.values()
+        # 先頭の agent-discipline-main が未作成でも、既存設定の不一致を先に検出する。
+        data[LIST].append(ROWS["product-ci-main"])
         rule = data["rulesets/43"]["rules"][0]["parameters"]
         rule["required_status_checks"] = [{"context": "test", "integration_id": 15368}]
         self.exercise(data, ["--apply"], success=False, posts=0)
