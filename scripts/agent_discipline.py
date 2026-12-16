@@ -160,13 +160,16 @@ def snapshot(ticket):
     return {"git": context(ticket), "artifacts": artifacts, "changes_sha256": changes_digest()}
 
 
-def execute(folder, label, argv):
+def execute(folder, label, argv, *, runtime=None):
     """終了コードを直接収集する。エージェントの出力内容では合否を決めない。"""
     path = folder / f"{label}.log"
     started = datetime.now(timezone.utc).isoformat()
     with path.open("xb") as log:
         try:
-            code = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
+            if runtime is None:
+                code = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
+            else:
+                code = runtime.execute(label, argv, log)
         except OSError as error:
             log.write(str(error).encode())
             code = None
@@ -177,7 +180,7 @@ def execute(folder, label, argv):
     return record
 
 
-def run(args, state):
+def run(args, state, runtime):
     # 実行ごとに先に旧承認を切り離す。起動失敗・中断でも以前の成功には戻さない。
     store = args.state_dir
     rid = uuid.uuid4().hex
@@ -192,6 +195,8 @@ def run(args, state):
     raw = args.ticket.read_bytes()
     ticket = parse_ticket(raw)
     (folder / "ticket.json").write_bytes(raw)
+    if runtime is not None:
+        args.command = ["--", *runtime.command(ticket)]
     require(args.command[:1] == ["--"] and len(args.command) > 1, "expected -- <agent> [args...]")
     for argv in [args.command[1:]] + [check["argv"] for check in ticket["checks"]]:
         program = Path(argv[0])
@@ -200,18 +205,22 @@ def run(args, state):
     records = {"preflight": execute(folder, "preflight", preflight())}
     require(records["preflight"]["returncode"] == 0, "preflight failed")
     start = {**context(ticket), "changes_sha256": changes_digest()}
+    if runtime is not None:
+        start["runtime"] = runtime.binding(ticket)
     write_json(folder / "start.json", start)
-    records["worker"] = execute(folder, "worker", args.command[1:])
+    records["worker"] = execute(folder, "worker", args.command[1:], runtime=runtime)
     require(records["worker"]["returncode"] == 0, "worker failed")
     result = snapshot(ticket)
     for name in ("branch", "gate_sha256", "preflight_sha256"):
         require(result["git"][name] == start[name], f"worker changed {name}")
     for i, check in enumerate(ticket["checks"]):
         label = f"check-{i}"
-        records[label] = execute(folder, label, check["argv"])
+        records[label] = execute(folder, label, check["argv"], runtime=runtime)
         require(snapshot(ticket) == result, f"worktree changed during {check['id']}")
     require(all(r["returncode"] == 0 for r in records.values()), "required check failed")
     require(args.ticket.read_bytes() == raw, "ticket changed")
+    if runtime is not None:
+        require(start["runtime"] == runtime.binding(ticket), "launcher or assignment changed")
     review = {"run_id": rid, "ticket": ticket, "ticket_sha256": digest(folder / "ticket.json"),
               "start": start, "result": result, "commands": records}
     write_json(folder / "review.json", review)
@@ -231,7 +240,7 @@ def verify_signature(store, ticket, payload):
                    input=payload, check=True, timeout=10)
 
 
-def advance(args, state):
+def advance(args, state, runtime):
     store = args.state_dir
     phases = {"approve": ("checked", "approved"), "complete": ("approved", "complete"),
               "verify": ("complete", "complete")}
@@ -246,6 +255,10 @@ def advance(args, state):
     require(review["start"] == json.loads((folder / "start.json").read_bytes()), "start record changed")
     raw = args.ticket.read_bytes()
     ticket = parse_ticket(raw)
+    if runtime is not None or "runtime" in review["start"]:
+        require(runtime is not None and review["start"].get("runtime") == runtime.binding(ticket),
+                "wrong supervisor or assignment")
+        require(not review["start"]["runtime"]["probe"], "diagnostic runs cannot be approved")
     require(ticket == review["ticket"] and raw == (folder / "ticket.json").read_bytes()
             and hashlib.sha256(raw).hexdigest() == review["ticket_sha256"], "ticket changed")
     commands = review["commands"]
@@ -266,7 +279,7 @@ def advance(args, state):
     state.update(phase=after)
 
 
-def main():
+def main(argv=None, *, runtime=None):
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     for name in ("run", "approve", "complete", "verify"):
@@ -276,7 +289,7 @@ def main():
         sub.add_argument("--state-dir", type=Path, required=True)
         if name == "run":
             sub.add_argument("command", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     store = args.state_dir.resolve()
     require(not store.is_relative_to(ROOT), "use a dedicated state directory outside the worktree")
     args.state_dir = store
@@ -290,7 +303,7 @@ def main():
                 require(not any(p != lock for p in store.iterdir()), "use a new, empty state directory")
             state = {}
             try:
-                run(args, state)
+                run(args, state, runtime)
             except BaseException:
                 record(store, {**state, "phase": "failed"})
                 raise
@@ -299,7 +312,7 @@ def main():
             events = (store / "events.jsonl").read_bytes().splitlines()
             require(events and json.loads(events[-1]) == state, "stale state")
             try:
-                advance(args, state)
+                advance(args, state, runtime)
             except BaseException:
                 if (args.action, state["phase"]) in (("complete", "approved"), ("verify", "complete")):
                     record(store, {**state, "phase": "invalidated"})
