@@ -1,0 +1,27 @@
+{
+  "key": "horse@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.horse@v1",
+  "dimensions_m": [
+    4.86608,
+    1.7305,
+    3.36223
+  ],
+  "objects": 31,
+  "materials": [
+    "Horse.Beads",
+    "Horse.Ears",
+    "Horse.Hem",
+    "Horse.Hooves",
+    "Horse.Leather",
+    "Horse.Mane",
+    "Horse.Nap",
+    "Horse.Nostrils",
+    "Horse.Number",
+    "Horse.Silks",
+    "Horse.Thread",
+    "Horse.Velour"
+  ],
+  "model.blend": "6293fa77a33fe539a2b6e06a7a0e0793805942b0363e54219d3b296a93fc84e0",
+  "preview.jpg": "72cc879f0ad02fa4578ce154e20d956be1ed68b97fb3b7db5a80b80bc4e084e9"
+}

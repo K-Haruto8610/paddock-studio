@@ -1,0 +1,80 @@
+# 清書用の素材ライブラリ
+
+Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目・材質を、複数レースで共有する。[見た目の検収](../../docs/STYLE_GUIDE.md#清書用モデルの検収)を終えた版を[演出票](../../docs/runbooks/video-regeneration.md#演出票)に記載し、次の撮影セッションでリンクする。現在の採否は下の `check` で確認できる。
+
+![保存した馬、芝、直線ラチ、生け垣、松、広葉樹を別のシーンで組み合わせた試写](inspection.jpg)
+
+上は毛足・接地・継ぎ目を確認するための[配置見本](../inspect_library.py)。被写界深度を切り、AgX と検査用の照明を使用。馬は原型の 0.76 倍、ほかは等倍。開催日の寸法、季節、背景配置、太陽、勝負服は未適用。
+
+## 単体試写とモデル
+
+画像は各 `model.blend` のコレクションを空のシーンにリンクして撮影したもの。ファイルにはカメラや照明を含めない。単位は m、Z が上、地面は Z=0。反復間隔は毛先を含む外寸と異なるので、等倍での中心間隔 `pitch_m` を使う。
+
+| 馬体 | 馬体・メンコ付き |
+|---|---|
+| [![馬](horse/v1/preview.jpg)](horse/v1/preview.jpg) | [![メンコ付き](hooded/v1/preview.jpg)](hooded/v1/preview.jpg) |
+| [horse@v1](horse/v1/model.blend)　前は +X。口と顔の縫い目、短い起毛、たてがみ・尾 | [hooded@v1](hooded/v1/model.blend)　目穴と頭頂の縫い糸、耳覆い、専用のたてがみ |
+| [![松](pine/v1/preview.jpg)](pine/v1/preview.jpg) | [![広葉樹](broadleaf/v1/preview.jpg)](broadleaf/v1/preview.jpg) |
+| [pine@v1](pine/v1/model.blend)　三段の濃緑の樹冠、高さ約 3.62 m | [broadleaf@v1](broadleaf/v1/model.blend)　三つに分かれた樹冠、高さ約 4.21 m |
+| [![生け垣](hedge/v1/preview.jpg)](hedge/v1/preview.jpg) | [![毛糸玉の花壇](flowers/v1/preview.jpg)](flowers/v1/preview.jpg) |
+| [hedge@v1](hedge/v1/model.blend)　X 方向 3.40 m。端の毛束を重ねる | [flowers@v1](flowers/v1/model.blend)　X 方向 3.10 m。赤白の毛糸玉 80 個。低い側が −Y |
+| [![ラチ](rail/v1/preview.jpg)](rail/v1/preview.jpg) | [![芝](turf/v1/preview.jpg)](turf/v1/preview.jpg) |
+| [rail@v1](rail/v1/model.blend)　直線用。X 方向 8 m。支柱の足が +Y 側。白い横木の中心は Z=1.10 m | [turf@v1](turf/v1/model.blend)　平坦部用。X・Y 両方向 4 m。裏地は地中に入れる |
+
+[植栽の毛並み・幹・生け垣の見本](../../docs/style-check/trees/pass/proposal-3.jpg)と[樹形の見本](../../docs/style-check/trees/pass/proposal-3c.jpg)を並べ、質感と形を別々に確認する。馬はプロジェクトに提供された実物写真と比較する。広葉樹は樹形の原型。現状の植栽だけで[全樹種・季節・個体差](../../docs/felt-course-tasks.md#f2-樹木と生け垣)をまかなうことはできない。花壇の配色、曲線部、勾配、場ごとの目印も使用条件を照合する。UE への変換と Web 用モデルは別途検収する。
+
+## 素材を作るセッション
+
+リポジトリ直下から実行する。下は松を改訂する例。`--out` 以下に新しい版を作る。[生成コード](../build_asset.py)はこの工程だけで使い、既存版を上書きしない。OptiX が使えない環境では `--device CPU` を指定できる。
+
+```powershell
+$blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- build --device OPTIX --out outputs/pine-study pine@v2
+```
+
+1. 単体試写と使用距離の試写を見本と比較する。差を修正し、版を決めたら、生成された版のフォルダを丸ごとこのライブラリの該当 ID の下に追加する。例では松の `v1` の横に新しい版を置く。`asset.json` は寸法・部品数・材質・描画先と、モデルおよび単体試写の SHA-256 を含む。
+2. 別のシーンで保存版の読み込み・反復配置を確かめる。下は初版の再検査。馬の検査では仮の衣装と一時的なテストデータを使い、承認台帳を書き換えない。
+3. [台帳](approvals.json)に登録するのは実際にオーナーが採用した版だけ。キーを `pine@v1` などの版付き ID とし、値に `digest`（下の `check` が表示する64桁）、`date`（採用日、YYYY-MM-DD）、`record`（対象画像と採用判断をたどれる記録の所在）を持つオブジェクトを置く。変更後は再び照合する。旧版の承認は新版へ移さない。
+
+```powershell
+& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify horse@v1 hooded@v1 pine@v1 broadleaf@v1 hedge@v1 rail@v1 turf@v1 flowers@v1
+& $blender -b --factory-startup --python-exit-code 1 -P blender/library_src/plush_check.py
+python scripts/video_polish/asset_catalog.py check
+```
+
+`candidate` は検討中、`approved` は登録された版と採用記録の照合済み。`check` はファイルの整合性を確認する。毛足や造形の良否は画像で判断する。
+
+## 演出から撮影への引き渡し
+
+演出担当は[演出票](../../docs/runbooks/video-regeneration.md#演出票)の全モデルを重複なく列挙し、[照合コマンド](../../scripts/video_polish/asset_catalog.py)の `ready` に渡す。下は松と馬だけを使う例。いずれかが候補の間は停止する。
+
+```powershell
+python scripts/video_polish/asset_catalog.py ready pine@v1 horse@v1
+if ($LASTEXITCODE -ne 0) { throw '使用版と承認記録を確認してください' }
+```
+
+撮影担当は空のシーンで [Shoot](../asset_library.py) を一度だけ作り、全カットで参照を共有する。次はリポジトリ直下から起動する Blender スクリプトの例。`silks_path` は出馬表に対応する勝負服の PNG、`number_path` は背景が透明な馬番・馬名の PNG のパス。位置、角度、色は例示値で、実制作では保存したプラン・出馬表と対応させる。
+
+```python
+import sys
+from pathlib import Path
+import bpy
+
+sys.path.insert(0, str(Path("blender").resolve()))
+from asset_library import Shoot
+from plush_actor import HorseActor
+
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+shoot = Shoot(["pine@v1", "horse@v1"])
+shoot.place("pine@v1", scene.collection, location=(3, 6, 0), yaw=0, scale=1)
+horse = HorseActor(shoot, "horse@v1", scene.collection, name="entry-05",
+                   coat="#b8773c", mane="#251e1b", blinker=False,
+                   silks=silks_path, number=number_path)
+horse.root.location = (0, 0, 0)
+horse.pose(nod=0.03, legs=(-0.2, 0.2, 0.2, -0.2))
+```
+
+[HorseActor](../plush_actor.py) は馬ごとに姿勢と衣装を持ち、形状と毛を共有する。メンコ着用馬は演出票と読み込み一覧に `hooded@v1` を加え、同じキーで `blinker=True` と `hood="#b8343c"` など指定色を渡す。頭と脚は Web 側の絶対角度（ラジアン）。脚は左後・右後・左前・右前の順。回転は加算しない。
+
+撮影では[清書手順](../../docs/video-polish.md)に沿って配置・照明・カメラ・レンダリングを調整する。指定版と見た目が異なる、必要な衣装や季節に対応できない、別の描画経路が必要な場合は該当カットと差を制作担当へ返す。

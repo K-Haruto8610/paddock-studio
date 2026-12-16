@@ -1,0 +1,17 @@
+{
+  "key": "pine@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.pine@v1",
+  "dimensions_m": [
+    2.35057,
+    2.33643,
+    3.61988
+  ],
+  "objects": 11,
+  "materials": [
+    "Pine.Chestnut",
+    "Pine.Spruce"
+  ],
+  "model.blend": "195f077e44a5f735064fa294761d43b33fe6174acaed27cba00904d74d589e9a",
+  "preview.jpg": "0459b60f57db98c3215fe868c27baa45730b8e7d099a5232a17876e2c8701a55"
+}

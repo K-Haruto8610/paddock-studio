@@ -1,0 +1,20 @@
+{
+  "key": "flowers@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.flowers@v1",
+  "dimensions_m": [
+    3.18901,
+    2.62605,
+    1.44145
+  ],
+  "objects": 11,
+  "materials": [
+    "Flowers.Ecru",
+    "Flowers.Felt",
+    "Flowers.Rose",
+    "Flowers.Wine"
+  ],
+  "pitch_m": 3.1,
+  "model.blend": "a864ef8950e25f8af17dfc348c5a3021bf457dd0839af0a09ab5558b4ee2b646",
+  "preview.jpg": "c36478e7606446fe48a117b7003ba88a2684ff489f308edd8edf85135dfb40a4"
+}

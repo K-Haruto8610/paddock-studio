@@ -22,5 +22,9 @@ jobs:
       # mykeiba が要るため、ローカルの `npm test` で実行する。
       - run: npm ci
       - run: npm run test:ci
+      - name: Check model releases and shot framing rules
+        run: |
+          python scripts/video_polish/asset_catalog.py check
+          python -I -B -m unittest discover -s scripts/video_polish -p test_assets.py
       # 報告の paddock-checks で env が ci の検査を、この空の checkout で再実行する。
       - run: python scripts/rerun_checks.py ci

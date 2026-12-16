@@ -1,0 +1,19 @@
+{
+  "key": "turf@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.turf@v1",
+  "dimensions_m": [
+    4.07,
+    4.07282,
+    0.12072
+  ],
+  "objects": 4,
+  "materials": [
+    "Turf.Felt",
+    "Turf.Fresh",
+    "Turf.Moss"
+  ],
+  "pitch_m": 4.0,
+  "model.blend": "abb856210bddcccff60b7b5b41f20818156c1052eaaf0d00b43c1e4ebb099dd5",
+  "preview.jpg": "7e62763c87347188acd305a595f4226c01276af5fcd7ce9bea774d89b75365af"
+}

@@ -1,0 +1,17 @@
+{
+  "key": "hedge@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.hedge@v1",
+  "dimensions_m": [
+    3.77822,
+    1.17728,
+    1.09863
+  ],
+  "objects": 3,
+  "materials": [
+    "Hedge.Moss"
+  ],
+  "pitch_m": 3.4,
+  "model.blend": "7fa570e9e9152d871fa2913b27e972e5d027ff4083544af56a81e4509af6c54b",
+  "preview.jpg": "067b79d6b619171f084cd47cbac86638dc7ec319c48de7745570a181707bc7d7"
+}
