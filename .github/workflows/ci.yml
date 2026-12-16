@@ -3,10 +3,14 @@ on:
   push:
   pull_request:
 jobs:
-  test:
+  # main の ruleset（product-ci-main）が必須にする検査名。名前を変えるときは scripts/protect_main.py も直す。
+  product-ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # scripts/check_status_ids.py が「版：」の祖先関係と以後の差分を調べるため、履歴ごと取る。
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -18,3 +22,5 @@ jobs:
       # mykeiba が要るため、ローカルの `npm test` で実行する。
       - run: npm ci
       - run: npm run test:ci
+      # 報告の paddock-checks で env が ci の検査を、この空の checkout で再実行する。
+      - run: python scripts/rerun_checks.py ci

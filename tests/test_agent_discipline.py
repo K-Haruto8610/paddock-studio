@@ -1,5 +1,6 @@
 """規律 CLI の受入試験。作業用 clone、委任票、署名鍵、状態はすべて一時領域に置く。"""
 
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -300,6 +301,52 @@ class AgentDisciplineTest(unittest.TestCase):
         self.start(ok=False)
         self.assertEqual(self.trace.read_text().splitlines(), ["worker", "first", "last"])
         self.cli("complete", ok=False)
+
+
+
+class GitForWindowsLayoutTest(unittest.TestCase):
+    """sh.exe と ssh-keygen.exe を、git.exe が cmd と mingw64\\bin のどちらに解決されても同じ導入先から探す。"""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("agent_discipline", CLI)
+        cls.gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.gate)
+
+    def layout(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="Git layout "))) / "Git"
+        for rel in ("bin/sh.exe", "usr/bin/ssh-keygen.exe", "cmd/git.exe", "mingw64/bin/git.exe"):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(b"")
+        return root
+
+    def test_both_git_locations_find_the_same_shell_and_ssh_keygen(self):
+        root = self.layout()
+        for git in ("cmd/git.exe", "mingw64/bin/git.exe"):
+            with self.subTest(git=git):
+                self.gate.tool.cache_clear()
+                original = self.gate.tool
+                try:
+                    self.gate.tool = lambda name, _git=str(root / git): _git
+                    self.assertEqual(Path(self.gate.git_for_windows("bin/sh.exe")), (root / "bin/sh.exe").resolve())
+                    self.assertEqual(Path(self.gate.git_for_windows("usr/bin/ssh-keygen.exe")),
+                                     (root / "usr/bin/ssh-keygen.exe").resolve())
+                finally:
+                    self.gate.tool = original
+
+    def test_unknown_layout_or_missing_program_stops(self):
+        root = self.layout()
+        (root / "bin/sh.exe").unlink()
+        with self.assertRaises(ValueError):
+            self.gate.git_root(root / "cmd/git.exe")
+        root = self.layout()
+        original = self.gate.tool
+        try:
+            self.gate.tool = lambda name: str(root / "mingw64/bin/git.exe")
+            with self.assertRaises(ValueError):
+                self.gate.git_for_windows("usr/bin/missing.exe")
+        finally:
+            self.gate.tool = original
 
 
 if __name__ == "__main__":

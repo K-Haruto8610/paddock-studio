@@ -1,0 +1,27 @@
+name: review-binding
+on:
+  # push でも起動して、main の check-run を残す（scripts/protect_main.py が照合する）。ジョブは PR のときだけ動く。
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  review-binding:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Require the review line to name the PR head
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/check_review_binding.py --head "$PR_HEAD" --body-env PR_BODY
