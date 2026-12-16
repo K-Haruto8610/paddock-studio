@@ -31,6 +31,8 @@ for species in ("cherry", "ginkgo", "maple"):
     for variant in ("b", "c"):
         VIEWS[f"{species}_{variant}"] = VIEWS[species]
 
+TEXTILE_VERSIONS = {"cherry": "v3", "ginkgo": "v2"}
+
 
 def bounds(col):
     bpy.context.view_layer.update()
@@ -89,7 +91,12 @@ def reset():
 def save(folder, key):
     reset()
     name, version = catalog.split_key(key)
-    mod = importlib.import_module(VIEWS[name][0])
+    module = VIEWS[name][0]
+    if module in TEXTILE_VERSIONS and version != "v1":
+        if version != TEXTILE_VERSIONS[module]:
+            raise ValueError(f"{key}: register a builder for this release first")
+        module += "_" + version
+    mod = importlib.import_module(module)
     col = getattr(mod, "build_" + name)()
     if not col or col.name not in bpy.context.scene.collection.children or bpy.data.libraries:
         raise ValueError(f"{key}: expected one local root collection")

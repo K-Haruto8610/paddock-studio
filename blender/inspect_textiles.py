@@ -1,0 +1,123 @@
+"""Workshop photos of the stored collections on linen. No asset builders or race data."""
+import argparse
+import math
+from pathlib import Path
+import sys
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from asset_library import _instance, _link, catalog
+from build_asset import TEXTILE_VERSIONS, light, reset, setup_studio
+
+
+def linen(*, wall, portrait):
+    """Fine, uneven warp and weft on the floor and behind the models."""
+    mat = bpy.data.materials.new("Linen")
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    shader = nodes["Principled BSDF"]
+    shader.inputs["Roughness"].default_value = .91
+    coord = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 6.
+    noise.inputs["Detail"].default_value = 4.
+    links.new(coord, noise.inputs["Vector"])
+    yarn = nodes.new("ShaderNodeMath")
+    yarn.operation = "MULTIPLY"
+    for i, axis in enumerate(("X", "Y")):
+        weave = nodes.new("ShaderNodeTexWave")
+        weave.bands_direction = axis
+        weave.inputs["Scale"].default_value = (5., 5.8)[i]
+        weave.inputs["Distortion"].default_value = 1.4
+        weave.inputs["Detail Scale"].default_value = 2.4
+        links.new(coord, weave.inputs["Vector"])
+        links.new(weave.outputs["Fac"], yarn.inputs[i])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = .39
+    bump.inputs["Distance"].default_value = .011
+    links.new(yarn.outputs[0], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+    mix = nodes.new("ShaderNodeMixRGB")
+    mix.inputs[1].default_value = (.44, .32, .208, 1.)
+    mix.inputs[2].default_value = (.69, .57, .43, 1.)
+    links.new(noise.outputs["Fac"], mix.inputs[0])
+    links.new(mix.outputs[0], shader.inputs["Base Color"])
+    if wall and portrait:
+        # A distant, plain cloth behind the close-up.
+        bump.inputs["Strength"].default_value = .035
+        noise.inputs["Scale"].default_value = 1.
+        mix.inputs[1].default_value = (.275, .216, .161, 1.)
+        mix.inputs[2].default_value = (.358, .294, .215, 1.)
+    elif wall:
+        links.new(mix.outputs[0], shader.inputs["Emission Color"])
+        shader.inputs["Emission Strength"].default_value = .19
+    return mat
+
+
+def photo(library, suffix, yaw, out, device, portrait):
+    reset()
+    scene = bpy.context.scene
+    setup_studio(scene, device)
+    trees = [("cherry", 0.)] if portrait else [("cherry", -2.30), ("ginkgo", 2.30)]
+    for species, x in trees:
+        key = species + suffix + "@" + TEXTILE_VERSIONS[species]
+        info = catalog.check_asset(library, key)
+        col = _link(library.joinpath(*catalog.split_key(key)), info["collection"])
+        _instance(scene.collection, col, (x, 0, 0), math.radians(yaw), 1.)
+    centre = Vector((0., 0., 1.94 if portrait else 2.03))
+    bpy.ops.mesh.primitive_plane_add(size=40., location=(0., 0., -.001))
+    bpy.context.object.data.materials.append(linen(wall=False, portrait=portrait))
+    wall_y = 11.40 if portrait else 10.
+    bpy.ops.mesh.primitive_plane_add(size=40., location=(0., wall_y, 0.), rotation=(math.pi/2, 0., 0.))
+    bpy.context.object.data.materials.append(linen(wall=True, portrait=portrait))
+    light(scene, centre, 6.2)
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = .84
+    scene.view_settings.exposure = -.12
+    if portrait:
+        # Soft window to the left and low fill so the stitches cast a shadow.
+        scene.objects["Day"].location = (-4.55, -2.76, 6.9)
+        scene.objects["Day"].rotation_euler = (centre - scene.objects["Day"].location).to_track_quat('-Z', 'Y').to_euler()
+        scene.objects["Day"].data.energy = 1570.
+        scene.objects["Day"].data.color = (1., .965, .925)
+        scene.objects["Day"].data.size = 4.0
+        scene.objects["Rim"].data.energy = 470.
+        scene.objects["Window"].data.energy = 170.
+        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = .92
+        scene.view_settings.exposure = -.06
+    cam = bpy.data.cameras.new("Textiles")
+    if portrait:
+        cam.type = "PERSP"
+        cam.lens = 72.
+        cam.dof.use_dof = True
+        # Focus just inside the applique.
+        cam.dof.focus_distance = 10.26
+        cam.dof.aperture_fstop = .75
+    else:
+        cam.type = "ORTHO"
+        cam.ortho_scale = 9.64
+    camera = bpy.data.objects.new(cam.name, cam)
+    scene.collection.objects.link(camera)
+    camera.location = centre + Vector((0., -11.5, 1.34) if portrait else (0., -15., 2.08))
+    camera.rotation_euler = (centre - camera.location).to_track_quat('-Z', 'Y').to_euler()
+    scene.camera = camera
+    scene.cycles.samples = 64
+    scene.render.resolution_x = 1200 if portrait else 1920
+    scene.render.resolution_y = 1600 if portrait else 1000
+    scene.render.filepath = str(out.resolve())
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--library", type=Path, default=catalog.LIBRARY)
+    parser.add_argument("--variant", choices=("A", "B", "C"), required=True)
+    parser.add_argument("--portrait", action="store_true", help="close-up of the cherry on its own")
+    parser.add_argument("--yaw", type=float, required=True)
+    parser.add_argument("--device", choices=("CPU", "OPTIX"), required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
+    if args.out.suffix.lower() != ".jpg" or args.out.exists():
+        parser.error("use a new .jpg file")
+    photo(args.library.resolve(), {"A": "", "B": "_b", "C": "_c"}[args.variant],
+          args.yaw, args.out, args.device, args.portrait)

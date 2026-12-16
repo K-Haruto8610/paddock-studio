@@ -1,4 +1,4 @@
-"""Project the actual saved v1 crowns, with no materials, hair, shadows or camera.
+"""Project saved crowns with no materials, hair, shadows or camera.
 
 blender -b --factory-startup --python-exit-code 1 -P blender/inspect_crowns.py -- --out outputs/crowns
 """
@@ -10,18 +10,57 @@ import sys
 import zlib
 from pathlib import Path
 
+import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asset_library import catalog
-from build_asset import verify_link
+from build_asset import TEXTILE_VERSIONS, verify_link
 
 SPECIES = {"cherry": "桜", "ginkgo": "イチョウ", "maple": "モミジ"}
 SIZE = 1536
 
 
-def crown(library, species, suffix):
-    key = species + suffix + "@v1"
+def textile_checks(col, key, meshes):
+    """Check the actual stored applique pieces and both straight side limbs."""
+    objects = [o for o in col.all_objects if o.type == 'MESH']
+    cherry = key.startswith("cherry")
+    petals = [o for o in objects if o.get("petal")]
+    if cherry:
+        blossom = [o for o in objects if o.get("blossom_petal")]
+        if len(blossom) != 5 or col["blossoms"] != 1 or set(blossom) & set(petals):
+            raise ValueError(f"{key}: expected a separate five-petal blossom")
+        if len(petals) not in (2, 3) or len(petals) != col["petals"]:
+            raise ValueError(f"{key}: expected 2 or 3 felt petals")
+        print(key, "blossom petals:", len(blossom), "individual petals:", len(petals))
+    elif not any(o.name.endswith(".Fans") and o.get("crown_group") for o in objects):
+        raise ValueError(f"{key}: missing felt leaves")
+    cores = [o for o in objects if o.get("crown_group") and o.get("crown_core")]
+    if len(cores) != (6 if cherry else 1):
+        raise ValueError(f"{key}: missing crown support")
+    deps = bpy.context.evaluated_depsgraph_get()
+    shells = [BVHTree.FromObject(o, deps) for o in cores]
+    width = np.ptp(np.vstack([p[:, :2] for p, _ in meshes]), axis=0).max()
+    limbs = [o for o in objects if ".Limb." in o.name]
+    if len(limbs) != 2 or any(not o.matrix_world.is_identity for o in limbs + cores):
+        raise ValueError(f"{key}: expected two limbs and shared model coordinates")
+    for limb in limbs:
+        # Count the whole centre line up to the cloth, even its part in the trunk.
+        base = limb.data.vertices[0].co
+        delta = limb.data.vertices[-1].co - base
+        hits = [shell.ray_cast(base, delta) for shell in shells]
+        covered = [d for shell, (_, n, _, d) in zip(shells, hits)
+                   if d is not None and d < delta.length and n.dot(delta) < 0
+                   and shell.ray_cast(base + delta.normalized() * (d + 1e-5),
+                                      delta, delta.length - d)[0] is None]
+        if not covered or min(covered) > .15 * width:
+            raise ValueError(f"{key}: {limb.name} not embedded within {width*.15:.4f} m")
+        print(limb.name, f"{min(covered):.4f} m / {width:.4f} m")
+
+
+def crown(library, species, suffix, version):
+    key = species + suffix + "@" + version
     info = catalog.check_asset(library, key)
     col = verify_link(library.joinpath(*catalog.split_key(key)), info)
     meshes, parts = [], {}
@@ -32,7 +71,11 @@ def crown(library, species, suffix):
         if name[-1] == "Stem" and (species != "maple" or name[1] == "Shelf1"):
             if (obj.matrix_world @ obj.data.vertices[0].co).length > 1e-6:
                 raise ValueError(f"{key}: expected common root centre at origin")
-        if species == "maple" and name[1].startswith("Shelf") and name[-1] in {
+        if version != "v1":
+            if not obj.get("crown_group"):
+                continue
+            label = obj["crown_group"]
+        elif species == "maple" and name[1].startswith("Shelf") and name[-1] in {
                 "Carmine", "Vermilion", "Persimmon", "Orange", "Amber"}:
             label = name[1]  # combine all the dye batches on this shelf
         elif species == "cherry" and name[-1] in {"Crown", "Arch", "Shoulder", "Hem", "Left", "Right"}:
@@ -50,14 +93,23 @@ def crown(library, species, suffix):
         mat = np.array(obj.matrix_world, dtype=float)
         points = points @ mat[:3, :3].T + mat[:3, 3]
         meshes.append((points, faces))
-        parts.setdefault(label, []).extend([points.min(axis=0), points.max(axis=0)])
-    if species == "ginkgo":  # four original pads under a single lofted shell
+        if version != "v1" and species == "cherry":
+            if obj.get("crown_core"):
+                parts[obj.name] = [points.min(axis=0), points.max(axis=0)]
+        else:
+            parts.setdefault(label, []).extend([points.min(axis=0), points.max(axis=0)])
+    if species == "ginkgo":  # original pads under a single lofted shell
         centres = np.array(col["pad_centres"])
     else:
         centres = np.array([(np.min(p, axis=0) + np.max(p, axis=0)) / 2
                             for _, p in sorted(parts.items())])
-    if len(meshes) == 0 or centres.shape != (4 if species == "ginkgo" else 3, 3):
+    groups = 4 if species == "ginkgo" and version == "v1" else 3
+    if species == "cherry" and version == "v3":
+        groups = 6
+    if len(meshes) == 0 or centres.shape != (groups, 3):
         raise ValueError(f"{key}: missing shell or unrecognised crown groups")
+    if version != "v1":
+        textile_checks(col, key, meshes)
     return key, info["model.blend"], meshes, centres
 
 
@@ -237,11 +289,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path, default=catalog.LIBRARY)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--species", nargs="+", choices=SPECIES, default=list(SPECIES))
+    parser.add_argument("--textiles", action="store_true", help="cherry v3 and ginkgo v2")
+    parser.add_argument("--species", nargs="+", choices=SPECIES)
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
     data, pages = {}, [HEADER]
-    for species in args.species:
-        assets = [crown(args.library.resolve(), species, suffix) for suffix in ("", "_b", "_c")]
+    versions = TEXTILE_VERSIONS if args.textiles else dict.fromkeys(SPECIES, "v1")
+    for species in args.species or versions:
+        if species not in versions:
+            parser.error(f"no {species} in the textile study")
+        assets = [crown(args.library.resolve(), species, suffix, versions[species]) for suffix in ("", "_b", "_c")]
         values, page = report(species, assets)
         data.update(values)
         pages.append(page)

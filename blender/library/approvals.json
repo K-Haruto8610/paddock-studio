@@ -1,4 +1,19 @@
 {
+  "ginkgo@v2": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜とイチョウの新版",
+    "digest": "2c0956c5c694c1c0922e85f0aa9ba88add13bff933beb01baa12244958971cf1"
+  },
+  "ginkgo_b@v2": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜とイチョウの新版",
+    "digest": "a4f6f4b56382160240db824b70141657f5e8e248fa32950ea72b5872963d09b1"
+  },
+  "ginkgo_c@v2": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜とイチョウの新版",
+    "digest": "bf197aabce9899e1e903a160a53da4cb6d2b8ef01a5d20d68d087b0cbaff5f94"
+  },
   "maple@v1": {
     "date": "2026-12-17",
     "record": "blender/weather_data/README.md#2026-12-17",
