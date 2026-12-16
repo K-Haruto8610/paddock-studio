@@ -10,6 +10,8 @@ from pathlib import Path
 LIBRARY = Path(__file__).resolve().parents[2] / "blender" / "library"
 RENDERER = "Blender 5.3 Cycles"
 REPEATING = {"rail", "hedge", "turf", "flowers"}
+# Only versions exercised by HorseActor's binding test may enter a shoot.
+HORSE_VERSIONS = {"horse": {"v1"}, "hooded": {"v1"}}
 
 
 def digest(path):
@@ -81,6 +83,9 @@ def ready(root, keys):
     approvals = read(root / "approvals.json")
     items = {}
     for key in keys:
+        name, version = split_key(key)
+        if name in HORSE_VERSIONS and version not in HORSE_VERSIONS[name]:
+            raise ValueError(f"{key}: HorseActor has no binding for this version")
         item = check_asset(root, key)
         check_approval(item, approvals)
         items[key] = item

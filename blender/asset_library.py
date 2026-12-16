@@ -45,6 +45,6 @@ class Shoot:
                        for key, item in assets.items()}
 
     def place(self, key, parent, *, location, yaw, scale):
-        if catalog.split_key(key)[0] in {"horse", "hooded"}:
+        if catalog.split_key(key)[0] in catalog.HORSE_VERSIONS:
             raise ValueError("Use HorseActor to bind the entry's coat, silks and number")
         return _instance(parent, self.models[key], location, yaw, scale)

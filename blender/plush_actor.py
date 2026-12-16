@@ -19,7 +19,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 
-from asset_library import Shoot
+from asset_library import Shoot, catalog
 
 
 def _linear(code):
@@ -128,10 +128,12 @@ class HorseActor:
     """Independent pose and costume for one bare-headed or hooded entry."""
 
     def __init__(self, shoot: Shoot, key, parent, *, name, coat, mane, blinker, silks, number, hood=None):
-        if not isinstance(shoot, Shoot) or key not in ('horse@v1', 'hooded@v1') or key not in shoot.models:
-            raise ValueError('Expected horse@v1 or hooded@v1 from the validated shot list')
-        if blinker is not (key == 'hooded@v1') or blinker != (hood is not None):
-            raise ValueError('Use blinker=True and an explicit hood colour only for hooded@v1')
+        model, version = catalog.split_key(key)
+        if (not isinstance(shoot, Shoot) or key not in shoot.models
+                or version not in catalog.HORSE_VERSIONS.get(model, ())):
+            raise ValueError('Expected a supported horse from the validated shot list')
+        if blinker is not (model == 'hooded') or blinker != (hood is not None):
+            raise ValueError('Use blinker=True and an explicit hood colour only for the hooded model')
         if not name or name in bpy.data.objects:
             raise ValueError('Use a distinct name for each horse')
         source = shoot.models[key]

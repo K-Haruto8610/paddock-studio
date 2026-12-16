@@ -59,6 +59,11 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog.check(self.root)
 
+    def test_unbound_horse_cannot_start_a_shoot(self):
+        for key in ("horse@v999", "hooded@v999"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "HorseActor"):
+                catalog.ready(self.root, [self.key, key])
+
     def test_tampering_and_replacement(self):
         for name in ("model.blend", "preview.jpg"):
             path = self.folder / name

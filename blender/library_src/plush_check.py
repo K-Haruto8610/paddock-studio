@@ -49,7 +49,7 @@ def check(shoot, key, cloth, label):
     source = shoot.models[key]
     assert source.library
     expect_rejection(lambda: shoot.place(key, scene.collection, location=(0, 0, 0), yaw=0, scale=1))
-    hooded = key == 'hooded@v1'
+    hooded = catalog.split_key(key)[0] == 'hooded'
     default = '#b8343c' if hooded else None
     n_images = len(bpy.data.images)
 
@@ -105,7 +105,8 @@ def check(shoot, key, cloth, label):
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.engine = 'CYCLES'
-    keys = ['horse@v1', 'hooded@v1']
+    keys = [f'{model}@{version}' for model, versions in catalog.HORSE_VERSIONS.items()
+            for version in sorted(versions)]
     items = {key: catalog.check_asset(catalog.LIBRARY, key) for key in keys}
     # This is a unit test of actor bindings, not a release or render.
     with patch.object(catalog, 'ready', return_value=items) as gate:

@@ -46,7 +46,9 @@ python scripts/video_polish/asset_catalog.py check
 
 ## 演出から撮影への引き渡し
 
-演出担当は[演出票](../../docs/runbooks/video-regeneration.md#演出票)の全モデルを重複なく列挙し、[照合コマンド](../../scripts/video_polish/asset_catalog.py)の `ready` に渡す。下は松と馬だけを使う例。いずれかが候補の間は停止する。
+演出担当は[演出票](../../docs/runbooks/video-regeneration.md#演出票)のうち Cycles で使う全モデルを重複なく列挙し、[照合コマンド](../../scripts/video_polish/asset_catalog.py)の `ready` に渡す。UE で使う版は変換後の素材と承認記録を別途照合する。下は松と馬だけを使う例。いずれかが候補の間は停止する。
+
+馬を改訂したときは、制作担当が姿勢・衣装の互換性を確認し、照合コマンドの `HORSE_VERSIONS` に対象の版を追加して上の馬の検査を実行する。未対応の馬は承認済みでも `ready` が止める。
 
 ```powershell
 python scripts/video_polish/asset_catalog.py ready pine@v1 horse@v1
@@ -67,6 +69,9 @@ from plush_actor import HorseActor
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 shoot = Shoot(["pine@v1", "horse@v1"])
+work = Path(sys.argv[sys.argv.index("--") + 1])  # Blender 起動時に -- の後で素材の親フォルダを渡す
+silks_path = work / "fabric" / "5-silks.png"
+number_path = work / "horses" / "5-Mesh.png"
 shoot.place("pine@v1", scene.collection, location=(3, 6, 0), yaw=0, scale=1)
 horse = HorseActor(shoot, "horse@v1", scene.collection, name="entry-05",
                    coat="#b8773c", mane="#251e1b", blinker=False,
