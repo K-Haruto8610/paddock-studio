@@ -4,18 +4,19 @@
 
 ## いまの状態
 
-**F2 は完了。** 工程4（Codex、`29f4928`）で検収合格、造形はオーナー承認済み（[記録](sprinters-2026-regime-video.md#水曜朝の工程4独立検収2026-12-16codex)）。仕様変更時は該当タスクを再確認し、未達なら「再作業要」に戻す。1タスク1 PR とし、残りは F7 の再実施。
+**状態は下表。** F2 は工程4（Codex、`29f4928`）で検収合格（[記録](sprinters-2026-regime-video.md#水曜朝の工程4独立検収2026-12-16codex)）。造形のオーナー承認の一次記録（日付・承認画像）は所在を確認中（`AGENT_TASKS.md` 質問 32）。仕様変更時は該当タスクを再確認し、未達なら「再作業要」に戻す。1タスク1 PR とし、残りは F7 の再実施。
+状態列の「完了」には識別子（`版：` など。[ハーネス](change-harness.md#4-記録の残し方) 4 節）を添える。PR #23 の版は `c950d31`（マージコミット）。
 
 全体のつや消し・繊維模様（PR #20、`app/courseFelt.ts`）、動画の版・芝の粒・雨の艶・発馬機の番号と向きの修正は実施済み。[着手前の比較画像](style-check/felt-remaining-shapes.jpg)は経緯の確認用。
 
 | 順 | ID | タスク | 主なファイル | 前提 | 状態 |
 |---|---|---|---|---|---|
-| 1 | F1 | 芝を起毛フェルトの形にする | `app/raceGrass.ts`、`app/surfaceDetail.ts` | なし | 完了（PR #23） |
-| 2 | F2 | 樹木と生け垣の造形を直す | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | 完了（工程3の実装、工程4の検収合格とオーナー承認、2026-12-16。[記録](sprinters-2026-regime-video.md#水曜朝の工程4独立検収2026-12-16codex)） |
-| 3 | F3 | 発馬機の番号板・花壇・看板を手芸にする | `app/sceneBuilders.ts`、`app/goalBoard.ts` | なし | 完了（PR #23） |
-| 4 | F4 | 観客を綿人形にする | `app/raceStands.ts` の `person`・`crowdMeshes` | なし | 完了（PR #23） |
-| 5 | F5 | スタンドを布張りの模型にする | `app/raceStands.ts`、`app/standFinish.ts` | F4 | 完了（PR #23） |
-| 6 | F6 | ダートと空を仕上げる | `app/surfaceFinish.ts` の `sandFinish`、`app/raceLandscape.ts` の `skyDome` | なし | 完了（PR #23） |
+| 1 | F1 | 芝を起毛フェルトの形にする | `app/raceGrass.ts`、`app/surfaceDetail.ts` | なし | 完了（PR #23。版：`c950d31` `app/raceGrass.ts`、`app/surfaceDetail.ts`） |
+| 2 | F2 | 樹木と生け垣の造形を直す | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | 完了（工程3の実装、工程4の検収合格、2026-12-16。版：`29f4928` `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts`。[記録](sprinters-2026-regime-video.md#水曜朝の工程4独立検収2026-12-16codex)。承認の一次記録は `AGENT_TASKS.md` 質問 32） |
+| 3 | F3 | 発馬機の番号板・花壇・看板を手芸にする | `app/sceneBuilders.ts`、`app/goalBoard.ts` | なし | 完了（PR #23。版：`c950d31` `app/sceneBuilders.ts`、`app/goalBoard.ts`） |
+| 4 | F4 | 観客を綿人形にする | `app/raceStands.ts` の `person`・`crowdMeshes` | なし | 完了（PR #23。版：`c950d31` `app/raceStands.ts`） |
+| 5 | F5 | スタンドを布張りの模型にする | `app/raceStands.ts`、`app/standFinish.ts` | F4 | 完了（PR #23。版：`c950d31` `app/raceStands.ts`、`app/standFinish.ts`） |
+| 6 | F6 | ダートと空を仕上げる | `app/surfaceFinish.ts` の `sandFinish`、`app/raceLandscape.ts` の `skyDome` | なし | 完了（PR #23。版：`c950d31` `app/surfaceFinish.ts`、`app/raceLandscape.ts`） |
 | 7 | F7 | 全場・連続再生の通し確認と基準画像の更新 | `docs/visual-baseline/`、`docs/style-check/` | F1〜F6 | 未完了。[旧版の測定](felt-check.md)は京都・晴れの書き出し動画でちらつきを比較。PR #23 の基準画像更新は F2 の検収外 |
 
 ## ローカル動画の生成開始条件

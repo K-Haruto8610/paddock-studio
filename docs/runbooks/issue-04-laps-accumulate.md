@@ -24,7 +24,7 @@ python -I scripts/laps/pace_response.py                       # docs/laps-offici
 - **有馬記念（2500m）**：最初の区間が 100m の端数になる想定だが、実物の PDF で未確認（T1 報告）。`segments_200m_sec[0]` が端数区間か、
   区間数が `ceil(2500/200) = 13` か、`pace_response.py` の 600〜1200m・0〜400m の補間が正しく効くかを最初に確かめる
 
-commit・push はオーナーの指示を受けてから。
+取り込んだ JSON と索引は作業ブランチにコミットして push する（オーナーへの確認は要らない。`AGENTS.md` 3 節）。作業表に「取り込み済み」と書くときは `成果物：` に JSON のパスを添える（索引に無ければ CI が止める）。
 
 ## 報告
 

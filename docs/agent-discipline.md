@@ -2,6 +2,23 @@
 
 [改修ハーネス](change-harness.md)に沿って、委任から検収者への引き渡しまでを PC で検査する。1タスクに専用のセッション、作業ツリー、委任票、状態保存先を割り当てる。ここでの `complete` はその委任分の検収済みを表す。PR の相互レビュー、神の最終検収とマージ、オーナー承認が必要な操作は別に行う。
 
+## 0. 位置付け（2026-12-17、拡張を止めた）
+
+**この仕組みは拡張を止めている。** VM、通信制限、作業者のログイン配布は行わない。既存の試験が環境で割れるものだけを直す。
+ゲートを本番で使うと決めたときに、親が追加入力を読み取り専用で渡してハッシュを委任票に固定する案（未追跡の原稿があると `assign` が止まる件）を検討する。
+
+| 区分 | 何をするか | この仕組みとの関係 |
+|---|---|---|
+| 診断 | `--probe` の委任で、起動・必須検査・`checked` までが動くかを見る | 署名があっても承認できない |
+| 通常作業 | ブランチで作業し、コミットして push し、PR にする | **ゲートは必須ではない。** 検収は PR のコミットに対して行い、`review-binding` が検収した SHA と先端の一致を検査する（[ハーネス](change-harness.md#1-担当と引き渡し) 1 節） |
+| 独立検収 | 作成に関わっていない担当が提出版を検査する | 提出版を空の作業場所で再実行する（`scripts/rerun_checks.py worktree`）。ゲートの署名は任意の記録 |
+
+ゲートを通らない起動はある。2026-12-16 に確かめた範囲では、絶対パスで起動した Claude Code（`~/.local/bin/claude.exe`）と Codex アプリ（WindowsApps）の 2 経路は PATH の shim を通らない。
+`worker-accounts` が無いので、本番の `run` は 0 件。ほかの起動経路は数えていない。
+
+ゲートの `review.json` は未コミットの作業差分（HEAD と差分のダイジェスト）に結び付く。検収の後にその差分をコミットすると HEAD と差分が変わり、`verify` は通らない。
+提出版と検収版の結び付けは、通常作業の経路（PR の `検収:` 行と `review-binding`）で行う。ゲートの記録をコミットに結ぶ作り直しは、ゲートを本番で使うと決めたときに行う。
+
 ## 1. 権限と入力を分ける
 
 - 親が [委任票](templates/codex-delegation.md) を用意し、同じタスク ID で機械用の JSON を確定する。親が選んだ起動プログラム、JSON、状態保存先を使用する。作業者から送られた「合格」やログは入力にしない。
@@ -125,6 +142,8 @@ foreach ($action in 'approve', 'complete', 'verify') {
 & $python -I -B -m unittest discover -s scripts/video_polish -p 'test_recheck.py' -v
 ```
 
+単体試験は PowerShell からも Git Bash からも実行できる。Git Bash では `git` が `mingw64\bin\git.exe` に解決されるので、`sh.exe`・`bash.exe`・`ssh-keygen.exe` は同じ関数（`agent_discipline.git_root`）で Git の導入先から探す。`cmd` と `mingw64\bin` の両方の配置を試験している。
+
 1 本目は導入済み PC で実行する。[実機検査](../scripts/check_pc_isolation.py)は保護先を変更せず、既存ファイルやディレクトリへの書き込み・削除・権限変更・所有者変更の要求がすべて拒否されることを調べる。作業コピーの新規・既存ファイルへの書き込みと子孫プロセスの終了も検査する。
 
 単体試験は一時 Git と試験用鍵で、対象0件、必須欠落、成功記録の再利用、検収後の変更、自己承認、失敗後の別検査成功を拒否する。正常遷移や取得失敗も検査する。[清書の実データでの検査](video-polish.md#スプリンターズs-2026-の保存済み清書を再検査する)は制作機で行う。
@@ -132,6 +151,7 @@ foreach ($action in 'approve', 'complete', 'verify') {
 ## 6. GitHub の main 保護
 
 [GitHub Actions](../.github/workflows/agent-discipline.yml) は push と PR で試験を行い、main 宛て PR の `freshness` では提出された HEAD が検査時の最新 main を含むことを要求する。検査後に main だけが進んでも、過去の判定は自動で更新されない。マージ直前まで強制する場合は GitHub 側でも最新化と必須チェックの設定が必要。
+製品の検査は [ci](../.github/workflows/ci.yml) の `product-ci`、検収した版の照合は [review-binding](../.github/workflows/review-binding.yml) の `review-binding` が出す。
 
 管理者はリポジトリの管理権限があるアカウントで GitHub CLI にログインした端末から実行する。権限がない場合、オーナーに GitHub のリポジトリ管理者または Rulesets の管理ができる担当を割り当ててもらう。このスクリプトは `permissions.admin` を確認する。認証の値をコマンド引数・ログ・チャットに書かない。
 
@@ -144,6 +164,17 @@ if ($LASTEXITCODE -ne 0) { throw 'inspection' }
 if ($LASTEXITCODE -ne 0) { throw 'protection' }
 ```
 
-[設定スクリプト](../scripts/protect_main.py)は GitHub CLI 標準配置を使用する。`agent-discipline-main` という有効な branch ruleset を `refs/heads/main` だけに追加する。バイパスは空、削除・強制 push を禁止し、PR 経由と GitHub Actions 発行の `tests`・`freshness` の両方を必須にし、最新化を要求する。既存ルールを削除・上書きしない。同名ルールが異なる場合は停止する。適用後は対象 ID と main の実効ルールを読み返す。管理者による取り消しは Settings → Rules → Rulesets で作成した ID と対象を確認し、そのルールだけを無効にする。
+[設定スクリプト](../scripts/protect_main.py)は GitHub CLI 標準配置を使用する。`refs/heads/main` だけを対象にした有効な branch ruleset を 3 つ扱う。バイパスはどれも空で、必須の検査はどれも GitHub Actions 発行・最新化を要求（strict）。
 
-追加の承認人数は設定しない。GitHub は同一アプリが発行した同名の検査を区別できず、PC の署名済み検収もこのルール単体では照合できない。マージ担当は該当 PR の実行元、最新コミット、署名と相互レビューの証拠を確認する。
+| ruleset | ワークフロー | 必須の検査 | ほかの規則 |
+|---|---|---|---|
+| `agent-discipline-main`（導入済み。内容は変えない） | `agent-discipline.yml` | `tests`・`freshness` | 削除・強制 push の禁止、PR 経由 |
+| `product-ci-main` | `ci.yml` | `product-ci` | なし |
+| `review-binding-main` | `review-binding.yml` | `review-binding` | なし |
+
+点検では、ruleset ごとに必須検査が main の先端に 1 件ずつあり、発行元が GitHub Actions で、そのワークフローの main への push の同じ実行に属することを照合する。PR でだけ動く検査（`freshness`・`review-binding`）は push では skipped になる。
+`--apply` は無い ruleset だけを新規作成する。既存ルールを削除・上書きしない。同名ルールが異なる場合は停止する。適用後は対象 ID と main の実効ルールを読み返す。
+`product-ci` と `review-binding` が main の push で一度動いてから（この変更のマージ後）実行する。適用後、製品の検査だけが落ちる試験 PR と、`検収:` 行が古い試験 PR を作り、どちらもマージが止まることを確かめて完了とする。
+管理者による取り消しは Settings → Rules → Rulesets で作成した ID と対象を確認し、そのルールだけを無効にする。
+
+GitHub の承認数と CODEOWNERS は必須にしない（承認者のアカウントを分けることは求めない。2026-12-16 オーナー決定）。GitHub は同一アプリが発行した同名の検査を区別できず、PC の署名済み検収もこのルールでは照合しない。マージ担当は該当 PR の実行元、最新コミット、`検収:` 行と相互レビューの証拠を確認する。
