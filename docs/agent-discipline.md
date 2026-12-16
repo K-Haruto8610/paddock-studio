@@ -173,7 +173,8 @@ if ($LASTEXITCODE -ne 0) { throw 'protection' }
 | `review-binding-main` | `review-binding.yml` | `review-binding` | なし |
 
 点検では、ruleset ごとに必須検査が main の先端に 1 件ずつあり、発行元が GitHub Actions で、そのワークフローの main への push の同じ実行に属することを照合する。PR でだけ動く検査（`freshness`・`review-binding`）は push では skipped になる。
-`--apply` は無い ruleset だけを新規作成する。既存ルールを削除・上書きしない。同名ルールが異なる場合は停止する。適用後は対象 ID と main の実効ルールを読み返す。
+同名の既存 ruleset は設定と main の実効ルールを先にすべて照合する。必須承認が 0 件のときは、[GitHub の仕様](https://docs.github.com/en/rest/repos/rules?apiVersion=2026-03-10)上、`require_extra_approval_for_unattributed_changes` が `true` でも追加承認は不要なので、`false`・省略と同じ扱いにする。
+保護内容が異なる場合や同等と確認できない場合は作成前に停止する。`--apply` は不足分だけを新規作成し、対象 ID と main の実効ルールを読み返す。既存ルールは削除・上書きしない。
 `product-ci` と `review-binding` が main の push で一度動いてから（この変更のマージ後）実行する。適用後、製品の検査だけが落ちる試験 PR と、`検収:` 行が古い試験 PR を作り、どちらもマージが止まることを確かめて完了とする。
 管理者による取り消しは Settings → Rules → Rulesets で作成した ID と対象を確認し、そのルールだけを無効にする。
 

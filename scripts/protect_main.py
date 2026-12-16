@@ -1,7 +1,7 @@
 """main 用の GitHub ruleset を点検する。--apply のときだけ、無いものを新規作成する。
 
 ruleset ごとに必須検査とそれを出すワークフローを決め、発行元・対象 SHA・実行をワークフローごとに照合する。
-既存の ruleset は書き換えない（違えば止まる）。
+既存の ruleset は書き換えず、保護内容が異なれば新規作成前に止まる。
 """
 import argparse
 import json
@@ -194,7 +194,10 @@ def canonical(value):
                 params = v["parameters"].copy()
                 if params.get("required_reviewers") == []:
                     del params["required_reviewers"]
-                if params.get("require_extra_approval_for_unattributed_changes") is False:
+                # GitHub の追加承認は必須承認が 1 件以上のときだけ効く。0 件でも true が返る。
+                count = params["required_approving_review_count"]
+                if (type(count) is int and count == 0
+                        and type(params.get("require_extra_approval_for_unattributed_changes")) is bool):
                     del params["require_extra_approval_for_unattributed_changes"]
                 dismissal = params.get("dismissal_restriction")
                 if (dismissal == {"enabled": False, "allowed_actors": []}
@@ -233,7 +236,8 @@ def protect(api, *, apply):
     for spec in SPECS:
         check_workflow(api, sha, spec)
     found = {spec["name"]: find_ruleset(api, spec["name"]) for spec in SPECS}
-    for spec in SPECS:
+    # 既存分をすべて照合してから不足分に進み、後続の設定違いで一部だけ作成するのを防ぐ。
+    for spec in sorted(SPECS, key=lambda item: found[item["name"]] is None):
         name, expected = spec["name"], ruleset(spec)
         ruleset_id = found[name]
         if ruleset_id is None:
