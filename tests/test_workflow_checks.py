@@ -187,6 +187,7 @@ class RerunListTest(TempRepo):
             {"id": "x", "env": "gpu", "argv": ["python", "a.py"]},
             {"id": "x", "env": "ci", "argv": []},
             {"id": "x", "env": "ci", "argv": ["C:/Python314/python.exe", "a.py"]},
+            {"id": "x", "env": "ci", "argv": ["/usr/bin/python3", "a.py"]},
             {"id": "x", "env": "ci", "argv": ["python"], "inputs": [{"path": "a", "sha256": "0" * 64}]},
             {"id": "x", "env": "machine", "argv": ["python"]},
             {"id": "x", "env": "machine", "argv": ["python"], "inputs": [{"path": "a", "sha256": "abc"}]},
