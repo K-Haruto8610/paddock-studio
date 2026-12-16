@@ -27,6 +27,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 |---|---|
 | 作業の決まり、公開の手順 | [AGENTS.md](AGENTS.md) |
 | 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
+| エージェントの起動前検査、機械用委任票、実行証拠と署名 | [PC からの起動と独立検収](docs/agent-discipline.md) |
 | 残っている作業、有効な決定 | [AGENT_TASKS.md](AGENT_TASKS.md) |
 | 設計の理由と方針 | [design-guideline.md](docs/design-guideline.md) |
 | v2.0 と公開 JSON の形式、出馬表 | [pace-model.md](docs/pace-model.md) |

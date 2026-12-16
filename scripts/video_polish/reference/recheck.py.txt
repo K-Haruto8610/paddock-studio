@@ -1,0 +1,46 @@
+import sys
+sys.path.insert(0,'scripts/video_polish/polish')
+from sprmix import *
+for form in sys.argv[1:]:
+ s=Film(form)
+ a=read(s.o/'polish-check/audit.json')
+ coords=read(s.o/'coords.json')
+ ids=read(D/'work/fabric/identity.json')
+ assert [h['number'] for h in ids]==list(range(1,17))
+ assert all(all(h[key]==v for key,v in r.items()) for h,r in zip(s.plan['race']['horses'],ids,strict=True))
+ assert len(coords['frames'])==len(s.web)
+ for f,g in zip(coords['frames'],s.web,strict=True):
+  assert len(f['field'])==16
+  assert all(all(h[t]==j[t] for t in ('n','at','gap','lane')) for h,j in zip(f['field'],g['field'],strict=True))
+ rows=read(s.w/'composition.json')
+ assert len(rows)==N and a['overlap']==[]
+ counts=[]
+ for i in range(16):
+  ticks=np.array([p[i]['pose'] for p in s.poses])
+  assert np.array_equal(ticks,np.maximum.accumulate(np.where(ticks==np.arange(N),ticks,-1)))
+  changes=np.convolve(ticks==np.arange(N),np.ones(60,int),'valid')
+  counts.extend([int(changes.min()),int(changes.max())])
+ assert min(counts)>=10 and max(counts)<=12
+ for k,r in enumerate(rows):
+  horses=read(s.w/'render'/f'{k:04}.json')
+  assert horses==read(s.w/'shadow'/f'{k:04}.json') and not horses[3][1]
+  field=s.web[2*k]['field']
+  assert r['k']==k and not r['hit'] and r['leader']==min(field,key=lambda h:h['gap'])['n']
+  for n,(h,src,p) in enumerate(zip(horses[2],field,s.poses[k],strict=True),1):
+   x,y,z=src['p']
+   assert src['n']==p['n']==n and h[3]==p['phase'] and np.array_equal(np.float32([x,-z,y]),h[0])
+  assert np.array_equal(camera(s.cam[k])[0](np.array([h['p'] for h in field])),r['xy'])
+ path,=s.o.glob('*-polish.mp4')
+ assert hashlib.sha256(path.read_bytes()).hexdigest()==a['sha256']
+ assert hashlib.sha256((s.w/(path.stem+'-clean.mp4')).read_bytes()).hexdigest()==a['cleanSha256']
+ cap=cv.VideoCapture(str(path))
+ assert cap.get(5)==60 and cap.get(7)==N
+ cuts=[]
+ for k in range(N):
+  ok,im=cap.read()
+  assert ok and im.shape==(1080,1920,3)
+  if k in [0,600,1200,2118]:cuts.append(cv.resize(im,(512,288),interpolation=cv.INTER_AREA))
+ assert not cap.read()[0]
+ cap.release()
+ assert cv.imwrite(str(D/'logs'/('review-'+form+'.jpg')),np.vstack([np.hstack(cuts[:2]),np.hstack(cuts[2:])]))
+ print(form,len(rows),min(counts),max(counts),a['inputs']['leaders'],a['sha256'],flush=True)

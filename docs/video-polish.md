@@ -63,6 +63,33 @@
 - [ ] 全馬の位置、内外、追い越し、通過順、馬身差を元の再生プランと照合する。通過時刻の誤差は原則1フレーム以内。2倍速では納品時刻を2倍して発走からのレース経過時間と比較する。出力が F fps なら出力1フレームはレース時間の 2/F 秒。判定に使う1フレームの基準（元プランか納品映像か）と例外条件は**要決定**。画面外の馬も含めて確認し、書き出した動画を最後まで再生する。
 - [ ] 設定と報告書に、環境条件の元値・採用値・未確定項目、日時・位置、太陽高度・方位角、モデル上の北、両座標系での光源方向、基準版との差分、残課題を記録する。
 
+### スプリンターズS 2026 の保存済み清書を再検査する
+
+[工程6の記録](sprinters-2026-regime-video.md) にあるレース `2026092706040911` の通常・A・B・C 専用。実行には [Python 3.14 環境](python-env.md) の NumPy 2.4.4 と opencv-python-headless 4.11.0.86 を使う。Blender、UE、FFmpeg の実行ファイルや GPU は不要。
+
+[検収用 CLI](../scripts/video_polish/recheck.py) は制作機の `D:/PaddockTests/SPR1200/recheck.py` を移植した。[照合用の原本](../scripts/video_polish/reference/recheck.py.txt) の SHA-256 は `b6ad8169929bc91c6172e0b317b1566e92f272ba96bccc9c4a080a5656b4252f`。原本が読み込んでいた制作時の `scripts/video_polish/polish/sprmix.py`（SHA-256 `5764c19bc2078c59878f3fe38fc2751e78729c615c2a225f79593a14c9bdddf8`）から、`Film` の入力検査と `camera` の投影式を収録した。原本を直接実行すると制作機のログ画像を上書きするため、再検査には CLI を使う。
+
+次の2か所を同じ制作回の記録に合わせる。各形のフォルダー名は `normal`、`A`、`B`、`C`。制作記録と MP4 は Git 管理外。
+
+| 引数 | 必要なファイル |
+|---|---|
+| `--work` | 共通の `fabric/identity.json`。各形の `complete-plan.json`、`web.json`、`web-camera.json`、`poses.json`、`composition.json`、`render/` と `shadow/` の `0000.json`〜`2118.json`、`*-polish-clean.mp4` |
+| `--records` | 各形の `plan.json`、`coords.json`、`polish-check/audit.json`、`*-polish.mp4` 1 本。ワイプなしの原版は同じファイル名の拡張子直前に `-clean` を付けたもの |
+
+リポジトリ直下から実行する。以下は制作機の保存場所を指定する例。
+
+```powershell
+$work = 'D:/PaddockTests/SPR1200/work'
+$records = '../paddock-studio/.claude/worktrees/sprinters/outputs/video-local/2026092706040911/regen-20261216'
+..\paddock-venv\Scripts\python.exe -I -B -O scripts/video_polish/recheck.py --work $work --records $records normal A B C
+```
+
+全4形を各1回指定する。1形・1頭・1コマでも欠落や不一致があれば非ゼロで終了する。成功時は全形の件数、全馬の連続60コマ窓での姿勢更新数の範囲、先頭交代、両MP4の SHA-256 を標準出力に JSON で返す。検査中に制作記録は書き換えない。0・600・1,200・2,118 コマの一覧を保存する場合だけ、親ディレクトリが存在する新規の出力先を `--review-dir` で指定する。
+
+- 等速全区間の馬番・走行距離・gap・lane を照合し、出力 k と等速 2k を対応付ける。全16頭の馬名・馬主コード・勝負服表記は素材台帳、位置・位相・影・投影座標・先頭馬・ワイプとの重なりは描画・合成記録に基づいて検査する。姿勢更新は全窓10〜12回。
+- 両 MP4 のハッシュを保存済みの検査票と照合し、ワイプ入りの 1920×1080・60 fps・2,119 コマを末尾まで復号する。画面上の馬番や勝負服の視認性、通し再生、造形の承認は第5節の手順で別に確認する。
+- [回帰検査](../scripts/video_polish/test_recheck.py) は `python -m unittest discover -s scripts/video_polish -p test_recheck.py` で実行する。原本のハッシュと合成した検査用データで判定を調べるため、制作機の記録は不要。
+
 ## 阪神JF・展開Aの引き継ぎ
 
 この節の動画・制作資料へのリンクは制作環境の `outputs/video-polish/` を参照する。GitHubでは[右下固定ワイプの静止画](video-polish-wipe-right.jpg)を確認できる。

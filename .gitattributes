@@ -1,0 +1,2 @@
+scripts/agent-preflight.sh text eol=lf
+scripts/video_polish/reference/recheck.py.txt -text whitespace=cr-at-eol
