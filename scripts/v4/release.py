@@ -5,7 +5,7 @@
 
 前提：c_card.py publish --K 1000 --what-if の出力を --from に渡す。入れるのは --race で名指ししたレースだけで、ほかの公開済みのレースは
 1 文字も変えない。次のどれかに当たれば何も書かずに止まる：
-  ・名指ししたレースが出力に無い、予想と出馬表の馬番が違う、サンプルが 1,000 本でない、P2 が効いていない
+  ・名指ししたレースが出力に無い、予想と出馬表の馬番が違う、サンプルが 1,000 本でない、P2 が効いていない、展開別予想が無い
   ・既に公開済み（差し替えるときだけ --replace）
   ・較正・範囲の半幅・GⅠ のペースの基準などの設定が、公開中の v4 と違う（同じ画面に違う物差しの予想が並ぶ）
 書いたあとに scripts/check_published.mjs（CI にも入っている）で全体を照合する。
@@ -66,6 +66,8 @@ def merge(fc, pace, new_fc, new_pace, codes, replace):
             raise SystemExit(f'{code}：出馬表と予想の馬番が違います')
         if entry['v4']['samples'] != SAMPLES:
             raise SystemExit(f"{code}：サンプルが {entry['v4']['samples']} 本です（{SAMPLES} 本で作り直す）")
+        if not entry.get('regimes'):
+            raise SystemExit(f'{code}：展開別予想（regimes）がありません（2026-12-15 決定で全レースに付ける）')
         if code not in new['p2Late']['appliedTo']:
             raise SystemExit(f'{code}：P2（v2.0 の上がりの事前）が効いていません')
         at = next((i for i, r in enumerate(fc['races']) if r['id'] == code), None)

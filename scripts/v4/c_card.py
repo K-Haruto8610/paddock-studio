@@ -154,6 +154,16 @@ def history_rows(runs, races, codes):
     return h[h.RACE_CODE.isin(codes)].set_index(['RACE_CODE', 'UMABAN']), rs
 
 
+def previous_distances(runs, races, horses, code):
+    """出馬表と同じDBから前日までの直近走を引く。初出走だけ欠損。"""
+    past = runs.loc[runs.horse.isin(horses) & (runs.date < code[:8]), ['horse', 'date', 'RACE_CODE']]
+    last = past.sort_values('date').drop_duplicates('horse', keep='last')
+    distances = last.set_index('horse').RACE_CODE.map(races.distance)
+    if distances.isna().any():
+        raise ValueError(f'{code}：前走距離が無い馬 {distances[distances.isna()].index.tolist()}')
+    return horses.map(distances)
+
+
 def fields(today_s, codes, blank=(), *, going):
     """{RACE_CODE: 発走前の列の表}（codes：DB に出馬表のあるレース）。"""
     races, runs, cards = run_tables(today_s, codes, blank, going)
@@ -173,6 +183,7 @@ def fields(today_s, codes, blank=(), *, going):
             f[k] = x[v].to_numpy()
         for k in tr.RACE_COLS:
             f[k] = races.loc[code, k]
+        f['previous_distance'] = previous_distances(runs, races, x.horse, code)
         f['pace_expected'] = float(pace[code])
         h = hist.reindex(key)
         for c in h.columns:
@@ -249,6 +260,7 @@ def main():
     ap.add_argument('--what-if', action='store_true', help='write separate K=1000 indexes')
     ap.add_argument('--going', choices=list(GOING), help='publish：出馬表のレースの馬場状態（1 レースずつ作る）。発走前に発表が無ければ 未発表')
     ap.add_argument('--blank-results', action='store_true', help='発走後に作り直すとき：対象レースの結果を消して、発走前の出馬表の経路で作る')
+    ap.add_argument('--regimes', help='publish：展開別予想のモデル（models/regime/regime-model.json）。出馬表のレースに展開別予想を付ける（2026-12-15 決定で全レースに適用）')
     a = ap.parse_args()
     if a.what_if and a.K != 1000:
         ap.error('--what-if requires --K 1000')
@@ -256,6 +268,8 @@ def main():
         ap.error('publish requires --v20-pace (P2)')
     if a.cmd == 'publish' and not a.forecasts:
         ap.error('publish requires --forecasts')
+    if a.cmd == 'publish' and not a.regimes:
+        ap.error('publish requires --regimes（展開別予想のモデル）')
     t0 = time.time()
     if a.cmd == 'check':
         if not a.race:
@@ -273,12 +287,14 @@ def main():
     sim.late_prior = sm.late_prior_from(a.v20_pace)      # 論点 P2
     print('P2 prior', sim.late_prior.round(2).to_dict(), 'late fit', sim.pace.late, flush=True)
     have = set(sim.t.RACE_CODE.unique())
-    want = [r['id'] for r in fc['races'] if r['id'] not in have]
+    # 結果が遷移表に入ったレースも、--blank-results なら結果を消して出馬表の経路で作る（遷移表の行は使わない。展開別予想と入力の記録が付く）
+    want = [r['id'] for r in fc['races'] if r['id'] not in have or a.blank_results]
     if want and (len(want) != 1 or not a.going):
         ap.error(f'出馬表のレースは 1 つずつ、--going を付けて作る：{want}')
     fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going}) if want else {}
     print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
-    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if)
+    pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if,
+                               regime_model=a.regimes)
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 

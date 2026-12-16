@@ -29,6 +29,24 @@ for (let i = 0; i < 300 && !await run("typeof captureRaceFrame === 'function'").
 console.log('gpu', await run(`(()=>{const g=document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');return g.getParameter(e.UNMASKED_RENDERER_WEBGL)})()`));
 const Q = '2026111508050411', F = '2026022205010811', D = '2026053105021211';
 const base = {speed: 2, selected: null, width: 1600, height: 850, reduced: false, cameraMode: 'pack', quality: 'export'};
+if (only.length === 1 && only[0] === 'models') {
+  try {
+    const jobs = await run("import('/scripts/tree_stage.js').then(m => (window.stage=m.inspectionStage()).jobs)");
+    const records = [];
+    for (const job of jobs) {
+      const {jpg,...record} = await run('stage.draw(...' + JSON.stringify(job) + ')');
+      const file = prefix + '-' + job.join('-') + '.jpg';
+      await fs.writeFile(out + '/' + file, Buffer.from(jpg, 'base64'));
+      records.push({file,...record});
+    }
+    if (!records.length || logs.some(l => /ERROR|EXC|Shader Error/.test(l))) throw Error(logs.join('\n') || 'No images');
+    await fs.writeFile(out + '/' + prefix + '-index.json', JSON.stringify(records,null,2));
+    console.log(records.length, 'views', logs);
+  } finally {
+    await fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id);
+    ws.close();
+  }
+} else {
 const unknown = only.filter(name => !Object.hasOwn(shotList(), name));
 if (unknown.length) throw Error('Unknown shots: ' + unknown.join(', '));
 const shots = shotList();
@@ -106,3 +124,4 @@ console.log('console:', [...new Set(logs)].join('\n'));
 await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`);
 ws.close();
 if (failed) process.exitCode = 1;
+}

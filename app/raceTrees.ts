@@ -4,18 +4,23 @@ import {seeded} from './scenery';
 import {foliage, type Foliage, type Species} from './raceSeason';
 import {chainShader} from './surfaceFinish';
 import {AVENUE_LINES, avenueRuns, walkRuns, type AvenueSite} from './raceAvenue';
-import {foliageMaterial, SHAPES, treeModel, type TreeShape} from './treeModels';
+import {foliageMaterial, SHAPES, TREE_TYPES, treeModel, type Fabric, type TreeShape} from './treeModels';
+import {chooseTypes, SHAPE_SEED} from './treeTypes';
 
-type Tree = {position: T.Vector3; height: number; width: number; species: Species; shape: TreeShape; variant: number;
-  jitter: number; tilt: number};
+/**
+ * One planted tree. `id` is its planting ID (row or wood block, and its place there); `line` the line its type is chosen
+ * on, `along` its place in course order on that line; `variant` its type (0, 1, 2 = A, B, C; app/treeTypes.ts).
+ */
+export type Tree = {id: string; line: string; along: number; position: T.Vector3; height: number; width: number;
+  species: Species; shape: TreeShape; variant: number; jitter: number; tilt: number};
 
-/** Layouts per shape: enough that neighbours in a row never look like copies. */
-const VARIANTS = 3;
+/** Types per shape (separate silhouettes, app/treeShapes.json). */
+export const VARIANTS = TREE_TYPES;
 
 const WOOD_MIX: [Species, number][] = [['evergreen', 0.45], ['zelkova', 0.22], ['maple', 0.12], ['cherry', 0.13], ['ginkgo', 0.08]];
 
 /** Bark colour of each shape (multiplies the procedural bark texture): grey zelkova, dark cherry, red-brown pine. */
-const BARK: Record<TreeShape, string> = {
+export const BARK: Record<TreeShape, string> = {
   zelkova: '#9a8f80', ginkgo: '#7d7264', cherry: '#5a4639', maple: '#8a8272', camphor: '#6e6253', pine: '#8c6650',
 };
 function pick(r: number): Species {
@@ -35,15 +40,16 @@ const shapeOf = (species: Species, r: number): TreeShape =>
  * - woods: mixed groves further out, mostly evergreen, three deep, leaning a little more.
  * Neither stands on ground the site keeps clear (the main stand and its apron).
  */
-function plantTrees(site: AvenueSite, track: TrackModel, ground: (p: T.Vector3) => T.Vector3) {
+export function plantTrees(site: AvenueSite, track: TrackModel, ground: (p: T.Vector3) => T.Vector3, shapeSeed: number) {
   const trees: Tree[] = [];
   for (const [row, offset] of [AVENUE_LINES.front, AVENUE_LINES.back].entries()) {
     const random = seeded(9011 + row * 31);
-    for (const {at, species} of walkRuns(avenueRuns(site, offset), 8.5, row ? 8.5 : 4.25)) {
+    for (const {at, species, index} of walkRuns(avenueRuns(site, offset), 8.5, row ? 8.5 : 4.25)) {
       const shape = shapeOf(species, 0);
       const {height, width} = SHAPES[shape];
       const young = random() < 1 / 16 ? 0.62 + 0.15 * random() : 1;
-      trees.push({position: ground(at), species, shape, variant: Math.floor(random() * VARIANTS),
+      random();   // the old variant draw: kept so every later value is unchanged (the type is chosen below)
+      trees.push({id: `row${row}:${index}`, line: `row${row}`, along: index, position: ground(at), species, shape, variant: -1,
         jitter: (random() - 0.5) * 8, tilt: 0.035 * random(),
         height: height * young * (0.92 + 0.16 * random()), width: width * young * (0.92 + 0.16 * random())});
     }
@@ -58,16 +64,59 @@ function plantTrees(site: AvenueSite, track: TrackModel, ground: (p: T.Vector3) 
         const shape = shapeOf(species, random());
         const {height, width} = SHAPES[shape];
         const size = 0.75 + 0.5 * random();
-        const at = track.sample(distance + (random() - 0.5) * 22, lane + random() * 16).point;
-        const tree = {position: ground(at), species, shape,
-          variant: Math.floor(random() * VARIANTS), jitter: (random() - 0.5) * 14, tilt: 0.07 * random(),
+        const along = distance + (random() - 0.5) * 22;
+        const at = track.sample(along, lane + random() * 16).point;
+        random();   // the old variant draw (see above)
+        const tree = {id: `wood${segment}:${lane - track.width}:${i}`, line: `wood${segment}`, along, position: ground(at),
+          species, shape, variant: -1, jitter: (random() - 0.5) * 14, tilt: 0.07 * random(),
           height: height * size, width: width * size * (0.85 + 0.3 * random())};
         if (clear(at)) trees.push(tree);
       }
     }
   }
+  assignTypes(trees, site, shapeSeed);
   return trees;
 }
+
+/** The site's key for the shape choice: the laps of the courses drawn, the same for every race at a venue. */
+const siteKey = (site: AvenueSite) => site.tracks.map(t => t.lap.toFixed(1)).sort().join('+');
+
+/**
+ * Types for every tree (app/treeTypes.ts): per line (avenue row, wood block) and shape, in course order. An avenue row
+ * counts as a ring when its last tree stands within 1.5 places of its first. In the back row, the nearest front-row tree
+ * of the same shape's type is tried last.
+ */
+function assignTypes(trees: Tree[], site: AvenueSite, seed: number) {
+  const lines = new Map<string, Tree[]>();
+  for (const tree of trees) lines.set(tree.line, [...(lines.get(tree.line) ?? []), tree]);
+  const front = lines.get('row0') ?? [];
+  for (const [line, members] of [...lines].sort(([a], [b]) => a.localeCompare(b))) {
+    const ordered = [...members].sort((a, b) => a.along - b.along || a.id.localeCompare(b.id));
+    const ring = line.startsWith('row') && ordered.length > 2 &&
+      ordered[0].position.distanceTo(ordered[ordered.length - 1].position) < 1.5 * 8.5;
+    for (const shape of new Set(ordered.map(t => t.shape))) {
+      const lifted = ordered.filter(t => t.shape === shape);
+      const avoid = lifted.map(t => {
+        if (line !== 'row1') return undefined;
+        let best: Tree | undefined, bd = Infinity;
+        for (const f of front) {
+          const d = f.position.distanceToSquared(t.position);
+          if (f.shape === shape && d < bd) { bd = d; best = f; }
+        }
+        return best?.variant;
+      });
+      const types = chooseTypes(`${siteKey(site)}|${line}|${shape}`, lifted.map(t => t.id), ring, seed, avoid);
+      lifted.forEach((t, k) => { t.variant = types[k]; });
+    }
+  }
+}
+
+/**
+ * The last layout planted, on `globalThis.paddockTreeLayout`, with the planting function, for the layout checks
+ * (scripts/check_tree_layout.mjs). Read only by the checks.
+ */
+export type TreeLayoutRecord = {site: AvenueSite; track: TrackModel; ground: (p: T.Vector3) => T.Vector3; trees: Tree[];
+  plant: typeof plantTrees};
 
 /**
  * What the camera looks at, for the trees to step aside: the avenue stands 2 m from the rail, between the course and a
@@ -121,19 +170,21 @@ function sightFade<M extends T.Material>(material: M, sight: TreeSight, size: {h
 }
 
 /**
- * Tufts share their geometry, with seasonal colours and bloom per instance.
+ * Tufts share their geometry, with seasonal colours and bloom per instance. `noise` gives each instance two values in
+ * [0, 1) (its light and its spot pattern): a seed for a stream in instance order, or a function of the instance.
  */
 export function leafInstances(cards: T.BufferGeometry, snow: number, looks: Foliage[], matrices: T.Matrix4[],
-  seed: number) {
+  noise: number | ((k: number) => [number, number]), fabric: Fabric) {
   const geometry = cards.clone();
   const n = looks.length;
   const state = new Float32Array(n * 4);
   const main = new Float32Array(n * 3), patch = new Float32Array(n * 3), blossom = new Float32Array(n * 3);
-  const random = seeded(seed);
+  const random = typeof noise === 'number' ? seeded(noise) : null;
   looks.forEach((look, i) => {
+    const [light, spot] = random ? [random(), random()] : (noise as (k: number) => [number, number])(i);
     // A little more or less light and saturation from plant to plant.
-    const vary = 0.9 + 0.2 * random();
-    state.set([look.leaf, look.twig, look.bloom, random()], i * 4);
+    const vary = 0.9 + 0.2 * light;
+    state.set([look.leaf, look.twig, look.bloom, spot], i * 4);
     main.set([look.main.r * vary, look.main.g * vary, look.main.b * vary], i * 3);
     patch.set([look.patch.r * vary, look.patch.g * vary, look.patch.b * vary], i * 3);
     blossom.set([look.blossom.r, look.blossom.g, look.blossom.b], i * 3);
@@ -142,13 +193,13 @@ export function leafInstances(cards: T.BufferGeometry, snow: number, looks: Foli
   geometry.setAttribute('aMain', new T.InstancedBufferAttribute(main, 3));
   geometry.setAttribute('aPatch', new T.InstancedBufferAttribute(patch, 3));
   geometry.setAttribute('aBlossom', new T.InstancedBufferAttribute(blossom, 3));
-  const mesh = new T.InstancedMesh(geometry, foliageMaterial(snow), n);
+  const mesh = new T.InstancedMesh(geometry, foliageMaterial(snow, fabric), n);
   matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
   mesh.computeBoundingSphere();
   return mesh;
 }
 
-function barkMaterial() {
+export function barkMaterial() {
   const material = new T.MeshStandardMaterial({roughness: 1});
   chainShader(material, 'wrapped-trunks', shader => {
     shader.vertexShader = 'varying vec2 vWrap;\n' + shader.vertexShader.replace(
@@ -169,7 +220,8 @@ function barkMaterial() {
  */
 export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, ground: (p: T.Vector3) => T.Vector3,
   day: number, snow: number) {
-  const trees = plantTrees(site, track, ground);
+  const trees = plantTrees(site, track, ground, SHAPE_SEED);
+  (globalThis as {paddockTreeLayout?: TreeLayoutRecord}).paddockTreeLayout = {site, track, ground, trees, plant: plantTrees};
   const wind = {value: 0};
   const sight: TreeSight = {from: new T.Vector3(0, 1e4, 0), to: new T.Vector3(), reach: 14};
   const groups = new Map<string, number[]>();
@@ -177,7 +229,8 @@ export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, gr
     const key = `${tree.shape}:${tree.variant}`;
     groups.set(key, [...(groups.get(key) ?? []), i]);
   });
-  const random = seeded(2203);
+  // Per-tree values from the tree's own index, so they never depend on how the trees are grouped by type.
+  const own = (i: number, k: number) => seeded(2203 + i * 7 + k)();
   const instance = new T.Object3D();
   const matrices = trees.map(({position, height, width, shape, tilt}, i) => {
     const nominal = SHAPES[shape];
@@ -200,13 +253,17 @@ export function addTrees(scene: T.Scene, site: AvenueSite, track: TrackModel, gr
     const tint = new T.Color();
     members.forEach((tree, k) => {
       bark.setMatrixAt(k, matrices[tree]);
-      tint.set(BARK[shape]).multiplyScalar(0.88 + 0.24 * random());
+      tint.set(BARK[shape]).multiplyScalar(0.88 + 0.24 * own(tree, 0));
       bark.setColorAt(k, tint);
     });
     bark.computeBoundingSphere();
     bark.name = `tree-bark-${key}`;
     const looks = members.map(tree => foliage(trees[tree].species, day, trees[tree].jitter));
-    const leaves = leafInstances(model.leaves, snow, looks, members.map(tree => matrices[tree]), 2203 + members[0]);
+    // A bare deciduous tree draws no crown at all (STYLE_GUIDE「季節と枝」): its instance is scaled to nothing.
+    const bare = new T.Matrix4().makeScale(0, 0, 0);
+    const leaves = leafInstances(model.leaves, snow, looks,
+      members.map((tree, k) => looks[k].leaf <= 0 && looks[k].bloom <= 0 ? bare : matrices[tree]),
+      k => [own(members[k], 1), own(members[k], 2)], SHAPES[shape].form === 'dome' ? 'leaf' : 'boa');
     leaves.name = `tree-leaves-${key}`;
     sightFade(leaves.material as T.Material, sight, SHAPES[shape]);
     chainShader(leaves.material as T.Material, 'leaf-breeze', shader => {

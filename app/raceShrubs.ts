@@ -2,10 +2,15 @@ import * as T from 'three';
 import {seeded} from './scenery';
 import {shrubFoliage, type Foliage, type Shrub} from './raceSeason';
 import {shrubModel, type ShrubForm} from './treeModels';
-import {leafInstances} from './raceTrees';
+import {barkMaterial, leafInstances} from './raceTrees';
 import {AVENUE_LINES, avenueRuns, walkRuns, type AvenueSite} from './raceAvenue';
 
 type Plant = {matrix: T.Matrix4; form: ShrubForm; kind: Shrub; variant: number; look: Foliage};
+
+export function shrubCoreTransform(leaf: number) {
+  const scale = Math.cbrt(leaf);
+  return new T.Matrix4().makeScale(1, scale, scale).setPosition(0, 0.5 * (1 - scale), 0);
+}
 
 /** The hedge under each stretch of avenue: azalea under the cherries, box under the ginkgo, enkianthus under the zelkova. */
 const HEDGE: Record<string, Shrub> = {cherry: 'azalea', ginkgo: 'box', zelkova: 'enkianthus'};
@@ -68,14 +73,24 @@ export function addShrubs(scene: T.Scene, site: AvenueSite, ground: (p: T.Vector
     const core = new T.InstancedMesh(model.core, coreMaterial, members.length);
     const tint = new T.Color();
     members.forEach((plant, k) => {
-      core.setMatrixAt(k, plant.look.leaf < 0.35 ? hidden : plant.matrix);
+      core.setMatrixAt(k, plant.look.leaf < 0.35 ? hidden : plant.matrix.clone().multiply(shrubCoreTransform(plant.look.leaf)));
       core.setColorAt(k, tint.copy(plant.look.main).multiplyScalar(0.72));
     });
     core.computeBoundingSphere();
     core.name = `shrub-core-${key}`;
-    const leaves = leafInstances(model.leaves, snow, members.map(p => p.look), members.map(p => p.matrix), 5501 + plants.indexOf(members[0]));
+    const leaves = leafInstances(model.leaves, snow, members.map(p => p.look), members.map(p => p.matrix), 5501 + plants.indexOf(members[0]),
+      'boa');
     leaves.name = `shrub-leaves-${key}`;
     scene.add(core, leaves);
+    if (members[0].kind === 'enkianthus') {
+      const twigs = new T.InstancedMesh(model.twigs, barkMaterial(), members.length);
+      members.forEach((plant, k) => {
+        twigs.setMatrixAt(k, plant.matrix);
+        twigs.setColorAt(k, new T.Color('#775640'));
+      });
+      twigs.name = 'shrub-twigs-' + key;
+      scene.add(twigs);
+    }
   }
   return plants.length;
 }

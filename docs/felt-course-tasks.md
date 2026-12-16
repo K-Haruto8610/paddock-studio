@@ -4,14 +4,14 @@
 
 ## いまの状態
 
-**次の作業は F2 の再作業。** PR #23 で実装した樹木は現行の造形基準に未達。実装後は「検収待ち」とし、全項目の検収合格まで完了にしない。仕様変更時は該当タスクを再確認し、未達なら「再作業要」に戻す。1タスク1 PR とし、F7 は F2 合格後に再実施する。
+**F2 は検収待ち。** [PR #29 の候補と検査記録](sprinters-2026-regime-video.md)を確認し、全項目の検収合格まで完了にしない。仕様変更時は該当タスクを再確認し、未達なら「再作業要」に戻す。1タスク1 PR とし、F7 は F2 合格後に再実施する。
 
 全体のつや消し・繊維模様（PR #20、`app/courseFelt.ts`）、動画の版・芝の粒・雨の艶・発馬機の番号と向きの修正は実施済み。[着手前の比較画像](style-check/felt-remaining-shapes.jpg)は経緯の確認用。
 
 | 順 | ID | タスク | 主なファイル | 前提 | 状態 |
 |---|---|---|---|---|---|
 | 1 | F1 | 芝を起毛フェルトの形にする | `app/raceGrass.ts`、`app/surfaceDetail.ts` | なし | 完了（PR #23） |
-| 2 | F2 | 樹木と生け垣の造形を直す | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | **再作業要**（PR #23 実装、現行基準未達） |
+| 2 | F2 | 樹木と生け垣の造形を直す | `app/treeModels.ts`、`app/raceTrees.ts`、`app/raceShrubs.ts` | なし | **検収待ち**（工程3の実装、2026-12-16。[記録](sprinters-2026-regime-video.md#水曜朝の工程3樹木の実装2026-12-16claude)） |
 | 3 | F3 | 発馬機の番号板・花壇・看板を手芸にする | `app/sceneBuilders.ts`、`app/goalBoard.ts` | なし | 完了（PR #23） |
 | 4 | F4 | 観客を綿人形にする | `app/raceStands.ts` の `person`・`crowdMeshes` | なし | 完了（PR #23） |
 | 5 | F5 | スタンドを布張りの模型にする | `app/raceStands.ts`、`app/standFinish.ts` | F4 | 完了（PR #23） |

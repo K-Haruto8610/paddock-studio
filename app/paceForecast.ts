@@ -28,7 +28,7 @@ const horse = z.object({
   last3Range: z.tuple([z.number().min(28).max(50), z.number().min(28).max(50)]).optional(),
   finish: z.object({rank: z.number().positive(), gap: z.number().min(0).max(80)}).optional(),
 });
-const race = z.object({
+const baseRace = z.object({
   corners: z.array(z.number().int().min(1).max(4)).min(1),
   horses: z.record(z.string().regex(/^\d{1,2}$/), horse),
   // Optional race pace (前半のペース): early 3F vs the course's usual (s, negative = faster),
@@ -54,6 +54,29 @@ const race = z.object({
     })
     .optional(),
 });
+// Optional: forecasts by shape (展開別予想, scripts/v4/regime_card.py). Each shape is "this horse leads at the first corner, with the
+// early clock in this band", with its estimated probability and the representative run of its own samples (a full race entry).
+// The clock bands come from past races of the same surface and distance (cutsFrom.basis: this venue only, or all venues).
+export const regimesSchema = z.object({
+  top: z
+    .array(
+      z.object({
+        horse: z.number().int().positive(),
+        pace: z.enum(['fast', 'medium', 'slow']),
+        probability: z.number().min(0).max(1),
+        samples: z.number().int().positive(),
+        sample: z.number().int().min(0),
+        race: baseRace,
+      }),
+    )
+    .length(3),
+  other: z.number().min(0).max(1),
+  cuts: z.tuple([z.number(), z.number()]),
+  cutsFrom: z.object({basis: z.enum(['venue', 'allVenues']), races: z.number().int().positive()}).passthrough(),
+  samples: z.number().int().positive(),
+});
+export type Regimes = z.infer<typeof regimesSchema>;
+const race = baseRace.extend({regimes: regimesSchema.optional()});
 export const paceForecastSchema = z.object({
   schema: z.literal(PACE_SCHEMA),
   revision: z.string().optional(), // revision of the v1 format ('1.1' adds rankRange / last3Range); absent = 1.0
