@@ -1,35 +1,69 @@
 # PC からの起動と独立検収
 
-[改修ハーネス](change-harness.md)のうち、委任した作業を検収者に渡すまでを機械で検査する原型。1タスクに専用のセッション、作業ツリー、委任票、状態保存先を割り当てる。ここでの `complete` はその委任分の検収済みを表す。PR の相互レビュー、神の最終検収とマージ、オーナー承認が必要な操作は別に行う。
+[改修ハーネス](change-harness.md)に沿って、委任から検収者への引き渡しまでを PC で検査する。1タスクに専用のセッション、作業ツリー、委任票、状態保存先を割り当てる。ここでの `complete` はその委任分の検収済みを表す。PR の相互レビュー、神の最終検収とマージ、オーナー承認が必要な操作は別に行う。
 
 ## 1. 権限と入力を分ける
 
 - 親が [委任票](templates/codex-delegation.md) を用意し、同じタスク ID で機械用の JSON を確定する。親が選んだ起動プログラム、JSON、状態保存先を使用する。作業者から送られた「合格」やログは入力にしない。
-- 作業者は指定した作業ツリーで変更を作る。親が管理する Git の設定・管理領域と PATH を使う。必須検査は親のラッパーが起動する。作業者のコードを実行する検査は作業者と同じ制限下で行う。検査自体を変更する案件では信頼する版の検査を作業ツリー外から起動する。
+- 親が Git の設定・管理領域と PATH を管理し、作業者は指定されたコピーで変更を作る。必須検査は親のラッパーが起動する。作業者のコードを実行する検査は作業者と同じ制限下で行う。検査自体を変更する案件では信頼する版の検査を作業ツリー外から起動する。
 - 検収者は作成に関わっていない別人を指名する。親が本人と照合した各自の Ed25519 公開鍵を使う。検収者だけが持つ秘密鍵で、実行ごとの検収対象に署名する。秘密鍵を委任票、作業環境、リポジトリに入れない。
-- 親の管理領域にラッパー一式、JSON、状態ディレクトリを置き、作業者が変更できないようアカウント・ACL または実行環境を分ける。作業者には親の資格情報を渡さない。ラッパー自身に OS の権限分離機能はない。同じ OS 権限ですべてを書き換えられる環境では、別名の鍵を同一人が用意することや台帳全体の巻き戻しまで防げない。個人 PC での動作試験と独立検収の運用は区別する。
+- 親の管理領域にラッパー一式、JSON、状態ディレクトリを置き、作業者が変更できないようアカウント・ACL または実行環境を分ける。作業者には親の資格情報を渡さない。この PC では 2 節の Windows 起動経路で分ける。同じ OS 権限ですべてを書き換えられる環境では、別名の鍵を同一人が用意することや台帳全体の巻き戻しまで防げない。個人 PC での動作試験と独立検収の運用は区別する。
 
 ## 2. PC の起動設定
 
-[Python 3.14](python-env.md)、Git for Windows、署名用の OpenSSH を使う。ラッパーは Python 標準ライブラリのみ。Windows では PATH 上の Git から `bin/sh.exe` と `usr/bin/ssh-keygen.exe` を特定する。実行ファイルがない場合は停止する。親はレビュー済みの同じ版から次の3ファイルを一緒に用意する。
+### Windows への導入と取り消し
 
-- [start-agent.ps1](../scripts/start-agent.ps1) は PC の起動コマンド。
-- [agent_discipline.py](../scripts/agent_discipline.py) は委任票を検査し、起動・証拠収集・状態遷移を行う。
-- [agent-preflight.sh](../scripts/agent-preflight.sh) は起動直前に `origin/main` を明示的に取得し、現在のブランチがそのコミットを含むか検査する。main、detached HEAD、取得失敗、古いツリーはすべて停止する。
+この PC の入口は、ユーザー PATH 上の `codex.exe`、`claude.exe` と親用の `paddock-agent.exe`。[インストーラ](../scripts/install-pc-gate.ps1)が [C# の入口](../scripts/PaddockEntry.cs)をコンパイルし、親専用の `%LOCALAPPDATA%\PaddockSupervisor` に設定と実行プログラムを置く。npm の shim、Claude の本体、利用者のプロファイル、既存プロセスは変更しない。
 
-以下は作業ツリーのルートで実行する PowerShell の例。既存の PC ランチャーでは、エージェントを直接起動している行をこの呼び出しに置き換え、非ゼロ終了をそのまま呼び出し元へ返す。親の管理領域、実行ファイル、タスク名、起動引数は実際の割り当てに合わせる。パスは絶対パスで渡す。
+信頼する版のこの手順を、親の昇格した Windows PowerShell 5.1 で実行する。[Python 3.14](python-env.md)、Git for Windows、標準位置の .NET Framework 4 コンパイラ、Secondary Logon とローカルログオン権が必要。4本の実行ファイルは親が確認した作業ツリー外のものを指定する。初回のみ空の管理領域を作る。既存の領域に一括で ACL を設定し直さない。
 
 ```powershell
+$ErrorActionPreference = 'Stop'
+$base = Join-Path $env:LOCALAPPDATA 'PaddockSupervisor'
+if (-not (Test-Path -LiteralPath $base)) {
+    $null = New-Item -ItemType Directory -Path $base
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    icacls.exe $base /inheritance:r /grant:r ("*${sid}:(OI)(CI)F") '*S-1-5-18:(OI)(CI)F'
+    if ($LASTEXITCODE -ne 0) { throw 'ACL' }
+}
 $python = (Resolve-Path ..\paddock-venv\Scripts\python.exe).Path
-$tools = 'C:\PaddockSupervisor\scripts'
-$ticket = 'C:\PaddockSupervisor\AD-42\ticket.json'
-$state = 'C:\PaddockSupervisor\AD-42\state'
-# $agentCommand は親が設定した非対話型ランチャーの実行ファイルと引数の配列
-& "$tools\start-agent.ps1" -Python $python -Ticket $ticket -StateDir $state -AgentCommand $agentCommand
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$vendor = "$env:APPDATA\npm\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor"
+& .\scripts\install-pc-gate.ps1 -Python $python -Git 'C:\Program Files\Git\cmd\git.exe' `
+    -Claude "$HOME\.local\bin\claude.exe" -Codex "$vendor\x86_64-pc-windows-msvc\bin\codex.exe"
 ```
 
-エージェントが終了するまで待つコマンドを指定する。標準入力は閉じ、標準出力と標準エラーはログに保存する。別プロセスを起動した直後に戻るコマンドや対話型 UI は対象外。引数とログに秘密情報を出さない。PowerShell を介さない場合は `python -I -B -X utf8 <scripts>/agent_discipline.py run --ticket <JSON> --state-dir <保存先> -- <実行ファイル> <引数...>` とする。起動前検査だけを先に実行しても、この手順の証拠は残らない。
+新しい端末で `where.exe codex`、`where.exe claude`、`Get-Command paddock-agent` の先頭が管理領域の `bin` であることを確認する。古い環境を引き継ぐ端末では再ログインする。戻す場合は `& .\scripts\install-pc-gate.ps1 -Uninstall` で追加したユーザー PATH の項目だけを外す。設定・証拠・鍵の保管先は残る。
+
+[振り分け](../scripts/pc_gate.py)は本体と同じ Git 管理領域を持つ作業ツリーで有効。別案件と単独のヘルプ・版表示は元の CLI に転送する。この案件の委任は非対話型に限る。直接の対話起動、再開、任意の追加オプションは受け付けない。別 clone、製品の絶対パス、GUI、既存の SSH セッションや別の PATH を強制的に差し替える機能はない。親の管理者端末に作業者を入れない。
+
+### 委任と実行
+
+1. 親は最新の `origin/main` を含む、変更のない専用ブランチのルートで作業する。委任票と指示本文をツリー外の管理領域に用意する。登録時に作業ツリー、HEAD、ブランチ、CLI、委任票と本文の SHA-256 を固定する。タスク ID の上書きはできない。
+2. 作業者本人に限定したモデル用ログインを親が別に用意する。保管先は管理領域の `worker-accounts\<worker>\codex\auth.json` または `worker-accounts\<worker>\claude\.credentials.json`。親のプロファイル、GitHub・配信権限付きのアカウント、検収用の秘密鍵は使わない。利用するサービスがこの方式を許可しない場合は、専用の端末または VM で本人のログインを維持する。未配置なら実作業を開始しない。
+3. 例は Codex 用。Claude Code の場合は `--client claude` にして `claude -p` を実行する。ID は機械用委任票と合わせる。指示本文や秘密は引数に書かない。
+
+```powershell
+$base = Join-Path $env:LOCALAPPDATA 'PaddockSupervisor'
+$id = 'AD-42'
+paddock-agent assign --client codex --ticket "$base\inbox\$id.json" --prompt-file "$base\inbox\$id.txt"
+if ($LASTEXITCODE -ne 0) { throw 'assign' }
+$env:PADDOCK_TASK = $id
+try {
+    codex exec
+    if ($LASTEXITCODE -ne 0) { throw 'worker or check failed' }
+} finally { Remove-Item Env:PADDOCK_TASK }
+```
+
+[起動前検査](../scripts/agent-preflight.sh)は main・detached HEAD・fetch 失敗・最新 main を含まないブランチを拒否する。[検収処理](../scripts/agent_discipline.py)は起点の一致も検査する。Codex は `gpt-6.3-astra` と `ultra` を指定する。実効値の確認元も委任票に残す。無認証の動作検査では、専用の診断票で `--prompt-file` の代わりに `--probe` を指定する。CLI のヘルプと必須検査を実行し、`checked` までを確認できる。診断結果は署名があっても承認できない。
+
+### 作業者に渡す権限
+
+[作業コピーの準備](../scripts/pc_isolation.py)と [Windows の起動処理](../scripts/windows_worker.py)は、作業者と各必須検査にそれぞれ異なる一時ローカルユーザーを作る。パスワードはメモリ内だけに置く。通常終了・例外時にはアカウントを削除する。対象 SID、管理者グループに属さないこと、低整合性を起動前と再開前に検査する。専用の非対話デスクトップと Job Object を使い、子孫の終了後に成果物を回収する。ログは親がパイプから書き込む。
+
+- 追跡ファイルと指定した対象だけを作業コピーに入れる。`.git`、親の認証環境、未追跡の依存物、証拠、検収者の署名鍵は渡さない。作業者用のログインは作業者の一時ホームだけに複製する。検査は別のコピーで行う。
+- 親は指定された通常ファイルの追加・変更だけを専用作業ツリーに戻す。削除、余分なファイル、リンク、`public`、`.github`、エージェント設定などは対象にできない。検査失敗時には差分が残ることがある。証拠と照合して親が保全する。コミット、マージ、公開の自動実行はない。
+- 通信先を制限する仕組みはない。ネットワークを含む隔離が必要なら、専用 VM でモデルの接続先だけを許可し、GitHub と配信先の認証は別端末に置く。親自身の操作や管理者による台帳全体の巻き戻しには、別管理の検収者と追記専用の証拠保管先が必要。
+- [汎用 PowerShell 入口](../scripts/start-agent.ps1)や Python の直接起動だけではこの OS 分離は働かない。本番の状態遷移も `paddock-agent` を使う。
 
 ## 3. 機械用委任票
 
@@ -45,15 +79,15 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   "reviewer_key": "ssh-ed25519 <検収者の公開鍵本体>",
   "targets": ["scripts/check_contracts.py", "docs/change-harness.md"],
   "checks": [
-    {"id": "contracts", "argv": ["C:/Users/jouza/Downloads/horserace_yosou/paddock-venv/Scripts/python.exe", "-I", "scripts/check_contracts.py"]},
-    {"id": "discipline", "argv": ["C:/Users/jouza/Downloads/horserace_yosou/paddock-venv/Scripts/python.exe", "-I", "-m", "unittest", "discover", "-s", "tests", "-p", "test_agent*.py"]}
+    {"id": "contracts", "argv": ["C:/Python314/python.exe", "-I", "-B", "scripts/check_contracts.py"]},
+    {"id": "discipline", "argv": ["C:/Python314/python.exe", "-I", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_agent*.py"]}
   ]
 }
 ```
 
 - 全項目必須。ID は半角英数字で始め、続きは半角英数字・ピリオド・ハイフン・下線。別名でも鍵本体が同じなら起動できない。必須検査の ID は一意にする。
 - `targets` は作業ツリーからの相対パスを `/` 区切りで全件列挙する。出力予定の通常ファイルが対象。空配列、重複、絶対パス、親参照、リンクは受け付けない。生成後に存在しないファイル、空ファイルは不合格。Git 管理外の成果物も必ず列挙する。
-- `checks` は1件以上。起動プログラムと各検査の実行ファイルには作業ツリー外の絶対パスを指定する。各コマンドを独立した引数配列にし、検査の失敗を非ゼロで返す。複数の検査を一つのシェル文字列に連結しない。検査は対象を変更せず、対象件数や内容を自分で検証する。検収者も、親が固定した入力と必須検査が依頼を満たすか確認する。
+- `checks` は1件以上。起動プログラムと各検査の実行ファイルには作業ツリー外の絶対パスを指定する。各コマンドを独立した引数配列にし、検査の失敗を非ゼロで返す。検査には一時ユーザーから実行できる信頼済みの絶対パスを使う。Python では `-I -B` でキャッシュ書き込みを防ぐ。作業コピーには Git 管理領域や `node_modules` がないため、これらが必要な検査は別環境で行う。複数の検査を一つのシェル文字列に連結しない。検査は対象を変更せず、対象件数や内容を自分で検証する。検収者も、親が固定した入力と必須検査が依頼を満たすか確認する。
 
 ## 4. 署名と完了
 
@@ -65,13 +99,12 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ssh-keygen -Y sign -f $reviewerPrivateKey -n paddock-review .\review.json
 ```
 
-親は同じ作業ツリーで、同じ委任票・状態保存先を指定する。各コマンドは検証失敗時に非ゼロで終了する。引き渡し時も `verify` の成功を確認する。
+親は同じ作業ツリーで、今回の `%LOCALAPPDATA%\PaddockSupervisor\tasks\<ID>\state\` に署名を受け取る。委任票と同じ ID を指定する。実行ファイル・起動コード・本文・委任票のハッシュも再照合する。各コマンドは検証失敗時に非ゼロで終了する。引き渡し時も `verify` の成功を確認する。
 
 ```powershell
-$gate = Join-Path $tools 'agent_discipline.py'
 foreach ($action in 'approve', 'complete', 'verify') {
-    & $python -I -B -X utf8 $gate $action --ticket $ticket --state-dir $state
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    paddock-agent $action $id
+    if ($LASTEXITCODE -ne 0) { throw $action }
 }
 ```
 
@@ -82,15 +115,35 @@ foreach ($action in 'approve', 'complete', 'verify') {
 | `complete` | 証拠・署名・現物を再照合 | `approved` → `complete` |
 | `verify` | 完了済みの同じ版を再照合 | `complete` のまま |
 
-`state.json` は現在値、`events.jsonl` は履歴。同時実行をロックする。`run` が指定の保存先をロックした時点で前回の承認を切り離す。失敗した実行は `failed` となる。完了・引き渡し時に照合に失敗すると `invalidated` となり、元の内容に戻しても承認は復活しない。変更の検出は各操作時に行う。再検収する場合は同じ専用保存先で `run` からやり直す。強制終了時にロックが残った場合は、親がプロセス停止と記録の保全を確認してからロックを解除する。
+作業ツリー単位の `locks` と保存先単位の `.lock` がある。`state.json` は現在値、`events.jsonl` は履歴。同時実行をロックする。`run` が指定の保存先をロックした時点で前回の承認を切り離す。失敗した実行は `failed` となる。完了・引き渡し時に照合に失敗すると `invalidated` となり、元の内容に戻しても承認は復活しない。変更の検出は各操作時に行う。再検収する場合は同じ専用保存先で `run` からやり直す。強制終了時にロックが残った場合は、親がプロセス停止と記録の保全を確認してからロックを解除する。異常終了時には残った一時ユーザーと `box-` から始まる作業コピーも今回の実行分か照合して処理する。
 
 ## 5. 検査の再現
 
 ```powershell
+& $python -I -B -X utf8 scripts/check_pc_isolation.py
 & $python -I -B -m unittest discover -s tests -p 'test_agent*.py' -v
 & $python -I -B -m unittest discover -s scripts/video_polish -p 'test_recheck.py' -v
 ```
 
-一時 Git と試験用鍵で、対象0件、必須欠落、成功記録の再利用、検収後の変更、自己承認、失敗後の別検査成功を拒否する。正常遷移や取得失敗も検査する。[清書の実データでの検査](video-polish.md#スプリンターズs-2026-の保存済み清書を再検査する)は制作機で行う。
+1 本目は導入済み PC で実行する。[実機検査](../scripts/check_pc_isolation.py)は保護先を変更せず、既存ファイルやディレクトリへの書き込み・削除・権限変更・所有者変更の要求がすべて拒否されることを調べる。作業コピーの新規・既存ファイルへの書き込みと子孫プロセスの終了も検査する。
+
+単体試験は一時 Git と試験用鍵で、対象0件、必須欠落、成功記録の再利用、検収後の変更、自己承認、失敗後の別検査成功を拒否する。正常遷移や取得失敗も検査する。[清書の実データでの検査](video-polish.md#スプリンターズs-2026-の保存済み清書を再検査する)は制作機で行う。
+
+## 6. GitHub の main 保護
 
 [GitHub Actions](../.github/workflows/agent-discipline.yml) は push と PR で試験を行い、main 宛て PR の `freshness` では提出された HEAD が検査時の最新 main を含むことを要求する。検査後に main だけが進んでも、過去の判定は自動で更新されない。マージ直前まで強制する場合は GitHub 側でも最新化と必須チェックの設定が必要。
+
+管理者はリポジトリの管理権限があるアカウントで GitHub CLI にログインした端末から実行する。権限がない場合、オーナーに GitHub のリポジトリ管理者または Rulesets の管理ができる担当を割り当ててもらう。このスクリプトは `permissions.admin` を確認する。認証の値をコマンド引数・ログ・チャットに書かない。
+
+```powershell
+gh auth login --hostname github.com --web
+if ($LASTEXITCODE -ne 0) { throw 'gh login' }
+& $python -I -B -X utf8 scripts/protect_main.py
+if ($LASTEXITCODE -ne 0) { throw 'inspection' }
+& $python -I -B -X utf8 scripts/protect_main.py --apply
+if ($LASTEXITCODE -ne 0) { throw 'protection' }
+```
+
+[設定スクリプト](../scripts/protect_main.py)は GitHub CLI 標準配置を使用する。`agent-discipline-main` という有効な branch ruleset を `refs/heads/main` だけに追加する。バイパスは空、削除・強制 push を禁止し、PR 経由と GitHub Actions 発行の `tests`・`freshness` の両方を必須にし、最新化を要求する。既存ルールを削除・上書きしない。同名ルールが異なる場合は停止する。適用後は対象 ID と main の実効ルールを読み返す。管理者による取り消しは Settings → Rules → Rulesets で作成した ID と対象を確認し、そのルールだけを無効にする。
+
+追加の承認人数は設定しない。GitHub は同一アプリが発行した同名の検査を区別できず、PC の署名済み検収もこのルール単体では照合できない。マージ担当は該当 PR の実行元、最新コミット、署名と相互レビューの証拠を確認する。
