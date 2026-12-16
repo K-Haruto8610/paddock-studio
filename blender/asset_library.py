@@ -37,12 +37,20 @@ def _instance(parent, collection, location, yaw, scale):
 class Shoot:
     """Validate the complete shot list before loading the first collection."""
 
-    def __init__(self, keys):
+    def __init__(self, keys, *, weather=None):
         if bpy.app.version[:2] != (5, 3) or bpy.context.scene.render.engine != 'CYCLES':
             raise ValueError(f"expected {catalog.RENDERER}")
         assets = catalog.ready(catalog.LIBRARY, keys)
+        if weather is not None:
+            if weather.scene != bpy.context.scene:
+                raise ValueError("weather belongs to another scene")
+            approved = catalog.check_weather(catalog.WEATHER, weather.code)
+            if weather.look != approved["looks"][weather.code]:
+                raise ValueError("weather settings differ from the approved version")
         self.models = {key: _link(catalog.LIBRARY.joinpath(*catalog.split_key(key)), item["collection"])
                        for key, item in assets.items()}
+        if weather is not None:
+            self.models = {key: weather.condition(key, model) for key, model in self.models.items()}
 
     def place(self, key, parent, *, location, yaw, scale):
         if catalog.split_key(key)[0] in catalog.HORSE_VERSIONS:

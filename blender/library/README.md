@@ -6,6 +6,26 @@ Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目
 
 上は毛足・接地・継ぎ目を確認するための[配置見本](../inspect_library.py)。被写界深度を切り、AgX と検査用の照明を使用。馬は原型の 0.76 倍、ほかは等倍。開催日の寸法、季節、背景配置、太陽、勝負服は未適用。
 
+## 春と秋の樹木、天候6種
+
+[季節と天候の比較ページ](../weather_data/index.html)をローカルのブラウザで開く。晴・曇・小雨・雨・小雪・雪を同じカメラ、同じレース時刻で左右に並べて比較できる。操作と再現方法は[天候の設定](../weather_data/README.md)を参照。下は配置の試写。
+
+| 満開の桜（保留） | 紅葉したモミジ（合格） |
+|---|---|
+| [![春](../weather_data/inspection/spring.jpg)](../weather_data/inspection/spring.jpg) | [![秋](../weather_data/inspection/autumn.jpg)](../weather_data/inspection/autumn.jpg) |
+
+各セルは単体試写。A は樹種名、B・C は樹種名に `_b`・`_c` を付ける。各フォルダに保存した形状は独立している。[正面・側面の輪郭図](../weather_data/inspection/crowns.html)と[測定値](../weather_data/inspection/crowns.json)で、重心や左右の裾の差を確認できる。
+
+| 種類 | A | B | C |
+|---|---|---|---|
+| 満開の桜 | [cherry@v1](cherry/v1/preview.jpg) | [cherry_b@v1](cherry_b/v1/preview.jpg) | [cherry_c@v1](cherry_c/v1/preview.jpg) |
+| 紅葉のモミジ | [maple@v1](maple/v1/preview.jpg) | [maple_b@v1](maple_b/v1/preview.jpg) | [maple_c@v1](maple_c/v1/preview.jpg) |
+| 黄葉のイチョウ | [ginkgo@v1](ginkgo/v1/preview.jpg) | [ginkgo_b@v1](ginkgo_b/v1/preview.jpg) | [ginkgo_c@v1](ginkgo_c/v1/preview.jpg) |
+
+桜とイチョウは[樹形の見本](../../docs/style-check/trees/pass/proposal-3c.jpg)、モミジは[葉の大小と棚の見本](../../docs/style-check/trees/pass/proposal-3h.jpg)と見比べる。モミジは [Web 用の形状値](../../app/treeShapes.json)に基づく大きな原型で、桜やイチョウとは等倍時の寸法が異なる。配置時は各版の実測高と保存プランの樹高から倍率を決める。
+
+これらは特定の季節の固定モデル。使用前に[当日の開花・着葉状態](../../app/raceSeason.ts)を個体のずれ込みで照合する。葉桜、緑葉、落葉途中、裸枝などに適さない版は流用しない。ローカル版の自動植栽や開催日への自動割り当ては変更していない。
+
 ## 単体試写とモデル
 
 画像は各 `model.blend` のコレクションを空のシーンにリンクして撮影したもの。ファイルにはカメラや照明を含めない。単位は m、Z が上、地面は Z=0。反復間隔は毛先を含む外寸と異なるので、等倍での中心間隔 `pitch_m` を使う。
@@ -38,11 +58,13 @@ $blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 
 ```powershell
 & $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify horse@v1 hooded@v1 pine@v1 broadleaf@v1 hedge@v1 rail@v1 turf@v1 flowers@v1
+& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify cherry@v1 cherry_b@v1 cherry_c@v1 maple@v1 maple_b@v1 maple_c@v1 ginkgo@v1 ginkgo_b@v1 ginkgo_c@v1
+& $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_crowns.py -- --out outputs/crowns-review
 & $blender -b --factory-startup --python-exit-code 1 -P blender/library_src/plush_check.py
 python scripts/video_polish/asset_catalog.py check
 ```
 
-`candidate` は検討中、`approved` は登録された版と採用記録の照合済み。`check` はファイルの整合性を確認する。毛足や造形の良否は画像で判断する。
+`candidate` は未判定、`approved` は採用記録と照合済み、`held` は[保留](holds.json)。[2026-12-17 の判断](../weather_data/README.md#2026-12-17)によりモミジ3型と天候6種を採用し、桜とイチョウは各3型とも保留した。保留版は試写の比較にのみ残し、撮影に渡さない。`check` はファイルの整合性を確認する。毛足や造形の良否は画像で判断する。
 
 ## 演出から撮影への引き渡し
 

@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 LIBRARY = Path(__file__).resolve().parents[2] / "blender" / "library"
+WEATHER = LIBRARY.parent / "weather_data"
 RENDERER = "Blender 5.3 Cycles"
 REPEATING = {"rail", "hedge", "turf", "flowers"}
 # Only versions exercised by HorseActor's binding test may enter a shoot.
@@ -77,12 +78,40 @@ def check_approval(item, approvals):
     date.fromisoformat(decision.get("date", ""))
 
 
+def decisions(root):
+    approvals = read(root / "approvals.json")
+    held = read(root / "holds.json") if (root / "holds.json").exists() else {}
+    if approvals.keys() & held.keys():
+        raise ValueError("a release cannot be both approved and on hold")
+    return approvals, held
+
+
+def weather_item(root):
+    looks = read(root / "looks.json")
+    # Hash text without making the release depend on checkout line endings.
+    source = (root.parent / "course_weather.py").read_text(encoding="utf-8")
+    files = ["rain.f32", "snow.f32", *(f"inspection/{code}.jpg" for code in looks)]
+    return {"key": "weather@v1", "renderer": RENDERER, "looks": looks,
+            "source": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+            "files": {name: digest(root / name) for name in files}}
+
+
+def check_weather(root, code=None):
+    item = weather_item(root)
+    if code is not None and code not in item["looks"]:
+        raise ValueError(f"unknown weather: {code}")
+    check_approval(item, read(root / "approval.json"))
+    return item
+
+
 def ready(root, keys):
     if not keys or len(keys) != len(set(keys)):
         raise ValueError("supply a nonempty, unique list of asset versions")
-    approvals = read(root / "approvals.json")
+    approvals, held = decisions(root)
     items = {}
     for key in keys:
+        if key in held:
+            raise ValueError(f"{key}: on hold, see {held[key]['record']}")
         name, version = split_key(key)
         if name in HORSE_VERSIONS and version not in HORSE_VERSIONS[name]:
             raise ValueError(f"{key}: HorseActor has no binding for this version")
@@ -93,15 +122,18 @@ def ready(root, keys):
 
 
 def check(root):
-    approvals = read(root / "approvals.json")
+    approvals, held = decisions(root)
     keys = {f"{p.parent.name}@{p.name}" for p in root.glob("*/*") if p.is_dir()}
-    if not keys or approvals.keys() - keys:
-        raise ValueError("empty inventory or approvals for missing assets")
+    if not keys or (approvals.keys() | held.keys()) - keys:
+        raise ValueError("empty inventory or decisions for missing assets")
     for key in sorted(keys):
         item = check_asset(root, key)
         if key in approvals:
             check_approval(item, approvals)
-        print(key, "approved" if key in approvals else "candidate", approval_id(item))
+        if key in held:
+            check_approval(item, held)
+        status = "approved" if key in approvals else "held" if key in held else "candidate"
+        print(key, status, approval_id(item))
 
 
 def main():
@@ -113,6 +145,8 @@ def main():
     try:
         if args.cmd == "check":
             check(LIBRARY)
+            item = check_weather(WEATHER)
+            print(item["key"], "approved", approval_id(item), *item["looks"])
         else:
             for key, item in ready(LIBRARY, args.keys).items():
                 print(key, approval_id(item))

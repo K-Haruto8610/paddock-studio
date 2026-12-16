@@ -1,0 +1,32 @@
+{
+  "cherry@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "11482d743174fc7c62c783e22c70ea83de008695c182e0bb0cab05ac980d2e51"
+  },
+  "cherry_b@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "be77740fdf728bf16446125e52afa77e23c45f2e9df0abba6b8261dccd577a3c"
+  },
+  "cherry_c@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "5b3d35f7190acbd3b516b4e8dbd766ff3976a5e6d7bf70aa600e0d0b9f9c813a"
+  },
+  "ginkgo@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "c332490948f2447fab7696d3091a0c7a889a4eb1c53e71d2a47b77dbf1d1f55d"
+  },
+  "ginkgo_b@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "95dae9bd03fddc6ded21ea79e39d457c9db2fdf3257d7a342f72d9103c5ff5a8"
+  },
+  "ginkgo_c@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "8408fab651201325a946e179ef9a71be549690aa19185194711dbbd278ce4b7b"
+  }
+}

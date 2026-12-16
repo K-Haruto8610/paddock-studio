@@ -1,0 +1,61 @@
+# 清書用の天候と季節素材
+
+[試写の比較ページ](index.html)をローカルのブラウザで開くと、左右で別々の天候を選べる。[モデル一覧と使い方](../library/README.md)には樹木の単体試写と寸法の扱いを記載した。
+
+## 2026-12-17
+
+オーナーの画像に基づく判断。Blender 5.3 Cycles における今回の素材が対象。
+
+| 対象 | 判定 | 対象版と記録 |
+|---|---|---|
+| 紅葉したモミジ | 合格 | [A](../library/maple/v1/preview.jpg)・[B](../library/maple_b/v1/preview.jpg)・[C](../library/maple_c/v1/preview.jpg) の各 v1。[採用台帳](../library/approvals.json) |
+| 天候による作り分け | 合格 | 下の6条件を含む weather@v1。[描画設定と画像の照合記録](approval.json) |
+| 満開の桜、黄葉のイチョウ | 保留 | [桜](inspection/spring.jpg)・[イチョウ](../library/ginkgo/v1/preview.jpg)各3型の v1。[保留台帳](../library/holds.json) |
+
+桜とイチョウは元の指示どおりに造形したが、その指示が求めていた品質自体が不十分だった。比較資料として残し、制作再開時には目標とする造形・見本から見直す。保留中は撮影用の読み込みを止める。
+
+判定の対象外は試写に使った馬、松、芝などの既存素材、配置・映像全体、他の季節や別の描画経路。上の承認を UE 用に変換したモデルへ移さない。
+
+## 同じ光源方向、同じカメラでの試写
+
+| 晴 | 曇 |
+|---|---|
+| [![晴](inspection/clear.jpg)](inspection/clear.jpg) | [![曇](inspection/cloudy.jpg)](inspection/cloudy.jpg) |
+| 小雨 | 雨 |
+| [![小雨](inspection/drizzle.jpg)](inspection/drizzle.jpg) | [![雨](inspection/rain.jpg)](inspection/rain.jpg) |
+| 小雪 | 雪 |
+| [![小雪](inspection/lightsnow.jpg)](inspection/lightsnow.jpg) | [![雪](inspection/snow.jpg)](inspection/snow.jpg) |
+
+[Web 側の定義](../../app/raceWeather.ts)から[照明・湿り・積雪の設定](looks.json)と、雨・雪の初期位置と速度の乱数を取り出す。天候を変えても馬体の布は濡らさず、雪で走路の芝を白くしない。小雪と雪の積雪表現は松と生け垣の初版が対象。現状、桜・イチョウ・モミジに降雪を組み合わせることはできない。遠景の霧には別出力の Mist パスと当該天候の `murkColour` を合成時に使う。ここに示した試写は近景のみ。
+
+## 撮影での呼び出し
+
+空のシーンで使用する。地面から太陽への方向は開催条件から求めて Blender 座標に変換する。下はモミジの小雨での呼び出し例。撮影側で用意した `scene` と `camera`、保存済みの `race_seconds` を使う。毎コマのカメラの位置・姿勢が決まった後に `update` を呼ぶ。
+
+```python
+from course_weather import Weather
+from asset_library import Shoot
+
+scene.render.engine = "CYCLES"
+weather = Weather(scene, "drizzle", sun_direction=ground_to_sun)
+shoot = Shoot(["maple@v1"], weather=weather)
+shoot.place("maple@v1", scene.collection, location=(0, 5, 0), yaw=0, scale=0.45)
+weather.update(camera, race_seconds)
+```
+
+[天候処理](../course_weather.py)は各モデルの形状と毛を共有し、濡れた材質をシーン内の複製にだけ適用する。天候別に空のシーンから開始する。雨滴の線はレンズの近くで長さを抑える。降水の位置は元の等速時計で再現する。馬場の発表、芝の使用日数、走行プランは変更しない。
+
+## 再検査
+
+リポジトリ直下から実行する。出力フォルダは未使用のものを指定する。次は素材検収の手順で、保留版の採用や承認の更新は行わない。
+
+```powershell
+node scripts/video_polish/weather.mjs --check
+python scripts/video_polish/asset_catalog.py check
+python scripts/video_polish/asset_catalog.py ready maple@v1 maple_b@v1 maple_c@v1
+$blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+& $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_weather.py -- --device OPTIX --out outputs/weather-review --width 1440
+& $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_weather.py -- --device OPTIX --out outputs/maple-review --width 1440 --planting autumn --looks clear
+```
+
+[書き出し処理](../../scripts/video_polish/weather.mjs)の `--write` は制作時の再書き出し用。処理・設定・粒子データ・対象の6枚が変われば登録済みの照合値と一致しなくなる。変更後の版は改めて画像で検収する。

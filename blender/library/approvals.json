@@ -1,1 +1,17 @@
-{}
+{
+  "maple@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "48ecdd092bd884f19eecc1e79ebd2e72d4d941d1d5ccba34799655161b6b75b0"
+  },
+  "maple_b@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "cb4874d49902748753725e969d6431e48b6a5029ae92362dd5caad3f8403f12d"
+  },
+  "maple_c@v1": {
+    "date": "2026-12-17",
+    "record": "blender/weather_data/README.md#2026-12-17",
+    "digest": "9c23b0b6b01de385ccfe81e89595790fdabca8fb8ac58ddcfedfd920ee3e77d8"
+  }
+}

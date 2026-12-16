@@ -42,6 +42,31 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approval"):
             catalog.ready(self.root, [self.key])
 
+    def test_hold_is_explicit_and_conflicts_are_rejected(self):
+        write_json(self.root / "holds.json", {self.key: self.decision})
+        with self.assertRaisesRegex(ValueError, "both"):
+            catalog.ready(self.root, [self.key])
+        write_json(self.approvals, {})
+        with self.assertRaisesRegex(ValueError, "on hold"):
+            catalog.ready(self.root, [self.key])
+
+    def test_weather_binding(self):
+        root = self.root / "weather_data"
+        (root / "inspection").mkdir(parents=True)
+        write_json(root / "looks.json", {"clear": {"wet": 0}})
+        for path in (root / "inspection/clear.jpg", root / "rain.f32", root / "snow.f32",
+                     root.parent / "course_weather.py"):
+            path.write_bytes(b"test")
+        item = catalog.weather_item(root)
+        record = dict(self.decision, digest=catalog.approval_id(item))
+        write_json(root / "approval.json", {item["key"]: record})
+        self.assertEqual(catalog.check_weather(root, "clear"), item)
+        with self.assertRaisesRegex(ValueError, "unknown weather"):
+            catalog.check_weather(root, "rain")
+        (root / "snow.f32").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "approval"):
+            catalog.check_weather(root, "clear")
+
     def test_missing_or_invalid_request(self):
         for key in ("rail", "rail@latest", "../rail@v1", "rail@v0", "rail@v1/.."):
             with self.subTest(key=key), self.assertRaises(ValueError):
