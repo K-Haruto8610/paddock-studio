@@ -104,7 +104,7 @@ def crown(library, species, suffix, version):
         centres = np.array([(np.min(p, axis=0) + np.max(p, axis=0)) / 2
                             for _, p in sorted(parts.items())])
     groups = 4 if species == "ginkgo" and version == "v1" else 3
-    if species == "cherry" and version == "v3":
+    if species == "cherry" and version != "v1":
         groups = 6
     if len(meshes) == 0 or centres.shape != (groups, 3):
         raise ValueError(f"{key}: missing shell or unrecognised crown groups")
@@ -289,7 +289,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path, default=catalog.LIBRARY)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--textiles", action="store_true", help="cherry v3 and ginkgo v2")
+    parser.add_argument("--textiles", action="store_true", help="compare the current textile studies")
     parser.add_argument("--species", nargs="+", choices=SPECIES)
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
     data, pages = {}, [HEADER]

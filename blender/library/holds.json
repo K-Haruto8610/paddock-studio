@@ -1,4 +1,22 @@
 {
+  "cherry@v3": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜の試写と判定",
+    "reason": "オーナー不合格",
+    "digest": "9d56b5acefe2d24599305c4f8ed1a44df02206547f162caf9a719980c1ec6149"
+  },
+  "cherry_b@v3": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜の試写と判定",
+    "reason": "オーナー不合格",
+    "digest": "beb90fc64f2cce5e1e66ea24daafe9886998897aff112fb88c6ce68c4e20817e"
+  },
+  "cherry_c@v3": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜の試写と判定",
+    "reason": "オーナー不合格",
+    "digest": "070164ba5cd9cbe508315e9c185ce161fc21b2dba90579a6604ab4ab3da1b879"
+  },
   "cherry@v1": {
     "date": "2026-12-17",
     "record": "blender/weather_data/README.md#2026-12-17",

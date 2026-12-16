@@ -8,24 +8,32 @@ Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目
 
 ## 桜とイチョウの新版
 
-[![保存版の桜とイチョウの A 型を並べた試写](../tree_studies/textiles/pair.jpg)](../tree_studies/textiles/pair.jpg)
+[![保存版の桜とイチョウの A 型を並べた試写](../tree_studies/boa/pair.jpg)](../tree_studies/boa/pair.jpg)
 
-**2026-12-17　イチョウ v2 は採用済み、桜 v3 は確認用の候補。** オーナーの「イチョウは完了」を下のフェルトのイチョウ3型に記録した。[採用台帳](approvals.json)で版と内容を照合する。桜は同時に共有された接写に合わせて作り直した。[樹種別の見本と検収方法](../../docs/STYLE_GUIDE.md#樹種別の形状) ／ [桜の拡大試写](../tree_studies/textiles/cherry.jpg)。下の各画像で単体試写を拡大できる。ID は保存した Blender コレクションへのリンク。
+**2026-12-17　イチョウ v2 は採用済み、桜 v4 は確認用の候補。** オーナーの「イチョウは完了」を下のフェルトのイチョウ3型に記録した。[採用台帳](approvals.json)で版と内容を照合する。桜は同時に共有された接写に合わせて作り直した。[樹種別の見本と検収方法](../../docs/STYLE_GUIDE.md#樹種別の形状) ／ [桜の拡大試写](../tree_studies/boa/cherry.jpg)。下の各画像で単体試写を拡大できる。ID は保存した Blender コレクションへのリンク。
 
 | A | B | C |
 |---|---|---|
-| [![桜 A](cherry/v3/preview.jpg)](cherry/v3/preview.jpg) | [![桜 B](cherry_b/v3/preview.jpg)](cherry_b/v3/preview.jpg) | [![桜 C](cherry_c/v3/preview.jpg)](cherry_c/v3/preview.jpg) |
-| [cherry@v3](cherry/v3/model.blend)　1輪＋2枚 | [cherry_b@v3](cherry_b/v3/model.blend)　1輪＋2枚 | [cherry_c@v3](cherry_c/v3/model.blend)　1輪＋2枚 |
+| [![桜 A](cherry/v4/preview.jpg)](cherry/v4/preview.jpg) | [![桜 B](cherry_b/v4/preview.jpg)](cherry_b/v4/preview.jpg) | [![桜 C](cherry_c/v4/preview.jpg)](cherry_c/v4/preview.jpg) |
+| [cherry@v4](cherry/v4/model.blend)　1輪＋2枚 | [cherry_b@v4](cherry_b/v4/model.blend)　1輪＋2枚 | [cherry_c@v4](cherry_c/v4/model.blend)　1輪＋2枚 |
 | [![イチョウ A](ginkgo/v2/preview.jpg)](ginkgo/v2/preview.jpg) | [![イチョウ B](ginkgo_b/v2/preview.jpg)](ginkgo_b/v2/preview.jpg) | [![イチョウ C](ginkgo_c/v2/preview.jpg)](ginkgo_c/v2/preview.jpg) |
 | [ginkgo@v2](ginkgo/v2/model.blend) | [ginkgo_b@v2](ginkgo_b/v2/model.blend) | [ginkgo_c@v2](ginkgo_c/v2/model.blend) |
 
-[桜](../library_src/cherry_v3.py)は巻き毛を六つの房に重ね、[フェルトの五弁の花1輪と花びら2枚](../library_src/cherry_blossom.py)を表側に縫い留めた。[幹](../library_src/cherry_stock.py)の根元には縫い目のある根を付けた。型ごとのシードで制作時に位置と角度を変え、同じ型の複製では配置を再現する。単独の花びらだけを使った桜 v2 は制作途中の試作。撮影用の版には含めない。
-
-桜は毛が密集しすぎていたため、樹冠全体の巻き毛を A 型は5,634束から3,168束、B 型は5,564束から3,174束、C 型は5,672束から3,209束に減らした。1束あたりの繊維数は51本から30本に変更。花・幹と樹冠の芯は同じものを使用。単体試写は被写界深度を切り、拡大試写のみ見本の接写に合わせて花にピントを置いた。
+[桜](../library_src/cherry_v4.py)は、細い繊維が同じ方向にゆるく巻く毛束と、短い下毛を六つの房に重ねた。[フェルトの五弁の花1輪と花びら2枚](../library_src/cherry_blossom_v4.py)の縁は少し毛に沈む。[幹](../library_src/cherry_stock_v4.py)は明るい茶色のフェルトで、根元の針目の間隔を変えた。型ごとのシードで制作時に位置と角度を変え、同じ型の複製では配置を再現する。単独の花びらだけを使った桜 v2 は制作途中の試作。撮影用の版には含めない。
 
 [イチョウ](../library_src/ginkgo_v2.py)は[根元が広がる短い幹](../library_src/tree_stock.py)に、厚みのある扇形の葉を前後と側面に計39枚重ね、葉脈を刺繍で表現した。
 
-樹冠の[正面と側面の投影図](../tree_studies/textiles/crowns.html)と[実測値](../tree_studies/textiles/crowns.json)は毛羽と糸を省き、花びらと葉を含む。図の生成時に保存モデルから花びらの枚数と枝が樹冠に入るまでの長さも確認する。下の手順は試写専用。演出・撮影では採用済みの版だけを指定する。
+樹冠の[正面と側面の投影図](../tree_studies/boa/crowns.html)と[実測値](../tree_studies/boa/crowns.json)は毛羽と糸を省き、花びらと葉を含む。図の生成時に保存モデルから花びらの枚数と枝が樹冠に入るまでの長さも確認する。下の手順は試写専用。演出・撮影では採用済みの版だけを指定する。
+
+### 桜の試写と判定
+
+2026-12-17、オーナーが桜 v3 を不合格と判定。対象は [A](cherry/v3/preview.jpg)・[B](cherry_b/v3/preview.jpg)・[C](cherry_c/v3/preview.jpg) の3型。毛束を減らした後も太い糸が詰まって見え、色・陰影の重さ、花の厚み、幹の仕上げ、背景と床に差があった。比較用に残し、[撮影から除外](holds.json)した。
+
+| 不合格の v3 | 確認用の v4 |
+|---|---|
+| [![旧条件](../tree_studies/textiles/cherry.jpg)](../tree_studies/textiles/cherry.jpg) | [![窓光とリネンの床](../tree_studies/boa/cherry.jpg)](../tree_studies/boa/cherry.jpg) |
+
+比較には提供された接写「1000006071.jpg」を使い、[6項目](../../docs/STYLE_GUIDE.md#樹種別の形状)を確認する。単体試写は同じ照明とカメラで被写界深度を切り、上の拡大試写は窓光、床、被写界深度も含めて比較する。照明・壁・床・見本の名札はモデルに含めない。
 
 ## 初版の樹木と天候6種
 
@@ -81,7 +89,7 @@ $blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 & $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify horse@v1 hooded@v1 pine@v1 broadleaf@v1 hedge@v1 rail@v1 turf@v1 flowers@v1
 & $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify cherry@v1 cherry_b@v1 cherry_c@v1 maple@v1 maple_b@v1 maple_c@v1 ginkgo@v1 ginkgo_b@v1 ginkgo_c@v1
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_crowns.py -- --out outputs/crowns-review
-& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify cherry@v3 cherry_b@v3 cherry_c@v3 ginkgo@v2 ginkgo_b@v2 ginkgo_c@v2
+& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify cherry@v4 cherry_b@v4 cherry_c@v4 ginkgo@v2 ginkgo_b@v2 ginkgo_c@v2
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_crowns.py -- --textiles --out outputs/crowns-textiles
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_textiles.py -- --variant A --yaw 0 --device OPTIX --out outputs/crowns-textiles/pair.jpg
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_textiles.py -- --variant A --portrait --yaw 0 --device OPTIX --out outputs/crowns-textiles/cherry.jpg
@@ -89,7 +97,7 @@ $blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 python scripts/video_polish/asset_catalog.py check
 ```
 
-`candidate` は未判定、`approved` は採用記録と照合済み、`held` は[保留](holds.json)。[2026-12-17 の判断](../weather_data/README.md#2026-12-17)によりモミジ3型と天候6種を採用し、桜とイチョウの初版は各3型とも保留した。保留版は試写の比較にのみ残し、撮影に渡さない。`check` はファイルの整合性を確認する。毛足や造形の良否は画像で判断する。
+`candidate` は未判定、`approved` は採用記録と照合済み、`held` は[撮影対象外](holds.json)。保留と不合格の区別は各版の判断記録を参照する。[2026-12-17 の判断](../weather_data/README.md#2026-12-17)によりモミジ3型と天候6種を採用し、桜とイチョウの初版は各3型とも保留した。保留版は試写の比較にのみ残し、撮影に渡さない。`check` はファイルの整合性を確認する。毛足や造形の良否は画像で判断する。
 
 ## 演出から撮影への引き渡し
 

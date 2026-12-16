@@ -106,9 +106,9 @@ def _tree(seed, profiles):
     return col
 
 
-def build_cherry():
+def profile_a():
     """A. A shallow dome above two shoulders and three lower puffs."""
-    return _tree(1901, (
+    return (1901, (
         (1, (-.053, -.035, 3.206), (.799, 1.028, .710), -.069, -.02),
         (1, (-.074, -.135, 2.270), (.829, 1.082, .610), .06, .035),
         (2, (-.872, .031, 2.914), (.577, .898, .544), .031, .06),
@@ -118,9 +118,9 @@ def build_cherry():
     ))
 
 
-def build_cherry_b():
+def profile_b():
     """B. A high right shoulder over a lower, wide, level left hem."""
-    return _tree(1902, (
+    return (1902, (
         (1, (.188, -.038, 3.215), (.821, 1.091, .689), .148, .073),
         (1, (.010, -.121, 2.269), (.887, 1.063, .642), .12, -.025),
         (2, (-.767, .025, 2.740), (.653, .926, .509), .137, .125),
@@ -130,9 +130,9 @@ def build_cherry_b():
     ))
 
 
-def build_cherry_c():
+def profile_c():
     """C. A wide left arch and a stepped right edge."""
-    return _tree(1903, (
+    return (1903, (
         (1, (-.307, .060, 3.182), (.928, 1.049, .734), .091, -.121),
         (1, (-.058, -.155, 2.277), (.909, 1.086, .625), -.08, .04),
         (2, (-1.028, -.015, 2.947), (.583, .913, .613), .254, .27),
@@ -140,3 +140,15 @@ def build_cherry_c():
         (3, (.694, -.082, 2.941), (.613, .977, .558), -.121, -.026),
         (3, (.948, .088, 2.013), (.713, .925, .67), -.085, -.12),
     ))
+
+
+def build_cherry():
+    return _tree(*profile_a())
+
+
+def build_cherry_b():
+    return _tree(*profile_b())
+
+
+def build_cherry_c():
+    return _tree(*profile_c())
