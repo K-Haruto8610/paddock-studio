@@ -1,0 +1,17 @@
+{
+  "key": "ginkgo_c@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.ginkgo_c@v1",
+  "dimensions_m": [
+    2.58002,
+    2.23417,
+    3.82438
+  ],
+  "objects": 7,
+  "materials": [
+    "Ginkgo.C.Chestnut",
+    "Ginkgo.C.Gold"
+  ],
+  "model.blend": "8123dc0358bfb582b93bc2756e5f1f2fb9d1aa21009bd0bee26b0dd25290a20f",
+  "preview.jpg": "9f17cb3495a7f00629edc0f3be229e6b4f5277b41262e39a4073005122cb2a8f"
+}

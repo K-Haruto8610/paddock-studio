@@ -15,6 +15,9 @@ from asset_library import _instance, _link, catalog
 
 # View direction from centre to camera, width/height of the preview.
 VIEWS = {
+    "cherry": ("cherry", (0, -1, .07), 1),
+    "maple": ("maple", (0, -1, .07), 1.12),
+    "ginkgo": ("ginkgo", (0, -1, .07), 1),
     "pine": ("flora", (0, -1, .14), 1),
     "broadleaf": ("flora", (0, -1, .14), 1),
     "hedge": ("flora", (.54, -1, .43), 1.65),
@@ -24,6 +27,9 @@ VIEWS = {
     "turf": ("course", (.53, -1, .70), 1.6),
     "flowers": ("flowers", (.44, -1, .51), 1.38),
 }
+for species in ("cherry", "ginkgo", "maple"):
+    for variant in ("b", "c"):
+        VIEWS[f"{species}_{variant}"] = VIEWS[species]
 
 
 def bounds(col):
