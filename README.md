@@ -26,6 +26,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 知りたいこと | 文書 |
 |---|---|
 | 作業の決まり、公開の手順 | [AGENTS.md](AGENTS.md) |
+| 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
 | 残っている作業、有効な決定 | [AGENT_TASKS.md](AGENT_TASKS.md) |
 | 設計の理由と方針 | [design-guideline.md](docs/design-guideline.md) |
 | v2.0 と公開 JSON の形式、出馬表 | [pace-model.md](docs/pace-model.md) |
@@ -38,7 +39,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 外部データ | [external-data-t5.md](docs/external-data-t5.md) |
 | 3D の見た目、残っている作業、検証 | [STYLE_GUIDE.md](docs/STYLE_GUIDE.md)、[felt-course-tasks.md](docs/felt-course-tasks.md)、[felt-check.md](docs/felt-check.md)、[定点](docs/visual-baseline/README.md) |
 | 勝負服のゼッケン | [owner-silks.md](docs/owner-silks.md) |
-| 動画の清書 | [video-polish.md](docs/video-polish.md)、[Blender と UE](docs/video-polish-ue59.md) |
+| 動画の再生成と清書 | [水曜朝の開始条件・樹木造形・Groom試験](docs/runbooks/video-regeneration.md)、[video-polish.md](docs/video-polish.md)、[Blender と UE](docs/video-polish-ue59.md) |
 | 終わった指示と引き継ぎ | [archive/](docs/archive/README.md) |
 
 ## 実行
