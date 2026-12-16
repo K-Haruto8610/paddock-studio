@@ -1,5 +1,6 @@
 """作業ツリーと PR の起点検査。origin も一時ディレクトリ内の Git のみを使う。"""
 
+import importlib.util
 import os
 from pathlib import Path
 import re
@@ -14,7 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFLIGHT = ROOT / "scripts/agent-preflight.sh"
 WORKFLOW = ROOT / ".github/workflows/agent-discipline.yml"
 # Windows の PATH 上の bash は WSL の場合がある。Git 付属の bash で検査する。
-BASH = Path(shutil.which("git")).resolve().parents[1] / "bin/bash.exe" if os.name == "nt" else "bash"
+# git は cmd\\git.exe（PowerShell）にも mingw64\\bin\\git.exe（Git Bash）にも解決されるので、規律 CLI と同じ関数で導入先を探す。
+if os.name == "nt":
+    _spec = importlib.util.spec_from_file_location("agent_discipline", ROOT / "scripts/agent_discipline.py")
+    _discipline = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_discipline)
+    BASH = _discipline.git_root(shutil.which("git")) / "bin/bash.exe"
+else:
+    BASH = "bash"
 
 
 class AgentPreflightTest(unittest.TestCase):

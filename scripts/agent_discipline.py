@@ -118,8 +118,20 @@ def git(*args):
     return subprocess.check_output([tool("git"), *args])
 
 
+def git_root(git_exe):
+    """Git for Windows の導入先。git.exe は cmd\\・bin\\・mingw64\\bin\\ のどれからでも解決される。"""
+    path = Path(git_exe).resolve()
+    for parent in path.parents:
+        if (parent / "bin" / "sh.exe").is_file() and (parent / "usr" / "bin").is_dir():
+            return parent
+    raise ValueError(f"Git for Windows の導入先が見つからない: {path}")
+
+
 def git_for_windows(executable):
-    return str(Path(tool("git")).resolve().parents[1] / executable)
+    # sh.exe と ssh-keygen.exe を同じ関数で探す（Git Bash では git が mingw64\\bin\\git.exe に解決される）。
+    found = git_root(tool("git")) / executable
+    require(found.is_file(), f"not found in Git for Windows: {found}")
+    return str(found)
 
 
 def preflight():
