@@ -2,11 +2,53 @@
 
 Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目・材質を、複数レースで共有する。[見た目の検収](../../docs/STYLE_GUIDE.md#清書用モデルの検収)を終えた版を[演出票](../../docs/runbooks/video-regeneration.md#演出票)に記載し、次の撮影セッションでリンクする。現在の採否は下の `check` で確認できる。
 
+**競馬場の模型 09〜26**　[見本と試写を左右で比較](racecourse.html) ／ [18点の一覧画像](racecourse.png) ／ [部品の使い方と検査](#競馬場の模型-0926)。2026-12-17 の v1 提出時点では完成見本のみ承認済み。3Dモデルの採否は台帳で確認する。
+
 **2026-12-17　採用済みのモデル17点と天候6種**　[桜・イチョウ・モミジの各3型](../weather_data/index.html#trees) ／ [馬・植栽・走路の8点](../weather_data/index.html#models) ／ [天候の比較](../weather_data/index.html#weather)
 
 ![保存した馬、芝、直線ラチ、生け垣、松、広葉樹を別のシーンで組み合わせた試写](inspection.jpg)
 
 上は毛足・接地・継ぎ目を確認するための[配置見本](../inspect_library.py)。被写界深度を切り、AgX と検査用の照明を使用。馬は原型の 0.76 倍、ほかは等倍。開催日の寸法、季節、背景配置、太陽、勝負服は未適用。
+
+## 競馬場の模型 09〜26
+
+[![左は承認見本、右は保存した3Dモデルの試写](racecourse.png)](racecourse.html)
+
+比較ページはリポジトリを手元に置いてブラウザーで開く。各組の左は[承認見本](../../docs/style-check/racecourse/)、右は保存した `model.blend` を空のシーンにリンクした Cycles 試写。画像を選ぶと2倍で同じ位置を追える。「重ねる」で境界を動かし、左右キーで前後に移動できる。各項目から元画像とモデルを開ける。
+
+モデルはメートル単位、Z が上。各フォルダーの `v1/asset.json` に寸法、部品数、材質、モデルと試写の SHA-256 を収録。ライブラリにリンクする名前は `PS.<フォルダー名>@v1`。見本用の複数型を分ける場合は、Blender の「リンク」で子コレクションを選び、コレクションインスタンスとして配置する。樹種ごとの根元、場別スタンドの床などを基準に置ける。撮影では採用台帳に照合した版を使う。
+
+| 番号 | 取り出せるものと使用例 |
+|---|---|
+| [09](racecourse.html#09)・[15](racecourse.html#15)・[16](racecourse.html#16)・[23](racecourse.html#23) | [スタンドと観客](../library_src/grandstands.py)。09と10の遠景客は見本09に合わせた袖付きの小人形、15は立ち見も着席も木製の駒。16は小スタンドと電光掲示板を分けた。23の子は `Venues.Tokyo`、`Venues.Nakayama`、`Venues.Chukyo`、`Venues.Kyoto`。 |
+| [10](racecourse.html#10)・[14](racecourse.html#14)・[17](racecourse.html#17)・[26](racecourse.html#26) | [全景と走路](../library_src/raceway.py)。10は09を縮小して配置した卓上模型。14は乾いた砂と湿った砂。17は勾配つきのカーブ、26は合流部。いずれも形と質感の見本で、実際の開催場の平面図や高低図との照合は別途行う。 |
+| [11](racecourse.html#11)・[12](racecourse.html#12)・[13](racecourse.html#13)・[22](racecourse.html#22) | [発馬機・標識・幕](../library_src/trackside.py)。展示用の芝台は `DisplayBase`。11は4頭分、前後16枚の扉。対応する `Pin.*` のローカル Z 回転を 0 からカスタムプロパティ `outward_degrees` の角度（度）へ動かす。[全開時の試写](start_gate/v1/open.jpg)。 |
+| [18](racecourse.html#18)〜[21](racecourse.html#21)・[24](racecourse.html#24)・[25](racecourse.html#25) | [植栽](../library_src/nursery.py)。樹木や生け垣は型ごとに独立。25の大木本体は `Landmark.GreatTree`。芝・ラチと遠景は別の子コレクション。 |
+
+**表示の変更**　例示した馬番、枠、距離、レース名、天候をそのまま別の開催に使わず、対象レースの資料と照合する。新たな文字の造形はモデル制作側で行う。保存した試写の文字は立体の刺繍または発光部品。モデルを開く際に外部フォントは不要。刺繍の再生成には Windows の `arialbd.ttf` と `yumindb.ttf` を使用する。
+
+```python
+# 制作時の呼び出し例。各関数は独立したコレクションを返す。
+trackside.make_start_gate(cards=((1, 1), (2, 2), (3, 3), (4, 4)))  # 馬番、枠番
+trackside.make_distance_signs(distances=("2", "4"), start="START 1600m")
+trackside.make_finish_post(race="桜花賞", venue="阪神")
+trackside.make_banners(venue="阪神競馬場", race="桜花賞")
+grandstands.infield_for_race("芝", 1600, "晴", "良")
+```
+
+**検査と再試写**　リポジトリのルートで実行。 [番号対応](../racecourse_views.py) と [試写用スタジオ](../study_racecourse.py) を使用。18点とも 1536 × 1024、32サンプル、OptiX、被写界深度なし。14・17・25 は見本に合わせて走路の端まで画面に入れない接写。カメラ、照明、撮影台は保存モデルに含めない。
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+python -B scripts/video_polish/asset_catalog.py check
+python -B -m unittest discover -s scripts/video_polish -p test_assets.py
+$keys = 'hanshin_stand@v1 racecourse@v1 start_gate@v1 distance_signs@v1 finish_post@v1 dirt@v1 spectators@v1 infield_board@v1 banked_turn@v1 zelkova@v1 evergreens@v1 shrubs@v1 seasonal@v1 banners@v1 venue_stands@v1 winter@v1 landmark@v1 starting_chute@v1'.Split(' ')
+& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify @keys
+& $blender -b --factory-startup --python-exit-code 1 -P blender/check_trackside.py -- blender/library
+# 既存のライブラリに上書きせず、新しいフォルダーに制作・試写
+$out = Join-Path $env:TEMP ("racecourse-" + [guid]::NewGuid())
+& $blender -b --factory-startup --python-exit-code 1 -P blender/study_racecourse.py -- --device OPTIX --out $out --width 1536 --samples 32 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26
+```
 
 ## 桜とイチョウの新版
 

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>競馬場の模型 09–26 ｜ Paddock Studio</title>
+<style>
+:root{--bg:#f8f6f0;--forest:#133e34;--ink:#223c34;--muted:#636f67;--line:#d9dcd1;--paper:#fffcf7;--clay:#a74a30}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;font:15px/1.6 "Yu Gothic UI","Hiragino Sans",Meiryo,sans-serif}
+button,select,a{font:inherit;color:inherit;cursor:pointer}
+button,select{border:1px solid var(--line);border-radius:8px;background:transparent;font-size:14px;font-weight:600;padding:7px 14px}
+select{background:var(--paper);max-width:196px}
+button:hover,select:hover{border-color:var(--forest)}
+a{text-underline-offset:4px}
+button[aria-pressed=true],.solid{background:var(--forest);color:white;border-color:var(--forest)}
+:focus-visible{outline:3px solid #db854e;outline-offset:2px}
+.wrap{width:min(1510px,94%);margin:auto}
+header{padding:26px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font:bold 12px/1.1 Arial;letter-spacing:.17em;color:var(--forest)}
+.mark{width:42px;height:21px;border-radius:18px;border:2px solid;position:relative;display:inline-block;transform:skewX(-15deg)}
+.mark:before{content:"";position:absolute;inset:3px;border:1px solid;border-radius:10px}
+.mark:after{content:"";position:absolute;top:-4px;height:12px;right:13px;border-right:4px solid #ca6d44}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,2.75vw,40px);letter-spacing:.025em;line-height:1.3;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;margin:12px 0 3px}
+h2{font-size:clamp(18px,1.5vw,25px);letter-spacing:.015em}
+p,footer{color:var(--muted);font-size:14px}
+.stamp{text-align:right;font-weight:600;font-size:14px}
+.stamp small{display:block;font:12px/2 Arial;letter-spacing:.08em;color:var(--muted)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px var(--line);border-top:1px solid var(--line)}
+.row,.tools,.head,.links,.pager,.centre,.btns{display:flex;align-items:center;gap:7px}
+.row,.head,.pager{justify-content:space-between}
+.row{padding:10px 0;flex-wrap:wrap}
+.tools{gap:5px}
+.tools button:not([aria-pressed=true]){border-color:transparent}
+.tools button:hover{background:#e3e9df}
+.tools button[aria-pressed=true]:hover{background:var(--forest)}
+main{display:grid;column-gap:24px}
+article{scroll-margin-top:66px;padding:23px 0 26px;border-bottom:1px solid var(--line);min-width:0}
+article[hidden],[hidden]{display:none!important}
+.head{margin-bottom:11px;gap:14px}
+.head h2{display:flex;align-items:center;gap:13px}
+.num{color:var(--clay);font:italic 600 1.33em/1 Georgia}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{position:relative;background:#eaddcd;border-radius:9px;overflow:hidden;margin:0;aspect-ratio:3/2}
+.shot{background:transparent;display:block;border:0;width:100%;padding:0;border-radius:0;cursor:zoom-in}
+.shot:focus-visible{outline-offset:-5px}
+img{width:100%;height:100%;display:block;object-fit:contain}
+figcaption{position:absolute;left:10px;top:10px;border-radius:5px;padding:3px 10px;background:#fff9efee;color:#5a4330;font-size:12px;font-weight:bold;pointer-events:none}
+.shot:nth-child(2) figcaption,figure:nth-child(2) figcaption{background:#133e34ed;color:white}
+.shot:hover figcaption,#stage:hover figcaption{opacity:0}
+.links{font-size:13px;gap:17px;font-weight:600}
+.links a{text-decoration:none;border-bottom:1px solid #a1aaa3}
+.links a:hover{color:var(--clay)}
+.desc{margin-top:10px;color:#4f5d55}
+.compact{grid-template-columns:1fr 1fr}
+.compact .pair{gap:5px}
+.compact .head h2{font-size:17px;gap:8px}
+.compact .head{gap:4px}
+.compact .head .links a{display:none}
+.compact .desc{display:none}
+.compact figcaption{font-size:10px;top:6px;left:6px;padding:2px 7px}
+footer{padding:28px 0 60px}
+dialog{border:none;margin:auto;background:var(--paper);color:var(--ink);border-radius:12px;padding:16px;width:min(98vw,2200px);max-width:98vw;max-height:98dvh;overflow:auto}
+dialog::backdrop{background:#0b241fe3}
+body:has(dialog[open]){overflow:hidden}
+dialog .pair{margin:auto;width:min(100%,max(70vw,calc(300dvh - 570px)))}
+dialog .pager{gap:10px;flex-wrap:wrap}
+dialog h2{flex:1}
+#stage{margin:12px auto}
+#stage img{transform-origin:var(--pos,50% 50%);transform:scale(var(--zoom,1))}
+#stage.zoomed figure{cursor:crosshair;touch-action:none}
+#stage.wipe{display:grid;grid-template-columns:1fr;width:min(100%,max(42vw,calc(150dvh - 296px)));gap:0;position:relative}
+.wipe figure{grid-area:1/1}
+.wipe figure:first-child{z-index:1;clip-path:inset(0 calc(100% - var(--split,50%)) 0 0)}
+.wipe figure:last-child figcaption{left:auto;right:10px}
+.wipe:after{position:absolute;content:"";background:white;width:2px;left:var(--split,50%);z-index:1;height:100%;box-shadow:0 0 6px #333;pointer-events:none}
+#slide{justify-content:center;gap:12px;font-size:13px;color:var(--muted);margin-bottom:10px}
+input{width:min(62vw,600px);accent-color:var(--forest)}
+#hint{padding:0 0 12px}
+@media(max-width:940px){
+  .stamp{display:none}.compact{grid-template-columns:1fr}.compact .desc{display:none}
+  article{scroll-margin-top:113px}.tools{width:100%;overflow:auto;white-space:nowrap}.row{justify-content:flex-end}
+  .head{flex-wrap:wrap}.links{gap:10px}.head h2{gap:9px}
+  .pair{gap:5px}figcaption{font-size:10px;top:5px;left:5px;padding:2px 6px}
+  dialog{padding:10px}dialog h2{min-width:100%}
+}
+@media(max-width:640px){
+  header{padding-top:18px}.wrap{width:94%}.tools button,button,select{padding:6px 9px;font-size:13px}
+  article{padding:16px 0}.desc{font-size:13px}#stage:not(.wipe){grid-template-columns:1fr;width:min(100%,49dvh)}
+  nav .row{gap:2px;padding:6px 0}.links{flex-wrap:wrap}.pager .links{font-size:12px}
+  .head h2{font-size:17px}.links button{white-space:nowrap}
+  #stage:not(.wipe){max-width:100%}.pager{min-width:0}
+  .pager .links{gap:7px 12px}dialog .btns{flex-wrap:wrap}
+}
+@media print{
+  nav,.btns,.links,.stamp,footer{display:none}.wrap{width:100%}body{background:#fff}
+  main.compact{grid-template-columns:1fr}article{break-inside:avoid}figcaption{print-color-adjust:exact}
+}
+</style>
+<header class="wrap">
+  <div>
+    <div class="brand"><span class="mark"></span>PADDOCK STUDIO</div>
+    <h1>競馬場の模型と完成見本</h1>
+    <p>左は承認済みの見本、右は保存した3Dモデルの試写です。画像を選ぶと両方を拡大できます。　<a href="racecourse.png" target="_blank" rel="noopener">全18点を1枚で見る ↗</a></p>
+  </div>
+  <div class="stamp">09 – 26　／　18点<small>BLENDER 5.3　·　CYCLES</small></div>
+</header>
+<nav aria-label="表示の選択"><div class="wrap row">
+  <div class="tools" id="filters">
+    <button data-group="all" aria-pressed="true">すべて</button>
+    <button data-group="stand">スタンド・観客</button>
+    <button data-group="course">全景・走路</button>
+    <button data-group="sign">発馬機・標識</button>
+    <button data-group="plant">植栽</button>
+  </div>
+  <div class="btns">
+    <button id="compact" aria-pressed="false">一覧を縮小</button>
+    <select id="jump" aria-label="番号へ移動"><option value="">番号で移動</option></select>
+  </div>
+</div></nav>
+<main class="wrap" id="list"></main>
+<footer class="wrap">
+  <a href="../../docs/style-check/racecourse/README.md">見本の採用記録</a>　／　
+  <a href="README.md">素材ライブラリ</a>　／　試写は 1536 × 1024 px。各モデルは v1 です。
+</footer>
+<dialog id="viewer" aria-labelledby="subject">
+  <div class="pager">
+    <h2 id="subject"></h2>
+    <div class="btns">
+      <button id="switch" aria-pressed="false">重ねる</button>
+      <button id="zoom" aria-pressed="false">2倍</button>
+      <button id="close">閉じる</button>
+    </div>
+  </div>
+  <div id="stage" class="pair"></div>
+  <label class="centre" id="slide" hidden>見本<input type="range" aria-label="境界の位置" value="50" min="0" max="100">試写</label>
+  <p id="hint"></p>
+  <div class="pager">
+    <div id="originals" class="links"></div>
+    <div class="btns"><button id="prev">← 前へ</button><button id="next">次へ →</button></div>
+  </div>
+</dialog>
+<script>
+const studies = [
+  ["09","正面スタンド","09-stand-r2.png","hanshin_stand","stand","阪神をイメージした5層のスタンド。遠景の観客は10と共通で、09の見本に合わせた袖付きの小人形です。"],
+  ["10","競馬場の全景","10-course-r4.png","racecourse","course","09の建物を縮小した卓上模型です。外周には木の間隔を広めに取った箇所があります。実際のコース寸法や標高は反映していません。"],
+  ["11","発馬機","11-gate.png","start_gate","sign","4頭分の前扉と後扉は、左右の扉を1枚ずつ開けられます。見本に比べて芝台が薄めです。"],
+  ["12","距離ポール・発走看板","12-poles.png","distance_signs","sign","距離標は「2」「4」、発走看板は「START 1600m」。文字と数字は両面に刺繍しました。"],
+  ["13","ゴール板・決勝線","13-finish-r2.png","finish_post","sign","馬蹄の左に「桜花賞」、別札に「阪神」を刺繍。見本より文字の幅が広く、上の馬の紋章は金糸で縁取りました。"],
+  ["14","ダート","14-dirt.png","dirt","course","乾いた砂と湿った砂の2面。蹄跡は布の表面をへこませ、毛足を減らしています。見本より奥まで写しています。"],
+  ["15","観客・座席・観客柵","15-spectators-r2.png","spectators","stand","立ち見の赤と青、着席した黄と緑は木製の駒です。座席の縫い目と背もたれの高さを見比べられます。"],
+  ["16","内馬場の電光掲示板","16-infield-r3.png","infield_board","stand","深緑のプラスチック枠と黒い画面に、橙の点で「芝 1600m」「晴　良」を表示。見本より文字の点と点の隙間が見えます。"],
+  ["17","曲線ラチ・勾配のある芝","17-curve.png","banked_turn","course","芝に勾配と刈り分けをつけ、内柵沿いに擦れた跡を入れました。手前のラチの傾きと奥の上り方に差があります。"],
+  ["18","ケヤキ 3型","18-zelkova-r2.png","zelkova","plant","樹冠の高さ、枝の開き方、傾きが異なる3型です。見本より幹が太く、樹冠の下端が水平に近い形です。"],
+  ["19","クスノキ 3型・松 2型","19-evergreens.png","evergreens","plant","上段はクスノキ、下段は松。松の葉を重ねた高さと、クスノキの枝の隠れ方に違いがあります。"],
+  ["20","ツツジ・生け垣","20-shrubs.png","shrubs","plant","上段は花色の異なるツツジ。下段は左からツツジ、ドウダンツツジ、イヌツゲ。花と葉は立体の部品です。"],
+  ["21","葉桜・青葉・色づき","21-seasons.png","seasonal","plant","上段は葉桜、イチョウ、モミジ。下段は色づいたケヤキ、イチョウ、モミジです。見本より下段中央の黄色が淡く見えます。"],
+  ["22","内ラチの横断幕","22-banners.png","banners","sign","「阪神競馬場」と「桜花賞」を別々の布に刺繍。扇の花飾り、吊り金具、布のたわみを作りました。"],
+  ["23","場別のスタンド","23-venues.png","venue_stands","stand","左上から順に東京、中山、中京、京都。各場を個別に取り出せます。見本より正面に近く、屋根の奥行きが短く見えます。"],
+  ["24","冬の裸枝・生け垣","24-winter.png","winter","plant","上段は枝ぶりの異なる冬木3型。下段は落葉後と常緑の生け垣。見本より右上の枝に角があります。"],
+  ["25","場内の目印になる大木","25-landmark.png","landmark","plant","大木、手前の芝とラチ、山と雲を分けました。見本より幹の分岐が低く、樹冠の左縁の光が弱めです。"],
+  ["26","引込線と合流部","26-chute.png","starting_chute","course","芝の合流部を3本の連続した柵で囲みました。外周の縫い目と奥の生け垣は、見本より明るめです。"]
+];
+const $ = id => document.getElementById(id);
+const viewer = $("viewer"), stage = $("stage"), list = $("list"), jump = $("jump");
+const slider = $("slide").querySelector("input");
+const active = (el,on) => el.setAttribute("aria-pressed",String(on));
+const cards = [], visible = () => cards.filter(card => !card.hidden);
+let current;
+function picture(src,label,alt) {
+  return '<figure><img loading="lazy" src="'+src+'" alt="'+alt+'"><figcaption>'+label+'</figcaption></figure>';
+}
+for (const [no,title,file,key,group,note] of studies) {
+  const card = document.createElement("article");
+  card.id = no;
+  card.dataset.group = group;
+  const path = key + '/v1/';
+  const ref = '../../docs/style-check/racecourse/' + file;
+  const optional = no === '11' ? '<a target="_blank" rel="noopener" href="'+path+'open.jpg">全開時の試写 ↗</a>' : '';
+  card.innerHTML = '<div class="head"><h2><span class="num">'+no+'</span>'+title+'</h2>' +
+    '<div class="links">'+optional+'<a href="'+path+'model.blend" download="'+key+'-v1.blend">3Dモデル ↓</a>'+
+    '<button>拡大比較</button></div></div><div class="pair">'+
+    picture(ref,'承認見本',no+' '+title+'の完成見本')+
+    picture(path+'preview.jpg','3D 試写',no+' '+title+'のレンダリング')+
+    '</div><p class="desc">'+note+'</p>';
+  card.querySelector("button").onclick = () => inspect(card);
+  card.querySelectorAll("figure").forEach(frame=>{
+    const shot = document.createElement("button");
+    shot.className="shot";
+    shot.setAttribute("aria-label",frame.querySelector("img").alt+"を拡大比較");
+    frame.before(shot);
+    shot.append(frame);
+    shot.onclick = () => inspect(card);
+  });
+  jump.add(new Option(no+'　'+title,no));
+  list.append(card);
+  cards.push(card);
+}
+function filter(group) {
+  for (const el of $("filters").children) active(el,el.dataset.group===group);
+  cards.forEach(card=>card.hidden = group!=="all" && card.dataset.group!==group);
+}
+for (const btn of $("filters").children) btn.onclick = () => {
+  filter(btn.dataset.group);
+  history.replaceState(null,"",location.href.split("#")[0]);
+  window.scrollTo(0,0);
+};
+function moveTo(no) {
+  const card = $(no);
+  if (!cards.includes(card)) return;
+  if (card.hidden) filter("all");
+  card.scrollIntoView({block:"start"});
+}
+jump.onchange = () => {
+  if (jump.value) {
+    history.replaceState(null,"","#"+jump.value);
+    moveTo(jump.value);
+  }
+  jump.value = "";
+};
+$("compact").onclick = () => {
+  const top = visible().find(card=>card.getBoundingClientRect().bottom > $("filters").getBoundingClientRect().bottom);
+  const mode = list.classList.toggle("compact");
+  active($("compact"),mode);
+  $("compact").textContent = mode ? "大きく表示" : "一覧を縮小";
+  if (top && window.scrollY > 120) moveTo(top.id);
+};
+function inspect(card) {
+  current=card;
+  $("subject").innerText = card.querySelector("h2").textContent.replace(/^(\d+)/,"$1　");
+  $("hint").innerText = card.querySelector(".desc").textContent;
+  stage.replaceChildren();
+  for (const frame of card.querySelectorAll("figure")) {
+    const copy=frame.cloneNode(true);
+    copy.querySelector("img").loading="eager";
+    stage.append(copy);
+  }
+  const [left,right] = stage.querySelectorAll("img");
+  $("originals").innerHTML = '<a target="_blank" rel="noopener" href="'+left.getAttribute("src")+'">見本を原寸で開く ↗</a>' +
+    '<a target="_blank" rel="noopener" href="'+right.getAttribute("src")+'">試写を原寸で開く ↗</a>';
+  for (const link of card.querySelectorAll(".head a")) $("originals").append(link.cloneNode(true));
+  if (!viewer.open) viewer.showModal();
+  viewer.scrollTop=0;
+}
+function advance(step) {
+  const seq = visible();
+  inspect(seq[(seq.indexOf(current)+step+seq.length)%seq.length]);
+}
+$("prev").onclick=()=>advance(-1);
+$("next").onclick=()=>advance(1);
+$("close").onclick=()=>viewer.close();
+viewer.onclose=()=>{
+  history.replaceState(null,"","#"+current.id);
+  moveTo(current.id);
+  current.querySelector("button").focus({preventScroll:true});
+};
+viewer.onkeydown=e=>{
+  if (e.target===slider) return;
+  if (["ArrowLeft","ArrowRight"].includes(e.key)) {
+    e.preventDefault();
+    advance(e.key==="ArrowLeft"? -1:1);
+  }
+};
+$("switch").onclick=()=>{
+  const on=stage.classList.toggle("wipe");
+  $("slide").hidden=!on;
+  active($("switch"),on);
+  $("switch").textContent=on?"並べる":"重ねる";
+};
+slider.oninput=()=>stage.style.setProperty("--split",slider.value+"%");
+$("zoom").onclick=()=>{
+  const on=stage.classList.toggle("zoomed");
+  active($("zoom"),on);
+  stage.style.setProperty("--zoom",on?2:1);
+  stage.style.removeProperty("--pos");
+  $("zoom").textContent=on?"元の大きさ":"2倍";
+};
+function focusAt(e) {
+  if(!stage.classList.contains("zoomed"))return;
+  const fig=e.target.closest("figure");
+  if (!fig) return;
+  const r=fig.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  stage.style.setProperty("--pos",x*100+"% "+y*100+"%");
+}
+stage.onpointerdown=stage.onpointermove=focusAt;
+window.addEventListener("hashchange",()=>moveTo(location.hash.slice(1)));
+if (location.hash) moveTo(location.hash.slice(1));
+</script>
+</html>
