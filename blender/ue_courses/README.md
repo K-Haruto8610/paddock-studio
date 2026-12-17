@@ -12,7 +12,7 @@ Paddock.uproject を開くと、東京・芝1600mが読み込まれる。コン�
 
 ## 収録範囲と差し替え
 
-2026年12月17日。通常開催の平地GⅠ24件に対応する承認済みのBlender模型を、編集できる17レベルに変換した。UEの見た目は確認待ち。ZIP内のプロジェクトだけで背景を開ける。元のBlenderセットとAlembicファイルは再変換する際に使う。
+2026年12月17日。通常開催の平地GⅠ24件に対応する承認済みのBlender模型を、編集できる17レベルに変換した。同日、UE版の全17レベルも承認された。ZIP内のプロジェクトだけで背景を開ける。元のBlenderセットとAlembicファイルは再変換する際に使う。
 
 - 共有メッシュは Content/CourseMeshes に135個。配置は計10,397件。Blender のメートル座標から UE のセンチメートルへ (100x, −100y, 100z) で対応させた。高さの演出倍率も元の模型に合わせた。
 - アウトライナーの Paddock 以下で、走路 Courses、地面 Field、ラチ Course.Rails、植栽 Orchard、施設 Facilities.*、発馬機 Start.Gate.Study、決勝線 Finish、距離標 Course.Markers、設備 Course.Equipment を探せる。決勝線はゴール板とは独立している。

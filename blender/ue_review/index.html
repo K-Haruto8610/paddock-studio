@@ -153,13 +153,13 @@ body.sheet{width:1800px;padding:32px;background:#f3f1ea}
 <main id="list"></main>
 <footer class="credit">
   <span>発馬機は無番号の見本です。天候や出走馬、開催別の表示は撮影時に設定します。</span>
-  <span><a href="../course_sets/approvals.json">承認記録</a><a href="review.json">撮影記録</a><a href="levels.json">配置検査</a><a href="../ue_courses/README.md">UEの使い方</a><a href="#">先頭へ ↑</a></span>
+  <span><a href="../course_sets/approvals.json">Blender承認</a><a href="approvals.json">UE承認</a><a href="review.json">撮影記録</a><a href="levels.json">配置検査</a><a href="../ue_courses/README.md">UEの使い方</a><a href="#">先頭へ ↑</a></span>
 </footer>
 </div>
 <template id="photos">
   <div class="pair">
     <figure><figcaption class="captions"><span class="tag">変換前</span><b>Blender 5.3 · Cycles</b><em>承認済み</em></figcaption><button class="image"><img alt=""></button></figure>
-    <figure><figcaption class="captions"><span class="tag">変換後</span><b>Unreal Engine 5.9</b><em>試写</em></figcaption><button class="image"><img alt=""></button></figure>
+    <figure><figcaption class="captions"><span class="tag">変換後</span><b>Unreal Engine 5.9</b><em>承認済み</em></figcaption><button class="image"><img alt=""></button></figure>
   </div>
 </template>
 <dialog id="zoom" aria-labelledby="modalName">
@@ -253,7 +253,7 @@ function show(){
   if(sheet){
     document.body.classList.add('sheet');
     document.querySelector('.sheet-angle').textContent='平地GⅠ　／　'+angles[angle];
-    $('list').insertAdjacentHTML('beforeend','<aside id="summary"><small>PADDOCK STUDIO　／　5場17コース</small><b>左　Blenderの承認版　　右　UEの試写</b><p>各コースの同じ位置から撮影しています。<br>比較ページで全景と発走地点を切り替え、<br>2枚を重ねて形や素材を確認できます。</p></aside>');
+    $('list').insertAdjacentHTML('beforeend','<aside id="summary"><small>PADDOCK STUDIO　／　5場17コース</small><b>左　Blenderの承認版　　右　UEの承認版</b><p>各コースの同じ位置から撮影しています。<br>比較ページで全景と発走地点を切り替え、<br>2枚を重ねて形や素材を確認できます。</p></aside>');
   }
 }
 function openPair(){

@@ -18,6 +18,10 @@ class CourseReview(unittest.TestCase):
     def test_saved_level_reports(self):
         rows = approved_courses()
         levels = read(REVIEW/"levels.json")
+        approvals = read(REVIEW/"approvals.json")
+        self.assertEqual(approvals["revision"], "5bb0b168f8d868c04a2e79b4af26cf9cafb9975d")
+        self.assertEqual(approvals["renderer"], "Unreal Engine 5.9")
+        self.assertEqual(set(approvals["courses"]), set(levels))
         self.assertEqual(set(levels), {row["id"] for row in rows})
         for row in rows:
             key = row["id"]
@@ -26,6 +30,10 @@ class CourseReview(unittest.TestCase):
             self.assertEqual(report["model_sha256"], row["model_sha256"])
             self.assertEqual(report["route_sha256"], row["route_sha256"])
             self.assertRegex(report["umap_sha256"], r"^[0-9a-f]{64}$")
+            record = approvals["courses"][key]
+            self.assertEqual(report["umap_sha256"], record["umap_sha256"])
+            for _, slot, suffix in VIEWS:
+                self.assertEqual(digest(REVIEW/"renders"/(key+suffix+".jpg")), record[slot+"_sha256"])
             self.assertGreater(report["actors"], 0)
             self.assertTrue({"Courses", "Field", "Finish", "Start.Gate.Study",
                              "Orchard", "Course.Markers", "Course.Rails", "Course.Equipment",

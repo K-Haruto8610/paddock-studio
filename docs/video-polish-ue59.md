@@ -2,7 +2,7 @@
 
 本線は全馬を Blender 5.3 Cycles で透過描画し、コースを UE 5.9 で描く。背景も含め[綿とフェルトのジオラマ](STYLE_GUIDE.md)に統一する。既存の完成動画は保持する。
 
-平地GⅠの標準開催に使う5場17経路は[Blender承認版](../blender/course_sets/README.md)から[UEの17レベル](../blender/ue_courses/README.md)へ変換した。[全景・発走地点の左右比較](../blender/ue_review/index.html)は変換後の検収用。各レベルの試写用の発馬機や表示物は、開催に合わせて差し替える。
+平地GⅠの標準開催に使う5場17経路は[Blender承認版](../blender/course_sets/README.md)から[UEの17レベル](../blender/ue_courses/README.md)へ変換した。[全景・発走地点の左右比較](../blender/ue_review/index.html)を2026年12月17日にオーナーが[全17組承認した](../blender/ue_review/approvals.json)。各レベルの試写用の発馬機や表示物は、開催に合わせて差し替える。
 
 **撮影前の受け渡し。** [モデル制作](runbooks/video-regeneration.md#レース共通のモデル制作)で描画先ごとに質感を作り込み、承認を受ける。Blender のコレクションは [`Shoot`](../blender/asset_library.py) で版を指定して配置する。UE に渡す場合は、メッシュの取り込み後に法線、毛束の陰影と輪郭、幹の巻き模様、芝の起毛をぼかしなしの近景で再確認する。色むらだけで毛足を代用しない。Cycles 用の承認は UE に継承されない。UE 用の承認版がなければモデル制作へ戻す。
 
