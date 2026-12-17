@@ -31,7 +31,7 @@ for species in ("cherry", "ginkgo", "maple"):
     for variant in ("b", "c"):
         VIEWS[f"{species}_{variant}"] = VIEWS[species]
 
-TEXTILE_VERSIONS = {"cherry": "v5", "ginkgo": "v2"}
+TEXTILE_VERSIONS = {"cherry": "v6", "ginkgo": "v2"}
 
 
 def bounds(col):
@@ -93,7 +93,7 @@ def save(folder, key):
     name, version = catalog.split_key(key)
     module = VIEWS[name][0]
     if module in TEXTILE_VERSIONS and version != "v1":
-        archived = module == "cherry" and version in {"v3", "v4"}
+        archived = module == "cherry" and version in {"v3", "v4", "v5"}
         if version != TEXTILE_VERSIONS[module] and not archived:
             raise ValueError(f"{key}: register a builder for this release first")
         module += "_" + version

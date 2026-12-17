@@ -17,12 +17,12 @@ BOA_V5 = Pile(
 
 
 def build_cherry():
-    return make_tree(*profile_a(), BOA_V5, scatter_v5)
+    return make_tree(*profile_a(), BOA_V5, scatter_v5, None)
 
 
 def build_cherry_b():
-    return make_tree(*profile_b(), BOA_V5, scatter_v5)
+    return make_tree(*profile_b(), BOA_V5, scatter_v5, None)
 
 
 def build_cherry_c():
-    return make_tree(*profile_c(), BOA_V5, scatter_v5)
+    return make_tree(*profile_c(), BOA_V5, scatter_v5, None)

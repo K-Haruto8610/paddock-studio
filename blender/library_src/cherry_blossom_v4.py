@@ -25,6 +25,19 @@ def _outline():
     return np.vstack((half[:-1], half[:0:-1]*[-1, 1]))
 
 
+def _edge():
+    # Radius of the cut felt in each direction, including both sides of
+    # the V-shaped notch. The mesh rings are centred at (0, .47).
+    x, y = (_outline() - [0., .47]).T
+    angle = np.arctan2(y, x)
+    order = np.argsort(angle)
+    a, r = angle[order], np.hypot(x, y)[order]
+    return np.r_[a[-1]-tau, a, a[0]+tau], np.r_[r[-1], r, r[0]]
+
+
+_EDGE = _edge()
+
+
 class _Backing:
     """Bridge the gathers between panels while keeping the embroidery seated."""
 
@@ -75,6 +88,32 @@ class _Petal:
         self.spread = spread
         self.roll = roll
         self.cupped = cupped
+        self.turned = False
+
+    def turn(self, x, y):
+        """Extra v6 relief in metres, starting outside the stitched heart."""
+        # The same profile is queried by press well outside the outline.
+        u = np.clip(x, -.39, .39)
+        v = np.clip(y, 0., 1.04)
+        t = np.clip((v-.065)/.22, 0., 1.)
+        # Gently scoop the middle and curl the margins. Each side of the
+        # V catches a separate highlight without moving the frontal outline.
+        hollow = .064*np.exp(-(u/.158)**2 - ((v-.38)/.30)**2)
+        # The attached tips over the falling side of the dome curl forward
+        # farther. Keep the outer fold continuous through the split.
+        lift = .178 + .153*self.up[0] - .041*self.up[1]
+        rim = .35*u*u + 1.40*u**4 + lift*v*v
+        # Roll the last part of the cut edge up all around the petal.
+        radial = np.hypot(u, v-.47)/np.interp(np.arctan2(v-.47, u), *_EDGE)
+        lip = np.clip((radial-.70)/.30, 0., 1.)
+        # The two loose petals have narrower cuts and a shallower rolled lip.
+        turn = (.055 if self.spread < 1. else .083) * lip*lip*(3.-2.*lip)
+        return self.length*t*t*(3.-2.*t)*(rim + turn - hollow)
+
+    def bend(self, xyz):
+        """Bend the cut felt and its original nap together, towards local -Y."""
+        delta = (xyz[..., [0, 2]] - self.foot) / self.length
+        xyz[..., 1] -= self.turn(delta @ self.side / self.spread, delta @ self.up)
 
     def depth(self, x, y, base):
         # Seat the foot below the pile and gently turn up the thinner sides.
@@ -84,7 +123,8 @@ class _Petal:
             fold = .60*x*x + .072*y*y + .84*self.roll*x*y - .075*y*(1.-y)
         else:
             fold = .245*x*x + .026*y*y + .46*self.roll*x*y
-        return base - .118 - self.length*fold
+        d = base - .118 - self.length*fold
+        return d - self.turn(x, y) if self.turned else d
 
     def point(self, x, y, h):
         x, y, h = np.broadcast_arrays(x, y, h)
@@ -112,11 +152,20 @@ def press(pts, pieces):
         pts[near] = xyz
 
 
-def _nap(col, mesh, dye, rng):
+def _nap(col, mesh, dye, rng, piece):
     root, normal = _surface(mesh, rng, 21000)
     t = np.linspace(-.09, 1., 3)[None, :, None]
     strand = rng.normal(0., .0046, root.shape) + normal*rng.uniform(.002, .0078, (len(root), 1))
     hair = root[:, None] + strand[:, None]*t + rng.normal(0., .0011, (len(root), 3, 3))
+    if piece.turned:
+        # Sample the same area and consume exactly the same random numbers
+        # as v5. Only bend after cutting, so later stitching stays identical.
+        piece.bend(hair)
+        points = np.empty((len(mesh.vertices), 3), np.float32)
+        mesh.vertices.foreach_get('co', points.ravel())
+        piece.bend(points)
+        mesh.vertices.foreach_set('co', points.ravel())
+        mesh.update()
     _fibres(col, mesh.name + '.Fuzz', dye, hair, [.00114, .00087, .00024])
 
 
@@ -180,7 +229,7 @@ def _thread(col, name, p, cloth, silk, rng, single, stitch_rng):
     return group
 
 
-def _sew(col, name, piece, materials, rng, single, stitch_rng):
+def _sew(col, name, piece, materials, rng, single, stitch_rng, turned):
     dye, thread, silk = materials
     outline = _outline()
     radius = np.array([0., .38, .72, .945, .992, 1., .986, .945, .83, .66, .49, .33, .17, 0.])[:, None]
@@ -190,8 +239,9 @@ def _sew(col, name, piece, materials, rng, single, stitch_rng):
     mesh = _closed_shell(col, name, body, dye)
     obj = col.objects[mesh.name]
     obj['petal' if single else 'blossom_petal'] = True
+    piece.turned = turned
     obj['crown_group'] = _thread(col, name, piece, thread, silk, rng, single, stitch_rng)
-    _nap(col, mesh, dye, rng)
+    _nap(col, mesh, dye, rng, piece)
 
 
 def _centre(col, piece, thread, silk, stitch_rng):
@@ -246,7 +296,7 @@ def _shadow_felt(felt):
     return mat
 
 
-def _scatter(col, panels, seed, stitch_rng):
+def _scatter(col, panels, seed, stitch_rng, *, turned):
     """Install the appliqués before spinning the ringlets. Leave the boa's RNG untouched."""
     rng = np.random.default_rng(seed)
     backing = _Backing(col, panels)
@@ -282,11 +332,22 @@ def _scatter(col, panels, seed, stitch_rng):
         foot = at - length*.5*np.array([np.sin(angle), np.cos(angle)])
         petals.append(_Petal(backing, foot, angle, length, width, rng.uniform(-.10, .10), cupped))
 
+    if turned:
+        # Let the fine nap on a bent edge pick up grazing light. Retain
+        # the same felt dye and leave the embroidery materials untouched.
+        for mat in (flower[0], upper[0], felt):
+            nodes = mat.node_tree.nodes
+            surface = nodes["Principled BSDF"]
+            surface.inputs["Sheen Weight"].default_value = .72
+            surface.inputs["Sheen Roughness"].default_value = .55
+            surface.inputs["Sheen Tint"].default_value = (1., .86, .845, 1.)
+            nodes["Bump"].inputs["Strength"].default_value = .26
+
     for i, p in enumerate(petals):
         name = f'Cherry.Blossom{i+1}' if i < 5 else f'Cherry.Petal{i-4}'
         single = i >= 5
         cloth = (upper if i == 5 else materials) if single else flower
-        _sew(col, name, p, cloth, rng, single, None if single else stitch_rng)
+        _sew(col, name, p, cloth, rng, single, None if single else stitch_rng, turned)
     _centre(col, petals[0], thread, silk, stitch_rng)
     col['petals'] = 2
     col['blossoms'] = 1
@@ -295,9 +356,14 @@ def _scatter(col, panels, seed, stitch_rng):
 
 def scatter(col, panels, seed):
     """Reproduce the v4 appliqués with the original random stream and shaders."""
-    return _scatter(col, panels, seed, None)
+    return _scatter(col, panels, seed, None, turned=False)
 
 
 def scatter_v5(col, panels, seed):
     """Use an independent stream for the v5 embroidery, preserving petal placement."""
-    return _scatter(col, panels, seed, np.random.default_rng([seed, 5]))
+    return _scatter(col, panels, seed, np.random.default_rng([seed, 5]), turned=False)
+
+
+def scatter_v6(col, panels, seed):
+    """Bend the v5 petals in depth while retaining their colours, nap and stitches."""
+    return _scatter(col, panels, seed, np.random.default_rng([seed, 5]), turned=True)

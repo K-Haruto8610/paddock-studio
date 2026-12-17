@@ -62,7 +62,7 @@ def _soft_fibres(pile):
     return mat
 
 
-def _tufts(col, mesh, profiles, index, dye, rng, flowers, pile):
+def _tufts(col, mesh, profiles, index, dye, rng, flowers, pile, comb):
     roots, n = _locks(mesh, rng, pile.pitch)
     outer = np.ones(len(n), bool)
     for j, (_, centre, radii, _, _) in enumerate(profiles):
@@ -98,6 +98,8 @@ def _tufts(col, mesh, profiles, index, dye, rng, flowers, pile):
             z = -.006 + t*rng.uniform(.031, .074, dist)
         local = np.stack((x, y, z), -1)
         local += rng.normal(0., fuzz, local.shape) * lift[..., None]
+        if comb is not None:
+            comb(label, local, t)
         paths = roots[:, None, None] + local @ frame[:, None]
         press(paths, flowers)
         widths = weight*rng.uniform(.68, 1.2, (len(n)*count, 1))
@@ -105,7 +107,7 @@ def _tufts(col, mesh, profiles, index, dye, rng, flowers, pile):
                 widths*(1.-.90*t.reshape(1, steps)**5))
 
 
-def make_tree(seed, profiles, pile, sew):
+def make_tree(seed, profiles, pile, sew, comb):
     col = _collection("Cherry")
     col["seed"] = seed
     stock(col)
@@ -115,7 +117,7 @@ def make_tree(seed, profiles, pile, sew):
     dye = _soft_fibres(pile)
     rng = np.random.default_rng(seed)
     for i, mesh in enumerate(panels):
-        _tufts(col, mesh, profiles, i, dye, rng, flowers, pile)
+        _tufts(col, mesh, profiles, i, dye, rng, flowers, pile, comb)
         # A brushed lining breaks up reflections between the curled tips.
         under = np.random.default_rng(seed*10+i)
         p, n = _surface(mesh, under, pile.nap)
@@ -128,12 +130,12 @@ def make_tree(seed, profiles, pile, sew):
 
 
 def build_cherry():
-    return make_tree(*profile_a(), BOA_V4, scatter)
+    return make_tree(*profile_a(), BOA_V4, scatter, None)
 
 
 def build_cherry_b():
-    return make_tree(*profile_b(), BOA_V4, scatter)
+    return make_tree(*profile_b(), BOA_V4, scatter, None)
 
 
 def build_cherry_c():
-    return make_tree(*profile_c(), BOA_V4, scatter)
+    return make_tree(*profile_c(), BOA_V4, scatter, None)
