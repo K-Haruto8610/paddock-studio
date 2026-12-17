@@ -52,12 +52,12 @@ def light_lamps(asset, text):
     _led_row(Lenses(), '2', 2.471, .020, 2.581, text, .06225)
 
 
-def gate_clearance(source, out, course):
+def gate_clearance(source, out, course, *, sets=None):
     """Open only the short inner rail section intersected by the left wheel."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     base = read(source/(course+'.json'))
     rail, = [m for m in base['meshes'] if m['group'] == 'Course.Rails']
-    route = read(HERE.parents[1]/'work/AS34-courses'/course/'route.json')
+    route = read((sets or HERE.parents[1]/'work/AS34-courses')/course/'route.json')
     x, y, z, dx, dy = route['route'][0]
     path = source/(rail['name']+'.abc')
     bpy.ops.wm.alembic_import(filepath=str(path), as_background_job=False, set_frame_range=False)
@@ -84,25 +84,37 @@ def gate_clearance(source, out, course):
     edge = np.intersect1d(faces[cut],faces[~cut])
     # Chukyo's closest supports stand at +/-4 m. They can stay in place.
     expected = (24,0,96) if course=='chukyo-dirt-1800' else (24,16,100)
-    if (len(edge),len(legs),sum(cut)) != expected:
+    if sets is None and (len(edge),len(legs),sum(cut)) != expected:
         raise ValueError(('unexpected rail topology',len(edge),len(legs),sum(cut)))
+    if sets is not None and not cut.any():
+        # The mesh may keep unused vertices where the starting chute meets
+        # the home straight. Only vertices referenced by triangles matter.
+        refs = np.unique(faces.ravel())
+        distance = float(np.min(np.abs(travel[refs[np.abs(lateral[refs]) < .8]])))
+        if distance < 2.1:
+            raise ValueError('unclipped rail')
+        dump(out/'clearance.json',dict(name=rail['name'], replaces=rail['name'],
+            lo=rail['lo'],hi=rail['hi'],min_clearance_m=distance))
+        return
     # Alembic reads back as Z-up. write_abc uses the engine axis order.
     pos = [v]
     tris, pigment, flags = [faces[~cut]], [dyes[~cut]], [smooth[~cut]]
     n = len(v)
     for sign in (-1,1):
         ring = edge[travel[edge]*sign > 0]
-        if len(ring) != 12:
+        # At a junction on the Nakayama inner track the adjacent ribbon
+        # already clips one of the twelve perimeter vertices.
+        if len(ring) not in ((11,12) if sets is not None else (12,)):
             raise ValueError('broken cross section')
         centre = v[ring].mean(0)
         if sign < 0:
             ring = ring[::-1]
-        cap = np.column_stack([np.full(12,n),ring,np.roll(ring,-1)])
+        cap = np.column_stack([np.full(len(ring),n),ring,np.roll(ring,-1)])
         if not len(legs):
             pos.append(centre[None,:])
             tris.append(cap)
-            pigment.append(np.full(12,23))
-            flags.append(np.zeros(12,bool))
+            pigment.append(np.full(len(ring),23))
+            flags.append(np.zeros(len(ring),bool))
             n += 1
             continue
         top = legs[offsets[legs,2]>.75]
@@ -111,8 +123,8 @@ def gate_clearance(source, out, course):
         replacement = v[legs]+(centre-v[top].mean(0))
         pos.extend((centre[None,:], replacement))
         tris.extend((cap,remap.reshape(-1,3)+n+1))
-        pigment.extend((np.full(12,23),dyes[posts]))
-        flags.extend((np.zeros(12,bool),smooth[posts]))
+        pigment.extend((np.full(len(ring),23),dyes[posts]))
+        flags.extend((np.zeros(len(ring),bool),smooth[posts]))
         n += 17
     v = np.concatenate(pos)
     used, faces = np.unique(np.concatenate(tris).ravel(),return_inverse=True)
@@ -128,7 +140,8 @@ def gate_clearance(source, out, course):
     h = sha256()
     for a in arrays:
         h.update(a)
-    name = ('SM_CC_Rails_' if course=='chukyo-dirt-1800' else 'SM_JF_Rails_')+h.hexdigest()[:14]
+    prefix = 'SM_CC_Rails_' if course=='chukyo-dirt-1800' else 'SM_JF_Rails_'
+    name = ('SM_Race_Rails_' if sets is not None else prefix)+h.hexdigest()[:14]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     write_abc(out,name,arrays)
     dump(out/'clearance.json',dict(name=name, replaces=rail['name'],

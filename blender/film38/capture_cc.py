@@ -9,7 +9,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from film36 import plates, props
 from film36.plates import t, ue, root, R, V
 
-KEY = 'chukyo-dirt-1800'
+job = t.read(root/'job.json') if os.environ.get('PADDOCK_RACEFILM')=='1' else None
+KEY = job['course_key'] if job else 'chukyo-dirt-1800'
 
 
 def align_gate(actor, equipment):
@@ -24,8 +25,16 @@ def align_gate(actor, equipment):
     rotation = ue.Quat(w*s,z*s,z*c,w*c).rotator()
     actor.set_actor_rotation(rotation,True)
     front = actor.get_actor_right_vector()
-    if max(abs(front.x-dx/math.hypot(dx,dy,dz)),
-           abs(front.y-dy/math.hypot(dx,dy,dz)),abs(front.z-math.sin(tilt)))>.0001:
+    # Gate +Y is tangent to the stall line; the first route step is
+    # a secant, which need not coincide exactly on a curved chute.
+    normal = [first[i+3]-first[i] for i in (0,2)]
+    if job:
+        side = 1 if job['left'] else -1
+        if max(abs(front.x-side*normal[1]*math.cos(tilt)),
+               abs(front.y+side*normal[0]*math.cos(tilt)),abs(front.z-math.sin(tilt)))>.0001:
+            raise ValueError(('wrong gate tangent',front))
+    elif max(abs(front.x-dx/math.hypot(dx,dy,dz)),
+             abs(front.y-dy/math.hypot(dx,dy,dz)),abs(front.z-math.sin(tilt)))>.0001:
         raise ValueError(('wrong gate direction',front))
     t.note('local +Y follows track',front,'grade degrees',math.degrees(tilt))
 
@@ -60,10 +69,15 @@ def main():
     ground = t.read(t.exports/'ground.json')
     clearance = t.read(t.exports/'clearance.json')
     settings = t.read(root/'inputs/settings.json')
-    if equipment['course']!=KEY or len(equipment['cards'])!=16:
-        raise ValueError('Chukyo equipment')
+    if (equipment['course']!=KEY or (not job and len(equipment['cards'])!=16)
+            or job and (job['race_id']!=equipment['id']
+                        or t.read(root/'inputs/race.json')['cards']!=equipment['cards'])):
+        raise ValueError('Shot and equipment differ')
     if t.mode=='install':
-        plates.dress(107)
+        if job:
+            plates.dress(None,season=settings['season'])
+        else:
+            plates.dress(107)
         props.clear_gate(root,t)
         t.exports = root/'props'
         t.mesh(equipment['closed'])
@@ -79,6 +93,9 @@ def main():
     sun.set_light_color(t.C(1,.969,.947,1))
     t.props(sun,dynamic_shadow_distance_movable_light=53000.,dynamic_shadow_cascades=4,
             shadow_bias=.36, light_source_angle=8.)
+    if job:
+        from racefilm import daylight
+        daylight.lighting(t,sun,settings)
     ue.SystemLibrary.execute_console_command(light,'Editor.AsyncAssetCompilationFinishAll')
     if t.mode=='install' and not t.level.save_current_level():
         raise RuntimeError('save failed')
@@ -87,8 +104,12 @@ def main():
         # The open arches extend beyond the virtual tabletop when seen at
         # spectator level. Stand a linen backdrop behind the miniature for
         # these shots only, preserving the existing daylight on the track.
-        backdrop = t.actors.spawn_actor_from_class(
-            ue.StaticMeshActor,V(19000,30500,4800),R(),transient=True)
+        centre = V(19000,30500,4800)
+        if job:
+            stand, = [a for k,a in scene.items() if k.startswith('PS_SM_Stand_')]
+            p = stand.get_actor_location()
+            centre = V(p.x,p.y+8000,p.z+4800)
+        backdrop = t.actors.spawn_actor_from_class(ue.StaticMeshActor,centre,R(),transient=True)
         backdrop.set_actor_scale3d(V(770,1,230))
         cloth = backdrop.static_mesh_component
         cloth.set_static_mesh(t.load('/Engine/BasicShapes/Cube'))
@@ -108,10 +129,14 @@ def main():
         return t.load('/Game/CourseMeshes/'+key)
     if rail.get_editor_property('static_mesh').get_name()!=clearance['name']:
         raise ValueError('gate clearance')
-    hidden = {} if intro else blockers(rows,scene)
+    hidden = {} if intro else (daylight.blockers(rows,scene) if job else blockers(rows,scene))
+    remove = 151
+    if job and not intro:
+        remove = next(row['i'] for row in rows if row['i']>36
+                      and min(h['at'] for h in row['field'])>=180.)
     phases = [('stand',ix)] if intro else [('closed',[i for i in ix if i<36]),
-                                           ('released',[i for i in ix if 36<=i<=150]),
-                                           ('clear',[i for i in ix if i>150])]
+                                           ('released',[i for i in ix if 36<=i<remove]),
+                                           ('clear',[i for i in ix if i>=remove])]
     for phase,indices in phases:
         if not indices:
             continue

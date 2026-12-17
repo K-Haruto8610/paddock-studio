@@ -14,11 +14,10 @@ CUTS = (
 )
 
 
-def prepare(root, mode):
+def prepare(root, mode, cuts=CUTS):
     folder = root/'intro-work'
     out = root/'intro'
-    opening.CUTS = CUTS
-    frames = opening.cameras()
+    frames = opening.cameras(cuts)
     target = folder/'frames.json'
     if mode=='plan':
         folder.mkdir(parents=True,exist_ok=True)
@@ -29,7 +28,7 @@ def prepare(root, mode):
             list(workers.map(lambda f:opening.render_one(folder,out,f),frames))
     else:
         raise ValueError('Expected plan or finish with matching camera path')
-    print('Chukyo',mode,len(frames),out)
+    print('Opening',mode,len(frames),out)
 
 
 if __name__=='__main__':

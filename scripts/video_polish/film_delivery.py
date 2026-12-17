@@ -11,12 +11,10 @@ import cv2 as cv
 import numpy as np
 
 from field_inset import W, H, PAD
+from racefilm.clock import RATE, POSE_RATE, HOLD, INTRO
 
 
 WIDTH, HEIGHT = 1920, 1080
-RATE, POSE_RATE = 60, 12
-HOLD = RATE // POSE_RATE
-INTRO = 5 * POSE_RATE
 LEFT, TOP = WIDTH - PAD - W, HEIGHT - PAD - H
 INSET = np.s_[TOP:TOP + H, LEFT:LEFT + W]
 INSET_XYWH = [LEFT, TOP, W, H]

@@ -4,6 +4,7 @@ param(
  [Parameter(Mandatory=$true)][ValidateSet("preview","install","clearance","render")][string]$Mode,
  [string]$Frames="",
  [switch]$ChampionsCup,
+ [switch]$RaceFilm,
  [switch]$Intro,
  [string]$Editor="D:/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
  [string]$Cache="D:/AS35"
@@ -19,14 +20,18 @@ $env:PADDOCK_JOB=$Job
 $env:PADDOCK_OUT="$Root/plates"
 $env:PADDOCK_MODE=$Mode
 $env:PADDOCK_SETS=$Root
-$env:PADDOCK_COURSES=if ($ChampionsCup) {'chukyo-dirt-1800'} else {'hanshin-outer-1600'}
+if ($RaceFilm -and $ChampionsCup){throw 'Select one course source'}
+$env:PADDOCK_RACEFILM=if ($RaceFilm) {'1'} else {'0'}
+$env:PADDOCK_COURSES=if ($RaceFilm) {
+ (Get-Content -LiteralPath "$Root/job.json" -Raw -Encoding UTF8 | ConvertFrom-Json).course_key
+} elseif ($ChampionsCup) {'chukyo-dirt-1800'} else {'hanshin-outer-1600'}
 $env:PADDOCK_INTRO=if ($Intro) {'1'} else {'0'}
 $env:FILM36_FRAMES=$Frames
 $env:TEMP="$Root/temp"
 $env:TMP=$env:TEMP
 ${env:UE-LocalDataCachePath}="$Cache/DDC"
 $env:UE_ZEN_DATA_PATH="$Cache/Zen"
-$script=if ($ChampionsCup) {"$PSScriptRoot/../film38/capture_cc.py"} else {"$PSScriptRoot/plates.py"}
+$script=if ($ChampionsCup -or $RaceFilm) {"$PSScriptRoot/../film38/capture_cc.py"} else {"$PSScriptRoot/plates.py"}
 $py=(Resolve-Path $script).Path.Replace('\','/')
 & $Editor $project -unattended -NoSound -NoSplash -NoP4 -NoLiveCoding -NoAutoReimport -NoStartupMovies -NoCrashDialog -NoMessageBox -NoAnalytics -NoLoadStartupPackages -NoRestoreOpenAssets "-abslog=$Root/$Job.log" -stdout -FullStdOutLogOutput "-ZenDataPath=$Cache/Zen" -NoShaderWorkerEngineValidation "-ExecutePythonScript=$py" *> "$Root/$Job.out"
 if ($LASTEXITCODE -or !(Select-String -Path "$Root/$Job.txt" -Pattern " END " -Quiet)) {

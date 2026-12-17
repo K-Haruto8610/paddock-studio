@@ -1,4 +1,4 @@
-"""Check the AS36 and AS38 body poses without starting the renderer or opening UE.
+"""Check a complete race's body poses without starting the renderer or opening UE.
 
 blender -b --factory-startup --python-exit-code 1 -P blender/film36/check_horses.py -- \
     D:/PaddockTests/JF1600 D:/AS36/frames.json --out D:/AS36/horse-contacts.json \
@@ -61,7 +61,7 @@ def world(actor, points):
     return (points - np.array(actor.collection.instance_offset)) @ axes.T + np.array(root.location)
 
 
-def intersections(points, axes, polygons):
+def intersections(points, axes, polygons, numbers):
     # A projected gap along any axis proves that the triangle sets are disjoint.
     # For remaining pairs test the actual 3D triangles, not a centre distance.
     low = np.array([p.min(axis=0) for p in points])
@@ -78,7 +78,7 @@ def intersections(points, axes, polygons):
                 trees[k] = BVHTree.FromPolygons(points[k], polygons[k])
         hits = trees[i].overlap(trees[j])
         if hits:
-            pairs.append([int(i + 1), int(j + 1), len(hits)])
+            pairs.append([numbers[i], numbers[j], len(hits)])
     return pairs
 
 
@@ -91,12 +91,7 @@ def main():
     parser.add_argument("--reports", type=Path, help="Also compare each saved horse JSON to its pose")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     frames = shot.read(args.frames)
-    race_id = shot.read(args.source / "work/complete-plan.json")["race"]["id"]
-    sources = {"2026121309050411":list(range(0, 5641, 10)) + [5648],
-               "2026120607040211":list(range(-360,1,10)) + [14]
-                   + list(range(20,6341,10)) + list(range(6353,6584,10))}
-    if [f["src"] for f in frames] != sources[race_id]:
-        raise ValueError("Unexpected start or finish frame")
+    shot.check_timing(shot.read(args.source / "work/complete-plan.json"), frames)
     evaluate = set(args.evaluated or ())
     if not evaluate.issubset(range(len(frames))):
         raise ValueError("Evaluated pose outside run")
@@ -106,7 +101,7 @@ def main():
     shoot = shot.Shoot(["horse@v1", "hooded@v1"])
     actors = shot.bind(args.source / "work", scene, shoot)
     shells = {n: Shell(actor) for n, actor in actors.items()}
-    samples = shot.toe_samples(actors[1])
+    samples = shot.toe_samples(next(iter(actors.values())))
     report = {"frame_count": len(frames), "actor_count": len(actors),
               "base_vertices": [len(s.original) for s in shells.values()],
               "source_sha256": sha256(Path(shot.__file__).read_bytes()).hexdigest(),
@@ -140,7 +135,7 @@ def main():
             saved = shot.read(args.reports / f"{i:04}.json")
             if saved != dict(i=i, src=frame["src"], field=poses):
                 raise ValueError(f"Rendered pose report differs at {i}")
-        pairs = intersections(surface, basis, [s.faces for s in shells.values()])
+        pairs = intersections(surface, basis, [s.faces for s in shells.values()], list(actors))
         report["base_intersections"].extend([i, *pair] for pair in pairs)
         report["poses"].append(dict(i=i, src=frame["src"], lowest_hoof_m=feet,
                                     width_factors=[p["squeeze"] for p in poses]))
@@ -157,7 +152,7 @@ def main():
                 if key not in faces:
                     faces[key] = [tuple(p.vertices) for p in mesh.polygons]
                 polygons.append(faces[key])
-            cross = intersections(refined, basis, polygons)
+            cross = intersections(refined, basis, polygons, list(actors))
             report["evaluated"][i] = dict(vertices=[len(p) for p in refined], intersections=cross)
             print(f"Evaluated {i} with {len(refined[0])} vertices per horse, crossings {cross}", flush=True)
         if i % 50 == 0:

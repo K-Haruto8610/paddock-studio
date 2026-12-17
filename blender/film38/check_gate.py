@@ -16,14 +16,18 @@ def inspect(root):
     entry = read(root/'work/web.json')[0]['field']
     parts = read(root/'props/equipment.json')
     gate = parts['items'][0]
-    if (len(entry)!=16 or gate['role']!='Gate' or gate['name']==parts['closed']['name']
+    job = read(root/'job.json') if (root/'job.json').exists() else None
+    if ((job is None and len(entry)!=16) or (job and job['race_id']!=parts['id'])
+            or gate['role']!='Gate' or gate['name']==parts['closed']['name']
             or [h['n'] for h in entry]!=[x[0] for x in parts['cards']]):
-        raise ValueError('Expected two Chukyo gate states and 16 numbered stalls')
+        raise ValueError('Expected two gate states and a matching stall for every entrant')
     a,b = np.asarray(read(root/'work/route.json')[:2])
     run = b[:3]-a[:3]
     run /= np.linalg.norm(run)
     out = a[3:]-a[:3]
     up = np.cross(run,-out)
+    if up[1]<0:
+        up = -up
     # An off-centre point on the knee pad of each lane's front leaf. The
     # camera strikes the pad when closed and sees the stall floor when open.
     pitch,depth,_ = gate['transforms'][0][7:]

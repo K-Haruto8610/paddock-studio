@@ -1,4 +1,4 @@
-"""Test closed and open Champions Cup gate triangles against all body shells."""
+"""Test closed and open starting gate triangles against all body shells."""
 import argparse
 from hashlib import sha256
 import json
@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'film36'))
 import check_horses as check
 
 shot = check.shot
+from racefilm.clock import GATE
 
 
 def gate(base, item):
@@ -45,7 +46,9 @@ def main():
     base = p.parse_args(sys.argv[sys.argv.index('--')+1:]).base
     props = shot.read(base/'props/equipment.json')
     frames = shot.read(base/'frames.json')
-    if props['id']!='2026120607040211' or [f["src"] for f in frames[:39]]!=[*range(-360,1,10),14,20]:
+    plan = shot.read(base/'work/complete-plan.json')
+    shot.check_timing(plan, frames)
+    if props['id'] != plan['race']['id'] or frames[0]['src'] >= 0:
         raise ValueError('Choose the race directory with the approved release timing')
     opened, = [item for item in props['items'] if item['role']=='Gate']
     versions = [props['closed'],opened]
@@ -55,9 +58,9 @@ def main():
     scene.render.engine = 'CYCLES'
     actors = shot.bind(base/'work',scene,shot.Shoot(["horse@v1","hooded@v1"]))
     shells = {n:check.Shell(a) for n,a in actors.items()}
-    samples = shot.toe_samples(actors[1])
+    samples = shot.toe_samples(next(iter(actors.values())))
     conflicts = []
-    for i,frame in enumerate(frames[:39]):
+    for i,frame in enumerate(frames[:GATE+3]):
         state = int(frame['src']>=0)
         if frame['i']!=i or [h['n'] for h in frame['field']]!=list(actors):
             raise ValueError('Inconsistent runners')
@@ -69,14 +72,14 @@ def main():
             hits = grilles[state].overlap(BVHTree.FromPolygons(body,shells[n].faces))
             if hits:
                 conflicts.append((i,n,len(hits)))
-    report = dict(actors=len(actors),closed=36,opening=3,
+    report = dict(actors=len(actors),closed=GATE,opening=3,
                   frames_sha256=sha256((base/'frames.json').read_bytes()).hexdigest(),
                   script_sha256=sha256(Path(shot.__file__).read_bytes()).hexdigest(),
                   gates=[a['name'] for a in versions],intersections=conflicts)
     (base/'horse-gate.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
     if conflicts:
         raise ValueError(f'Gate touches body at {conflicts[:10]}')
-    print('Checked',39*len(actors),'horse bodies against the sloped gate meshes')
+    print('Checked',(GATE+3)*len(actors),'horse bodies against the sloped gate meshes')
 
 
 if __name__ == '__main__':

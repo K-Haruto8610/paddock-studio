@@ -15,12 +15,12 @@ RACE = '2026120607040211'
 COURSE = 'chukyo-dirt-1800'
 
 
-def reverse_stalls(asset, cards, released):
+def position_stalls(asset, cards, released, left):
     # Front faces +Y after conversion. With the track turning left, stall
     # numbers increase along -X. Translate the labels rather than mirroring them.
     opening(asset, [tuple(p) for p in cards])
     stalls = [c for c in asset.children if 'horse_no' in c]
-    for i,stall in enumerate(stalls):
+    for i,stall in enumerate(stalls if left else []):
         for board in [c for c in stall.children if c.name.startswith('Bib.')]:
             shift = 1.44*(len(stalls)-1-2*i)
             for o in board.all_objects:
@@ -34,24 +34,36 @@ def reverse_stalls(asset, cards, released):
         pin.rotation_euler.z = radians(pin['outward_degrees']) if released else 0.
 
 
-def export(source, out, web):
+def export(source, out, web, *, job=None):
+    """Share geometry conversion with the production command; keep AS38 input checks."""
     out.mkdir(parents=True, exist_ok=True)
-    base = read(source/(COURSE+'.json'))
-    folder, binding, _ = race_pack.resolve(HERE.parents[1]/'work/AS30-races', RACE)
-    race_pack.verify(folder, binding, required=race_pack.KEYS.values())
-    variants = race_pack.colour_versions(folder,binding,HERE/'race_review/colours.json')
-    for key, (sub, version) in variants.items():
-        race_pack.verify(sub,version,required=[key])
-    race, plan = binding['race'], read(web/'complete-plan.json')
-    if (plan['race']['id']!=RACE or race['metres']!=1800 or race['surface']!='ダート'
-            or plan['race']['name']!=race['race'] or plan['conditions']['weather']!=race['weather_code']
-            or race['weather']!='曇' or race['going']!='重' or plan['conditions']['going']!=3
-            or race['meeting']['courseDay']!=plan['conditions']['courseDay']
-            or [[h['number'],h['gate']] for h in plan['race']['horses']]!=race['cards']):
-        raise ValueError('race or entries differ')
+    if job is not None:
+        from racefilm.rig import bind
+        course, race_id, sets = job['course_key'], job['race_id'], Path(job['sets'])
+        race, asset_for = bind(web.parent,job)
+    else:
+        course, race_id, sets = COURSE,RACE,HERE.parents[1]/'work/AS34-courses'
+        folder, binding, _ = race_pack.resolve(HERE.parents[1]/'work/AS30-races', RACE)
+        race_pack.verify(folder, binding, required=race_pack.KEYS.values())
+        variants = race_pack.colour_versions(folder,binding,HERE/'race_review/colours.json')
+        for key, (sub, version) in variants.items():
+            race_pack.verify(sub,version,required=[key])
+        race, plan = binding['race'], read(web/'complete-plan.json')
+        if (plan['race']['id']!=RACE or race['metres']!=1800 or race['surface']!='ダート'
+                or plan['race']['name']!=race['race'] or plan['conditions']['weather']!=race['weather_code']
+                or race['weather']!='曇' or race['going']!='重' or plan['conditions']['going']!=3
+                or race['meeting']['courseDay']!=plan['conditions']['courseDay']
+                or [[h['number'],h['gate']] for h in plan['race']['horses']]!=race['cards']):
+            raise ValueError('race or entries differ')
+        def asset_for(number,key):
+            sub = variants[key][0] if key in variants else folder
+            return load_asset(sub,key),sub.name
+    base = read(source/(course+'.json'))
     field = read(web/'web.json')[0]['field']
     lanes = np.asarray([h['lane'] for h in field])
-    if (len(field)!=16 or any(h['n']!=n or h['at']!=0 for h,(n,_) in zip(field,race['cards']))
+    n = len(race['cards'])
+    if (len(field)!=n or n<2 or (job is None and n!=16) or lanes[1]<=lanes[0]
+            or any(h['n']!=no or h['at']!=0 for h,(no,_) in zip(field,race['cards']))
             or not np.allclose(np.diff(lanes),lanes[1]-lanes[0])):
         raise ValueError('start positions')
     slots = {}
@@ -63,8 +75,11 @@ def export(source, out, web):
     palette = Palette(out)
     palette.items = read(source/'palette.json')
     count = len(palette.items)
-    route = read(HERE.parents[1]/'work/AS34-courses'/COURSE/'route.json')
-    if not route['left'] or route['distance']!=race['metres']:
+    route = read(sets/course/'route.json')
+    left = route['left']
+    if (left != (True if job is None else job['left']) or route['distance']!=race['metres']
+            or route['surface']!=race['surface'] or route['venue']!=race['venue']
+            or race['master_id'] not in [e['id'] for e in route['races']]):
         raise ValueError('wrong course')
     x,y,z,nx,ny = route['route'][0]
     gate_tr = list(slots['Gate']['transforms'][0])
@@ -74,21 +89,21 @@ def export(source, out, web):
     gate_tr[8] = 1.25
     qz,qw = gate_tr[5:7]
     lateral = np.array([qw*qw-qz*qz,2*qw*qz,0.])
-    cells = gate_tr[:3] + (7.5-np.arange(16))[:,None]*(144*gate_tr[7])*lateral
+    order = (np.arange(n)-(n-1)*.5)*(-1 if left else 1)
+    cells = gate_tr[:3] + order[:,None]*(144*gate_tr[7])*lateral
     actual = np.array([h['p'] for h in field])[:,[0,2,1]]*100
     error = float(np.linalg.norm(cells[:,:2]-actual[:,:2],axis=1).max())
     if error>.01:
         raise ValueError(('gate placement mismatch', error))
     items = []
-    display = 'ダート 1800m / 曇  重'
+    display = race_pack.display(race)
     for role,number,released in [('Gate','11',True),('Gate','11',False),('Post','13',False),
                                  ('Banner','22',False),('LED','16',False)]:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         key = race_pack.KEYS[number]
-        sub = variants[key][0] if key in variants else folder
-        asset = load_asset(sub, key)
+        asset,version = asset_for(number,key)
         if role == 'Gate':
-            reverse_stalls(asset,race['cards'],released)
+            position_stalls(asset,race['cards'],released,left)
         if role == 'LED' and asset['display'] != display:
             raise ValueError(('board',asset['display']))
         bpy.context.view_layer.update()
@@ -105,9 +120,9 @@ def export(source, out, web):
         for a in arrays:
             h.update(a)
         coords = v[:,[0,2,1]]*[1,1,-1]
-        name = 'SM_CC_'+role+'_'+h.hexdigest()[:14]
+        name = ('SM_CC_' if job is None else 'SM_Race_')+role+'_'+h.hexdigest()[:14]
         tr = [gate_tr] if role=='Gate' else slots[role]['transforms']
-        mesh = dict(name=name,role=role,source=key,version=sub.name,
+        mesh = dict(name=name,role=role,source=key,version=version,
                     replaces=slots[role]['name'],count=len(slots[role]['transforms']),
                     transforms=tr,lo=coords.min(0).tolist(),hi=coords.max(0).tolist(),
                     triangles=len(tri),vertices=len(v),materials=np.unique(dyes).tolist())
@@ -119,11 +134,11 @@ def export(source, out, web):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         write_abc(out,name,arrays)
     dump(out/'palette.json',palette.items)
-    dump(out/'equipment.json',dict(id=RACE,course=COURSE,items=items,closed=closed,original_dyes=count,
+    dump(out/'equipment.json',dict(id=race_id,course=course,items=items,closed=closed,original_dyes=count,
          race=race['race'],cards=race['cards'],display=display,max_gate_error_cm=error,
          model_sha256=base['model_sha256'],route_sha256=base['route_sha256']))
     print('EXPORTED',len(items),len(palette.items),'dyes',error,'cm',flush=True)
-    gate_clearance(source,out,COURSE)
+    gate_clearance(source,out,course,sets=sets if job is not None else None)
 
 
 if __name__ == '__main__':
