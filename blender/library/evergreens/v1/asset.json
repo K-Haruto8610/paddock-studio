@@ -1,0 +1,20 @@
+{
+  "key": "evergreens@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.evergreens@v1",
+  "dimensions_m": [
+    12.82511,
+    9.49636,
+    9.03352
+  ],
+  "objects": 134,
+  "materials": [
+    "Camphor.Leaf",
+    "Pine.Needles",
+    "Saddle felt",
+    "Turned seam",
+    "Waxed flax"
+  ],
+  "model.blend": "becc0492d9b7439c2fc7d09126eefb24d1e58ee18c8b1d923fd871152689f34c",
+  "preview.jpg": "f07b1d03d97712911ba53ee78ae91eee0ec6967d5b0f2c3035e8bafdafaab157"
+}

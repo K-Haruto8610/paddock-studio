@@ -12,6 +12,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "library_src")]
 from asset_library import _instance, _link, catalog
+from racecourse_views import STUDIES
 
 # View direction from centre to camera, width/height of the preview.
 VIEWS = {
@@ -27,6 +28,8 @@ VIEWS = {
     "turf": ("course", (.53, -1, .70), 1.6),
     "flowers": ("flowers", (.44, -1, .51), 1.38),
 }
+for name, builder, view in STUDIES.values():
+    VIEWS[name] = (builder, view, 1.5)
 for species in ("cherry", "ginkgo", "maple"):
     for variant in ("b", "c"):
         VIEWS[f"{species}_{variant}"] = VIEWS[species]

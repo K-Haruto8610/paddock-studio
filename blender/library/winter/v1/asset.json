@@ -1,0 +1,19 @@
+{
+  "key": "winter@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.winter@v1",
+  "dimensions_m": [
+    12.69892,
+    4.11155,
+    6.51963
+  ],
+  "objects": 167,
+  "materials": [
+    "Overwintering",
+    "Saddle felt",
+    "Turned seam",
+    "Waxed flax"
+  ],
+  "model.blend": "ff103b1e98bfd9e06f85f57b55a9ee847561299a033c2e86e73dfd66b5c58a9a",
+  "preview.jpg": "eac33569f9ae73585367fa45bf769ac6c960c9b6da73e7abc953e855d971be98"
+}

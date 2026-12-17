@@ -1,0 +1,25 @@
+{
+  "key": "dirt@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.dirt@v1",
+  "dimensions_m": [
+    4.80293,
+    8.36472,
+    0.84476
+  ],
+  "objects": 138,
+  "materials": [
+    "Damp brushed fibres",
+    "Damp felt",
+    "Dirt studies.Jade",
+    "Dirt studies.Jade.001",
+    "Dirt studies.Jade.002",
+    "Dirt studies.Jade.003",
+    "Dry brushed fibres",
+    "Dry felt",
+    "Outer rail.Ivory",
+    "Outer rail.Mint"
+  ],
+  "model.blend": "50b21e3d9c5d6bdfb27541d5f359154471cbc599fe19bd414306b01a0474d53e",
+  "preview.jpg": "d8a26ad60c0861233297868eaa66337582421bad144ae812165681830535864c"
+}

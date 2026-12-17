@@ -1,0 +1,28 @@
+{
+  "key": "banked_turn@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.banked_turn@v1",
+  "dimensions_m": [
+    13.35683,
+    16.2108,
+    1.71882
+  ],
+  "objects": 183,
+  "materials": [
+    "Grass tips",
+    "Hem of turf",
+    "Inclined bend.Jade",
+    "Inclined bend.Jade.001",
+    "Inclined bend.Jade.002",
+    "Inner rail.Ivory",
+    "Inner rail.Mint",
+    "Meadow",
+    "Outer rail.Ivory",
+    "Outer rail.Ivory.001",
+    "Outer rail.Mint",
+    "Outer rail.Mint.001",
+    "Worn fibres"
+  ],
+  "model.blend": "4b745fefbe7b24117d4367a519568ee3075307fb7e985e93f49866b6eb5e0850",
+  "preview.jpg": "7ee870db655143e9e7fe2a3161903076336befbaf4d5b2cf3d348e555b35d2ff"
+}

@@ -1,0 +1,29 @@
+{
+  "key": "shrubs@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.shrubs@v1",
+  "dimensions_m": [
+    7.1066,
+    3.84645,
+    2.69636
+  ],
+  "objects": 174,
+  "materials": [
+    "Azalea.Carmine",
+    "Azalea.Coral",
+    "Azalea.Ivory",
+    "Azalea.Moss",
+    "Azalea.Rose",
+    "Enkianthus.Inner",
+    "Enkianthus.Tip",
+    "Enkianthus.Tip.001",
+    "Enkianthus.Tip.002",
+    "Enkianthus.Tip.003",
+    "Enkianthus.Vein",
+    "Ilex.Leaf",
+    "Pollen",
+    "Stamen"
+  ],
+  "model.blend": "b707068233ceb10c345570af8940d8860ca5f8b8a9594a6d02190e5d3ca5b277",
+  "preview.jpg": "2ba000f2e09430c66d43cdd45480b0fce9a098f45d0c1d7c00b4e5e2c4b9467f"
+}

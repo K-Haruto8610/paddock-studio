@@ -1,0 +1,27 @@
+{
+  "key": "starting_chute@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.starting_chute@v1",
+  "dimensions_m": [
+    12.89348,
+    10.26599,
+    1.06061
+  ],
+  "objects": 278,
+  "materials": [
+    "Forest wool",
+    "Fork.Ivory",
+    "Fork.Mint",
+    "Junction.Jade",
+    "Junction.Jade.002",
+    "Left.Ivory",
+    "Left.Mint",
+    "New growth",
+    "Ochre thread",
+    "Right.Ivory",
+    "Right.Mint",
+    "Turf highlights"
+  ],
+  "model.blend": "6b50f4910dafe059afe4c4d31f795eefdee1b7bf54acd661a0f007bb15992b11",
+  "preview.jpg": "df2c5c5cb391bf56d8a26a852e2c6dd28b5da4d2cffe98bd4480182d109d0203"
+}

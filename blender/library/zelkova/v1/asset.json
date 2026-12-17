@@ -1,0 +1,21 @@
+{
+  "key": "zelkova@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.zelkova@v1",
+  "dimensions_m": [
+    12.54751,
+    2.80915,
+    4.42769
+  ],
+  "objects": 93,
+  "materials": [
+    "Keyaki.Bud",
+    "Keyaki.Moss",
+    "Keyaki.Tea",
+    "Saddle felt",
+    "Turned seam",
+    "Waxed flax"
+  ],
+  "model.blend": "329e892feaf567d2fdf606ab67a8b96f2b694c25a4b5cebe052a2502e18fbdb9",
+  "preview.jpg": "2ca4e8ca0cf5e4f8ecc7004ae84a6ac4e181928d4e98d338682f71645815a11e"
+}

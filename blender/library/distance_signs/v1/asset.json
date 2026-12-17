@@ -1,0 +1,22 @@
+{
+  "key": "distance_signs@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.distance_signs@v1",
+  "dimensions_m": [
+    9.67975,
+    3.29725,
+    5.65911
+  ],
+  "objects": 71,
+  "materials": [
+    "Textile.Carmine",
+    "Textile.Cream",
+    "Textile.Pearl",
+    "Textile.Pine",
+    "Textile.Spring",
+    "Textile.Turf edging",
+    "Textile.Vermilion"
+  ],
+  "model.blend": "13ea0a144f47014c6e03e27b5ac72b5f640336c7d425470dc3e2655e0ece90bf",
+  "preview.jpg": "e40e97127413efa37a75aa1ea32a12f2a7f5d0d7690418b387496fa5d04b4be9"
+}

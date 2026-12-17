@@ -1,0 +1,38 @@
+{
+  "key": "venue_stands@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.venue_stands@v1",
+  "dimensions_m": [
+    152.04411,
+    44.20731,
+    71.72258
+  ],
+  "objects": 4047,
+  "materials": [
+    "Stand.Blue",
+    "Stand.Concrete",
+    "Stand.Cream",
+    "Stand.Dark",
+    "Stand.Dim",
+    "Stand.Ecru",
+    "Stand.Emerald",
+    "Stand.Flax",
+    "Stand.Glass",
+    "Stand.GreenGlass",
+    "Stand.Honey",
+    "Stand.Ivory",
+    "Stand.Linen",
+    "Stand.Ocher",
+    "Stand.Pewter",
+    "Stand.Red",
+    "Stand.Sand",
+    "Stand.Sky",
+    "Stand.Snow",
+    "Stand.Stone",
+    "Stand.StoneDark",
+    "Stand.Turf",
+    "Stand.Yellow"
+  ],
+  "model.blend": "88176542a242861e63e23cabf4c2cce31c67b0a5a664a9291b6265ab1913abf4",
+  "preview.jpg": "d558fe9ff730622bf222fba1e9503ca8730cc81d321ec3906d2f46c243bb6f20"
+}

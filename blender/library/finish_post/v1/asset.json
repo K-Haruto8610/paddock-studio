@@ -1,0 +1,38 @@
+{
+  "key": "finish_post@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.finish_post@v1",
+  "dimensions_m": [
+    14.85553,
+    10.27153,
+    8.21776
+  ],
+  "objects": 668,
+  "materials": [
+    "Textile.Antique",
+    "Textile.Bottle leaf",
+    "Textile.Boxwood",
+    "Textile.Celadon",
+    "Textile.Champagne",
+    "Textile.Cream",
+    "Textile.Fan.Ivory",
+    "Textile.Field",
+    "Textile.Forest",
+    "Textile.Gilt shadow",
+    "Textile.Gold light",
+    "Textile.Gold type",
+    "Textile.Leaf bed",
+    "Textile.Lime",
+    "Textile.Medallion",
+    "Textile.Moss",
+    "Textile.Navy",
+    "Textile.Pearl",
+    "Textile.Pine",
+    "Textile.Reeds",
+    "Textile.Ruby",
+    "Textile.Spring",
+    "Textile.Vanilla"
+  ],
+  "model.blend": "e03a1b986a05da1dfe04147dfc8f8a4022c8c79f4551a713f5852aebbc4fbcb6",
+  "preview.jpg": "2cfa670a77374ce184a41cde38cb3e92c8de7a277253f5f62edd9dae479d8d2b"
+}
