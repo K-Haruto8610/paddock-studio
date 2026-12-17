@@ -71,6 +71,10 @@ def plate(path, depth, focus):
 
 
 def contact(frame, field, depth):
+    return contact_pass(frame,field,depth,LIGHT,frame['i']<3)
+
+
+def contact_pass(frame,field,depth,light,at_gate):
     project, focal = camera(frame)
     focus = frame['focus']
     unit = focal / focus
@@ -101,7 +105,7 @@ def contact(frame, field, depth):
                                   *((j,.14,.27,.15) for j in range(4,12))]:
             xyz = coords[k] + r*C*forward + wide*S*side
             lift = np.concatenate([xyz+high*S*UP,xyz-high*S*UP,xyz+high*C*UP,xyz-high*C*UP])
-            projected = lift - np.maximum(0.,lift[:,1:2]-p[1])*LIGHT/LIGHT[1]
+            projected = lift - np.maximum(0.,lift[:,1:2]-p[1])*light/light[1]
             poly(cast,projected,255)
         poly(ao, p + 1.10*C*forward+.50*S*side,195)
         for tip,lift in zip(coords[8:],h['lift'],strict=True):
@@ -126,7 +130,7 @@ def contact(frame, field, depth):
     # clip the toes against the turf where the two depth fields coincide.
     diff = proxy-depth
     front = (proxy<900.) & (diff > np.maximum(.48,depth*.008))
-    if frame['i']<3:
+    if at_gate:
         front &= (diff>1.25)
     mask = cv.GaussianBlur(front.astype('f'),(5,5),.75)
     return shade,mask,marks

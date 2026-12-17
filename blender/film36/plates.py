@@ -14,7 +14,7 @@ root, V, R = t.base, t.V, t.R
 key = 'hanshin-outer-1600'
 
 
-def dress():
+def dress(expected):
     import props
     t.exports = root/'props'
     props.install(root, t)
@@ -48,7 +48,7 @@ def dress():
             a.set_actor_scale3d(scl*(old.z/new.z))
         count += 1
     t.note('winter',count)
-    if count != 109:
+    if count != expected:
         raise ValueError(count)
 
 
@@ -62,7 +62,7 @@ def lens(f):
     return V(100*x,100*y,100*z),r,angle
 
 
-def expose(rows, indices, actor, depth):
+def expose(rows, indices, actor, depth, *, destination=None, blockers=None):
     comp = actor.capture_component2d
     fmt = ue.TextureRenderTargetFormat
     lib = ue.RenderingLibrary
@@ -77,20 +77,9 @@ def expose(rows, indices, actor, depth):
             max_view_distance_override=220000.)
     if not depth:
         t.capture._post(comp,ue)
-    folder, suffix = (root/'depth','hdr') if depth else (root/'plates','png')
-    # Treat the set as a cutaway on shots photographed from the stands.
-    # Keep all the far-side planting, markers and rails in the shot.
-    hidden = {k:[] for k in (1,11,14,19)}
-    path = {k:[(r['eye'][0],r['eye'][2]) for r in rows if r['cut']==k] for k in hidden}
-    for a in t.actors.get_all_level_actors():
-        label = a.get_actor_label()
-        if label.startswith(('PS_SM_Stand_Hanshin_', 'PS_SM_Visitors_', 'PS_SM_Facilities_Hanshin_')):
-            hidden[1].append(a)
-        if label.startswith(('PS_SM_Zelkova_', 'PS_SM_PS_pine_', 'PS_SM_PS_broadleaf_')):
-            p = a.get_actor_location()
-            for k in (11,14,19):
-                if any(math.hypot(p.x*.01-x,p.y*.01-y) < 26. for x,y in path[k]):
-                    hidden[k].append(a)
+    dest = root if destination is None else destination
+    folder, suffix = (dest/'depth','hdr') if depth else (dest/'plates','png')
+    hidden = hanshin_blockers(rows) if blockers is None else blockers
     t.note('camera side', {k:len(v) for k,v in hidden.items()})
     previous = None
     try:
@@ -118,12 +107,29 @@ def expose(rows, indices, actor, depth):
         lib.release_render_target2d(target)
 
 
+def hanshin_blockers(rows):
+    # Treat the set as a cutaway on shots photographed from the stands.
+    # Keep all the far-side planting, markers and rails in the shot.
+    hidden = {k:[] for k in (1,11,14,19)}
+    path = {k:[(r['eye'][0],r['eye'][2]) for r in rows if r['cut']==k] for k in hidden}
+    for a in t.actors.get_all_level_actors():
+        label = a.get_actor_label()
+        if label.startswith(('PS_SM_Stand_Hanshin_', 'PS_SM_Visitors_', 'PS_SM_Facilities_Hanshin_')):
+            hidden[1].append(a)
+        if label.startswith(('PS_SM_Zelkova_', 'PS_SM_PS_pine_', 'PS_SM_PS_broadleaf_')):
+            p = a.get_actor_location()
+            for k in (11,14,19):
+                if any(math.hypot(p.x*.01-x,p.y*.01-y) < 26. for x,y in path[k]):
+                    hidden[k].append(a)
+    return hidden
+
+
 def run():
     t.note('version',ue.SystemLibrary.get_engine_version(),t.mode)
     if not t.level.load_level(t.name_for(key)):
         raise RuntimeError(key)
     if t.mode=='install':
-        dress()
+        dress(109)
     if t.mode in ('install','clearance'):
         import props
         props.clear_gate(root, t)

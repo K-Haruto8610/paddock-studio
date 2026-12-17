@@ -32,6 +32,7 @@ def prepare(root, exports):
     if dyes != read(folder/'palette.json')[:equipment['original_dyes']]:
         raise ValueError('dye table mismatch')
     atlas = np.zeros((contact.SIZE, contact.SIZE), dtype=np.float32)
+    clear = np.zeros_like(atlas) if 'closed' in equipment else None
     counts = Counter()
     swapped = {p['replaces']:p for p in equipment['items']}
     fixed = []
@@ -44,14 +45,21 @@ def prepare(root, exports):
         part = swapped.pop(mesh['name'], mesh)
         for tr in part['transforms']:
             contact.footprint(atlas, kind, part['lo'], part['hi'], tr)
+            if clear is not None and kind!='gate':
+                contact.footprint(clear, kind, part['lo'], part['hi'], tr)
             counts[kind] += 1
     if swapped or not fixed or counts['gate'] != 1 or counts['stand'] != 1 or counts['slot'] != 6:
         raise ValueError((swapped, fixed, counts))
     img = np.rint((1-atlas)*255).astype(np.uint8)
-    tag = 'jf_'+sha256(img.tobytes()).hexdigest()[:12]
+    tag = ('jf_' if clear is None else 'cc_')+sha256(img.tobytes()).hexdigest()[:12]
     Image.fromarray(img).convert('RGB').save(folder/('AO_'+tag+'.png'))
-    (folder/'ground.json').write_text(json.dumps(dict(name=tag, meshes=fixed),indent=2)+'\n',encoding='utf8')
-    print('JF ground', tag, fixed, dict(counts))
+    ground = dict(name=tag,meshes=fixed)
+    if clear is not None:
+        clear_img = np.rint((1-clear)*255).astype(np.uint8)
+        ground['clear'] = 'empty_'+sha256(clear_img.tobytes()).hexdigest()[:12]
+        Image.fromarray(clear_img).convert('RGB').save(folder/('AO_'+ground['clear']+'.png'))
+    (folder/'ground.json').write_text(json.dumps(ground,indent=2)+'\n',encoding='utf8')
+    print('ground', tag, fixed, dict(counts))
 
 
 def install(root, t):

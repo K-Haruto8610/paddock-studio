@@ -169,14 +169,20 @@ class _Panel:
         samples=[(r[0],r[2]) for r in route[:1+round(self.length/pitch)]]
         xmin,xmax=min(x for x,z in samples),max(x for x,z in samples)
         zmin,zmax=min(z for x,z in samples),max(z for x,z in samples)
+        # When both endpoints lie on the home straight the route would run
+        # through S and G. Give their labels a separate baseline below it.
+        lower = self.labels_below
         self.track=[(round(2*(206+144*(x-xmin)/(xmax-xmin or 1))),
-                     round(2*(16+26*(z-zmin)/(zmax-zmin or 1)))) for x,z in samples]
+                     round(2*((9 if lower else 16)+26*(z-zmin)/(zmax-zmin or 1)))) for x,z in samples]
         self.pitch=pitch
         self.stride=max(1,round(3/pitch))
         d.line(self.track[::self.stride]+[self.track[-1]],width=8,fill='#507074',joint='curve')
         for (x,y),name in [(self.track[0],'S'),(self.track[-1],'G')]:
-            label(d,x/2+self.endpoint_offset(x/2),y/2,name,14,'#e9efec')
+            cx,cy = (x/2,48) if lower else (x/2+self.endpoint_offset(x/2),y/2)
+            label(d,cx,cy,name,14,'#e9efec')
             dot(d,x/2,y/2,3,WHITE)
+
+    labels_below = False
 
     def endpoint_offset(self,x):
         return -14 if x<278 else 14

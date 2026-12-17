@@ -1,10 +1,10 @@
-"""Check the AS36 body poses without starting the renderer or opening UE.
+"""Check the AS36 and AS38 body poses without starting the renderer or opening UE.
 
 blender -b --factory-startup --python-exit-code 1 -P blender/film36/check_horses.py -- \
     D:/PaddockTests/JF1600 D:/AS36/frames.json --out D:/AS36/horse-contacts.json \
     --evaluated 0 28 94 170 329 391 428 487 542 565
 
-All 566 poses use the linked base body, its own vertex groups and the transformations
+All poses use the linked base body, its own vertex groups and the transformations
 from the horse pass. Optional --evaluated frames also use the actual subdivided
 Geometry Nodes result read back from Blender. The test covers the solid body,
 including its legs and muzzle. Loose fibres, silks and tack are excluded.
@@ -91,7 +91,11 @@ def main():
     parser.add_argument("--reports", type=Path, help="Also compare each saved horse JSON to its pose")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     frames = shot.read(args.frames)
-    if [f["src"] for f in frames] != list(range(0, 5641, 10)) + [5648]:
+    race_id = shot.read(args.source / "work/complete-plan.json")["race"]["id"]
+    sources = {"2026121309050411":list(range(0, 5641, 10)) + [5648],
+               "2026120607040211":list(range(-360,1,10)) + [14]
+                   + list(range(20,6341,10)) + list(range(6353,6584,10))}
+    if [f["src"] for f in frames] != sources[race_id]:
         raise ValueError("Unexpected start or finish frame")
     evaluate = set(args.evaluated or ())
     if not evaluate.issubset(range(len(frames))):
@@ -113,12 +117,12 @@ def main():
     for i, frame in enumerate(frames):
         if frame["i"] != i or [h["n"] for h in frame["field"]] != list(actors):
             raise ValueError(f"Frame or field order at {i}")
-        shot.room(frame["field"])
+        tick_index = shot.stage(frame, frames[0]["src"] < 0)
         poses, surface, basis, feet = [], [], [], []
         for h in frame["field"]:
             n = h["n"]
             actor = actors[n]
-            state = shot.pose(actor, h, samples, i)
+            state = shot.pose(actor, h, samples, tick_index)
             poses.append(state)
             widths.append(state["squeeze"])
             x, y, z, w = h["q"]

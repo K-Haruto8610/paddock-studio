@@ -52,12 +52,12 @@ def light_lamps(asset, text):
     _led_row(Lenses(), '2', 2.471, .020, 2.581, text, .06225)
 
 
-def gate_clearance(source, out):
+def gate_clearance(source, out, course):
     """Open only the short inner rail section intersected by the left wheel."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    base = read(source/(COURSE+'.json'))
+    base = read(source/(course+'.json'))
     rail, = [m for m in base['meshes'] if m['group'] == 'Course.Rails']
-    route = read(HERE.parents[1]/'work/AS34-courses'/COURSE/'route.json')
+    route = read(HERE.parents[1]/'work/AS34-courses'/course/'route.json')
     x, y, z, dx, dy = route['route'][0]
     path = source/(rail['name']+'.abc')
     bpy.ops.wm.alembic_import(filepath=str(path), as_background_job=False, set_frame_range=False)
@@ -82,7 +82,9 @@ def gate_clearance(source, out):
     posts = cut & (dyes == 24)
     legs, remap = np.unique(faces[posts].ravel(), return_inverse=True)
     edge = np.intersect1d(faces[cut],faces[~cut])
-    if len(edge) != 24 or len(legs) != 16 or sum(cut) != 100:
+    # Chukyo's closest supports stand at +/-4 m. They can stay in place.
+    expected = (24,0,96) if course=='chukyo-dirt-1800' else (24,16,100)
+    if (len(edge),len(legs),sum(cut)) != expected:
         raise ValueError(('unexpected rail topology',len(edge),len(legs),sum(cut)))
     # Alembic reads back as Z-up. write_abc uses the engine axis order.
     pos = [v]
@@ -96,6 +98,13 @@ def gate_clearance(source, out):
         if sign < 0:
             ring = ring[::-1]
         cap = np.column_stack([np.full(12,n),ring,np.roll(ring,-1)])
+        if not len(legs):
+            pos.append(centre[None,:])
+            tris.append(cap)
+            pigment.append(np.full(12,23))
+            flags.append(np.zeros(12,bool))
+            n += 1
+            continue
         top = legs[offsets[legs,2]>.75]
         if len(top)!=8:
             raise ValueError('support was clipped')
@@ -119,7 +128,7 @@ def gate_clearance(source, out):
     h = sha256()
     for a in arrays:
         h.update(a)
-    name = 'SM_JF_Rails_'+h.hexdigest()[:14]
+    name = ('SM_CC_Rails_' if course=='chukyo-dirt-1800' else 'SM_JF_Rails_')+h.hexdigest()[:14]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     write_abc(out,name,arrays)
     dump(out/'clearance.json',dict(name=name, replaces=rail['name'],
@@ -221,4 +230,4 @@ if __name__ == '__main__':
     args = [Path(x).resolve() for x in sys.argv[sys.argv.index('--')+1:]]
     if len(args) == 3:
         main(*args)
-    gate_clearance(*args[:2])
+    gate_clearance(*args[:2],COURSE)

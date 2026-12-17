@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>チャンピオンズカップ ｜ モデル予想</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153b35;background:#f5f1e9;font:15px/1.55 "Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:min(1340px,145vh);margin:auto;padding:20px 28px 42px}
+header,section,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cbcfc0;padding-bottom:11px;font-weight:600}
+header strong{font:700 21px Georgia,serif;letter-spacing:.45px}
+header span{font:600 13px Segoe UI,sans-serif;letter-spacing:.06em;color:#765c49}
+section{margin:20px 0 14px}
+h1{font:700 clamp(19px,2.5vw,32px)/1.45 "Yu Mincho",serif;margin:0 0 4px;letter-spacing:.03em}
+small{display:block;font-size:13px;color:#52645d}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#172723;border-radius:10px;box-shadow:0 5px 18px #0c1d1812}
+nav{justify-content:flex-start;gap:8px;margin:18px 0}button,a{font:inherit;font-size:14px}
+button{border-radius:8px;background:#fffcf7;border:1px solid #bbc8bf;color:#123e35;cursor:pointer;min-height:38px;padding:5px 12px}
+button:hover,button:focus-visible{border-color:#207464;background:#e0efe6}
+button[aria-pressed=true]{background:#154e42;color:white;border-color:#154e42}
+#versions{display:flex;gap:5px}footer{font-size:13px;padding:14px 0;border-top:1px solid #cbcfc0;color:#536b61}
+a{color:#154e42;text-underline-offset:3px}a+a{margin-left:16px}
+#error{color:#8b2525}
+@media(max-width:640px){main{padding:15px 12px}button{padding:4px 10px;font-size:13px}header span{font-size:12px}nav{gap:6px}header strong{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Paddock Studio</strong><span>2026.12.06　中京 11R</span></header>
+<section><div><h1>チャンピオンズカップ</h1>
+<small>モデル予想　／　ダート 1,800m（左回り）　・　16頭　・　曇　・　重</small></div>
+<div id="versions"><button aria-pressed="true">隊列図あり</button><button aria-pressed="false">映像のみ</button></div></section>
+<video id="race" controls playsinline preload="auto" poster="poster.jpg" src="Champions-Cup-2026.mp4" aria-label="チャンピオンズカップの予想動画"></video>
+<div role="alert" id="error" hidden>このブラウザで再生できない場合は、下のMP4を開いてください。</div>
+<nav aria-label="場面を選ぶ">
+<!-- CHAPTERS -->
+</nav>
+<footer><span>場内5秒・発走前3秒　／　発走から2倍速・ゴール後2秒まで　／　コマ撮り・無音</span>
+<div><a href="Champions-Cup-2026.mp4">隊列図入り MP4</a><a href="Champions-Cup-2026-clean.mp4">編集用 MP4</a></div></footer>
+</main>
+<script>
+const player=document.querySelector('video'), versions=[...document.querySelectorAll('#versions button')];
+const alertBox=document.querySelector('#error');
+player.addEventListener('error',()=>{alertBox.hidden=false});
+versions.forEach((b,i)=>b.onclick=()=>{
+  if(b.getAttribute('aria-pressed')==='true')return;
+  const t=player.currentTime,playing=!player.paused,rate=player.playbackRate;
+  versions.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+  alertBox.hidden=true;
+  player.onloadedmetadata=()=>{
+    player.onloadedmetadata=null;
+    player.currentTime=Math.min(t,player.duration-1/120);
+    player.playbackRate=rate;
+    if(playing)player.play().catch(()=>{});
+  };
+  player.src=document.querySelectorAll('footer a')[i].href;
+});
+for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>{
+  player.onloadedmetadata=null;
+  player.currentTime=(Number(b.dataset.k)+.1)/60;
+  player.play().catch(()=>{});
+};
+</script>
+</body></html>

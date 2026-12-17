@@ -1,4 +1,4 @@
-"""Shoot the AS36 field with the approved Cycles actors, one synchronized frame at a time.
+"""Shoot the AS36 and AS38 fields with approved Cycles actors, one pose at a time.
 
 blender -b --factory-startup --python-exit-code 1 -P blender/film36/horse.py -- \
     D:/PaddockTests/JF1600 D:/AS36/frames.json D:/AS36/horse-final --samples 6 --indices 0 270 565
@@ -76,7 +76,7 @@ def configure(settings, samples, width):
     camera.data.sensor_height = 24
     direction = settings["source_conditions"]["sun"]["blender_xyz"]
     if settings["conditions"]["weather"] != "cloudy":
-        raise ValueError("Expected the submitted Hanshin cloudy lighting")
+        raise ValueError("Expected the submitted cloudy lighting")
     weather = Weather(scene, "cloudy", sun_direction=direction)
     # A broad overhead source lifts individual strands while keeping the
     # directional winter sun and its angle consistent with the field.
@@ -92,7 +92,8 @@ def configure(settings, samples, width):
 
 
 def bind(work, scene, shoot):
-    horses = read(work / "complete-plan.json")["race"]["horses"]
+    race = read(work / "complete-plan.json")["race"]
+    horses = race["horses"]
     db = read(work / "db.json")
     cloth = read(work / "cloth.json")
     palette = read(work / "palette.json")
@@ -113,7 +114,8 @@ def bind(work, scene, shoot):
             coat="#" + palette[str(n)], mane="#29272a",
             silks=work / f"cloth{n}.png", number=work / f"print{n}.png")
         actors[n].root.rotation_mode = 'QUATERNION'
-    if list(actors) != list(range(1, 19)):
+    count = {"2026121309050411":18,"2026120607040211":16}[race["id"]]
+    if list(actors) != list(range(1, count + 1)):
         raise ValueError("Entry order changed")
     return actors
 
@@ -149,6 +151,15 @@ def room(field):
         actor["_width"] = float(min(1., factor))
 
 
+def stage(frame, has_queue):
+    """Keep the shoulders inside the side bars on the first stride."""
+    room(frame['field'])
+    if has_queue and frame["src"] == 0:
+        for h in frame['field']:
+            h["_width"] = min(h["_width"], .95)
+    return frame["src"] // 10 if frame["src"] < 0 else frame["i"]
+
+
 def pose(actor, h, samples, index):
     n, k = h["n"], h["k"]
     # The web stride is the clock. Linger at landing and at full suspension,
@@ -161,12 +172,28 @@ def pose(actor, h, samples, index):
     a = phi - np.array([.2, .3, .52, .62]) * math.tau
     angles = np.array([-.07, -.07, .07, .07]) - (.64 + .07*k) * np.tanh((2.15 + .73*np.cos(a)) * np.sin(a))
     nod = -(0.11 + .082*k) * math.cos(phi - (.19 + .13*k)*math.tau) - .20*k
-    actor.pose(nod=nod, legs=angles)
     pitch = (.092 + .022*k) * math.cos(phi - 1.23) - .048*k
     roll = .043 * math.sin(phi - .17) + .006*math.sin(1.091*index + n*3.95)
     height = 1. + .024 * air - (.057 + .012*k) * load
+    if index < 0:
+        # The gate is still closed. Four planted feet, small independent
+        # breaths and nods, then the body gathers over the hocks to launch.
+        t = index / 12
+        breath = math.sin((3.1+.05*n)*t+2.32*n)
+        ready = max(0., 1. + 2*t)**2
+        air = 0.
+        angles = np.array([-.05,-.05,.05,.05])
+        pitch = .008*breath - .018*ready
+        roll = .004*math.sin(4.5*t+n)
+        height = 1. + .009*breath - .059*ready
+        nod = .035 + .072*math.sin((5.+.09*n)*t + 1.8*n) - .112*ready
+    actor.pose(nod=nod, legs=angles)
     width = height ** -.5
     scale = np.array((width, width * h["_width"], height)) * .68
+    # Shorten the crouched plush in its stall so that its muzzle stays
+    # behind the closed grille. The forecast anchor and heading stay fixed.
+    if index < 0:
+        scale[0] *= .94
     rock = Quaternion((0, 1, 0), -pitch) @ Quaternion((1, 0, 0), roll)
     lean = np.array(rock.to_matrix()) * scale
     tips = []
@@ -227,8 +254,8 @@ def main():
         camera.data.lens = 12 / math.tan(math.radians(f["fov"] / 2))
         camera.rotation_euler = (xyz(f["target"]) - camera.location).to_track_quat("-Z", "Y").to_euler()
         camera.data.dof.use_dof = False
-        room(f['field'])
-        field = [pose(actors[h["n"]], h, samples, i) for h in f["field"]]
+        tick_index = stage(f, frames[0]["src"] < 0)
+        field = [pose(actors[h["n"]], h, samples, tick_index) for h in f["field"]]
         report = args.output / f"{i:04}.json"
         report.write_text(json.dumps(dict(i=i, src=f["src"], field=field)), encoding="utf8")
         if not args.pose_only:

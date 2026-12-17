@@ -88,16 +88,21 @@ def layout(root, race, i):
 
 def encoder(ffmpeg, path, pts):
     # Only the final pose breaks the 5-frame cadence inherited from the race plate.
+    expr = f"if(eq(N,{len(pts)-1}),{pts[-1]},{HOLD}*N)"
+    return stream_encoder(ffmpeg,path,expr,pts[-1]+1,'5','阪神ジュベナイルフィリーズ 2026 ｜ 事前予想・展開A')
+
+
+def stream_encoder(ffmpeg, path, expression, frame_count, keys, title):
     filt = ('scale=out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p,'
-            f"settb=expr=1/{RATE},setpts='if(eq(N,{len(pts)-1}),{pts[-1]},{HOLD}*N)',"
+            f"settb=expr=1/{RATE},setpts='{expression}',"
             f'fps=fps={RATE}:round=near')
     cmd = [str(ffmpeg), '-hide_banner', '-loglevel', 'error', '-nostdin', '-y',
            '-f', 'rawvideo', '-framerate', str(POSE_RATE), '-pixel_format', 'bgr24',
            '-video_size', f'{WIDTH}x{HEIGHT}', '-i', 'pipe:0', '-an', '-filter_threads', '2',
-           '-vf', filt, '-frames:v', str(1 + pts[-1]), '-c:v', 'libx264', '-preset', 'veryfast',
-           '-crf', '15', '-threads', '6', '-g', '120', '-force_key_frames', '5',
+           '-vf', filt, '-frames:v', str(frame_count), '-c:v', 'libx264', '-preset', 'veryfast',
+           '-crf', '15', '-threads', '6', '-g', '120', '-force_key_frames', keys,
            '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-           '-movflags', '+faststart', '-metadata', 'title=阪神ジュベナイルフィリーズ 2026 ｜ 事前予想・展開A',
+           '-movflags', '+faststart', '-metadata', 'title='+title,
            str(path)]
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
@@ -108,16 +113,21 @@ def sample(img):
 
 
 def prepare(root, race, pts, ffmpeg, paths):
+    return streams(pts,paths,lambda i:layout(root,race,i),
+                   (lambda path:encoder(ffmpeg,path,pts)) if ffmpeg else None)
+
+
+def streams(pts,paths,read_pair,open_writer):
     """Read each original PNG once and retain the two sets of verification thumbnails."""
     refs = [[], []]
     writers = []
     started = time.monotonic()
     try:
-        if ffmpeg:
+        if open_writer:
             for path in paths:
-                writers.append(encoder(ffmpeg, path, pts))
+                writers.append(open_writer(path))
         with ThreadPoolExecutor(max_workers=3) as pool:
-            images = pool.map(lambda i: layout(root, race, i), range(len(pts)), buffersize=4)
+            images = pool.map(read_pair, range(len(pts)), buffersize=4)
             for i, pair in enumerate(images):
                 for writer, img in zip(writers, pair):
                     writer.stdin.write(memoryview(img))
@@ -139,13 +149,17 @@ def prepare(root, race, pts, ffmpeg, paths):
 
 
 def verify(path, pts, refs):
+    return verify_stream(path,pts,refs,pts[-1]+1,START,2*(pts[-1]-START))
+
+
+def verify_stream(path,pts,refs,frame_count,launch,last_source):
     cap = cv.VideoCapture(str(path), cv.CAP_FFMPEG, [cv.CAP_PROP_N_THREADS, 4])
     errors = []
     pose = 0
     try:
         if not cap.isOpened() or cap.get(cv.CAP_PROP_FPS) != RATE:
             raise ValueError(path)
-        for k in range(pts[-1] + 1):
+        for k in range(frame_count):
             if pose + 1 < len(pts) and k == pts[pose + 1]:
                 pose += 1
             ok, img = cap.read()
@@ -166,8 +180,8 @@ def verify(path, pts, refs):
     with path.open('rb') as fp:
         sha = hashlib.file_digest(fp, 'sha256').hexdigest()
     report = dict(sha256=sha, bytes=path.stat().st_size, frames=len(errors), poses=len(pts),
-                  intro_poses=INTRO, start_frame=START, race_frames=len(errors)-START,
-                  rate=RATE, seconds=len(errors)/RATE, final_src=2*(pts[-1]-START),
+                  intro_poses=INTRO, start_frame=launch, race_frames=len(errors)-launch,
+                  rate=RATE, seconds=len(errors)/RATE, final_src=last_source,
                   pts_checked=len(errors), peak_error=[max(errors), int(np.argmax(errors))],
                   mean_error=float(np.mean(errors)))
     return report, poster
