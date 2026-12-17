@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5場のコース模型 ｜ Paddock Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f5ef;--ink:#143d32;--gray:#50655d;--line:#cdd6c9;--accent:#b4402e;--white:#fffef9}
+body{margin:0 auto;color:var(--ink);background:var(--paper);font:15px/1.6 "Yu Gothic UI","Meiryo",sans-serif}
+header,main,footer{max-width:1490px;margin:auto;padding:0 4%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:20px 0}
+.brand{font:700 22px/1.4 Georgia,serif;letter-spacing:.4px}
+.top span, .divider, footer{color:var(--gray)}
+h1,h2,h3,p{margin:0}
+h1,.title{font:700 clamp(27px,3.2vw,46px)/1.3 "Yu Mincho",serif;letter-spacing:.035em}
+h1{margin:30px 0 8px}
+p{color:var(--gray)}
+header p{max-width:76ch}
+button,select,a{color:inherit;font:inherit}
+button{cursor:pointer;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:transparent;font-weight:600}
+button:hover,a:hover{color:var(--accent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--white);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid #dd8221;outline-offset:3px}
+nav,.modes,.pick,.key,.bar,.foot{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+nav{margin:22px 0;justify-content:space-between}
+.modes button{background-color:var(--white)}
+.key{gap:14px;color:var(--gray);font-size:14px}
+.key span{display:flex;gap:6px;align-items:center}
+.start,.goal{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;font:700 14px Arial;color:white;background:#b5402d}
+.goal{background:#073b34;border-radius:4px}
+.route{display:inline-block;width:29px;height:3px;border-radius:2px;background:#d7552e}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px;margin:25px 0 37px}
+article{background:var(--white);border-radius:13px;overflow:hidden;box-shadow:0 1px 2px #1533200c;border:1px solid #e2e4d8}
+.art{width:100%;aspect-ratio:1.64;border:none;position:relative;padding:0;display:block;overflow:hidden;background:#d9d3c3;border-radius:0}
+button.art{cursor:zoom-in}
+.art img,.art svg{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.art svg{pointer-events:none}
+.art:focus-visible{outline-offset:-4px}
+.copy{padding:15px 20px 18px}
+.caption{display:flex;align-items:baseline;gap:12px}
+.number{font:italic 600 23px/1 Georgia,serif;color:var(--accent);font-variant-numeric:tabular-nums}
+h2{font-size:clamp(18px,1.75vw,25px);line-height:1.5;letter-spacing:.02em}
+.copy p{font-size:14px;line-height:1.6;margin-top:4px}
+.kind{margin-left:auto;font-size:13px;white-space:nowrap;color:var(--gray)}
+footer{padding-bottom:36px;font-size:14px}
+footer p{padding:20px 0 8px;border-top:1px solid var(--line)}
+.foot{gap:18px}
+dialog{max-width:min(1430px,96vw);width:100%;max-height:96vh;border:0;padding:0;background:var(--paper);color:var(--ink);border-radius:14px}
+dialog::backdrop{background:#071f19e8}
+dialog .bar{justify-content:space-between;padding:12px 22px}
+dialog h2{font-size:22px}
+dialog .art{max-height:65vh;background:#292c24;aspect-ratio:auto}
+dialog .art img{position:relative;max-height:65vh;object-fit:contain}
+dialog .art svg{object-fit:contain}
+#meter{padding:0 22px;display:flex;align-items:center;gap:18px;min-height:51px}
+#meter[hidden]{display:none}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;font-weight:bold}
+.help{font-size:13px;padding:0 22px 12px}
+#summary{display:none}
+@media(max-width:920px){
+  #list{grid-template-columns:minmax(0,1fr);gap:18px}
+  .top{font-size:13px}
+  .brand{font-size:18px}
+  button{padding:7px 12px;font-size:14px}
+  nav{gap:12px}
+  .copy{padding:12px}
+  .caption{gap:8px}
+  .kind,.copy p{font-size:12px}
+  dialog .bar{padding:10px}
+  dialog h2{font-size:17px}
+}
+@media(max-width:480px){
+  .top{align-items:flex-start;flex-direction:column}
+  .pick,.modes{gap:5px}
+  button{padding:7px 9px;font-size:13px}
+  .kind{display:none}
+  .caption h2{font-size:17px}
+  #meter{gap:10px;padding:0 12px;font-size:13px}
+}
+body.sheet{width:1800px;padding:34px;background:#f3f1e8}
+.sheet header,.sheet main{max-width:none;padding:0}
+.sheet nav,.sheet footer,.sheet .intro{display:none}
+.sheet .top{padding:0 0 14px;font-size:22px}
+.sheet .brand{font-size:29px}
+.sheet h1{font-size:48px;margin:20px 0 0}
+.sheet .key{position:absolute;top:116px;right:38px;font-size:22px;gap:25px}
+.sheet .key i{font-size:18px}
+.sheet .key .start,.sheet .key .goal{width:32px;height:32px}
+.sheet #list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:24px 0 0}
+.sheet .copy{padding:12px 17px 14px}
+.sheet h2{font-size:26px}
+.sheet .number{font-size:26px}
+.sheet .kind{font-size:17px}
+.sheet .copy p{font-size:17px;line-height:1.42}
+.sheet #summary{display:flex;background:#123f34;color:#fffff6;flex-direction:column;justify-content:center;padding:40px;border-radius:13px}
+.sheet #summary b{font:600 37px/1.7 "Yu Mincho",serif}
+.sheet #summary p{color:#ebefdd;line-height:1.9;font-size:21px;margin-top:20px}
+.sheet #summary small{font-size:19px;letter-spacing:2px;color:#ecc992;margin-bottom:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><strong class="brand">Paddock Studio</strong><span>清書用コース模型　／　Blender 5.3・Cycles</span></div>
+  <h1>平地GⅠのコース　5場・17経路</h1>
+  <p class="intro">全24レースの標準開催場を収録。画像を押すと拡大し、走行距離に合わせて位置をたどれます。</p>
+  <nav><div class="pick" id="pick" aria-label="競馬場"></div><div class="modes" id="modes"></div></nav>
+  <div class="key"><span><i class="start">S</i>発走</span><span><i class="goal">G</i>決勝線</span><span><i class="route"></i>走行経路</span></div>
+</header>
+<main><div id="list"></div></main>
+<footer>
+<p>発馬機は無番号の配置見本です。各開催の馬番・枠色・レース名・天候は別途設定します。JRAの平面図・高低図を基にしたプロジェクトの座標を使用し、高さは京都4倍、他場8倍で表示しています。設備や植栽は模型用に配置しています。</p>
+<div class="foot"><a href="../race_review/g1/index.html">全24レースの配色</a><a href="../library/racecourse.html">競馬場の共通模型</a><a href="README.md">コースの使い方</a><a href="#">先頭に戻る ↑</a></div>
+</footer>
+<dialog id="zoom">
+  <div class="bar"><h2 id="name"></h2><button id="close" aria-label="閉じる">閉じる ×</button></div>
+  <div class="art" id="detail"></div>
+  <div class="bar"><div class="modes" id="switch"></div><div class="pick"><button id="prev">← 前へ</button><button id="next">次へ →</button></div></div>
+  <div id="meter"><output id="distance"></output><input aria-label="走行距離" type="range" id="slider" min="0" step="10" value="0"><output id="remaining"></output></div>
+  <p class="help" id="note"></p>
+</dialog>
+<script src="courses.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const modes=['経路付き','全景のみ','発走地点'];
+const sheet=new URLSearchParams(location.search).has('sheet');
+if(sheet) document.body.classList.add('sheet');
+const label=r=>r.venue+'　'+r.surface+(r.first!==r.kind?' 外→内':r.kind==='outer'?' 外':r.kind==='turf'&&['06','08','09'].includes(r.code)?' 内':'')+' '+r.distance.toLocaleString('en-US')+'m';
+const subtitle=r=>r.races.map(x=>x.name).join(' ／ ');
+const fmt=n=>n.toLocaleString('en-US')+'m';
+const num=r=>String(courses.indexOf(r)+1).padStart(2,'0');
+let selected='すべて', rows=courses, current=0, mode=0, detailMode=0;
+function mark(p,g){
+  const symbol=g?'<rect x="-18" y="-18" width="36" height="36" rx="6" fill="#073b34"/>':'<circle r="19" fill="#b5402d"/>';
+  return '<g transform="translate('+p.join(' ')+')"><g stroke="#fffdf6" stroke-width="3">'+symbol+'</g><text text-anchor="middle" y="9" fill="white" font-family="Arial" font-size="25" font-weight="700">'+(g?'G':'S')+'</text></g>';
+}
+function guide(r, at){
+  const points=r.path.map(p=>p.join(',')).join(' ');
+  const line='<polyline points="'+points+'" fill="none" stroke-linejoin="round" stroke-linecap="round" ';
+  let svg='<svg viewBox="0 0 1000 '+(1000/1.64)+'" aria-hidden="true">'+line+'stroke="#fffbed" stroke-width="6.5"/>'+line+'stroke="#d7552e" stroke-width="3.6"/>';
+  for(let i=12;i<r.path.length-8;i+=26){
+    const [x,y]=r.path[i], [X,Y]=r.path[i+1];
+    if([r.path[0],r.path.at(-1)].some(q=>Math.hypot(x-q[0],y-q[1])<33))continue;
+    svg+='<path d="M -8 -7 L 6 0 L -8 7" fill="none" stroke="#a8351f" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" transform="translate('+x+' '+y+') rotate('+(Math.atan2(Y-y,X-x)*180/Math.PI)+')"/>';
+  }
+  svg+=mark(r.path[0],false)+mark(r.path.at(-1),true);
+  if(at!==undefined){
+    let [x,y]=r.path[at/10];
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="none" stroke="#ffe497" stroke-width="5"/>';
+    if(at>0&&at<r.distance)svg+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#123f34" stroke="#ffeb95" stroke-width="4"/>';
+  }
+  return svg+'</svg>';
+}
+function art(r,m,at){
+  return '<img src="renders/'+r.id+(m===2?'-start':'')+'.jpg" alt="'+label(r)+' '+modes[m]+'">'+(m===0?guide(r,at):'');
+}
+function buttons(parent, labels, idx, action){
+  el(parent).replaceChildren(...labels.map((label,i)=>{
+    const b=document.createElement('button'); b.textContent=label;
+    b.setAttribute('aria-pressed',i===idx);b.onclick=()=>action(i);return b;
+  }));
+}
+function show(){
+  rows=courses.filter(r=>selected==='すべて'||r.venue===selected);
+  const venues=['すべて',...new Set(courses.map(r=>r.venue))];
+  buttons('pick',venues,venues.indexOf(selected),i=>{selected=venues[i];show()});
+  buttons('modes',modes,mode,i=>{mode=i;show()});
+  document.querySelector('.key').style.display=mode===0?'flex':'none';
+  el('list').replaceChildren(...rows.map((r,i)=>{
+    const a=document.createElement('article');
+    a.innerHTML='<button class="art">'+art(r,mode)+'</button><div class="copy"><div class="caption"><b class="number">'+num(r)+'</b><h2>'+label(r)+'</h2><span class="kind">'+(r.left?'左':'右')+'回り</span></div><p>'+subtitle(r)+'</p></div>';
+    a.querySelector('button').onclick=()=>{current=i;detailMode=mode;popup(true);el('zoom').showModal()};
+    return a;
+  }));
+  if(sheet)el('list').insertAdjacentHTML('beforeend','<aside id="summary"><small>PADDOCK STUDIO　／　GⅠ</small><b>全24レースの走路</b><p>発馬機から決勝線まで、模型の上に<br>経路と進行方向を重ねました。<br>中山の芝2,500mは外回りから<br>内回りに入ります。</p><p>高さは京都4倍、他場8倍で表示。</p></aside>');
+}
+function trace(){
+  let at=Number(el('slider').value), r=rows[current];
+  el('distance').textContent='走行 '+fmt(at);el('remaining').textContent='残り '+fmt(r.distance-at);
+  if(detailMode===0)el('detail').querySelector('svg').outerHTML=guide(r,at);
+}
+function popup(reset){
+  const r=rows[current];
+  el('name').textContent=num(r)+'　'+label(r);
+  el('note').textContent=subtitle(r);
+  if(reset){el('slider').max=r.distance;el('slider').value=0}
+  el('meter').hidden=detailMode!==0;
+  el('detail').innerHTML=art(r,detailMode);
+  buttons('switch',modes,detailMode,i=>{detailMode=i;popup(false)});
+  trace();
+}
+function move(inc){current=(current+rows.length+inc)%rows.length;popup(true)}
+el('prev').onclick=()=>move(-1);
+el('next').onclick=()=>move(1);
+el('close').onclick=()=>el('zoom').close();
+el('slider').oninput=trace;
+document.addEventListener('keydown',e=>{
+  if(!el('zoom').open||e.target===el('slider'))return;
+  if(e.key==='ArrowRight')move(1);
+  if(e.key==='ArrowLeft')move(-1);
+});
+show();
+</script>
+</body>
+</html>
