@@ -1,0 +1,13 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Category": "Film",
+    "Description": "Paddock Studio | G1 miniature courses",
+    "Plugins": [
+        {"Name": "PythonScriptPlugin", "Enabled": true},
+        {"Name": "EditorScriptingUtilities", "Enabled": true},
+        {"Name": "SequencerScripting", "Enabled": true},
+        {"Name": "MovieRenderPipeline", "Enabled": true},
+        {"Name": "AlembicImporter", "Enabled": true}
+    ]
+}

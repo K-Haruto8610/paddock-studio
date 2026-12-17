@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-17",
+  "record": "オーナーの回答「17コースとも承認」。5場17経路のBlenderモデル、全景と発走地点の試写34枚。UEへの変換後は別途確認する。",
+  "revision": "24f6752e3107fbbe2f63abe3be485eba094c03f6",
+  "renderer": "Blender 5.3 Cycles",
+  "courses": {
+    "tokyo-turf-1600": {
+      "set_sha256": "ce6d66d1c32f34cbde475fc9fad959c43b0089a3c2ea15a9d3086e16f33a8c5b",
+      "route_sha256": "26a610f253c964e23e54a89f440379c6e6bc2c9cc986b6e646dde4d4a8ecd8da",
+      "model_sha256": "09a97b55e4717c173ec4a2b7652d6827613862a738c2536841b2c6632c276732",
+      "preview_sha256": "775a6681d1376b079cc18834502e80349d25304916ae594e73ba49b4883dd3b0",
+      "start_sha256": "92309169a0f28bdee10d142813128b386fb18fba8d7388df7ee2e11dc9cbdcfe"
+    },
+    "tokyo-turf-2000": {
+      "set_sha256": "beb9fda2dcb3b927cbe3ba36eddfacb7695a7a67aaee7e3257655f87af4d570d",
+      "route_sha256": "09f90f4ae27fdc1f02e84bf813761096ff6ef5c9ee4002bcda0199ac3d5654e9",
+      "model_sha256": "98a444c94da1f4243ecce2f28df7869e116c1162b4f32ab24ce2a3b89e6c7ad4",
+      "preview_sha256": "98d85ff99bb35e8b974c49769720688e45b4d02c77d431f176b498301bf25900",
+      "start_sha256": "bf1844bbe44cb5dba06ee3a47d3dc50ce529e6eaf650c96a381c0825622c4a3e"
+    },
+    "tokyo-turf-2400": {
+      "set_sha256": "1b4b23173567f26a4b7b94f788893d6cae4838f4acebb7edc93de78ec5aa9196",
+      "route_sha256": "9130f7bd873571c8260ac21ce67fbfcfe583821fa70fb26d12f79b8f49094a23",
+      "model_sha256": "421333fa2fabdc3a2800e45fee3157231a741fa0e982afff12eb082e8fbcba21",
+      "preview_sha256": "cbdd47f7775e2cbf0d56bbc2c1bab07e15f129fdc9ab842ea8cdf33a88243d41",
+      "start_sha256": "cd2278a1a5e91ad5387d57af175129a670838a370b3e3a2532d899bb8628b452"
+    },
+    "tokyo-dirt-1600": {
+      "set_sha256": "b1c42feebfe1cf034c19f41602fcd6d9132f181e068a3d86e4e0bd3b794dbc5c",
+      "route_sha256": "747a8156a7f89a80019697f58d00af37bffcb4d4356858252a9134cd7bcbea9d",
+      "model_sha256": "bcf5f169573aa54535e40edc376cbff453846350013dc383c4aa79268ade5179",
+      "preview_sha256": "b8146bc08d1a911f195924afab905d7aeab449a64de173f22bdf4c2a4d5f1af8",
+      "start_sha256": "9b131c617ff2b9cfd2a0668fb2adc6a5d4408bf346e19d7d0b23f3c93940ad25"
+    },
+    "nakayama-outer-1200": {
+      "set_sha256": "6ca1ecfaac6bc26c6a44bec45154223cba1e4c2c5c1d0ab977b0ccb59603f91b",
+      "route_sha256": "25a61155fb5c8fffbf7671fab0a0b029e56395183109b1c8de9d128add432ef4",
+      "model_sha256": "4241b65920bfcb17d6b17287b6862610014043ca60530b50f2375eb66388228f",
+      "preview_sha256": "a64485429a1410f00f0b8ef0faa82b1eaa88afb525b56da83f86c272405947f7",
+      "start_sha256": "41c0343dc0624481fbde2e568c0698a01d0faf46f08cc22f5f1dc3335307d17c"
+    },
+    "nakayama-turf-2000": {
+      "set_sha256": "dc6a7182d6a3c25c6c102eba01c214d0ee7110d3e21b703a3b3a3f9dc0813cd5",
+      "route_sha256": "20993ecb167d01650adb89f037f8d706cf310a6ecafbf1144bdc9756af5b78ba",
+      "model_sha256": "23a3020975322f22114cf1c8ab450cddd756242eb286aa431260323b9d8d8e00",
+      "preview_sha256": "ac01c8dcb41073ac6b78d58b8d2b4f4032c959d27b33072c1cb87b0fdcefb753",
+      "start_sha256": "6fa7ca9031f59a542d04b9be8fbcfbb4f74253848ca6e3ac704f9ba20e130a85"
+    },
+    "nakayama-turf-2500": {
+      "set_sha256": "b4d900193490c15cf08f1e5ef31d57fd78ed9438ec7fd8dac1058eb6a4aa06f5",
+      "route_sha256": "428db15517c9ef6e84ceb8ff2ea1798c200a51904a3de5b3ac0c5d2696e91382",
+      "model_sha256": "aea4a2755f2278163d785a790f0c03323165ecff639cf82bc2b8afb4a6039400",
+      "preview_sha256": "733ee4e792b16bd9b6038366089c91a03b0916f20b0cf3e24d609fa0a2d80db7",
+      "start_sha256": "7740a482e49510b4b1fd28fb1e5c82cb52640394cdce0dea87c93d31e98b4c5b"
+    },
+    "chukyo-turf-1200": {
+      "set_sha256": "cb5f0379f69af9538f4ae45aaa56781fc58071e60a6a264e6fbcce86da05045d",
+      "route_sha256": "4b74ef77d3cc4316b34e06a6d0dcda40960b6bd1f4249f5bc22de11c7b91bfed",
+      "model_sha256": "703914a643db8f4a8247944f26325d8c63e29093b7959d9ebce704a34ff998dd",
+      "preview_sha256": "15105efb5a1483bc6e40d757fb98773807c384c03f91e888eb315a41ad54a55e",
+      "start_sha256": "6f7a0607f58d30a2cfbb0b097199e32b74143b9dd0d2599a87252b832d1e0c06"
+    },
+    "chukyo-dirt-1800": {
+      "set_sha256": "c59969ab085398cd2b5861f891814ddeddc6e051da0f0751fb42b08cf40e830b",
+      "route_sha256": "687e36b9068328d81a9a587872298d035ea3120f47d39a8ec92c2a5b09d0eb5e",
+      "model_sha256": "79603d3c6c4279b86db6224a77f5273649c381cea3013ebc10121fd61cdf55ae",
+      "preview_sha256": "d30b81ffec26ec88a72aacba8e30d8c5398d69ee4a966c4b1472b7ea815b9d71",
+      "start_sha256": "ebd8ae955431a586002061dd8cb628a24e0f2be001abbcdbfbc2756c0e716314"
+    },
+    "kyoto-outer-1600": {
+      "set_sha256": "5569d27f43458791690d4787718dff243fb3cdabb80fdc02b965c1f49a7485bd",
+      "route_sha256": "548e0b80b067d1c398210aa5109a4aa15fc4f2dbf98355a5464f92f92e5049bb",
+      "model_sha256": "9c6f2e00db4b35e80d9e97ccf080737d8b2cd6b0fb06c50f1da68e37eb7c9da0",
+      "preview_sha256": "37d1e010ad28bb184d7e7ff0b9a4d3bda464aabde8dd0f506758d55b68cef056",
+      "start_sha256": "a0678e009e62395bb0b125b9a4bd410ceb1567c001c2892bce29312f6fa0f0ce"
+    },
+    "kyoto-turf-2000": {
+      "set_sha256": "c6335b49a2ccb8a2d8e7a77eba80e999f9b6f94899ef278cc40ddda6ecb24914",
+      "route_sha256": "ba498af0d897fb0083e656a8add0ca3b9903e1bdb10fdc2f2ea0b2f1c7a93099",
+      "model_sha256": "4e0d3a71013c4019fc0afe28d0722bd489d88d935ed72b09e392c0e3071841bd",
+      "preview_sha256": "45d28b8f476e8221dee938e0a6480cbfa9347ddf467c8f214eaa050ca8dc691a",
+      "start_sha256": "81dfc68d66c8ed1e8e6a616146d71423d00c76f400ebbb719fcec94561282cb1"
+    },
+    "kyoto-outer-2200": {
+      "set_sha256": "04e8a3d1afe6902d0e7c18182347398e09824be17b2c2e7f635e0a11e9277048",
+      "route_sha256": "4302deac38bdbb449f8b92f6acfb1bc0b130011a90b1f787c3f0a4296dd4b8bc",
+      "model_sha256": "e9211fda7c1453e03ce9a278f0ce4cd6ae85c6bb79b3c5bad6ac0903f3d11734",
+      "preview_sha256": "d6fd3732e558787a25a9321b85c566367eb51dc8505181c80a6a652f1cd0cdc0",
+      "start_sha256": "380db9eb346a29c1869c238d2bfe14d37f6054417219062bb2f1fd7ca554e46b"
+    },
+    "kyoto-outer-3000": {
+      "set_sha256": "8a93b7c44d1f7376c95969fa0ed7459a5afb56e3014d0c01f2cc96318f3ff5c1",
+      "route_sha256": "fb6044fd17bfe2b4f18de112ce77ec4d6eb19e4500b66533fa2a21b45251f605",
+      "model_sha256": "7729e19cf979b76b63382dc53acc5753598bb732b1a12455cc78b805e396103f",
+      "preview_sha256": "405c76d8efc6d5fbb20387397f906add33c10fc06df4ce16bfe28e20ec43205b",
+      "start_sha256": "f6f3dd48c118f77487c687aafeff4b62e2554d760c38bbdae50f3578d84dfaec"
+    },
+    "kyoto-outer-3200": {
+      "set_sha256": "05a75cbbc9fec682dbdcbf82ba1ea545bc4c55e5c7d82f2945b0496b34ac6e03",
+      "route_sha256": "140c7d6b24db19499dec423bee54a827c2d7cfbfa837bd08d12680a09ecd070e",
+      "model_sha256": "952ec29f1e6031a612043c197b81d2a13e9f674b9c634a0ae51c037618f5ccb4",
+      "preview_sha256": "9722d19b429ccade8c65b131951d74df009a05507e9e35b599620d26895cea8f",
+      "start_sha256": "05664aabce47185fd65665f5de16d146efd7b99b477e21939d0cf1dc133927a8"
+    },
+    "hanshin-outer-1600": {
+      "set_sha256": "1f5e620a7d89c36e50bc403e31958fc7593dad93db858ea12ed7ef14932d32ae",
+      "route_sha256": "c3f54e0811486c4234573d529a5851fad40459712b9ca08a102d4c6288f11c7a",
+      "model_sha256": "e98efa97a37a26e5c264912505151960b5d633287e3401ce357b25683bf23ace",
+      "preview_sha256": "5204157ea76d3d439479cc8aef2bdf708e68080390a1649a9e8892586822ab73",
+      "start_sha256": "333b0aff48fecd7185ef1d78086b1b9b6888e3375875aea5287ae8cb3cfd01ae"
+    },
+    "hanshin-turf-2000": {
+      "set_sha256": "e29d120c7ae776d68fde5b2d26e5cb097293b78e43cedfa415af860fbcf363ce",
+      "route_sha256": "06ae5b5ecd610887d1d1c340f89509dfdecb90a68567e034668ec604667fdf8c",
+      "model_sha256": "80de8fe54e046ff7326f7949d070813577c783ca10f535ac04b502f280c02486",
+      "preview_sha256": "898d11287d18b9ac700f071bd605d85a35e7b48e46183156c78b914d37f3be72",
+      "start_sha256": "8ebd36b69d3fea16313726d432e087e99eb7c87152bbcb056234ef6a1266bd94"
+    },
+    "hanshin-turf-2200": {
+      "set_sha256": "155de185ddb04f85ebd509fbd2eb34827dea2c7ce77925914b60c4c313d8d816",
+      "route_sha256": "f98fe5b62cbc76463fb1e6333de61b85f447ba3dcac51e4a3250197d72906563",
+      "model_sha256": "003e73dd1f2d85a77f04a2afed34aa1d93226fefaa859e21978bcfd2f14a3a83",
+      "preview_sha256": "5bba64c961bbb06b7ff18a6f0fe33d8cc15f0f303d208146f24a8f5c991525e5",
+      "start_sha256": "1e6b5fdbdc8896e69f170ffafad842723c2200f53e0c0e917f409c11a68cfd4e"
+    }
+  }
+}

@@ -1,5 +1,6 @@
-"""Link one saved course as a read-only preview in a fresh Blender 5.3 scene."""
+"""Link a verified course, or explicitly preview a new build, in a fresh Blender scene."""
 from dataclasses import dataclass
+from datetime import date
 from functools import cached_property
 from math import isfinite
 from pathlib import Path
@@ -9,6 +10,8 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from asset_library import _link, catalog
+
+APPROVALS = Path(__file__).resolve().parent / "course_sets" / "approvals.json"
 
 
 def _resolve(root, key):
@@ -31,6 +34,24 @@ def _resolve(root, key):
     if route["step"] <= 0 or (len(route["route"]) - 1) * route["step"] != route["distance"]:
         raise ValueError(f"{folder}: incomplete path")
     return folder, info, route
+
+
+def _check_approval(folder, info):
+    """Bind the production link to the specific Blender model and its review pair."""
+    ledger = catalog.read(APPROVALS)
+    date.fromisoformat(ledger["date"])
+    if ledger["renderer"] != catalog.RENDERER or not ledger["record"].strip():
+        raise ValueError("missing Blender owner decision")
+    recorded = ledger["courses"].get(folder.name)
+    expected = {
+        "set_sha256": catalog.digest(folder / "set.json"),
+        "model_sha256": info["model_sha256"],
+        "route_sha256": info["route_sha256"],
+        "preview_sha256": catalog.digest(folder / "preview.jpg"),
+        "start_sha256": catalog.digest(folder / "start.jpg"),
+    }
+    if not recorded or recorded != expected:
+        raise ValueError(f"{folder}: course owner approval missing or stale")
 
 
 def _check_libraries(model, info):
@@ -111,13 +132,15 @@ def link_course(root, key, *, preview=False, exclude=()):
 
     No model generation, placement shifts, scene clearing, or automatic approval.
     """
-    if preview is not True:
-        raise ValueError("course sets await owner approval; only preview=True is available")
+    if type(preview) is not bool:
+        raise TypeError("preview must be a boolean")
     if bpy.app.version[:2] != (5, 3):
         raise ValueError(f"expected {catalog.RENDERER}")
     if bpy.data.libraries:
         raise ValueError("link the course first in a fresh scene; reuse the returned Course")
     folder, info, route = _resolve(root, key)
+    if not preview:
+        _check_approval(folder, info)
     model = _link(folder, info["collection"])
     if (len(model.all_objects) != info["objects"] or model.get("id") != info["id"]
             or model.get("route_sha256") != info["route_sha256"]
@@ -130,7 +153,7 @@ def link_course(root, key, *, preview=False, exclude=()):
         missing = removed.difference(child.name for child in model.children)
         if missing:
             raise ValueError(f"unknown direct children: {sorted(missing)}")
-        chosen = bpy.data.collections.new(model.name + ".Preview")
+        chosen = bpy.data.collections.new(model.name + (".Preview" if preview else ".Shoot"))
         for obj in model.objects:
             chosen.objects.link(obj)
         for child in model.children:

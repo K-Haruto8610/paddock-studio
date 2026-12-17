@@ -2,6 +2,8 @@
 
 [全景と発走地点の34枚](index.html) ／ [全17経路の一覧画像](overview.png) ／ [共通素材](../library/README.md) ／ [開催設備](../race_review/README.md)
 
+2026-12-17、オーナーが Blender 5.3 / Cycles の全17セットを承認した。[承認記録](approvals.json)は提出版 `24f6752e3107fbbe2f63abe3be485eba094c03f6` で提示した全景・発走地点の組に対応する。変換先の UE 5.9 は[左右比較](../ue_review/index.html)で別途確認する。
+
 [平地GⅠマスター](../../data/g1_races.json)の通常開催24件に対応する。画面上の経路は走路幅の中央を通る案内線。各馬の進路とは別に、発走位置と決勝線、内外回りを確認するために表示する。「全景のみ」で重ね描きが消える。拡大後のスライダーは10m刻み。2周目も含めた発走からの走行距離で動く。
 
 | 競馬場 | 番号と標準開催のコース |
@@ -16,7 +18,7 @@
 
 制作機の `work/AS34-courses/<コースID>/` に17組を保存。各フォルダーにはカメラや照明を含まない `model.blend`、座標の `route.json`、照合用の `set.json`、全景と発走地点の `preview.jpg`・`start.jpg`、撮影情報の `view.json` がある。スタンドや植栽の原型は作業ツリーの `blender/library` に相対リンクしているので、単独の blend ファイルだけを移動しない。リポジトリには制作コード・画像・[各ファイルの照合値](courses.js)を収録。
 
-以下は Blender 5.3 の空のシーンでの試写例。先に作業ツリーの `blender` ディレクトリをモジュール検索先に加える。設備の除外が不要なら `exclude` を省略する。撮影中の生成処理は不要。
+以下は Blender 5.3 の空のシーンに承認版をリンクする例。先に作業ツリーの `blender` ディレクトリをモジュール検索先に加える。設備の除外が不要なら `exclude` を省略する。撮影中の生成処理は不要。
 
 ```python
 from pathlib import Path
@@ -28,7 +30,7 @@ sys.path.insert(0, str(repo / "blender"))
 from course_link import link_course
 
 root = repo.parent / "work" / "AS34-courses"
-course = link_course(root, "mile-championship", preview=True,
+course = link_course(root, "mile-championship",
                      exclude=("Start.Gate.Study", "Course.Markers", "Course.Equipment"))
 bpy.context.view_layer.update()
 gate = course.source.all_objects["Start.Gate"].matrix_basis.copy()
@@ -37,7 +39,7 @@ contact, forward, outward, normal = course.on_surface(120.5, lane=1.5)
 ```
 
 - キーはコースID（例 `kyoto-outer-1600`）または通常開催のGⅠマスターID。代替開催では実施場と距離、内外回りを先に確認する。開催年ごとの16桁のレースIDは[設備の準備](../race_review/README.md)に使う。
-- [読込処理](../course_link.py)は採用前の試写専用。読込時にコース、座標、リンク先の共通素材を照合する。新しいシーンで最初にコースを読む。サンプルの除外後も `course.source` には基準位置が残る。発馬機は中央が原点、ローカルの −Y が進行方向。実際の頭数と馬番・枠番に合わせて幅と各馬の発走位置を照合する。
+- [読込処理](../course_link.py)は既定で承認記録とセット、モデル、座標、試写2枚の SHA-256 を照合する。制作中の新しい版を試写するときだけ `preview=True` を使う。どちらの読込でも保存時の座標・モデルとリンク先の共通素材を検査する。新しいシーンで最初にコースを読む。サンプルの除外後も `course.source` には基準位置が残る。発馬機は中央が原点、ローカルの −Y が進行方向。実際の頭数と馬番・枠番に合わせて幅と各馬の発走位置を照合する。
 - `Start.Gate.Study` は無番号の16区画見本、`Course.Markers` は発走看板と距離標、`Course.Equipment` はゴール板・横断幕・電光掲示板。LEDの天候と馬場は「未定」。開催別の表示・配色は自動では入らない。季節の入れ替えには外周の `Orchard • replace by season` も除外できる。
 - Web座標を Blender の (X, Y, Z) = (x, −z, y) に変換。距離はm、0は発走、正のレーン値は内ラチから外向き。`sample` は2m刻みの基準線を補間する。`on_surface` は走路面の三角形に接地させ、平面位置を維持する。合流では同じ平面位置に複数の走路があるため、接地には上面を使う。毛足と決勝線の装飾は接地面から外す。
 

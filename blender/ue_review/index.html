@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コース模型の変換比較 ｜ Paddock Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f4ee;--white:#fffefb;--ink:#193e36;--dim:#536860;--line:#d2d9d0;--terra:#a64228;--teal:#14655c;--dark:#102f2a}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Yu Gothic UI","Meiryo",sans-serif;text-rendering:optimizeLegibility}
+.wrap{max-width:1600px;margin:auto;padding:0 4%}
+h1,h2,p,figure{margin:0}
+button,a{color:inherit;font:inherit}
+a:hover{color:var(--terra)}
+a{font-weight:600;text-decoration-thickness:1px;text-underline-offset:4px}
+button{cursor:pointer;white-space:nowrap;border:none;background:transparent;border-radius:7px;padding:8px 15px;font-weight:600}
+button:hover{background:#e2e8df}
+button[aria-pressed=true]{background:var(--ink);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #da7f24;outline-offset:2px}
+.top,.intro,.tools,.switch,.meta,.pair,.captions,.credit,.mainnav,.dialog-tools,.legend,.key{display:flex;align-items:center}
+.top,.intro,.tools,.meta,.credit,.mainnav,.dialog-tools{justify-content:space-between;gap:15px}
+.top{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{font:700 24px/1.4 Georgia,serif;letter-spacing:.025em}
+.top a,.credit{color:var(--dim);font-size:14px}
+.intro{margin:27px 0;flex-wrap:wrap}
+h1{font:700 clamp(28px,3vw,44px)/1.4 "Yu Mincho",serif;letter-spacing:.04em}
+.intro p{margin-top:4px;color:var(--dim)}
+.key{gap:22px;font-size:16px;font-weight:600}
+.key span{border-left:1px solid #bccac1;padding-left:21px}
+.key span:first-child{border:none;padding-left:0}
+.key b{font:500 32px Georgia,serif;color:var(--terra);margin-right:5px}
+.tools{position:sticky;top:0;z-index:2;flex-wrap:wrap;padding:14px 0;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.switch{gap:4px}
+#venues button{padding-inline:13px}
+#angles,.seg{border:1px solid var(--line);padding:3px;border-radius:10px;background:var(--white)}
+.help{font-size:14px;color:var(--dim);padding:16px 0 0}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:23px;margin:16px 0 33px}
+article{border-radius:14px;border:1px solid #dde2d8;box-shadow:0 1px 3px #202a2110;background:var(--white);overflow:hidden}
+.meta{padding:17px 20px;border-bottom:1px solid #e5e8e2}
+h2{font-size:clamp(19px,1.85vw,26px);line-height:1.35;letter-spacing:.02em}
+.number{font:italic bold 1em/1 Georgia,serif;color:var(--terra);margin-right:13px}
+.races{font-size:15px;color:var(--dim);line-height:1.5}
+.pair{gap:2px;align-items:stretch}
+.captions{font-size:14px;color:var(--dim);padding:9px 18px;gap:10px}
+.captions b{font-weight:650;color:var(--ink)}
+.captions em{font-style:normal;margin-left:auto}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:bold;color:var(--teal)}
+.tag:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+figure+figure .tag{color:var(--terra)}
+figure{width:50%;min-width:0}
+.image{display:block;width:100%;padding:0;cursor:zoom-in;overflow:hidden;background:#dedbcf;border-radius:0}
+.image img,#wipe img{display:block;width:100%;aspect-ratio:1.64;object-fit:contain}
+.image:focus-visible{outline-offset:-4px}
+.credit{border-top:1px solid var(--line);padding:20px 0 34px;flex-wrap:wrap}
+.credit a{margin-right:16px}
+dialog{border:none;width:min(1820px,97vw);max-width:none;max-height:96vh;background:var(--white);color:var(--ink);padding:0;border-radius:14px}
+dialog::backdrop{background:#071b17e3}
+.mainnav,.dialog-tools{padding:12px 17px;flex-wrap:wrap}
+.mainnav{border-bottom:1px solid var(--line)}
+.mainnav h2{font-size:22px}
+dialog .image{cursor:zoom-in;touch-action:auto;user-select:none}
+dialog .image img{transition:transform .1s ease-out}
+dialog .magnify .image{cursor:zoom-out;touch-action:none}
+dialog .magnify img{transform:scale(2.5)}
+.dialog-tools{border-top:1px solid var(--line)}
+#pairView{padding-bottom:12px}
+#pairView a{font-size:13px;margin-left:auto}
+#pairView .captions em{display:none}
+#wipe{width:min(100%,112vh);margin:0 auto}
+#wipe .legend{padding:9px 5px;justify-content:space-between;font-size:14px}
+#wipe .legend b{color:var(--teal)}
+#wipe .legend b+b{color:var(--terra)}
+#wipeFrame{position:relative;background:var(--dark);cursor:ew-resize;--cut:50%}
+#wipeFrame img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+#wipeFrame:after{content:"";position:absolute;width:2px;top:0;bottom:0;background:var(--white);box-shadow:0 0 0 1px #183c3480;left:var(--cut);pointer-events:none}
+#slide{position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:ew-resize;appearance:none;background:transparent;z-index:1}
+#slide::-webkit-slider-thumb{appearance:none;width:24px;height:48px;border:3px solid #fff;background:var(--ink);border-radius:20px}
+#slide::-moz-range-thumb{width:18px;height:42px;border:3px solid #fff;background:var(--ink);border-radius:20px}
+#slide::-moz-range-track{background:transparent}
+#modalHelp{color:var(--dim);font-size:14px;padding:0 18px 15px}
+[hidden]{display:none!important}
+#summary,.sheet-angle{display:none}
+@media(max-width:890px){
+  .wrap{padding:0 2.5%}
+  .top{padding:16px 0}
+  .intro{margin:18px 0;gap:13px}
+  .intro p{font-size:14px}
+  .key b{font-size:23px}
+  .tools{gap:8px;padding:10px 0}
+  button,#venues button{padding:7px 9px;font-size:14px}
+  .captions{padding:8px 10px;font-size:13px;gap:7px}
+  .captions em{font-size:12px}
+  .meta{padding:14px;gap:5px;align-items:flex-start;flex-direction:column}
+  .races{font-size:14px}
+  .dialog-tools{gap:8px}
+  #pairView .captions b{font-size:12px}
+}
+@media(max-width:740px){
+  .wrap{padding:0 3.5%}
+  .top{flex-wrap:wrap;gap:6px}
+  .brand{font-size:21px}
+  .top a{font-size:12px}
+  .key{font-size:14px}
+  .pair{display:block}
+  figure{width:100%}
+  .switch{gap:2px}
+  button,#venues button{font-size:13px;padding:7px 9px}
+  #venues{flex-wrap:wrap}
+  .key{gap:12px}
+  .key span{padding-left:12px}
+  .mainnav{gap:6px;padding:8px;flex-wrap:nowrap}
+  .mainnav h2{font-size:16px}
+  .dialog-tools{padding:8px;justify-content:flex-start}
+  #pairView{padding-bottom:0}
+  #modalHelp{padding:6px 10px;font-size:12px}
+  .help{font-size:13px}
+}
+body.sheet{width:1800px;padding:32px;background:#f3f1ea}
+.sheet .wrap{max-width:none;padding:0}
+.sheet .tools,.sheet a,.sheet .help,.sheet .credit,.sheet .intro p{display:none}
+.sheet .sheet-angle{display:block;font-size:24px}
+.sheet .top{padding:0 0 14px}
+.sheet .brand{font-size:28px}
+.sheet h1{font-size:44px}
+.sheet .intro{margin:20px 0}
+.sheet .key{font-size:20px}
+.sheet #list{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin:0}
+.sheet .meta{padding:12px 15px 0;gap:6px;border:none;align-items:baseline}
+.sheet h2{font-size:22px;flex-shrink:0}
+.sheet .races{font-size:15px;text-align:right}
+.sheet .captions{padding:7px 15px;font-size:16px;gap:8px}
+.sheet #summary{display:flex;flex-direction:column;justify-content:center;background:var(--ink);border-radius:14px;color:white;padding:28px 40px}
+.sheet #summary small{font-size:18px;letter-spacing:2px;color:#f2ce95}
+.sheet #summary b{font:700 29px/1.5 "Yu Mincho",serif;margin:17px 0 8px}
+.sheet #summary p{font-size:21px;line-height:1.85;color:#e4efe8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><span class="brand">Paddock Studio</span><a href="../course_sets/index.html">走行経路を確認する ↗</a><b class="sheet-angle"></b></div>
+  <div class="intro">
+    <div><h1>コース模型の変換比較</h1>
+    <p>Blenderの承認版とUnreal Engineに移したモデルを、同じ画角で見比べられます。</p></div>
+    <div class="key"><span><b>5</b>場</span><span><b>17</b>コース</span><span><b>34</b>組の比較</span></div>
+  </div>
+</header>
+<nav class="tools" aria-label="一覧の表示">
+  <div class="switch" id="venues" role="group" aria-label="競馬場"></div>
+  <div class="switch" id="angles" role="group" aria-label="撮影位置"></div>
+</nav>
+<p class="help">画像を押すと拡大できます。「重ねる」を選ぶと境界線を動かして違いを確認できます。</p>
+<main id="list"></main>
+<footer class="credit">
+  <span>発馬機は無番号の見本です。天候や出走馬、開催別の表示は撮影時に設定します。</span>
+  <span><a href="../course_sets/approvals.json">承認記録</a><a href="review.json">撮影記録</a><a href="levels.json">配置検査</a><a href="../ue_courses/README.md">UEの使い方</a><a href="#">先頭へ ↑</a></span>
+</footer>
+</div>
+<template id="photos">
+  <div class="pair">
+    <figure><figcaption class="captions"><span class="tag">変換前</span><b>Blender 5.3 · Cycles</b><em>承認済み</em></figcaption><button class="image"><img alt=""></button></figure>
+    <figure><figcaption class="captions"><span class="tag">変換後</span><b>Unreal Engine 5.9</b><em>試写</em></figcaption><button class="image"><img alt=""></button></figure>
+  </div>
+</template>
+<dialog id="zoom" aria-labelledby="modalName">
+  <div class="mainnav"><h2 id="modalName"></h2><button id="close">閉じる ×</button></div>
+  <div id="pairView"></div>
+  <div id="wipe" hidden>
+    <div class="legend"><b>Blender 5.3 · Cycles</b><b>Unreal Engine 5.9</b></div>
+    <div id="wipeFrame"><img alt=""><img alt=""><input type="range" min="0" max="100" value="50" id="slide" aria-label="左右の画像の境界"></div>
+  </div>
+  <div class="dialog-tools">
+    <div class="switch seg" role="group" aria-label="比較方法" id="method"></div>
+    <div class="switch seg" role="group" aria-label="撮影位置" id="modalAngles"></div>
+    <div class="switch"><button id="prev">← 前へ</button><button id="next">次へ →</button></div>
+  </div>
+  <p id="modalHelp"></p>
+</dialog>
+<script src="../course_sets/courses.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const sheet=params.has('sheet');
+const angles=['全景','発走地点'];
+const venues=['すべて',...new Set(courses.map(r=>r.venue))];
+const num=r=>String(courses.indexOf(r)+1).padStart(2,'0');
+const caption=r=>r.venue+'　'+r.surface+(r.first!==r.kind?' 外→内':r.kind==='outer'?' 外':r.kind==='turf'&&['06','08','09'].includes(r.code)?' 内':'')+' '+r.distance.toLocaleString('en-US')+'m';
+const names=r=>r.races.map(x=>x.name).join(' ／ ');
+let selected=0,angle=params.has('start')?1:0,rows=courses,idx=0,zoomView=0,method=0;
+function buttons(id,labels,active,change){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button');
+    b.textContent=text;
+    b.setAttribute('aria-pressed',active===i);
+    b.onclick=()=>change(i);
+    return b;
+  }));
+}
+function setTitle(node,r){
+  const span=document.createElement('span');
+  span.className='number';
+  span.textContent=num(r);
+  node.replaceChildren(span,caption(r));
+}
+function magnify(pair,b){
+  function focus(e){
+    const rect=b.getBoundingClientRect();
+    const x=e.clientX===0&&e.clientY===0?50:100*(e.clientX-rect.left)/rect.width;
+    const y=e.clientX===0&&e.clientY===0?50:100*(e.clientY-rect.top)/rect.height;
+    pair.querySelectorAll('img').forEach(img=>{img.style.transformOrigin=x+'% '+y+'%'});
+  }
+  b.onclick=e=>{focus(e);pair.classList.toggle('magnify')};
+  b.onpointermove=e=>{if(pair.classList.contains('magnify'))focus(e)};
+}
+function pairFor(r,i,view,expanded){
+  const pair=$('photos').content.firstElementChild.cloneNode(true);
+  const file=r.id+(view?'-start':'')+'.jpg';
+  pair.querySelectorAll('figure').forEach((fig,j)=>{
+    const img=fig.querySelector('img');
+    img.src=(j?'':'../course_sets/')+'renders/'+file;
+    img.alt=caption(r)+' '+angles[view]+' '+(j?'Unreal Engine 5.9':'Blender 5.3');
+    const b=fig.querySelector('button');
+    if(expanded){
+      const link=document.createElement('a');
+      link.href=img.src;link.textContent='原寸 ↗';link.target='_blank';link.rel='noopener';
+      link.setAttribute('aria-label',img.alt+'を原寸で開く');
+      fig.querySelector('figcaption').append(link);
+      magnify(pair,b);
+    }else{
+      b.onclick=()=>{idx=i;zoomView=angle;method=0;openPair();$('zoom').showModal()};
+    }
+  });
+  return pair;
+}
+function show(){
+  rows=courses.filter(r=>selected===0||r.venue===venues[selected]);
+  const pick=(i,filter)=>{
+    if(filter) selected=i;else angle=i;
+    show();
+    window.scrollTo(0,0);
+  };
+  buttons('venues',venues,selected,i=>pick(i,true));
+  buttons('angles',angles,angle,i=>pick(i,false));
+  $('list').replaceChildren(...rows.map((r,i)=>{
+    const box=document.createElement('article');
+    box.innerHTML='<div class="meta"><h2></h2><p class="races"></p></div>';
+    setTitle(box.querySelector('h2'),r);
+    box.querySelector('p').textContent=names(r);
+    box.append(pairFor(r,i,angle,false));
+    return box;
+  }));
+  if(sheet){
+    document.body.classList.add('sheet');
+    document.querySelector('.sheet-angle').textContent='平地GⅠ　／　'+angles[angle];
+    $('list').insertAdjacentHTML('beforeend','<aside id="summary"><small>PADDOCK STUDIO　／　5場17コース</small><b>左　Blenderの承認版　　右　UEの試写</b><p>各コースの同じ位置から撮影しています。<br>比較ページで全景と発走地点を切り替え、<br>2枚を重ねて形や素材を確認できます。</p></aside>');
+  }
+}
+function openPair(){
+  const r=rows[idx], wipe=method===1;
+  setTitle($('modalName'),r);
+  const pair=pairFor(r,idx,zoomView,true);
+  $('pairView').replaceChildren(pair);
+  $('pairView').hidden=wipe;
+  $('wipe').hidden=!wipe;
+  if(wipe){
+    const src=pair.querySelectorAll('img');
+    $('wipeFrame').querySelectorAll('img').forEach((img,i)=>{
+      img.src=src[i].src;img.alt=src[i].alt;
+    });
+  }
+  buttons('modalAngles',angles,zoomView,i=>{zoomView=i;openPair()});
+  buttons('method',['並べる','重ねる'],method,i=>{method=i;openPair()});
+  $('modalHelp').textContent=wipe?'中央の境界線を左右に動かして比較できます。':'画像をもう一度押すと、両方の同じ位置を拡大・縮小できます。';
+  $('zoom').scrollTop=0;
+}
+function move(d){idx=(idx+d+rows.length)%rows.length;openPair()}
+$('slide').oninput=()=>{$('wipeFrame').style.setProperty('--cut',$('slide').value+'%')};
+$('next').onclick=()=>move(1);
+$('prev').onclick=()=>move(-1);
+$('close').onclick=()=>$('zoom').close();
+document.addEventListener('keydown',e=>{
+  if(!$('zoom').open||e.target===$('slide'))return;
+  if(e.key==='ArrowLeft')move(-1);
+  if(e.key==='ArrowRight')move(1);
+});
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,855 @@
+{
+  "renderer": "Unreal Engine 5.9",
+  "courses": {
+    "tokyo-turf-1600": {
+      "camera_report": {
+        "id": "tokyo-turf-1600",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              17759.101952937046,
+              -137724.97968624695,
+              162545.3322502274
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 108309.84627212193,
+            "far_cm": 433239.3850884877,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.010475992719026815
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              16938.14383197696,
+              -17468.978294486406,
+              7770.891935273387
+            ],
+            "yaw": -1.131437546222273,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 7128.0,
+            "far_cm": 27756.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "487866d2f16c7ea1c6249b4ff104f5afad3d6c81183b745418413caeaf9f42e3",
+          "jpeg_sha256": "9bda043a551b5211510acc012aa5a287cc060931d80523b25d5048ce315b6b82",
+          "blender_sha256": "775a6681d1376b079cc18834502e80349d25304916ae594e73ba49b4883dd3b0"
+        },
+        "start": {
+          "capture_sha256": "1de60f1d7af19007ccbf7d4369b2c789f7571be24632dea54626cd2f8f028abe",
+          "jpeg_sha256": "6be8644ee2c00fd94d190df163ff71f26feb9122e1b583c7e76753557d94ffd7",
+          "blender_sha256": "92309169a0f28bdee10d142813128b386fb18fba8d7388df7ee2e11dc9cbdcfe"
+        }
+      }
+    },
+    "tokyo-turf-2000": {
+      "camera_report": {
+        "id": "tokyo-turf-2000",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              23965.665214710854,
+              -149257.10143140564,
+              176783.10274600508
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 117761.20692331048,
+            "far_cm": 471044.82769324194,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011266804309089284
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              42652.22931922915,
+              2310.452342889852,
+              8472.503235273387
+            ],
+            "yaw": 61.462573920424745,
+            "pitch": -39.41115042300416,
+            "ortho_width_cm": 7128.0,
+            "far_cm": 27756.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "1bcdf82bd8314056a0165c3f2caaf092c3e651d8e3b57dd4824ad58148746ba9",
+          "jpeg_sha256": "636b473bcf27a5a798a46ab41bff56f776f6dace5c506b371ddf34a4255b5282",
+          "blender_sha256": "98d85ff99bb35e8b974c49769720688e45b4d02c77d431f176b498301bf25900"
+        },
+        "start": {
+          "capture_sha256": "949d58a7c36e213d6db93a5924046f2c0be92901b4684ab62b1601ba5ced1ccd",
+          "jpeg_sha256": "5c5804d3a0c593a6a9fba61755cfd50a880c57477a0c575c7124107acd724185",
+          "blender_sha256": "bf1844bbe44cb5dba06ee3a47d3dc50ce529e6eaf650c96a381c0825622c4a3e"
+        }
+      }
+    },
+    "tokyo-turf-2400": {
+      "camera_report": {
+        "id": "tokyo-turf-2400",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              17759.101952937046,
+              -137724.97968624695,
+              162545.3322502274
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 108309.84627212193,
+            "far_cm": 433239.3850884877,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.010987665892257924
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              -545.0266545173249,
+              15076.9172673611,
+              8523.652335273386
+            ],
+            "yaw": 152.67025307957363,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 7128.0,
+            "far_cm": 27756.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "ac0af1b446d6907bd9bac6bd8b1cb3f76a8ef3b16dcc8f7ed136d683b6143a19",
+          "jpeg_sha256": "35b3e990367d25b88884669813f08dc618b9ba20f2f262b15da263b2ce84d30e",
+          "blender_sha256": "cbdd47f7775e2cbf0d56bbc2c1bab07e15f129fdc9ab842ea8cdf33a88243d41"
+        },
+        "start": {
+          "capture_sha256": "781366a12532abe1b9e6cd9a31cf2e118af40890f8ed7c1264c5198db26a3917",
+          "jpeg_sha256": "39f2fce88b3145f0d1bc766eea5b22fd76f6a5858e0188d933ff5be3bfd9e219",
+          "blender_sha256": "cd2278a1a5e91ad5387d57af175129a670838a370b3e3a2532d899bb8628b452"
+        }
+      }
+    },
+    "tokyo-dirt-1600": {
+      "camera_report": {
+        "id": "tokyo-dirt-1600",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              17715.592745074646,
+              -137646.70163383093,
+              162547.14521553725
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 108274.800469266,
+            "far_cm": 433099.201877064,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011487199549034908
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              27841.621674046597,
+              -11424.186095137204,
+              7894.9360352733875
+            ],
+            "yaw": -29.590182233361336,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 4950.0,
+            "far_cm": 23400.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "4782eac695f4a8f403ccae87a2a3659020ee8ce98a5811db79955358f56e545d",
+          "jpeg_sha256": "f88f5b644da231563e951d01c7fae1c880dfec86a7cda03e9a655a544b229449",
+          "blender_sha256": "b8146bc08d1a911f195924afab905d7aeab449a64de173f22bdf4c2a4d5f1af8"
+        },
+        "start": {
+          "capture_sha256": "341183a298ef5f9e23464b98e955092c125d9d657dd994040e9814ba5e5b3bbc",
+          "jpeg_sha256": "7efbce16600e461574c383a19e1a507dfb0e012f180e365c8a571bddba867c44",
+          "blender_sha256": "9b131c617ff2b9cfd2a0668fb2adc6a5d4408bf346e19d7d0b23f3c93940ad25"
+        }
+      }
+    },
+    "nakayama-outer-1200": {
+      "camera_report": {
+        "id": "nakayama-outer-1200",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              21157.26765187912,
+              -144043.83434586084,
+              163037.8065160152
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 108655.9730919535,
+            "far_cm": 434623.892367814,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011133862594091205
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              -6170.988013332848,
+              -31349.576192313536,
+              9581.507135273387
+            ],
+            "yaw": -171.97532384237948,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "20072f81f77ef2f984099067f1f6cf02437c508cd7c46c1604b835e8f9f1ec23",
+          "jpeg_sha256": "a9b1a8b2537932878ba52047b8734fa019c8af35f1a03796c5db8d4cd597d360",
+          "blender_sha256": "a64485429a1410f00f0b8ef0faa82b1eaa88afb525b56da83f86c272405947f7"
+        },
+        "start": {
+          "capture_sha256": "a1508e7fffba0905c8339626151f17b6afeb894d61b9a90603ae87cff2d27c5f",
+          "jpeg_sha256": "f900141dfd0227b21810aade28ed2b9643d27c3139ec68c19fc7b6299f4925b7",
+          "blender_sha256": "41c0343dc0624481fbde2e568c0698a01d0faf46f08cc22f5f1dc3335307d17c"
+        }
+      }
+    },
+    "nakayama-turf-2000": {
+      "camera_report": {
+        "id": "nakayama-turf-2000",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              21157.26765187912,
+              -144043.83434586084,
+              163037.8065160152
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 108655.9730919535,
+            "far_cm": 434623.892367814,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011456701098187045
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              12243.097174087765,
+              12722.497553368545,
+              6724.736635273388
+            ],
+            "yaw": 19.61957249284985,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "5decd6f07643512108a4b8a73a6d48f9aef46dcb1a773e23066d20093ad510ae",
+          "jpeg_sha256": "90a4a5ba6a6fcbb5f50cfa2b44e8a66b3a4aee6b4e01383c4484234ca007b45d",
+          "blender_sha256": "ac01c8dcb41073ac6b78d58b8d2b4f4032c959d27b33072c1cb87b0fdcefb753"
+        },
+        "start": {
+          "capture_sha256": "7282362cf0be9e9b55b31686b4d532892d1280e297717903a27e7c2f176570d5",
+          "jpeg_sha256": "8bcda108c45eb55a1dd49ecbef20e4538fcc2177e4699420a72ebe28b736b679",
+          "blender_sha256": "6fa7ca9031f59a542d04b9be8fbcfbb4f74253848ca6e3ac704f9ba20e130a85"
+        }
+      }
+    },
+    "nakayama-turf-2500": {
+      "camera_report": {
+        "id": "nakayama-turf-2500",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              21157.26765187912,
+              -144043.83434586084,
+              163037.8065160152
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 108655.9730919535,
+            "far_cm": 434623.892367814,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011588557313007517
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              24766.512868821686,
+              -13652.624974733868,
+              7185.458635273388
+            ],
+            "yaw": -120.02507390178933,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "6f81fac9f78f933ba6c2c28b8d1a6a8bbd3ad769684e7b7ed961dd0dc9e19b00",
+          "jpeg_sha256": "3e0808a26a25416a7b5bb67992892dbbb95545cd042cee1352c18159d27b89aa",
+          "blender_sha256": "733ee4e792b16bd9b6038366089c91a03b0916f20b0cf3e24d609fa0a2d80db7"
+        },
+        "start": {
+          "capture_sha256": "a84033aa3ecc79c7a0fcaed1ada0fa2ac825ca092bd639a1f728358c78b6ea69",
+          "jpeg_sha256": "fff0522f86d8a85cf77482bd08a61927501e73c75c7a0d9866a8ee2972cc2343",
+          "blender_sha256": "7740a482e49510b4b1fd28fb1e5c82cb52640394cdce0dea87c93d31e98b4c5b"
+        }
+      }
+    },
+    "chukyo-turf-1200": {
+      "camera_report": {
+        "id": "chukyo-turf-1200",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              18080.49139826129,
+              -118500.60932174194,
+              140424.46373253607
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 93444.8332778033,
+            "far_cm": 373779.3331112132,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.010700125594241945
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              3830.659658444438,
+              -9386.926371244712,
+              9260.396135273388
+            ],
+            "yaw": -21.608881040915655,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "216746c9f76cfb7bb9fcef12fbba14c9cc112653c9b024d38013545c70bf2192",
+          "jpeg_sha256": "787858b6b6e65d15f022a5787c9f183e8fd2df4633b4f19b491ff5ec8b7521b2",
+          "blender_sha256": "15105efb5a1483bc6e40d757fb98773807c384c03f91e888eb315a41ad54a55e"
+        },
+        "start": {
+          "capture_sha256": "3350e47c56622e5062a6a98563ced4034e8c0a718db5a1390bfa3651616ea866",
+          "jpeg_sha256": "4baf20e6fa2624541e9b0e550d5368c08a122f1625a70fc3c881fe035e3b8e3e",
+          "blender_sha256": "6f7a0607f58d30a2cfbb0b097199e32b74143b9dd0d2599a87252b832d1e0c06"
+        }
+      }
+    },
+    "chukyo-dirt-1800": {
+      "camera_report": {
+        "id": "chukyo-dirt-1800",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              18080.49139826129,
+              -118500.60932174194,
+              140424.46373253607
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 93444.8332778033,
+            "far_cm": 373779.3331112132,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011206347915272315
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              2294.2868471578377,
+              8315.375445922567,
+              7774.616535273387
+            ],
+            "yaw": 152.97666997478768,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 4950.0,
+            "far_cm": 23400.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "5ffe87fd0bd74a2dde32df3bf16bc07c2cc5bf7f3030f5c2a9b40e755be3c2ab",
+          "jpeg_sha256": "f9d766fae9dbe5727b17c7b8c31f0dd09037f0bb70973cad688a1952dd39e751",
+          "blender_sha256": "d30b81ffec26ec88a72aacba8e30d8c5398d69ee4a966c4b1472b7ea815b9d71"
+        },
+        "start": {
+          "capture_sha256": "d5be6b736c65e178b35f3a3ef894ec15e8811e14d7a3558051fa38840cae3b42",
+          "jpeg_sha256": "f342d79bc5e4751403be147c85b50675423d856290c82ad084390193129e6766",
+          "blender_sha256": "ebd8ae955431a586002061dd8cb628a24e0f2be001abbcdbfbc2756c0e716314"
+        }
+      }
+    },
+    "kyoto-outer-1600": {
+      "camera_report": {
+        "id": "kyoto-outer-1600",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              19377.34213800185,
+              -139279.19758667902,
+              167569.4736259755
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 110754.53721084532,
+            "far_cm": 443018.14884338126,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011161154591274881
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              -35025.30057923387,
+              -4258.5397000799585,
+              8597.819035273387
+            ],
+            "yaw": -162.13341577530292,
+            "pitch": -39.41115042300416,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "2fd62ac191ac80b8783387aca38d45f8cce911d16d35d5bbdce8da17def87f4f",
+          "jpeg_sha256": "6fa5045205b89352ab23068940f4e727020f2444a1134ac9680f4e4940a859ca",
+          "blender_sha256": "37d1e010ad28bb184d7e7ff0b9a4d3bda464aabde8dd0f506758d55b68cef056"
+        },
+        "start": {
+          "capture_sha256": "752eb1f643dc6ce80b7cb9f0632bea6b4311ca37c5d694e457d138b325460048",
+          "jpeg_sha256": "7e1f396bb179a560afc1a3f4a69dc579da30a94af47d29db583ad037eea09ec9",
+          "blender_sha256": "a0678e009e62395bb0b125b9a4bd410ceb1567c001c2892bce29312f6fa0f0ce"
+        }
+      }
+    },
+    "kyoto-turf-2000": {
+      "camera_report": {
+        "id": "kyoto-turf-2000",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              22169.388742622064,
+              -125230.54161748044,
+              152082.36016380787
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 100489.524131759,
+            "far_cm": 401958.096527036,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011012935181997207
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              13.848232944197036,
+              12605.043191742152,
+              8465.199835273386
+            ],
+            "yaw": 21.971344179367847,
+            "pitch": -39.41115042300416,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "c59a101b4bd63a4da35c12dded5073e63288f50383c842ad38e3656137ef6ffa",
+          "jpeg_sha256": "804e1d4f5b2a2e2435a835953704866f3ee0d86b1113d97f31b5d8a97a344b59",
+          "blender_sha256": "45d28b8f476e8221dee938e0a6480cbfa9347ddf467c8f214eaa050ca8dc691a"
+        },
+        "start": {
+          "capture_sha256": "ab0fb70c37e762c7aef2f784242a264d69c35a83c25fa899b0668ddc3acf068c",
+          "jpeg_sha256": "41a690ccf8fb67f5b810e17d19b1fa402c334f7875571e8e7278c819614e2591",
+          "blender_sha256": "81dfc68d66c8ed1e8e6a616146d71423d00c76f400ebbb719fcec94561282cb1"
+        }
+      }
+    },
+    "kyoto-outer-2200": {
+      "camera_report": {
+        "id": "kyoto-outer-2200",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              22169.388742622064,
+              -125230.54161748044,
+              152082.36016380787
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 100489.524131759,
+            "far_cm": 401958.096527036,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.010878482915505888
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              8712.196247466803,
+              14750.224625846966,
+              8483.190935273387
+            ],
+            "yaw": 21.952607026548154,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "3d635189003d96a8081ae707ced1957655a7adab8bc589a7224a10f9dab948db",
+          "jpeg_sha256": "7cf98f327d9952313c2c8978d9eed17f0295d2134b63102dd6aa9c38b21d7ef5",
+          "blender_sha256": "d6fd3732e558787a25a9321b85c566367eb51dc8505181c80a6a652f1cd0cdc0"
+        },
+        "start": {
+          "capture_sha256": "e2f354f2f887bc36f49b1f3adb6a06d380743e3831f5cf78309748b389b00063",
+          "jpeg_sha256": "c4927a7ae0739092e9676b1dae0d7c50d3d268d0fce1ee57261b8f2e3c192d60",
+          "blender_sha256": "380db9eb346a29c1869c238d2bfe14d37f6054417219062bb2f1fd7ca554e46b"
+        }
+      }
+    },
+    "kyoto-outer-3000": {
+      "camera_report": {
+        "id": "kyoto-outer-3000",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              22169.388742622064,
+              -125230.54161748044,
+              152082.36016380787
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 100489.524131759,
+            "far_cm": 401958.096527036,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.010878482915505888
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              13565.415405214537,
+              -13089.832913689332,
+              9219.762435273386
+            ],
+            "yaw": -163.03761497541532,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "bf9a730941616e590d7167733b776b3e2cc4200635ea6b5f75b84406e8361284",
+          "jpeg_sha256": "b091df9eb82c76694d187f1a228e4667975c40574c31f19ee541eb6705989071",
+          "blender_sha256": "405c76d8efc6d5fbb20387397f906add33c10fc06df4ce16bfe28e20ec43205b"
+        },
+        "start": {
+          "capture_sha256": "8b92c3b81194d715a4a54e2cc056906e02945af35957c3314a1a0f74a219c3f4",
+          "jpeg_sha256": "50920a8a5aceedc5559a7e572661d7c00cdf3ff582ba40e403babb6bd289183b",
+          "blender_sha256": "f6f3dd48c118f77487c687aafeff4b62e2554d760c38bbdae50f3578d84dfaec"
+        }
+      }
+    },
+    "kyoto-outer-3200": {
+      "camera_report": {
+        "id": "kyoto-outer-3200",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              22169.388742622064,
+              -125230.54161748044,
+              152082.36016380787
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 100489.524131759,
+            "far_cm": 401958.096527036,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.010878482915505888
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              -6109.927094785465,
+              -9501.023813689333,
+              8615.819035273385
+            ],
+            "yaw": -163.03761497541532,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "546f631b1b365aa37412a78c177b15edae9d9f4ce7a97a087b28771800289a25",
+          "jpeg_sha256": "bb929b8178ea6dead21ef6a4097ed428cf60d8c179c14ccdde9338a627f8c917",
+          "blender_sha256": "9722d19b429ccade8c65b131951d74df009a05507e9e35b599620d26895cea8f"
+        },
+        "start": {
+          "capture_sha256": "de52c2d9b9b59afee4185de28748e7febc581bd0efd08a177027b5a7d04ba125",
+          "jpeg_sha256": "d3b59758ef3f4611e65b9b4942f5db700a434c49695b33830f2091fda638570c",
+          "blender_sha256": "05664aabce47185fd65665f5de16d146efd7b99b477e21939d0cf1dc133927a8"
+        }
+      }
+    },
+    "hanshin-outer-1600": {
+      "camera_report": {
+        "id": "hanshin-outer-1600",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              30625.684758613148,
+              -141368.83172408765,
+              165267.74904444042
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 109870.13648751397,
+            "far_cm": 439480.5459500559,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011093029363775028
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              -4427.711804433069,
+              -10405.116789662876,
+              8538.662235273387
+            ],
+            "yaw": -172.56523787206686,
+            "pitch": -39.41115042300416,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "6cdad1755eee9947c4bede09ec4d74cb7695378d91dbdc80da5a21ceefba1c9a",
+          "jpeg_sha256": "43dfbe12d4091ea83adbd88d5c8c186d6e5644a4f8d5db680c32fe71113efc5f",
+          "blender_sha256": "5204157ea76d3d439479cc8aef2bdf708e68080390a1649a9e8892586822ab73"
+        },
+        "start": {
+          "capture_sha256": "5698518b38dceb72eca44186a9d6b50ac26b8bd7514e306514261aafcbbf364e",
+          "jpeg_sha256": "958e49443b8f6b86832d0916c4f7f7705607bea4eac4122f19a1606c444d99c6",
+          "blender_sha256": "333b0aff48fecd7185ef1d78086b1b9b6888e3375875aea5287ae8cb3cfd01ae"
+        }
+      }
+    },
+    "hanshin-turf-2000": {
+      "camera_report": {
+        "id": "hanshin-turf-2000",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              30625.684758613148,
+              -141368.83172408765,
+              165267.74904444042
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 109870.13648751397,
+            "far_cm": 439480.5459500559,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011292251360320745
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              4703.674871670784,
+              15487.09824338944,
+              7246.555035273387
+            ],
+            "yaw": 26.989644192141114,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "25e3dba9a1e2dd2f16745490569b194fb3a7d21facd4a2d313f22e71f856d9d4",
+          "jpeg_sha256": "5e79736b3562b748d5c3f6aafb25e5fc0fd1be7525bd0d491ea104d910b89e96",
+          "blender_sha256": "898d11287d18b9ac700f071bd605d85a35e7b48e46183156c78b914d37f3be72"
+        },
+        "start": {
+          "capture_sha256": "4d2aacbe2aa6f40c32bc316216e98213311a9897af5b7fb13699142b5ea0f82f",
+          "jpeg_sha256": "36d416c8388ed6070ba94a7e4cccf6d9b0ae135b149b9607344ebcd8ff19f989",
+          "blender_sha256": "8ebd36b69d3fea16313726d432e087e99eb7c87152bbcb056234ef6a1266bd94"
+        }
+      }
+    },
+    "hanshin-turf-2200": {
+      "camera_report": {
+        "id": "hanshin-turf-2200",
+        "cameras": [
+          {
+            "label": "Overview",
+            "position_cm": [
+              30624.028445286433,
+              -141366.2229685762,
+              165265.19681469753
+            ],
+            "yaw": 98.53076560994813,
+            "pitch": -48.9209046560258,
+            "ortho_width_cm": 109868.47282795141,
+            "far_cm": 439473.89131180564,
+            "width": 1640,
+            "height": 1000,
+            "max_projection_error_px": 0.011486359462494008
+          },
+          {
+            "label": "Start",
+            "position_cm": [
+              24914.933100828977,
+              15238.955870472955,
+              7878.859435273387
+            ],
+            "yaw": 29.161070513220615,
+            "pitch": -39.41115042300415,
+            "ortho_width_cm": 5940.0,
+            "far_cm": 25380.0,
+            "width": 1312,
+            "height": 800
+          }
+        ],
+        "scale": 2,
+        "ev": 0.0
+      },
+      "views": {
+        "preview": {
+          "capture_sha256": "da280b1500d7fea04504986c3bab481ab2f3d4089e2722ee720036b4933d5f4d",
+          "jpeg_sha256": "c51905d07627ad3e4e5ffd3e7b62ac6a433f95c630a818e9423ae65db0c82800",
+          "blender_sha256": "5bba64c961bbb06b7ff18a6f0fe33d8cc15f0f303d208146f24a8f5c991525e5"
+        },
+        "start": {
+          "capture_sha256": "508d6b31a0fd9909468b2ac19633b41c4067722fffb5bdc7457b29c9f045c163",
+          "jpeg_sha256": "5ff23889237d8fa497cfbc22e97c91391f5e642222d83a69e316778e56780412",
+          "blender_sha256": "1e6b5fdbdc8896e69f170ffafad842723c2200f53e0c0e917f409c11a68cfd4e"
+        }
+      }
+    }
+  }
+}
