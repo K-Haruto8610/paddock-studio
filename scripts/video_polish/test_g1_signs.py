@@ -1,4 +1,4 @@
-"""Offline checks for the five approved GⅠ colour pairs and nineteen new studies."""
+"""Offline checks for all 24 approved GⅠ colour pairs."""
 import json
 import unittest
 
@@ -27,6 +27,7 @@ class G1Signs(unittest.TestCase):
             self.assertEqual((race["race"], race["venue"]), (spec["name"], spec["venue"]))
             approved_ids.append(race["master_id"])
         studies = catalog.read(STUDIES / "studies.json")
+        self.assertEqual(catalog.read(STUDIES / "approvals.json")["studies"], studies)
         self.assertEqual((len(approved_ids), len(studies)), (5, 19))
         self.assertCountEqual(approved_ids + list(studies), list(races))
         for mid, study in studies.items():

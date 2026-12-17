@@ -68,23 +68,23 @@ dialog img{width:auto;max-width:93vw;max-height:78vh;aspect-ratio:auto;object-fi
 </head>
 <body>
 <header id="top">
-<nav><b>Paddock Studio</b><a href="../colours.html">承認した5レースの配色設定</a><a href="../index.html">競馬場設備の試写</a></nav>
+<nav><b>Paddock Studio</b><a href="../colours.html">開催別の配色設定（5レース）</a><a href="../index.html">競馬場設備の試写</a></nav>
 <h1>GⅠのゴール板と横断幕</h1>
-<p>新しい19案を開催順に並べました。左はゴール板、右は横断幕です。画像を押すと拡大し、左右キーで順に見られます。</p>
+<p>平地GⅠ全24レースの配色が承認済みです。左はゴール板、右は横断幕です。画像を押すと拡大し、左右キーで順に見られます。</p>
 </header>
 <main>
 <div class="tools">
 <div class="filters" aria-label="表示範囲">
-<button data-filter="new" aria-pressed="true">今回の19案</button>
-<button data-filter="old" aria-pressed="false">承認済み 5</button>
-<button data-filter="all" aria-pressed="false">全24レース</button>
+<button data-filter="all" aria-pressed="true">全24レース</button>
+<button data-filter="new" aria-pressed="false">今回承認 19</button>
+<button data-filter="old" aria-pressed="false">前回承認 5</button>
 </div>
 <select id="jump" aria-label="レースを選んで移動"></select>
 </div>
 <div class="row head"><div>開催場・レース名</div><div><em>13</em>ゴール板</div><div><em>22</em>横断幕</div></div>
 <div id="list"></div>
 </main>
-<footer><span>Blender 5.3 ／ Cycles　　各色は作品用の提案です。実際の開催の指定色を示すものではありません。</span><a href="palettes.json">19案の配色データ</a><a href="#top">先頭に戻る ↑</a></footer>
+<footer><span>Blender 5.3 ／ Cycles　　作品用の配色です。実際の開催の指定色とは異なる場合があります。</span><a href="palettes.json">19件の配色</a><a href="approvals.json">19件の承認記録</a><a href="../colours/approvals.json">5件の承認記録</a><a href="#top">先頭に戻る ↑</a></footer>
 <dialog id="viewer">
 <div class="controls"><b id="caption"></b><a target="_blank" rel="noopener" id="full">原寸で開く</a><button id="prev" aria-label="前の画像">←</button><button id="next" aria-label="次の画像">→</button><button id="close">閉じる</button></div>
 <img id="large" alt="">
@@ -130,7 +130,7 @@ function showSection(mode){
   el('list').innerHTML=rows.map(r=>{
     const id='sign-'+r.id;
     const folder=(r.number?'':'../colours/')+r.id+'/';
-    const tag=r.number||'承認済み';
+    const tag=r.number||'前回';
     jump.add(new Option(tag+'　'+r.name,id));
     const alias=({'oaks':'オークス','tokyo-yushun':'日本ダービー'})[r.id];
     return '<article class="row" id="'+id+'"><div><small><em>'+tag+'</em>'+r.venue+'競馬場</small>'+
@@ -167,7 +167,7 @@ viewer.onkeydown=e=>{
     e.preventDefault();openImage(e.key==='ArrowLeft'?-1:1);
   }
 };
-showSection('new');
+showSection('all');
 </script>
 </body>
 </html>
