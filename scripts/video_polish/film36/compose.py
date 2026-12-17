@@ -136,6 +136,18 @@ def contact_pass(frame,field,depth,light,at_gate):
     return shade,mask,marks
 
 
+def turf_tips(rgb, marks, visible):
+    """Short foreground blades at hooves in contact with turf."""
+    for (x,y),scale,n in marks:
+        if 0<=x<WIDTH and 0<=y<HEIGHT:
+            for k in range(11):
+                delta = (k-5)*.024*scale
+                h = scale*(.014+.016*math.sin(7*n+k*1.4)**2)
+                x0,y0 = round(x+delta),round(y+h*.35)
+                if 0<=x0<WIDTH and 0<=y0<HEIGHT and visible[y0,x0]>.33:
+                    cv.line(rgb,(x0,y0),(x0-1,round(y-h)),(62,114+7*(k%4),88),1,cv.LINE_AA)
+
+
 def blend(frame, root, source, output):
     i = frame['i']
     name = f'{i:04d}'
@@ -165,14 +177,7 @@ def blend(frame, root, source, output):
     horse = cv.LUT(actor[:,:,:3],COAT)
     rgb = cv.add(cv.multiply(tile,cv.merge([back]*3),dtype=cv.CV_8U),
                  cv.multiply(horse,cv.merge([visible]*3),dtype=cv.CV_8U))
-    for (x,y),scale,n in marks:
-        if 0<=x<WIDTH and 0<=y<HEIGHT:
-            for k in range(11):
-                delta = (k-5)*.024*scale
-                h = scale*(.014+.016*math.sin(7*n+k*1.4)**2)
-                x0,y0 = round(x+delta),round(y+h*.35)
-                if 0<=x0<WIDTH and 0<=y0<HEIGHT and visible[y0,x0]>.33:
-                    cv.line(rgb,(x0,y0),(x0-1,round(y-h)),(62,114+7*(k%4),88),1,cv.LINE_AA)
+    turf_tips(rgb, marks, visible)
     tmp = output/f'{name}.part.png'
     if not cv.imwrite(str(tmp),rgb,[cv.IMWRITE_PNG_COMPRESSION,1]):
         raise RuntimeError(tmp)

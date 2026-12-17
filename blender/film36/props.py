@@ -133,6 +133,9 @@ def clear_gate(root, t):
     component = rail.static_mesh_component
     if component.get_editor_property('static_mesh').get_name() not in (info['name'],info['replaces']):
         raise ValueError('unexpected rail source')
+    if info['name']==info['replaces']:
+        t.note('original rail clears gate',info['min_clearance_m'])
+        return
     original = t.exports
     try:
         t.exports = folder

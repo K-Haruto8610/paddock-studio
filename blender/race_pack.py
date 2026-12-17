@@ -52,7 +52,12 @@ def colour_versions(folder, binding, path):
 
 
 def resolve(base, race_id):
-    race = load_race(race_id)
+    return resolve_saved(base, load_race(race_id))
+
+
+def resolve_saved(base, race):
+    """Resolve approved instances against the checked card captured for this shoot."""
+    race_id = race["race_id"]
     releases = catalog.ready(catalog.LIBRARY, list(KEYS.values()))
     # Capture provenance in race.json. A refresh timestamp alone (including
     # a refresh of a different race) must not invalidate unchanged models.

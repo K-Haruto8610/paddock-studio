@@ -21,9 +21,9 @@ CUTS = (
 POSES_PER_CUT = 30
 
 
-def cameras():
+def cameras(cuts=CUTS):
     rows = []
-    for k, (subject, start, aim, lens, end, to, angle) in enumerate(CUTS):
+    for k, (subject, start, aim, lens, end, to, angle) in enumerate(cuts):
         for j in range(POSES_PER_CUT):
             u = j/(POSES_PER_CUT-1)
             # Constant glide through the middle, slightly eased at the cut.

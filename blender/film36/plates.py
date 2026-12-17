@@ -14,23 +14,30 @@ root, V, R = t.base, t.V, t.R
 key = 'hanshin-outer-1600'
 
 
-def dress(expected):
+def dress(expected,*,season=None):
     import props
     t.exports = root/'props'
     props.install(root, t)
+    if season is not None:
+        from racefilm.daylight import palette
+        if all(season[k]['leaf'] for k in ('zelkova','enkianthus')):
+            t.textile(t.palette_image(palette(t.read(t.exports/'palette.json'),season)))
+            return
     t.exports = root/'winter'
     dyes = t.read(t.exports/'palette.json')
     equipment_dyes = t.read(root/'props/palette.json')
     if [a['name'] for a in dyes[:len(equipment_dyes)]] != [a['name'] for a in equipment_dyes]:
         raise ValueError('Re-export the winter set after binding JF signage')
+    if season is not None:
+        dyes = palette(dyes,season)
     felt = t.textile(t.palette_image(dyes))
     models = {k:t.mesh(item) for k,item in t.read(t.exports/'winter.json').items()}
     count = 0
     for a in t.actors.get_all_level_actors():
         label = a.get_actor_label()
-        if label.startswith('PS_SM_Zelkova_'):
+        if label.startswith('PS_SM_Zelkova_') and (season is None or not season['zelkova']['leaf']):
             group = ('Fan','Spire','Maple','Fan')[count%4]
-        elif label.startswith('PS_SM_Garden_Hedge_Enkianthus'):
+        elif label.startswith('PS_SM_Garden_Hedge_Enkianthus') and (season is None or not season['enkianthus']['leaf']):
             group = 'TwigHedge'
         else:
             continue
@@ -48,7 +55,7 @@ def dress(expected):
             a.set_actor_scale3d(scl*(old.z/new.z))
         count += 1
     t.note('winter',count)
-    if count != expected:
+    if (expected is not None and count != expected) or not count:
         raise ValueError(count)
 
 

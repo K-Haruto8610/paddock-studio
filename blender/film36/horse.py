@@ -1,4 +1,4 @@
-"""Shoot the AS36 and AS38 fields with approved Cycles actors, one pose at a time.
+"""Shoot a forecast with approved Cycles actors, one pose at a time.
 
 blender -b --factory-startup --python-exit-code 1 -P blender/film36/horse.py -- \
     D:/PaddockTests/JF1600 D:/AS36/frames.json D:/AS36/horse-final --samples 6 --indices 0 270 565
@@ -16,10 +16,15 @@ import bpy
 from mathutils import Quaternion, Vector
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+BLENDER = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BLENDER))
+sys.path.insert(0, str(BLENDER / "racefilm"))
+sys.path.insert(0, str(BLENDER.parent / "scripts/video_polish"))
 from asset_library import Shoot
 from course_weather import Weather
+from horse_data import check_artwork, coat_palette, numbers
 from plush_actor import HorseActor
+from racefilm.clock import RATE, RUNOUT, sources
 
 
 def read(path):
@@ -75,12 +80,10 @@ def configure(settings, samples, width):
     camera.data.sensor_fit = "VERTICAL"
     camera.data.sensor_height = 24
     direction = settings["source_conditions"]["sun"]["blender_xyz"]
-    if settings["conditions"]["weather"] != "cloudy":
-        raise ValueError("Expected the submitted cloudy lighting")
-    weather = Weather(scene, "cloudy", sun_direction=direction)
+    weather = Weather(scene, settings["conditions"]["weather"], sun_direction=direction)
     # A broad overhead source lifts individual strands while keeping the
-    # directional winter sun and its angle consistent with the field.
-    fill = bpy.data.lights.new("Cloud bounce", "SUN")
+    # directional race-day sun and its angle consistent with the field.
+    fill = bpy.data.lights.new("Sky bounce", "SUN")
     fill.energy = 5.25
     fill.angle = 1.04
     fill.color = (1.0, .965, .90)
@@ -97,10 +100,18 @@ def bind(work, scene, shoot):
     db = read(work / "db.json")
     cloth = read(work / "cloth.json")
     palette = read(work / "palette.json")
-    coats = {"01": "b8773c", "03": "926039", "04": "45332c", "05": "292b2c", "07": "c7c9c4"}
+    coats = coat_palette()
+    expected = numbers(horses)
+    job_path = work.parent / "job.json"
+    job = read(job_path) if job_path.exists() else None
+    if job is not None and job['race_id'] != race['id']:
+        raise ValueError('Horse projection does not match the selected race')
     actors = {}
     for horse, rec, art in zip(horses, db, cloth, strict=True):
         n = horse["number"]
+        # The historical Hanshin report did not store the image hashes.
+        if job is not None:
+            check_artwork(work, horse, rec)
         if not (rec["n"] == n == art["n"] and horse["name"] == rec["name"]
                 and horse["silkLabel"] == rec["silks"]
                 and palette[str(n)] == coats[rec["db_coat"]]
@@ -114,10 +125,28 @@ def bind(work, scene, shoot):
             coat="#" + palette[str(n)], mane="#29272a",
             silks=work / f"cloth{n}.png", number=work / f"print{n}.png")
         actors[n].root.rotation_mode = 'QUATERNION'
-    count = {"2026121309050411":18,"2026120607040211":16}[race["id"]]
-    if list(actors) != list(range(1, count + 1)):
+        # The steeper starting panels need one extra percent of room as the
+        # horse gathers. Keep the two historical productions unchanged.
+        actors[n].gather = .01 if job is not None else 0.
+    if list(actors) != expected:
         raise ValueError("Entry order changed")
     return actors
+
+
+def check_timing(plan, frames):
+    """A gate sequence includes the forecast finish and two seconds at 2x."""
+    if frames[0]['src'] < 0:
+        wanted = sources(plan['goal'])
+        if ((plan['fps'], plan['speed'], plan['start']) != (RATE, 1, 0)
+                or plan['end'] < plan['goal'] + 2 * RUNOUT):
+            raise ValueError('The saved plan cannot cover the post-finish sequence')
+    elif plan['race']['id'] == '2026121309050411' and plan['goal'] == 5648:
+        # AS36 is also the original race-only segment of the approved AS37.
+        wanted = [*range(0, 5641, 10), 5648]
+    else:
+        raise ValueError('Missing gate sequence')
+    if [f['src'] for f in frames] != wanted:
+        raise ValueError('Missing or reordered race poses')
 
 
 # Determine the bottom of the actual rotating toe instead of treating it as a point.
@@ -193,7 +222,7 @@ def pose(actor, h, samples, index):
     # Shorten the crouched plush in its stall so that its muzzle stays
     # behind the closed grille. The forecast anchor and heading stay fixed.
     if index < 0:
-        scale[0] *= .94
+        scale[0] *= .94 - actor.gather * ready
     rock = Quaternion((0, 1, 0), -pitch) @ Quaternion((1, 0, 0), roll)
     lean = np.array(rock.to_matrix()) * scale
     tips = []
@@ -243,7 +272,7 @@ def main():
     scene, shoot = configure(read(args.source / "inputs/settings.json"), args.samples, args.width)
     camera = scene.camera
     actors = bind(args.source / "work", scene, shoot)
-    samples = toe_samples(actors[1])
+    samples = toe_samples(next(iter(actors.values())))
     print("AS36 loaded", len(actors), round(time.monotonic() - start, 3), flush=True)
     for i in args.indices if args.indices else range(len(frames)):
         tick = time.monotonic()

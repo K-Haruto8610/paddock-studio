@@ -1,7 +1,8 @@
-"""Bind the Champions Cup runners to the production silks, number and coat.
+"""Bind forecast runners to their production silks, number and coat.
 
 Run from paddock-assets with the project Python and Node dependencies:
 python -B blender/film38/horse_materials.py D:/AS38
+python -B blender/film38/horse_materials.py ROOT --from-plan
 """
 import argparse
 import base64
@@ -16,6 +17,9 @@ import sys
 import pymysql
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'blender/racefilm'))
+from horse_data import bind_entries, match_plan
+
 RACE = '2026120607040211'
 
 
@@ -27,40 +31,30 @@ def dump(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
 
 
-def entries():
+def entries(plan=None):
     sys.path.insert(0, os.environ.get('KEIBA_SOURCE','C:/Users/jouza/Downloads/keiba-yosou/mykeiba'))
     from backend.config import settings
-    races = read(ROOT/'public/data/forecasts.json')['races']
-    race, = [x for x in races if x['id']==RACE]
-    registered = read(ROOT/'app/raceSilks.json')
+    race_id = RACE if plan is None else plan['id']
+    if plan is not None:
+        race=plan
+    else:
+        races = read(ROOT/'public/data/forecasts.json')['races']
+        race, = [x for x in races if x['id']==race_id]
+        registered = read(ROOT/'app/raceSilks.json')
+        for horse in race['horses']:
+            if not (horse.get('ownerCode') or horse.get('silkLabel')):
+                horse.update(registered[f"{race_id}/{horse['number']}/{horse['name']}"])
+        if (race['distance'], race['venueCode'], len(race['horses'])) != (1800, '07', 16):
+            raise ValueError('Unexpected Champions Cup field')
     with pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor) as db, db.cursor() as cur:
         cur.execute("""
             SELECT r.RACE_CODE,r.KEIBAJO_CODE,r.KYORI,r.TRACK_CODE,
-                   u.UMABAN,u.WAKUBAN,u.BAMEI,u.MOSHOKU_CODE,u.BLINKER_SHIYO_KUBUN,
+                   u.UMABAN,u.WAKUBAN,u.BAMEI,u.MOSHOKU_CODE,u.BLINKER_SHIYO_KUBUN,u.DATA_KUBUN,u.IJO_KUBUN_CODE,
                    u.BANUSHI_CODE,u.FUKUSHOKU_HYOJI,m.MOSHOKU_CODE AS master_coat
               FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
               LEFT JOIN kyosoba_master2 m USING(KETTO_TOROKU_BANGO)
-             WHERE r.RACE_CODE=%s ORDER BY u.UMABAN""",(RACE,))
-        output = []
-        for i,(h,row) in enumerate(zip(race['horses'],cur.fetchall(),strict=True),1):
-            if not (h.get('ownerCode') or h.get('silkLabel')):
-                h.update(registered[f"{RACE}/{i}/{h['name']}"])
-            checks = dict(number=i==int(row['UMABAN'])==h['number'], gate=int(row['WAKUBAN'])==h['gate'],
-                          name=row['BAMEI'].strip()==h['name'],id=row['RACE_CODE']==RACE,
-                          distance=int(row['KYORI'])==race['distance']==1800,
-                          venue=row['KEIBAJO_CODE']==race['venueCode']=='07',
-                          track=int(row['TRACK_CODE'])==race['trackCode'],
-                          owner=row['BANUSHI_CODE'].strip()==h['ownerCode'],
-                          silks=row['FUKUSHOKU_HYOJI'].strip().replace('，','、')==h['silkLabel'],
-                          coat=row['master_coat']==row['MOSHOKU_CODE']==h['coatCode'],
-                          hood=row['BLINKER_SHIYO_KUBUN']==str(int(h['blinker'])))
-            if not all(checks.values()):
-                raise ValueError((i,checks,row))
-            output.append(dict(n=i,name=h['name'],db_coat=row['master_coat'],web_coat=h['coatCode'],
-                               silks=h['silkLabel'],owner=h['ownerCode'],checks=checks))
-    if len(output)!=16:
-        raise ValueError(len(output))
-    return race['horses'],output
+             WHERE r.RACE_CODE=%s ORDER BY u.UMABAN""",(race_id,))
+        return bind_entries(race,cur.fetchall())
 
 
 def between(file, start, end):
@@ -116,17 +110,23 @@ def cloth(horses,root,chrome):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('root',type=Path)
+    p.add_argument('--from-plan',action='store_true',help='Use the stored race and entrants in work/complete-plan.json')
     p.add_argument('--chrome',type=Path,default=Path('C:/Program Files/Google/Chrome/Application/chrome.exe'))
     args = p.parse_args()
     root = args.root.resolve()
     work = root/'work'
     work.mkdir(exist_ok=True,parents=True)
-    if (work/'complete-plan.json').exists() and read(work/'complete-plan.json')['race']['id']!=RACE:
+    plan = read(work/'complete-plan.json')['race'] if args.from_plan else None
+    if args.from_plan and (root/'job.json').exists() and read(root/'job.json')['race_id'] != plan['id']:
+        raise ValueError('Job and plan races differ')
+    if not args.from_plan and (work/'complete-plan.json').exists() and read(work/'complete-plan.json')['race']['id']!=RACE:
         raise ValueError('Wrong work directory')
-    horses,records = entries()
+    horses,records = entries(plan)
+    if plan is not None:
+        match_plan(dict(plan,horses=[dict(h,coatCode=r['web_coat']) for h,r in zip(horses,records,strict=True)]),plan)
     print('Matched all runners against race entries, horse master and registered silks.',flush=True)
     palette,hoods = {},[]
-    for horse,row in zip(horses,cloth(horses,root,args.chrome),strict=True):
+    for horse,record,row in zip(horses,records,cloth(horses,root,args.chrome),strict=True):
         n = horse['number']
         if row['n']!=n or ('menko' in row)!=horse['blinker']:
             raise ValueError(row['n'])
@@ -136,7 +136,7 @@ def main():
             if not raw.startswith(b'\x89PNG') or len(raw)<100:
                 raise ValueError((n,key))
             (work/f'{key}{n}.png').write_bytes(raw)
-            records[n-1][key+'_sha256']=hashlib.sha256(raw).hexdigest()
+            record[key+'_sha256']=hashlib.sha256(raw).hexdigest()
         hoods.append(row)
     dump(work/'palette.json',palette)
     dump(work/'db.json',records)

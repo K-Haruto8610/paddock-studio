@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>チャンピオンズカップ ｜ モデル予想</title>
+<title>$race ｜ $variant</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#153b35;background:#f5f1e9;font:15px/1.55 "Yu Gothic UI",Meiryo,sans-serif}
 main{max-width:min(1340px,145vh);margin:auto;padding:20px 28px 42px}
@@ -27,17 +27,17 @@ a{color:#154e42;text-underline-offset:3px}a+a{margin-left:16px}
 </head>
 <body>
 <main>
-<header><strong>Paddock Studio</strong><span>2026.12.06　中京 11R</span></header>
-<section><div><h1>チャンピオンズカップ</h1>
-<small>モデル予想　／　ダート 1,800m（左回り）　・　16頭　・　曇　・　重</small></div>
+<header><strong>Paddock Studio</strong><span>$date　$venue $round</span></header>
+<section><div><h1>$race</h1>
+<small>$variant　／　$surface $metres（$turn）　・　$runners頭　・　$weather　・　$going</small></div>
 <div id="versions"><button aria-pressed="true">隊列図あり</button><button aria-pressed="false">映像のみ</button></div></section>
-<video id="race" controls playsinline preload="auto" poster="poster.jpg" src="Champions-Cup-2026.mp4" aria-label="チャンピオンズカップの予想動画"></video>
+<video id="race" controls playsinline preload="auto" poster="poster.jpg" src="$stem.mp4" aria-label="${race}の予想動画"></video>
 <div role="alert" id="error" hidden>このブラウザで再生できない場合は、下のMP4を開いてください。</div>
 <nav aria-label="場面を選ぶ">
 <!-- CHAPTERS -->
 </nav>
 <footer><span>場内5秒・発走前3秒　／　発走から2倍速・ゴール後2秒まで　／　コマ撮り・無音</span>
-<div><a href="Champions-Cup-2026.mp4">隊列図入り MP4</a><a href="Champions-Cup-2026-clean.mp4">編集用 MP4</a></div></footer>
+<div><a href="$stem.mp4">隊列図入り MP4</a><a href="$stem-clean.mp4">編集用 MP4</a></div></footer>
 </main>
 <script>
 const player=document.querySelector('video'), versions=[...document.querySelectorAll('#versions button')];
