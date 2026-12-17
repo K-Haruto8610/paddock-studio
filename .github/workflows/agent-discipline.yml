@@ -25,13 +25,15 @@ jobs:
           test -f tests/test_agent_discipline.py
           test -f tests/test_agent_preflight.py
           python -m unittest discover -s tests -p 'test_agent*.py' -v
-      - name: Test video recheck
+      - name: Test video polish and recheck
         run: |
           test -f scripts/video_polish/test_recheck.py
+          test -f scripts/video_polish/test_film_delivery.py
           grep '^numpy==' requirements.txt > "$RUNNER_TEMP/recheck.txt"
           grep '^opencv-python-headless==' requirements.txt >> "$RUNNER_TEMP/recheck.txt"
+          grep '^pillow==' requirements.txt >> "$RUNNER_TEMP/recheck.txt"
           python -m pip install -r "$RUNNER_TEMP/recheck.txt"
-          python -m unittest discover -s scripts/video_polish -p 'test_recheck.py' -v
+          python -m unittest discover -s scripts/video_polish -p 'test_*.py' -v
 
   freshness:
     if: github.event_name == 'pull_request' && github.base_ref == 'main'

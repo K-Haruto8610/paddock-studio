@@ -7,10 +7,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from field_inset import Inset, load, read, require, W, H
+from film_delivery import RATE, HOLD, INTRO, POSE_RATE
 
-RATE, HOLD = 60, 5
-INTRO = 60
-GATE = 36
+GATE = 3 * POSE_RATE
 START = (INTRO+GATE)*HOLD
 RUNOUT = 2*RATE
 
