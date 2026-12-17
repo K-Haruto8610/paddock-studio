@@ -1,6 +1,7 @@
 """Reload prepared props and check them against current race data in a fresh scene."""
 import argparse
 from collections import Counter
+from math import isclose
 from pathlib import Path
 import sys
 
@@ -9,19 +10,38 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asset_library import Shoot
 from check_racecourse_links import check, check_cover
-from race_pack import KEYS, display, resolve
+from race_pack import KEYS, colour_versions, display, resolve
 
 
-def check_race(base, race_id, *, preview=True):
+def check_dyes(model, key, palette):
+    """Check actual felt colour ramps, independently of the stored labels."""
+    slots = ({"Forest": "race", "Medallion": "venue", "Pine": "venue"}
+             if key == KEYS["13"] else {"Navy": "race", "Pine": "venue"})
+    materials = {s.material for o in model.all_objects for s in o.material_slots}
+    for name, role in slots.items():
+        rgb = palette[role]
+        linear = [(int(rgb[i:i+2], 16)/255)**2.2 for i in (1, 3, 5)]
+        mat, = [m for m in materials if m.name == "Textile." + name]
+        ramps = [n.color_ramp for n in mat.node_tree.nodes if n.type == "VALTORGB"]
+        check(ramps, f"missing felt shading: {name}")
+        for ramp in ramps:
+            for stop, gain in zip(ramp.elements, (.57, 1.19), strict=True):
+                check(all(isclose(c, v * gain, abs_tol=1e-6)
+                          for c, v in zip(stop.color[:3], linear)), f"{key} {name} != {rgb}")
+    print("DYES", key, palette, flush=True)
+
+
+def check_race(base, race_id, *, preview=True, colours=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     folder, binding, _ = resolve(base, race_id)
+    dyed = colour_versions(folder, binding, colours)
     race = binding["race"]
     # Include one ordinary release to check mixed library and pack loading.
     keys = [*KEYS.values(), "winter@v1"]
     shoot = Shoot(keys, race_id=race_id, prepared=base, sun_direction=(-.76, -.54, 1.),
-                  preview=preview)
+                  preview=preview, colours=colours)
     code = shoot.weather.code if shoot.weather else None
     check(code == race["weather_code"] and race == shoot.race, race_id)
     expected = {
@@ -45,7 +65,11 @@ def check_race(base, race_id, *, preview=True):
         model = shoot.models[key]
         check_cover(model, cover)
         if key != "winter@v1":
-            check(model["race_id"] == race_id and model["race_digest"] == folder.name, key)
+            version = dyed[key][0] if key in dyed else folder
+            check(model["race_id"] == race_id and model["race_digest"] == version.name, key)
+            if key in dyed:
+                original = next(c for c in bpy.data.collections if c.library and c.name == "PS." + key)
+                check_dyes(original, key, dyed[key][1]["colours"][key])
         else:
             check("race_id" not in model, key)
         obj = shoot.place(key, scene.collection, location=(index * 100., 0., 0.), yaw=0., scale=1.)
@@ -63,9 +87,10 @@ def main(argv):
     parser.add_argument("--race-id", required=True, action="append")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--production", action="store_true")
+    parser.add_argument("--colours", type=Path)
     options = parser.parse_args(argv)
     for race_id in options.race_id:
-        check_race(options.out, race_id, preview=not options.production)
+        check_race(options.out, race_id, preview=not options.production, colours=options.colours)
     check(not {"trackside", "grandstands", "build_asset"}.intersection(sys.modules),
           "shoot imported modelling code")
 

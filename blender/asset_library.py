@@ -82,7 +82,7 @@ class Shoot:
     """Validate the complete shot list before loading the first collection."""
 
     def __init__(self, keys, *, weather=None, race_id=None, prepared=None,
-                 sun_direction=None, preview=False):
+                 sun_direction=None, preview=False, colours=None):
         if bpy.app.version[:2] != (5, 3) or bpy.context.scene.render.engine != 'CYCLES':
             raise ValueError(f"expected {catalog.RENDERER}")
         if type(preview) is not bool:
@@ -96,19 +96,26 @@ class Shoot:
             from course_weather import Weather
             import race_pack
             folder, binding, _ = race_pack.resolve(prepared, race_id)
+            dyed = race_pack.colour_versions(folder, binding, colours)
             variants = set(keys).intersection(race_pack.KEYS.values())
             if variants:
                 if not folder.is_dir():
                     raise ValueError(f"{race_id}: run prepare_race.py with current race inputs first")
-                race_pack.verify(folder, binding, required=() if preview else variants)
+                race_pack.verify(folder, binding, required=() if preview else variants - dyed.keys())
                 roots.update(dict.fromkeys(variants, folder))
+                for key in variants.intersection(dyed):
+                    version, settings = dyed[key]
+                    if not version.is_dir():
+                        raise ValueError(f"{key}: run prepare_race.py with current --colours first")
+                    race_pack.verify(version, settings, required=() if preview else [key])
+                    roots[key] = version
             self.race = binding["race"]
             code = self.race["weather_code"]
             if not preview and (not code or not self.race["going"]):
                 raise ValueError(f"{race_id}: missing weather or going, preview only")
             if code:
                 weather = Weather(bpy.context.scene, code, sun_direction=sun_direction)
-        elif prepared is not None or sun_direction is not None or preview:
+        elif prepared is not None or sun_direction is not None or preview or colours is not None:
             raise ValueError("race_id required for race-specific options")
         if weather is not None:
             if weather.scene != bpy.context.scene:
@@ -122,8 +129,12 @@ class Shoot:
         if self.race:
             for key in variants:
                 model = self.models[key]
-                if model.get("race_id") != race_id or model.get("race_digest") != folder.name:
+                if model.get("race_id") != race_id or model.get("race_digest") != roots[key].name:
                     raise ValueError(f"{key}: linked model was made for different inputs")
+                if key in dyed:
+                    palette = dyed[key][1]["colours"][key]
+                    if any(model.get(part + "_colour") != rgb for part, rgb in palette.items()):
+                        raise ValueError(f"{key}: wrong sign colours")
         if weather is not None:
             self.models = {key: _condition_tree(weather, key, model) for key, model in self.models.items()}
 

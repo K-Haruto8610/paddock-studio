@@ -17,7 +17,8 @@ RACE_ID = "2026120607040211"
 
 
 def main(root):
-    options = SimpleNamespace(out=root / "out", view=None, width=300, samples=1, device="CPU")
+    options = SimpleNamespace(out=root / "out", view=None, width=300, samples=1,
+                              device="CPU", colours=None)
     entry = f"data/entries/{RACE_ID}.json"
     for path in (entry, race_setup.MASTER, race_setup.CONDITIONS):
         (root / path).parent.mkdir(exist_ok=True, parents=True)
@@ -50,6 +51,21 @@ def main(root):
         else:
             raise ValueError("production accepted an unapproved preview")
         check_race(options.out, RACE_ID)
+        if code == 5:
+            # Only the arch gets a new version. The banner keeps its original identity.
+            options.colours = root / "colours.json"
+            palette = {"finish_post": {"race": "#8D2032", "venue": "#182B4C"}}
+            prepare_race.write(options.colours, {RACE_ID: palette})
+            prepare_race.prepare(options, RACE_ID)
+            check_race(options.out, RACE_ID, colours=options.colours)
+            palette["finish_post"]["race"] = "#00605D"
+            prepare_race.write(options.colours, {RACE_ID: palette})
+            try:
+                check_race(options.out, RACE_ID, colours=options.colours)
+            except ValueError as exc:
+                check("current --colours" in str(exc), str(exc))
+            else:
+                raise ValueError("unprepared colour replaced with existing finish post")
         prepare_race.workshop.reset()
 
 

@@ -2,6 +2,8 @@
 
 For another race, pass explicit identifiers and lettering to make_*.
 The sample frame numbers and names do not participate in race data lookup.
+For banners and finish posts, colours is a validated mapping of race and
+venue to #RRGGBB. Omit it to reproduce the original fabric swatches.
 
 Each top level collection has a detachable DisplayBase. The top of the grass
 is the datum z=0 for reuse on the main course. The show side faces -Y.
@@ -15,16 +17,21 @@ import numpy as np
 from trackside_fabric import Fabric, group, rectangle, front, resample
 
 
-def _kit(name, scale, seed):
+_CREST_GROUND = "0c2d1e"
+
+
+def _kit(name, scale, seed, *, dyes=None):
+    if dyes is None:
+        dyes = {}
     f = Fabric(name, scale, seed)
     f.ivory = f.dye("Cream", "f2d8ad")
     f.red = f.dye("Carmine", "a30e16")
-    f.green = f.dye("Pine", "12381e")
+    f.green = f.dye("Pine", dyes.get("Pine", "12381e"))
     f.gold = f.dye("Gold", "f8bd4e", True)
     f.thread = f.dye("Pearl", "fff2d7", True)
     f.line = f.dye("Butterscotch", "c09a4d", True)
     f.mint = f.dye("Seafoam", "368a71")
-    f.navy = f.dye("Navy", "122343")
+    f.navy = f.dye("Navy", dyes.get("Navy", "122343"))
     return f
 
 
@@ -447,9 +454,10 @@ def build_banners():
     return make_banners(venue="阪神競馬場", race="桜花賞")
 
 
-def make_banners(*, venue, race):
+def make_banners(*, venue, race, colours=None):
     """Independent slings on a freestanding padded rail."""
-    f = _kit("Banners", .0032, 202622)
+    dyes = {} if colours is None else {"Pine": colours["venue"][1:], "Navy": colours["race"][1:]}
+    f = _kit("Banners", .0032, 202622, dyes=dyes)
     _turf(f, 1560, 1100, 47, 120, y=-163)
     rail = group(f.root, "Rail")
     f.rod(rail, "Crossbar", f.ivory, (-723, 0, 345), (723, 0, 345), 22, .042, 11)
@@ -484,7 +492,7 @@ def _cord(f, col, points, radius=5, closed=False):
         f.yarn(col, "Twisted cord", dye, path+radius*.48*offset, radius*.62)
 
 
-def _shoe(f, col):
+def _shoe(f, col, fabric):
     """Tapered legs, rounded cross section, continuous arch and clear opening."""
     step = np.linspace(0, 1, 64, endpoint=False)
     legs = np.column_stack((140+58*(.5-.5*np.cos(step*pi)), 78+step*375))
@@ -498,7 +506,7 @@ def _shoe(f, col):
     for a, b, d in zip(inner, outer, unit):
         profile = rectangle(np.linalg.norm(b-a), 99, 15, 8)
         rings.append(front((a+b)/2+profile[:, 0, None]*d, -profile[:, 1]))
-    f.grid(col, "Horseshoe", f.dye("Forest", "16391d"), rings, .047)
+    f.grid(col, "Horseshoe", f.dye("Forest", fabric), rings, .047)
     for contour in (inner+unit*10, outer-unit*10):
         _cord(f, col, front(contour, -49.5), 5.9)
         f.hem(col, "Reverse", f.line, front(contour, 49.5), 21, 1.85, (0, 1, 0), False)
@@ -510,10 +518,10 @@ def _ellipse(x, z, w, h):
     return np.stack((x+w*np.cos(a)/2, z+h*np.sin(a)/2), axis=1)
 
 
-def _horse(f, col):
+def _horse(f, col, fabric):
     """Raised galloping horse crest. The silk profile is drawn in local XZ."""
     from trackside_fabric import satin
-    body = f.dye("Medallion", "0c2d1e")
+    body = f.dye("Medallion", fabric)
     gold = f.dye("Champagne", "f3b85a", True)
     rings = []
     for y, pad in ((-41, 6), (-44, 1), (-50, 0), (-65, 0), (-72, 2), (-76, 6)):
@@ -549,7 +557,9 @@ def _horse(f, col):
         tip = np.array([(37,8), (44,13), (52,12), (61,5), (69,5-i*2)], float)
         tip[:, 1] += 1.8-i*2
         f.yarn(col, "Tail", gold, front(tip, -79)+(0, 0, 650), (1.2, 2, 2, 1.4, .1))
-    f.bead(col, "Eye", body, (-46, -80.5, 674), (1.57, 1.3, 1.75))
+    # The approved crest shares its dark green felt with the horse's eye.
+    eye = body if fabric.lower() == _CREST_GROUND else f.dye("Crest eye", _CREST_GROUND)
+    f.bead(col, "Eye", eye, (-46, -80.5, 674), (1.57, 1.3, 1.75))
 
 
 def _finish_name(f, col, race):
@@ -681,15 +691,19 @@ def build_finish_post():
     return make_finish_post(race="桜花賞", venue="阪神")
 
 
-def make_finish_post(*, race, venue):
+def make_finish_post(*, race, venue, colours=None):
     """Finish marker with individually replaceable crest, title and venue."""
-    f = _kit("FinishPost", .01, 202613)
+    # Only the venue patch uses Pine here. Keep the bunting's Navy unchanged.
+    dyes = {} if colours is None else {"Pine": colours["venue"][1:]}
+    arch = "16391d" if colours is None else colours["race"][1:]
+    badge = dyes.get("Pine", _CREST_GROUND)
+    f = _kit("FinishPost", .01, 202613, dyes=dyes)
     f.gold = f.dye("Antique", "db8c17", True)
     f.line = f.dye("Gilt shadow", "a56412", True)
     f.mint = f.dye("Reeds", "6c9363")
     _finish_stage(f, venue)
-    _shoe(f, group(f.root, "Shoe"))
+    _shoe(f, group(f.root, "Shoe"), arch)
     _finish_name(f, group(f.root, "Title"), race)
     _flourish(f, group(f.root, "Fan"))
-    _horse(f, group(f.root, "Crest"))
+    _horse(f, group(f.root, "Crest"), badge)
     return f.root

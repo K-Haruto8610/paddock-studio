@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゴール板と横断幕の配色 ｜ Paddock Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183d32;--paper:#f9f7ef;--quiet:#54685d;--line:#d7dbce;--accent:#993d25}
+body{width:min(1360px,94%);margin:auto;padding-bottom:32px;background:var(--paper);color:var(--ink);font:15px/1.6 "Yu Gothic UI",Meiryo,sans-serif}
+header,.bar,.actions,.mode,.legend,label,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
+header b{font:700 21px Georgia,serif}
+a,button{color:inherit}
+button,input,a{cursor:pointer}
+a{text-underline-offset:4px}
+button{padding:8px 13px;border:1px solid var(--line);border-radius:7px;background:#fffdf9;font:inherit}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true],#save{background:var(--ink);color:white;border-color:var(--ink)}
+h1,h2,p{margin:0}
+h1{font:700 clamp(22px,2.8vw,36px)/1.35 'Yu Mincho',serif;margin:20px 0 16px}
+#choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#choices button{text-align:left;font-size:clamp(12px,1vw,15px);padding:10px 12px}
+.legend{font-size:13px;gap:5px;margin-bottom:4px;font-weight:600}
+.legend i{display:inline-block;width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1px #ffffff88}
+.legend i+i{margin-right:5px}
+.bar{margin:20px 0 10px;justify-content:space-between}
+.bar strong{font-size:19px}
+.mode{gap:3px}
+.mode button{font-size:14px;padding:5px 14px}
+.pair,.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{min-width:0}
+h2{font-size:16px;padding-bottom:7px}
+em{font:700 15px Georgia,serif;color:var(--accent);padding-right:9px}
+img{display:block;width:100%;aspect-ratio:1.5;object-fit:contain;border-radius:10px;background:#e7e1d5}
+article a{display:block;cursor:zoom-in}
+.inputs{gap:8px;margin-top:8px}
+label{gap:11px;font-size:14px;line-height:1.4;flex-wrap:nowrap;background:#fffdf8;padding:11px;border-radius:7px;border:1px solid var(--line);cursor:pointer}
+input{appearance:none;background:transparent;border:0;width:42px;height:42px;padding:0;flex-shrink:0}
+input::-webkit-color-swatch-wrapper{padding:0}
+input::-webkit-color-swatch{border:none;border-radius:6px}
+code{font:13px/1.5 Consolas,monospace;display:block;color:var(--quiet)}
+.actions{margin-top:18px;justify-content:space-between}
+p,footer{color:var(--quiet);font-size:14px}
+#status{color:var(--accent);font-size:14px;margin-bottom:8px}
+footer{border-top:1px solid var(--line);border-bottom:0;margin-top:18px}
+@media(max-width:900px){#choices{grid-template-columns:repeat(3,1fr)}label{padding:7px;gap:7px;font-size:12px}input{width:32px;height:32px}}
+@media(max-width:700px){#choices,.pair{grid-template-columns:1fr}#choices button{display:flex;align-items:center;gap:12px;padding:8px 12px;font-size:14px}.legend{margin:0}header,footer{font-size:13px}.actions button{font-size:13px}}
+</style>
+</head>
+<body>
+<header><b>Paddock Studio</b><a href="index.html">開催別の設備と積雪比較へ ↗</a></header>
+<h1>ゴール板と横断幕の配色</h1>
+<nav id="choices" aria-label="レースを選ぶ"></nav>
+<main>
+<div class="bar">
+<strong id="name"></strong>
+<div class="mode"><button id="base">承認版</button><button id="study">配色案</button></div>
+</div>
+<div class="pair">
+<article><h2><em>13</em>ゴール板</h2>
+<a target="_blank" rel="noopener"><img alt="ゴール板の試写"></a>
+<div class="inputs">
+<label><input type="color" data-prop="finish_post" data-part="race"><span>蹄鉄の地色<code></code></span></label>
+<label><input type="color" data-prop="finish_post" data-part="venue"><span>場名札と紋章<code></code></span></label>
+</div></article>
+<article><h2><em>22</em>横断幕</h2>
+<a target="_blank" rel="noopener"><img alt="横断幕の試写"></a>
+<div class="inputs">
+<label><input type="color" data-prop="banners" data-part="venue"><span>左の競馬場名<code></code></span></label>
+<label><input type="color" data-prop="banners" data-part="race"><span>右のレース名<code></code></span></label>
+</div></article>
+</div>
+<div class="actions">
+<div><p id="status" aria-live="polite"></p>
+<p>色見本を押して編集できます。画像は撮影済みの試写です。変更した色は設定を保存し、Blender で再生成すると反映されます。</p></div>
+<div class="actions" style="margin:0"><button id="reset">このレースの配色案に戻す</button><button id="save">5レースの設定を保存</button></div>
+</div>
+</main>
+<footer><span>Blender 5.3 ／ Cycles　画像を押すと原寸表示</span><a href="README.md">設定の使い方</a></footer>
+<script>
+// Embedded so the controls work locally even when file:// fetch is unavailable.
+const races = [["2026120607040211","チャンピオンズカップ","中京","臙脂と濃紺","#8D2032","#182B4C","#97273A","#182B4C"],
+  ["2026112905050812","ジャパンカップ","東京","瑠璃と深紅","#153F87","#8C1634","#153F87","#8C1634"],
+  ["2026112208050611","マイルチャンピオンシップ","京都","京紫と葡萄色","#532D77","#621E4A","#532D77","#621E4A"],
+  ["2026092706040911","スプリンターズステークス","中山","青緑と墨紺","#00605D","#19283C","#00605D","#19283C"],
+  ["2026121309050411","阪神ジュベナイルフィリーズ","阪神","木苺と紫紺","#9F2456","#452653","#AD285A","#452653"]];
+const $=id=>document.getElementById(id);
+const inputs=[...document.querySelectorAll("input[type=color]")];
+const preset=([id,name,venue,title,a,b,c,d])=>({
+  finish_post:{race:a,venue:b}, banners:{race:c,venue:d}
+});
+const settings=Object.fromEntries(races.map(row=>[row[0],preset(row)]));
+let index=0, original=false;
+function status(){
+  const edits=races.filter(r=>JSON.stringify(preset(r))!==JSON.stringify(settings[r[0]])).length;
+  $('status').textContent=(original?'承認版の画像を表示中。下の色見本は次回の生成用です。':'配色案の試写を表示中。')+
+    (edits?'　'+edits+'レースの設定を編集済みです。':'');
+}
+function draw(){
+  const [id,name,venue,title]=races[index];
+  Array.from($('choices').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
+  $('base').setAttribute('aria-pressed',original);
+  $('study').setAttribute('aria-pressed',!original);
+  $('name').textContent=name+'　／　'+(original?'承認版':title);
+  document.querySelectorAll('article img').forEach((img,i)=>{
+    const path=(original?'races':'colours')+'/'+id+'/'+(i===0?'13':'22')+'.jpg';
+    img.parentElement.href=img.src=path;
+    img.alt=name+' '+(i===0?'ゴール板':'横断幕')+' '+(original?'承認版':'配色案');
+  });
+  for(const input of inputs){
+    const value=settings[id][input.dataset.prop][input.dataset.part];
+    input.value=value;
+    input.parentElement.querySelector('code').textContent=value;
+  }
+  status();
+}
+races.forEach(([id,name,venue,title,main,accent],i)=>{
+  const button=document.createElement('button');
+  button.innerHTML='<span class="legend"><i style="background:'+main+'"></i><i style="background:'+accent+'"></i>'+venue+'</span>'+name;
+  button.onclick=()=>{index=i;draw()};
+  $('choices').append(button);
+});
+for(const input of inputs){
+  input.oninput=()=>{
+    const value=input.value.toUpperCase();
+    settings[races[index][0]][input.dataset.prop][input.dataset.part]=value;
+    input.parentElement.querySelector('code').textContent=value;
+    status();
+  };
+}
+$('study').onclick=()=>{original=false;draw()};
+$('base').onclick=()=>{original=true;draw()};
+$('reset').onclick=()=>{settings[races[index][0]]=preset(races[index]);original=false;draw()};
+$('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.download='race-colours.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(settings,null,2)+'\n'],{type:'application/json'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+draw();
+</script>
+</body>
+</html>
