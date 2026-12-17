@@ -1,4 +1,19 @@
 {
+  "cherry@v6": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜の試写と判定",
+    "digest": "79d8a0a1c966add0ff9c07e0ede5a56aef7531eba47c7b561972c12ae79f982a"
+  },
+  "cherry_b@v6": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜の試写と判定",
+    "digest": "fc486af6be6fe80be411fcc30ad72512b3047e485806447f55f335fe90ae6ff4"
+  },
+  "cherry_c@v6": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#桜の試写と判定",
+    "digest": "87526063daa6abf5c675f322581dae883745237056add2a0df8d05951b710aee"
+  },
   "ginkgo@v2": {
     "date": "2026-12-17",
     "record": "blender/library/README.md#桜とイチョウの新版",

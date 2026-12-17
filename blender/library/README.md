@@ -10,7 +10,7 @@ Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目
 
 [![保存版の桜とイチョウの A 型を並べた試写](../tree_studies/boa-v6/pair.jpg)](../tree_studies/boa-v6/pair.jpg)
 
-**2026-12-17　イチョウ v2 は採用済み、桜 v6 は確認用の候補。** オーナーの「イチョウは完了」を下のフェルトのイチョウ3型に記録した。[採用台帳](approvals.json)で版と内容を照合する。桜は同時に共有された接写に合わせて作り直した。[樹種別の見本と検収方法](../../docs/STYLE_GUIDE.md#樹種別の形状) ／ [桜の拡大試写](../tree_studies/boa-v6/cherry.jpg)。下の各画像で単体試写を拡大できる。ID は保存した Blender コレクションへのリンク。
+**2026-12-17　桜 v6 とイチョウ v2 を各3型とも採用。** オーナーの「イチョウは完了」を下のフェルトのイチョウ3型に記録した。桜は[試写と判定](#桜の試写と判定)を参照。撮影時は[採用台帳](approvals.json)で版と内容を照合する。[樹種別の見本と検収方法](../../docs/STYLE_GUIDE.md#樹種別の形状) ／ [桜の拡大試写](../tree_studies/boa-v6/cherry.jpg)。下の各画像で単体試写を拡大できる。ID は保存した Blender コレクションへのリンク。
 
 | A | B | C |
 |---|---|---|
@@ -27,6 +27,8 @@ Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目
 
 ### 桜の試写と判定
 
+**2026-12-17　オーナーが桜 v6 の3型を「承認します」と回答。** 対象は毛先と花びらの反りを調整した [A](cherry/v6/preview.jpg)・[B](cherry_b/v6/preview.jpg)・[C](cherry_c/v6/preview.jpg) の Blender 5.3 / Cycles 版（提出版 `79f1c465a180071b3ed63de339f99986d7eb76b2`）。演出・撮影に渡す ID は `cherry@v6`、`cherry_b@v6`、`cherry_c@v6`。旧版には今回の承認を適用しない。
+
 2026-12-17、オーナーが桜 v3 を不合格と判定。対象は [A](cherry/v3/preview.jpg)・[B](cherry_b/v3/preview.jpg)・[C](cherry_c/v3/preview.jpg) の3型。毛束を減らした後も太い糸が詰まって見え、色・陰影の重さ、花の厚み、幹の仕上げ、背景と床に差があった。比較用に残し、[撮影から除外](holds.json)した。
 
 | 毛の密度を見直す前の v4 | 密度の基準となる v5 | 毛先と反りを調整した v6 |
@@ -35,7 +37,7 @@ Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目
 
 v4 では毛がまだ詰まって見えるとの指摘を受け、v5 では六つの房に生える毛を約22%減らした。保存版の `Cherry.Panel0` から `Cherry.Panel5` まで、各房の `Curl`、`Down`、`Base`、`Nap` の曲線数を合計した値。花・幹の起毛と刺繍は含めない。[試作の比較条件](../../docs/archive/sakura-boa-20261217-prereg.md)。
 
-2026-12-17、オーナーが v5 の毛の密度を了承。v6 は同じ布地、同じ位置に同じ本数を植えた。花びらは正面の輪郭を保ち、奥行きを変えた。[比較条件](../../docs/archive/sakura-tips-20261217-prereg.md)と[保存版の検査](../inspect_boa.py)を参照。モデル全体は確認待ち。
+2026-12-17、オーナーが v5 の毛の密度を了承。v6 は同じ布地、同じ位置に同じ本数を植えた。花びらは正面の輪郭を保ち、奥行きを変えた。[比較条件](../../docs/archive/sakura-tips-20261217-prereg.md)と[保存版の検査](../inspect_boa.py)を参照。
 
 | 型 | v4 の本数 | v5 の本数 | v6 の本数 |
 |---|---:|---:|---:|
@@ -49,7 +51,7 @@ v4 では毛がまだ詰まって見えるとの指摘を受け、v5 では六�
 
 [季節と天候の比較ページ](../weather_data/index.html)をローカルのブラウザで開く。晴・曇・小雨・雨・小雪・雪を同じカメラ、同じレース時刻で左右に並べて比較できる。操作と再現方法は[天候の設定](../weather_data/README.md)を参照。下は配置の試写。
 
-| 満開の桜（保留） | 紅葉したモミジ（合格） |
+| 満開の桜 v1（保留） | 紅葉したモミジ v1（合格） |
 |---|---|
 | [![春](../weather_data/inspection/spring.jpg)](../weather_data/inspection/spring.jpg) | [![秋](../weather_data/inspection/autumn.jpg)](../weather_data/inspection/autumn.jpg) |
 

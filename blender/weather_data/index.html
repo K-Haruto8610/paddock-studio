@@ -43,11 +43,11 @@ nav{flex-wrap:wrap;gap:.75em}nav b{width:100%}body{font-size:14px}.trio figcapti
 <section id="season">
 <small>BLENDER 5.3　/　CYCLES　　2026.12.17</small>
 <h1>季節と天候の試写</h1>
-<p><strong>合格　モミジ3型・天候6種　　保留　桜3型・イチョウ3型</strong></p>
-<p>桜とイチョウは元の造形指示から見直します。保留中の素材は比較用に残しています。画像から原寸の試写を開けます。</p>
+<p><strong>採用済み　桜 v6・イチョウ v2・モミジ v1 各3型と天候6種</strong></p>
+<p>春の配置試写には保留中の桜 v1 を使用しています。撮影に使うモデルは<a href="#trees">採用済みの樹木9点</a>から選べます。</p>
 <div class="pair">
 <figure><a href="inspection/autumn.jpg"><img width="1440" style="height:auto" src="inspection/autumn.jpg" alt="秋の試写、赤いモミジ"></a><figcaption>秋　｜　モミジは合格</figcaption></figure>
-<figure><a href="inspection/spring.jpg"><img width="1440" style="height:auto" src="inspection/spring.jpg" alt="春の試写、ピンクの桜"></a><figcaption>春　｜　桜は保留</figcaption></figure>
+<figure><a href="inspection/spring.jpg"><img width="1440" style="height:auto" src="inspection/spring.jpg" alt="春の試写、初版の桜"></a><figcaption>春　｜　桜 v1 は保留</figcaption></figure>
 </div></section>
 <section id="weather">
 <small>01　/　天候</small>
@@ -64,7 +64,7 @@ nav{flex-wrap:wrap;gap:.75em}nav b{width:100%}body{font-size:14px}.trio figcapti
 <small>02　/　樹木</small><h2>樹種ごとの3つの形</h2>
 <p>正面から見た樹冠の張り出し、頂の位置、枝の分かれ方が異なります。画像を選ぶと単体の試写を開けます。</p>
 <div id="gallery"></div>
-<a href="inspection/crowns.html">正面と側面の輪郭・重心・枝張りを確認する</a>
+<a href="../tree_studies/boa-v6/crowns.html">桜 v6 とイチョウ v2 の輪郭</a>　<a href="inspection/crowns.html">モミジ v1 と桜・イチョウの初版の輪郭</a>
 </section>
 <footer>判定は指定した素材の Cycles 版に限ります。ほかの素材や配置全体、UE 変換後の採否は別に確認します。</footer>
 </main>
@@ -99,14 +99,14 @@ function move(event) {
 }
 pane.onpointerdown = e => {pane.setPointerCapture(e.pointerId);move(e)};
 pane.onpointermove = e => {if(pane.hasPointerCapture(e.pointerId)) move(e)};
-for(const [name,title] of [["maple","モミジ"],["cherry","桜"],["ginkgo","イチョウ"]]){
+for(const [name,title,version] of [["maple","モミジ","v1"],["cherry","桜","v6"],["ginkgo","イチョウ","v2"]]){
   const row = document.createElement("div"), heading = document.createElement("h3");
   row.className = "trio";
-  heading.textContent = title + (name === "maple" ? "　合格" : "　保留");
+  heading.textContent = title + " " + version + "　採用済み";
   byId("gallery").append(heading,row);
   for (const variant of ["A","B","C"]){
     const key = name + (variant === "A" ? "" : "_" + variant.toLowerCase());
-    const base = "../library/" + key + "/v1/";
+    const base = "../library/" + key + "/" + version + "/";
     const figure = document.createElement("figure");
     figure.innerHTML = '<a href="'+base+'preview.jpg"><img src="'+base+'preview.jpg" alt="'+title+variant+'"></a>'
        +'<figcaption>'+title+' '+variant+'　<a href="'+base+'model.blend">.blend</a></figcaption>';

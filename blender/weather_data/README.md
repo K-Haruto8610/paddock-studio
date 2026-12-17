@@ -10,9 +10,10 @@
 |---|---|---|
 | 紅葉したモミジ | 合格 | [A](../library/maple/v1/preview.jpg)・[B](../library/maple_b/v1/preview.jpg)・[C](../library/maple_c/v1/preview.jpg) の各 v1。[採用台帳](../library/approvals.json) |
 | 天候による作り分け | 合格 | 下の6条件を含む weather@v1。[描画設定と画像の照合記録](approval.json) |
-| 満開の桜、黄葉のイチョウ | 保留 | [桜](inspection/spring.jpg)・[イチョウ](../library/ginkgo/v1/preview.jpg)各3型の v1。[保留台帳](../library/holds.json) |
+| 満開の桜、黄葉のイチョウ | 採用 | [桜 v6](../library/README.md#桜の試写と判定)・[イチョウ v2](../library/README.md#桜とイチョウの新版) 各3型。[採用台帳](../library/approvals.json) |
+| 桜、イチョウの初版 | 保留 | [桜](inspection/spring.jpg)・[イチョウ](../library/ginkgo/v1/preview.jpg)各3型の v1。[保留台帳](../library/holds.json) |
 
-桜とイチョウの初版は元の指示どおりに造形したが、その指示が求めていた品質自体が不十分だった。初版は比較用に残し、撮影には使わない。新たに提供された素材見本をもとに制作した[桜とイチョウの新版](../library/README.md#桜とイチョウの新版)は別に判定する。
+桜とイチョウの初版は比較用に残し、撮影には使わない。春の配置試写は桜 v1 を使った当時の記録。撮影には上記の採用版を指定する。
 
 判定の対象外は試写に使った馬、松、芝などの既存素材、配置・映像全体、他の季節や別の描画経路。上の承認を UE 用に変換したモデルへ移さない。
 
