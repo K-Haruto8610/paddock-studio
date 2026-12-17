@@ -8,30 +8,38 @@ Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目
 
 ## 桜とイチョウの新版
 
-[![保存版の桜とイチョウの A 型を並べた試写](../tree_studies/boa/pair.jpg)](../tree_studies/boa/pair.jpg)
+[![保存版の桜とイチョウの A 型を並べた試写](../tree_studies/boa-v5/pair.jpg)](../tree_studies/boa-v5/pair.jpg)
 
-**2026-12-17　イチョウ v2 は採用済み、桜 v4 は確認用の候補。** オーナーの「イチョウは完了」を下のフェルトのイチョウ3型に記録した。[採用台帳](approvals.json)で版と内容を照合する。桜は同時に共有された接写に合わせて作り直した。[樹種別の見本と検収方法](../../docs/STYLE_GUIDE.md#樹種別の形状) ／ [桜の拡大試写](../tree_studies/boa/cherry.jpg)。下の各画像で単体試写を拡大できる。ID は保存した Blender コレクションへのリンク。
+**2026-12-17　イチョウ v2 は採用済み、桜 v5 は確認用の候補。** オーナーの「イチョウは完了」を下のフェルトのイチョウ3型に記録した。[採用台帳](approvals.json)で版と内容を照合する。桜は同時に共有された接写に合わせて作り直した。[樹種別の見本と検収方法](../../docs/STYLE_GUIDE.md#樹種別の形状) ／ [桜の拡大試写](../tree_studies/boa-v5/cherry.jpg)。下の各画像で単体試写を拡大できる。ID は保存した Blender コレクションへのリンク。
 
 | A | B | C |
 |---|---|---|
-| [![桜 A](cherry/v4/preview.jpg)](cherry/v4/preview.jpg) | [![桜 B](cherry_b/v4/preview.jpg)](cherry_b/v4/preview.jpg) | [![桜 C](cherry_c/v4/preview.jpg)](cherry_c/v4/preview.jpg) |
-| [cherry@v4](cherry/v4/model.blend)　1輪＋2枚 | [cherry_b@v4](cherry_b/v4/model.blend)　1輪＋2枚 | [cherry_c@v4](cherry_c/v4/model.blend)　1輪＋2枚 |
+| [![桜 A](cherry/v5/preview.jpg)](cherry/v5/preview.jpg) | [![桜 B](cherry_b/v5/preview.jpg)](cherry_b/v5/preview.jpg) | [![桜 C](cherry_c/v5/preview.jpg)](cherry_c/v5/preview.jpg) |
+| [cherry@v5](cherry/v5/model.blend)　1輪＋2枚 | [cherry_b@v5](cherry_b/v5/model.blend)　1輪＋2枚 | [cherry_c@v5](cherry_c/v5/model.blend)　1輪＋2枚 |
 | [![イチョウ A](ginkgo/v2/preview.jpg)](ginkgo/v2/preview.jpg) | [![イチョウ B](ginkgo_b/v2/preview.jpg)](ginkgo_b/v2/preview.jpg) | [![イチョウ C](ginkgo_c/v2/preview.jpg)](ginkgo_c/v2/preview.jpg) |
 | [ginkgo@v2](ginkgo/v2/model.blend) | [ginkgo_b@v2](ginkgo_b/v2/model.blend) | [ginkgo_c@v2](ginkgo_c/v2/model.blend) |
 
-[桜](../library_src/cherry_v4.py)は、細い繊維が同じ方向にゆるく巻く毛束と、短い下毛を六つの房に重ねた。[フェルトの五弁の花1輪と花びら2枚](../library_src/cherry_blossom_v4.py)の縁は少し毛に沈む。[幹](../library_src/cherry_stock_v4.py)は明るい茶色のフェルトで、根元の針目の間隔を変えた。型ごとのシードで制作時に位置と角度を変え、同じ型の複製では配置を再現する。単独の花びらだけを使った桜 v2 は制作途中の試作。撮影用の版には含めない。
+[桜](../library_src/cherry_v5.py)は、六つの房の布地を保ち、毛束の間隔を広げた。巻き毛を細くして、毛先を少し長く残した。[フェルトの五弁の花1輪と花びら2枚](../library_src/cherry_blossom_v4.py)の縁は少し毛に沈む。花芯は濃淡の異なる糸をより合わせ、放射状の刺繍の先に玉留めを置いた。[幹](../library_src/cherry_stock_v4.py)は明るい茶色のフェルトで、根元の針目の間隔を変えた。型ごとのシードで制作時に位置と角度を変え、同じ型の複製では配置を再現する。単独の花びらだけを使った桜 v2 は制作途中の試作。撮影用の版には含めない。
 
 [イチョウ](../library_src/ginkgo_v2.py)は[根元が広がる短い幹](../library_src/tree_stock.py)に、厚みのある扇形の葉を前後と側面に計39枚重ね、葉脈を刺繍で表現した。
 
-樹冠の[正面と側面の投影図](../tree_studies/boa/crowns.html)と[実測値](../tree_studies/boa/crowns.json)は毛羽と糸を省き、花びらと葉を含む。図の生成時に保存モデルから花びらの枚数と枝が樹冠に入るまでの長さも確認する。下の手順は試写専用。演出・撮影では採用済みの版だけを指定する。
+樹冠の[正面と側面の投影図](../tree_studies/boa-v5/crowns.html)と[実測値](../tree_studies/boa-v5/crowns.json)は毛羽と糸を省き、花びらと葉を含む。図の生成時に保存モデルから花びらの枚数と枝が樹冠に入るまでの長さも確認する。下の手順は試写専用。演出・撮影では採用済みの版だけを指定する。
 
 ### 桜の試写と判定
 
 2026-12-17、オーナーが桜 v3 を不合格と判定。対象は [A](cherry/v3/preview.jpg)・[B](cherry_b/v3/preview.jpg)・[C](cherry_c/v3/preview.jpg) の3型。毛束を減らした後も太い糸が詰まって見え、色・陰影の重さ、花の厚み、幹の仕上げ、背景と床に差があった。比較用に残し、[撮影から除外](holds.json)した。
 
-| 不合格の v3 | 確認用の v4 |
-|---|---|
-| [![旧条件](../tree_studies/textiles/cherry.jpg)](../tree_studies/textiles/cherry.jpg) | [![窓光とリネンの床](../tree_studies/boa/cherry.jpg)](../tree_studies/boa/cherry.jpg) |
+| 不合格の v3 | 毛の密度を見直す前の v4 | 確認用の v5 |
+|---|---|---|
+| [![旧条件](../tree_studies/textiles/cherry.jpg)](../tree_studies/textiles/cherry.jpg) | [![前回の窓光](../tree_studies/boa/cherry.jpg)](../tree_studies/boa/cherry.jpg) | [![窓光とリネンの床](../tree_studies/boa-v5/cherry.jpg)](../tree_studies/boa-v5/cherry.jpg) |
+
+v4 では毛がまだ詰まって見えるとの指摘を受け、v5 では六つの房に生える毛を約22%減らした。保存版の `Cherry.Panel0` から `Cherry.Panel5` まで、各房の `Curl`、`Down`、`Base`、`Nap` の曲線数を合計した値。花・幹の起毛と刺繍は含めない。[試作の比較条件](../../docs/archive/sakura-boa-20261217-prereg.md)。
+
+| 型 | v4 の本数 | v5 の本数 | 減少率 |
+|---|---:|---:|---:|
+| A | [372,903](cherry/v4/preview.jpg) | [291,255](cherry/v5/preview.jpg) | 21.9% |
+| B | [383,867](cherry_b/v4/preview.jpg) | [299,031](cherry_b/v5/preview.jpg) | 22.1% |
+| C | [383,460](cherry_c/v4/preview.jpg) | [299,035](cherry_c/v5/preview.jpg) | 22.0% |
 
 比較には提供された接写「1000006071.jpg」を使い、[6項目](../../docs/STYLE_GUIDE.md#樹種別の形状)を確認する。単体試写は同じ照明とカメラで被写界深度を切り、上の拡大試写は窓光、床、被写界深度も含めて比較する。照明・壁・床・見本の名札はモデルに含めない。
 
@@ -89,7 +97,7 @@ $blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 & $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify horse@v1 hooded@v1 pine@v1 broadleaf@v1 hedge@v1 rail@v1 turf@v1 flowers@v1
 & $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify cherry@v1 cherry_b@v1 cherry_c@v1 maple@v1 maple_b@v1 maple_c@v1 ginkgo@v1 ginkgo_b@v1 ginkgo_c@v1
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_crowns.py -- --out outputs/crowns-review
-& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify cherry@v4 cherry_b@v4 cherry_c@v4 ginkgo@v2 ginkgo_b@v2 ginkgo_c@v2
+& $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify cherry@v5 cherry_b@v5 cherry_c@v5 ginkgo@v2 ginkgo_b@v2 ginkgo_c@v2
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_crowns.py -- --textiles --out outputs/crowns-textiles
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_textiles.py -- --variant A --yaw 0 --device OPTIX --out outputs/crowns-textiles/pair.jpg
 & $blender -b --factory-startup --python-exit-code 1 -P blender/inspect_textiles.py -- --variant A --portrait --yaw 0 --device OPTIX --out outputs/crowns-textiles/cherry.jpg

@@ -1,4 +1,5 @@
 """Spring sakura. Open locks of crimped wool on a lightly stuffed backing."""
+from dataclasses import dataclass
 from math import tau
 
 import numpy as np
@@ -10,7 +11,30 @@ from flora import _locks
 from wool import _collection, _felt, _fibres, _surface
 
 
-def _soft_fibres():
+@dataclass(frozen=True)
+class Pile:
+    pitch: float
+    radius: tuple
+    turns: tuple
+    loft: tuple
+    spread: float
+    flyaway: float
+    layers: tuple
+    nap: float
+    transmission: float
+
+
+BOA_V4 = Pile(
+    pitch=.187, radius=(.028, .051), turns=(.53, 1.08), loft=(.089, .145),
+    spread=.012, flyaway=.024,
+    layers=(("Curl", 42, 11, .0038, .00342),
+            ("Down", 20, 8, .0082, .00185),
+            ("Base", 17, 6, .010, .00255)),
+    nap=3550., transmission=.51,
+)
+
+
+def _soft_fibres(pile):
     mat = _felt("Cherry.Pastel", (.904, .48, .524))
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     surface = nodes["Principled BSDF"]
@@ -27,7 +51,7 @@ def _soft_fibres():
     path = nodes.new("ShaderNodeLightPath")
     factor = nodes.new("ShaderNodeMath")
     factor.operation = 'MULTIPLY'
-    factor.inputs[1].default_value = .51
+    factor.inputs[1].default_value = pile.transmission
     links.new(path.outputs["Is Shadow Ray"], factor.inputs[0])
     veil = nodes.new("ShaderNodeMixShader")
     through = nodes.new("ShaderNodeBsdfTransparent")
@@ -38,8 +62,8 @@ def _soft_fibres():
     return mat
 
 
-def _tufts(col, mesh, profiles, index, dye, rng, flowers):
-    roots, n = _locks(mesh, rng, .187)
+def _tufts(col, mesh, profiles, index, dye, rng, flowers, pile):
+    roots, n = _locks(mesh, rng, pile.pitch)
     outer = np.ones(len(n), bool)
     for j, (_, centre, radii, _, _) in enumerate(profiles):
         if index != j:
@@ -49,17 +73,13 @@ def _tufts(col, mesh, profiles, index, dye, rng, flowers):
     u /= np.linalg.norm(u, axis=1, keepdims=True)
     frame = np.stack((u, np.cross(n, u), n), axis=1)
     shape = (len(n), 1, 1)
-    radius = rng.uniform(.028, .051, shape)
-    spin = rng.choice([-1., 1.], shape)*rng.uniform(.53, 1.08, shape)*tau
-    loft = rng.uniform(.089, .145, shape)
+    radius = rng.uniform(*pile.radius, shape)
+    spin = rng.choice([-1., 1.], shape)*rng.uniform(*pile.turns, shape)*tau
+    loft = rng.uniform(*pile.loft, shape)
     lean = rng.uniform(-.066, .066, shape)
     # No solid strand inside the lock. Each filament starts at the cloth,
     # sweeps around a shared arc and trails away at a slightly different point.
-    for label, count, steps, fuzz, weight in (
-        ("Curl", 42, 11, .0038, .00342),
-        ("Down", 20, 8, .0082, .00185),
-        ("Base", 17, 6, .010, .00255),
-    ):
+    for label, count, steps, fuzz, weight in pile.layers:
         dist = (len(n), count, 1)
         t = np.linspace(0., 1., steps)[None, None, :]
         s = t * rng.uniform(.86, 1.08, dist)
@@ -67,10 +87,10 @@ def _tufts(col, mesh, profiles, index, dye, rng, flowers):
         phi = spin*(s-.32) + rng.normal(0., .32, dist)
         r = (radius + rng.normal(0., .016, dist))*(.43+.57*lift)
         x = r*np.cos(phi) + lean*s
-        y = r*np.sin(phi) + rng.normal(0., .012, dist)*s
+        y = r*np.sin(phi) + rng.normal(0., pile.spread, dist)*s
         z = (loft + rng.normal(0., .016, dist))*lift - .010 + .026*np.sin(phi)*s
         if label == "Down":
-            z += s*.024
+            z += s*pile.flyaway
             x += s*rng.normal(0., .034, dist)
         if label == "Base":
             phi = rng.uniform(0., tau, dist) + t*2.2
@@ -85,20 +105,20 @@ def _tufts(col, mesh, profiles, index, dye, rng, flowers):
                 widths*(1.-.90*t.reshape(1, steps)**5))
 
 
-def _tree(seed, profiles):
+def make_tree(seed, profiles, pile, sew):
     col = _collection("Cherry")
     col["seed"] = seed
     stock(col)
     mat = _felt("Cherry.Backing", (.928, .506, .541))
     panels = [_panel(col, mat, i, profile) for i, profile in enumerate(profiles)]
-    flowers = scatter(col, panels, seed)
-    dye = _soft_fibres()
+    flowers = sew(col, panels, seed)
+    dye = _soft_fibres(pile)
     rng = np.random.default_rng(seed)
     for i, mesh in enumerate(panels):
-        _tufts(col, mesh, profiles, i, dye, rng, flowers)
+        _tufts(col, mesh, profiles, i, dye, rng, flowers, pile)
         # A brushed lining breaks up reflections between the curled tips.
         under = np.random.default_rng(seed*10+i)
-        p, n = _surface(mesh, under, 3550.)
+        p, n = _surface(mesh, under, pile.nap)
         t = np.linspace(-.08, 1., 5)[None, :, None]
         d = n * under.uniform(.031, .093, (len(p), 1)) + under.normal(0., .030, p.shape)
         hair = p[:, None] + t*d[:, None]
@@ -108,12 +128,12 @@ def _tree(seed, profiles):
 
 
 def build_cherry():
-    return _tree(*profile_a())
+    return make_tree(*profile_a(), BOA_V4, scatter)
 
 
 def build_cherry_b():
-    return _tree(*profile_b())
+    return make_tree(*profile_b(), BOA_V4, scatter)
 
 
 def build_cherry_c():
-    return _tree(*profile_c())
+    return make_tree(*profile_c(), BOA_V4, scatter)

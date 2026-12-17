@@ -66,7 +66,7 @@ class _Backing:
 
 
 class _Petal:
-    def __init__(self, backing, foot, angle, length, spread, roll):
+    def __init__(self, backing, foot, angle, length, spread, roll, cupped):
         self.backing = backing
         self.foot = foot
         self.side = np.array([np.cos(angle), -np.sin(angle)])
@@ -74,10 +74,16 @@ class _Petal:
         self.length = length
         self.spread = spread
         self.roll = roll
+        self.cupped = cupped
 
     def depth(self, x, y, base):
         # Seat the foot below the pile and gently turn up the thinner sides.
-        fold = .245*x*x + .026*y*y + .46*self.roll*x*y
+        if self.cupped:
+            # The edges turn towards the viewer around a shallow hollow.
+            # Keep the foot and the outline in the same place as v4.
+            fold = .60*x*x + .072*y*y + .84*self.roll*x*y - .075*y*(1.-y)
+        else:
+            fold = .245*x*x + .026*y*y + .46*self.roll*x*y
         return base - .118 - self.length*fold
 
     def point(self, x, y, h):
@@ -114,10 +120,10 @@ def _nap(col, mesh, dye, rng):
     _fibres(col, mesh.name + '.Fuzz', dye, hair, [.00114, .00087, .00024])
 
 
-def _thread(col, name, p, cloth, silk, rng, single):
+def _thread(col, name, p, cloth, silk, rng, single, stitch_rng):
     # Three twisted strands radiate from every foot. Their ends dip below
     # the face and return through the felt in a tiny French knot.
-    stems, heads = [], []
+    stems, heads, twist_back, wraps = [], [], [], []
     for sign in (-1., 0., 1.):
         t = np.linspace(0., 1., 36)
         side = sign * (.078 if single else .131)
@@ -126,17 +132,42 @@ def _thread(col, name, p, cloth, silk, rng, single):
         y = .091 + (reach-.091)*t
         angle = t*tau*4
         h = .030 + .021*np.sin(np.pi*t)**.36
-        for twist in (-1., 1.):
-            stems.append(p.point(x + twist*.0045*np.cos(angle), y, h+twist*.0045*np.sin(angle)))
+        if stitch_rng is None:
+            for twist in (-1., 1.):
+                stems.append(p.point(x + twist*.0045*np.cos(angle), y, h+twist*.0045*np.sin(angle)))
+        else:
+            # Fan out the stitch holes along the centre ring. A small bow
+            # and alternating light and rose plies suggest hand tension.
+            x += sign*.026*(1.-t) + stitch_rng.uniform(-.012, .012)*np.sin(np.pi*t)
+            y -= .020*(1.-t)
+            angle = tau*(stitch_rng.uniform(3.2, 4.2)*t + stitch_rng.random())
+            h += stitch_rng.uniform(.008, .012)*np.sin(np.pi*t)
+            dx, dh = .0065*np.cos(angle), .0065*np.sin(angle)
+            twist_back.append(p.point(x-dx, y, h-dh))
+            stems.append(p.point(x+dx, y, h+dh))
         if sign == 0.:
             holes = stems[-1][[0, -1]]
         u = np.linspace(0., 1., 45)
         radius = (.014 if single else .021) * np.sin(u*np.pi)**.72
         coil = 4.53*tau*u
-        heads.append(p.point(side+radius*np.cos(coil), reach+radius*np.sin(coil),
-                             .030 + .049*u))
-    _fibres(col, name + '.Stamens', silk, np.array(stems), .0035)
-    _fibres(col, name + '.Knots', cloth, np.array(heads), .0058)
+        if stitch_rng is None:
+            heads.append(p.point(side+radius*np.cos(coil), reach+radius*np.sin(coil),
+                                 .030 + .049*u))
+        else:
+            # A short finishing turn over the dark knot catches the key light.
+            coil += stitch_rng.uniform(0., tau)
+            r = radius*stitch_rng.uniform(.97, 1.14)
+            heads.append(p.point(side+r*np.cos(coil), reach+r*np.sin(coil), .030+.060*u))
+            last = coil[-1] + tau*(u-1.)
+            wraps.append(p.point(side+r*np.cos(last), reach+r*np.sin(last), .049+.041*u))
+    if stitch_rng is None:
+        _fibres(col, name + '.Stamens', silk, np.array(stems), .0035)
+        _fibres(col, name + '.Knots', cloth, np.array(heads), .0058)
+    else:
+        _fibres(col, name + '.Stamens', silk, np.array(stems), .0041)
+        _fibres(col, name + '.Twist', cloth, np.array(twist_back), .0044)
+        _fibres(col, name + '.Knots', cloth, np.array(heads), .0063)
+        _fibres(col, name + '.Wraps', silk, np.array(wraps), .0032)
     # Tie into the panel at the actual stitch location, including on a seam.
     anchor = p.point(0., .185, 0.)
     depth, group = p.backing.front(anchor[0], anchor[2])
@@ -149,7 +180,7 @@ def _thread(col, name, p, cloth, silk, rng, single):
     return group
 
 
-def _sew(col, name, piece, materials, rng, single):
+def _sew(col, name, piece, materials, rng, single, stitch_rng):
     dye, thread, silk = materials
     outline = _outline()
     radius = np.array([0., .38, .72, .945, .992, 1., .986, .945, .83, .66, .49, .33, .17, 0.])[:, None]
@@ -159,11 +190,11 @@ def _sew(col, name, piece, materials, rng, single):
     mesh = _closed_shell(col, name, body, dye)
     obj = col.objects[mesh.name]
     obj['petal' if single else 'blossom_petal'] = True
-    obj['crown_group'] = _thread(col, name, piece, thread, silk, rng, single)
+    obj['crown_group'] = _thread(col, name, piece, thread, silk, rng, single, stitch_rng)
     _nap(col, mesh, dye, rng)
 
 
-def _centre(col, piece, thread, silk):
+def _centre(col, piece, thread, silk, stitch_rng):
     # A raised padded centre with a scalloped border of wrapped buttonhole stitch.
     root = piece.point(0., 0., 0.)
     t = np.linspace(0., tau, 173)
@@ -174,6 +205,16 @@ def _centre(col, piece, thread, silk):
     width = .029*(1.-t)
     spiral = np.stack((width*np.cos(tau*3*t), -.034-.012*np.sin(t*np.pi/2), width*np.sin(tau*3*t)), axis=1)
     _fibres(col, 'Cherry.Heart.Silk', silk, (root+spiral)[None], .0056)
+    if stitch_rng is not None:
+        # Each satin stitch dips into the padded heart on either side of
+        # the raised border. Expose a little of the rose thread between them.
+        u = np.linspace(0., 1., 15)[None, :]
+        a = tau*np.arange(10)[:, None]/10 + .092
+        a = a + stitch_rng.uniform(-.04, .04, a.shape) + .18*u
+        r = .015 + u*stitch_rng.uniform(.028, .034, (10, 1))
+        h = .013 + .034*np.sin(np.pi*u)**.76
+        satin = np.stack(np.broadcast_arrays(r*np.cos(a), -h, r*np.sin(a)), axis=-1)
+        _fibres(col, 'Cherry.Heart.Satin', silk, root+satin, .0043)
     anchor = root.copy()
     anchor[1] = piece.backing.front(root[0], root[2])[0] + .044
     tie = np.array([root+spiral[0], root+[.018, -.014, 0.], anchor-[.012, 0., 0.],
@@ -181,18 +222,47 @@ def _centre(col, piece, thread, silk):
     _fibres(col, 'Cherry.Heart.Tie', silk, tie[None], .005)
 
 
-def scatter(col, panels, seed):
+def _shadow_felt(felt):
+    """Transmit a little light only along shadow rays through the five petals."""
+    mat = felt.copy()
+    mat.name = 'Cherry.BlossomPink'
+    nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+    nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .32
+    nodes['Bump'].inputs['Strength'].default_value = .32
+    path = nodes.new('ShaderNodeLightPath')
+    path.location = (-200, 660)
+    through = nodes.new('ShaderNodeBsdfTransparent')
+    through.location = (160, -460)
+    # Two interfaces through a closed petal give roughly 16% transmission.
+    through.inputs['Color'].default_value = (.42, .38, .38, 1.)
+    mix = nodes.new('ShaderNodeMixShader')
+    mix.location = (430, 320)
+    output = nodes['Material Output']
+    output.location = (680, 320)
+    link(path.outputs['Is Shadow Ray'], mix.inputs[0])
+    link(nodes['Principled BSDF'].outputs[0], mix.inputs[1])
+    link(through.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], output.inputs['Surface'])
+    return mat
+
+
+def _scatter(col, panels, seed, stitch_rng):
     """Install the appliqués before spinning the ringlets. Leave the boa's RNG untouched."""
     rng = np.random.default_rng(seed)
     backing = _Backing(col, panels)
     felt = _felt('Cherry.PetalPink', (.814, .344, .393))
     thread = _felt('Cherry.RoseSilk', (.54, .185, .237))
-    silk = _felt('Cherry.BlushSilk', (.92, .476, .478))
+    blush = (.92, .476, .478) if stitch_rng is None else (.98, .604, .58)
+    silk = _felt('Cherry.BlushSilk', blush)
     for mat in (thread, silk):
         shader = mat.node_tree.nodes['Principled BSDF']
         shader.inputs['Roughness'].default_value = .35
         shader.inputs['Specular IOR Level'].default_value = .48
+    cupped = stitch_rng is not None
     materials = felt, thread, silk
+    flower = (_shadow_felt(felt), thread, silk) if cupped else materials
+    # The upper, loose petal is cut from the deeper rose part of the felt.
+    upper = (_felt('Cherry.RosePetal', (.670, .248, .305)), thread, silk) if cupped else materials
 
     # The first profile follows the reference photograph at 224 px per metre.
     amplitude = {1901: .012, 1902: .060, 1903: .070}[seed]
@@ -201,7 +271,7 @@ def scatter(col, panels, seed):
     petals = []
     for i in range(5):
         angle = .253 + i*tau/5 + turn + rng.uniform(-.031, .031)
-        piece = _Petal(backing, heart, angle, rng.uniform(.498, .543), 1., rng.uniform(-.21, .21))
+        piece = _Petal(backing, heart, angle, rng.uniform(.498, .543), 1., rng.uniform(-.21, .21), cupped)
         petals.append(piece)
     for centre, angle, length, width in [
         ((-.55, 3.21), -.992, .607, .84),
@@ -210,12 +280,24 @@ def scatter(col, panels, seed):
         at = centre + rng.uniform(-amplitude, amplitude, 2)
         angle += rng.uniform(-amplitude, amplitude)*2.25
         foot = at - length*.5*np.array([np.sin(angle), np.cos(angle)])
-        petals.append(_Petal(backing, foot, angle, length, width, rng.uniform(-.10, .10)))
+        petals.append(_Petal(backing, foot, angle, length, width, rng.uniform(-.10, .10), cupped))
 
     for i, p in enumerate(petals):
         name = f'Cherry.Blossom{i+1}' if i < 5 else f'Cherry.Petal{i-4}'
-        _sew(col, name, p, materials, rng, i >= 5)
-    _centre(col, petals[0], thread, silk)
+        single = i >= 5
+        cloth = (upper if i == 5 else materials) if single else flower
+        _sew(col, name, p, cloth, rng, single, None if single else stitch_rng)
+    _centre(col, petals[0], thread, silk, stitch_rng)
     col['petals'] = 2
     col['blossoms'] = 1
     return petals
+
+
+def scatter(col, panels, seed):
+    """Reproduce the v4 appliqués with the original random stream and shaders."""
+    return _scatter(col, panels, seed, None)
+
+
+def scatter_v5(col, panels, seed):
+    """Use an independent stream for the v5 embroidery, preserving petal placement."""
+    return _scatter(col, panels, seed, np.random.default_rng([seed, 5]))

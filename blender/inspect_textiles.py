@@ -96,18 +96,23 @@ def photo(library, suffix, yaw, out, device, portrait):
     scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = .84
     scene.view_settings.exposure = -.12
     if portrait:
-        # Broad side window, with light bouncing off the linen on the right.
-        scene.objects["Day"].location = (-5.25, -1.50, 5.75)
+        # A higher side window and a soft front bounce keep the stitching
+        # legible without whitening the loose fibres along the left shoulder.
+        scene.objects["Day"].location = (-6.35, -1.45, 6.64)
         scene.objects["Day"].rotation_euler = (centre - scene.objects["Day"].location).to_track_quat('-Z', 'Y').to_euler()
-        scene.objects["Day"].data.energy = 1730.
+        scene.objects["Day"].data.energy = 1740.
         scene.objects["Day"].data.color = (1., .965, .925)
-        scene.objects["Day"].data.size = 4.65
+        scene.objects["Day"].data.size = 4.18
         scene.objects["Rim"].location = (-2.9, 4.8, 7.2)
         scene.objects["Rim"].rotation_euler = (centre - scene.objects["Rim"].location).to_track_quat('-Z', 'Y').to_euler()
-        scene.objects["Rim"].data.energy = 940.
-        scene.objects["Window"].data.energy = 190.
-        scene.objects["Window"].data.color = (1., .98, .965)
-        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = .97
+        scene.objects["Rim"].data.energy = 565.
+        bounce = scene.objects["Window"]
+        bounce.location = (1.1, -4.9, 5.05)
+        bounce.rotation_euler = (Vector((.30, -1., 3.19)) - bounce.location).to_track_quat('-Z', 'Y').to_euler()
+        bounce.data.energy = 89.
+        bounce.data.size = 3.6
+        bounce.data.color = (1., .98, .965)
+        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = .73
         scene.view_settings.look = "AgX - Medium High Contrast"
         scene.view_settings.exposure = .10
     cam = bpy.data.cameras.new("Textiles")
@@ -115,9 +120,10 @@ def photo(library, suffix, yaw, out, device, portrait):
         cam.type = "PERSP"
         cam.lens = 72.
         cam.dof.use_dof = True
-        # Focus just inside the applique.
-        cam.dof.focus_distance = 10.26
-        cam.dof.aperture_fstop = 3.2
+        # Focus on the embroidery. Match a tabletop depth of field on the
+        # full-height library model, keeping individual fibres in front sharp.
+        cam.dof.focus_distance = 10.38
+        cam.dof.aperture_fstop = .95
     else:
         cam.type = "ORTHO"
         cam.ortho_scale = 9.64
