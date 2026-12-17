@@ -49,13 +49,13 @@ footer{border-top:1px solid var(--line);border-bottom:0;margin-top:18px}
 </style>
 </head>
 <body>
-<header><b>Paddock Studio</b><a href="index.html">開催別の設備と積雪比較へ ↗</a></header>
+<header><b>Paddock Studio</b><a href="g1/index.html">GⅠ全24レースの一覧へ ↗</a><a href="index.html">開催別の設備と積雪比較へ ↗</a></header>
 <h1>ゴール板と横断幕の配色</h1>
 <nav id="choices" aria-label="レースを選ぶ"></nav>
 <main>
 <div class="bar">
 <strong id="name"></strong>
-<div class="mode"><button id="base">承認版</button><button id="study">配色案</button></div>
+<div class="mode"><button id="base">共通色</button><button id="study">レース別の色</button></div>
 </div>
 <div class="pair">
 <article><h2><em>13</em>ゴール板</h2>
@@ -74,7 +74,7 @@ footer{border-top:1px solid var(--line);border-bottom:0;margin-top:18px}
 <div class="actions">
 <div><p id="status" aria-live="polite"></p>
 <p>色見本を押して編集できます。画像は撮影済みの試写です。変更した色は設定を保存し、Blender で再生成すると反映されます。</p></div>
-<div class="actions" style="margin:0"><button id="reset">このレースの配色案に戻す</button><button id="save">5レースの設定を保存</button></div>
+<div class="actions" style="margin:0"><button id="reset">このレースの承認色に戻す</button><button id="save">5レースの設定を保存</button></div>
 </div>
 </main>
 <footer><span>Blender 5.3 ／ Cycles　画像を押すと原寸表示</span><a href="README.md">設定の使い方</a></footer>
@@ -94,7 +94,7 @@ const settings=Object.fromEntries(races.map(row=>[row[0],preset(row)]));
 let index=0, original=false;
 function status(){
   const edits=races.filter(r=>JSON.stringify(preset(r))!==JSON.stringify(settings[r[0]])).length;
-  $('status').textContent=(original?'承認版の画像を表示中。下の色見本は次回の生成用です。':'配色案の試写を表示中。')+
+  $('status').textContent=(original?'共通色を表示中。下の色見本は次回の生成用です。':'承認済みのレース別の色を表示中。')+
     (edits?'　'+edits+'レースの設定を編集済みです。':'');
 }
 function draw(){
@@ -102,11 +102,11 @@ function draw(){
   Array.from($('choices').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
   $('base').setAttribute('aria-pressed',original);
   $('study').setAttribute('aria-pressed',!original);
-  $('name').textContent=name+'　／　'+(original?'承認版':title);
+  $('name').textContent=name+'　／　'+(original?'共通色':title);
   document.querySelectorAll('article img').forEach((img,i)=>{
     const path=(original?'races':'colours')+'/'+id+'/'+(i===0?'13':'22')+'.jpg';
     img.parentElement.href=img.src=path;
-    img.alt=name+' '+(i===0?'ゴール板':'横断幕')+' '+(original?'承認版':'配色案');
+    img.alt=name+' '+(i===0?'ゴール板':'横断幕')+' '+(original?'共通色':'レース別の色');
   });
   for(const input of inputs){
     const value=settings[id][input.dataset.prop][input.dataset.part];

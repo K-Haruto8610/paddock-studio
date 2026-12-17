@@ -58,7 +58,7 @@ class SignColours(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             race_pack.read_colours(self.path, self.race_id)
 
-    def test_reviewed_and_experimental_releases_are_separate(self):
+    def test_common_and_race_specific_releases_are_separate(self):
         review = catalog.LIBRARY.parent / "race_review"
         accepted = catalog.read(review / "approvals.json")
         records = catalog.read(review / "colours" / "variants.json")

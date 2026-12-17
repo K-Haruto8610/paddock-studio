@@ -1,0 +1,458 @@
+{
+  "february-stakes": {
+    "name": "フェブラリーステークス",
+    "venue": "東京",
+    "signs": {
+      "13": {
+        "asset": "afc12224da57e6b8a8cd58a30f585ad8b4934d3ff41d658caefd6603916c7b72",
+        "model": "0f895bce10765a4cf047fd5d28934051958a7160ee73249e945de18479055763",
+        "preview": "37f1db81695a9e63184734ed901fe8f14dc47e60b4b10e439e5c5553d9e2cb4d",
+        "colours": {
+          "race": "#253D57",
+          "venue": "#864220"
+        }
+      },
+      "22": {
+        "asset": "17a5bfa31980831e85bd51cb2a7162ad29d77020ae030576ee3c4f4fa2db467e",
+        "model": "438c35327ca2c658ed8d8ff2c520df506a7273106a806c09180fdaf8aea178e4",
+        "preview": "cb8c7ddb3ef4398025b9e018292601d9a9531281cfc94cab6e962940b93884b7",
+        "colours": {
+          "race": "#253D57",
+          "venue": "#864220"
+        }
+      }
+    }
+  },
+  "takamatsunomiya-kinen": {
+    "name": "高松宮記念",
+    "venue": "中京",
+    "signs": {
+      "13": {
+        "asset": "a373ea9adbb085127cc680dae9b77dfdfa8fabc906eac174e7fb96b0774799f6",
+        "model": "88f24bdbe5ff0aedce5ce91a31060efaace26b63e1bb2f5355dbe259dfc4b11e",
+        "preview": "6f4886fc69d69a8eb06725ef470d13e55f7853e9fb7a9abd857d15e252dbd048",
+        "colours": {
+          "race": "#B42524",
+          "venue": "#382451"
+        }
+      },
+      "22": {
+        "asset": "cd46be08b3d7faa67e8e775ea1857a1f098657ce41425b662896f5c4d98ec05e",
+        "model": "8c03ca2c489634ff2fd13a51862186c459df6c292c234c956facad319faeaba9",
+        "preview": "12163b8502bc9b6094d73145b769c3e731e8731c65f3a1febe58cd36e57d1d7f",
+        "colours": {
+          "race": "#B42524",
+          "venue": "#382451"
+        }
+      }
+    }
+  },
+  "osaka-hai": {
+    "name": "大阪杯",
+    "venue": "阪神",
+    "signs": {
+      "13": {
+        "asset": "e8f048447d8b64c1b6cac4cfa508879719c5c40534f20829beb400181af59c5b",
+        "model": "0aac1e1f51a0acec8bc77f45c44f44e326219184e8979b78d79c903f99757908",
+        "preview": "dca72fd7997cfd8fd1cbee4ef6a27bcac2a1ecb20b55d8660c091bf54e6f766b",
+        "colours": {
+          "race": "#00527B",
+          "venue": "#883523"
+        }
+      },
+      "22": {
+        "asset": "41db0887ef74b55adde789c887eb8113f66cabd40adcd26b133ee9974d7c103d",
+        "model": "dcc36f73cba476eb136cd19952ea07b391d1d90b9ce42b93ea862fce86890bef",
+        "preview": "3714c4acf0093262bdc58fa4f8961cfb0e32117e60203b02569ba644107437f9",
+        "colours": {
+          "race": "#00527B",
+          "venue": "#883523"
+        }
+      }
+    }
+  },
+  "oka-sho": {
+    "name": "桜花賞",
+    "venue": "阪神",
+    "signs": {
+      "13": {
+        "asset": "a72ce4d678e43aa9e1549fffde449490f9ec35a653b1cd0bef9a9f8dd7cb17cd",
+        "model": "3b776bb454e626070ef5f006f81c1ac58411f920a3890f56ee1d39d4c125fc2b",
+        "preview": "edc80d999a3558fe30b12f7dff1358181170edbe378223229f54e512499e6d94",
+        "colours": {
+          "race": "#B73865",
+          "venue": "#3D6236"
+        }
+      },
+      "22": {
+        "asset": "207b53ec617b0c8f5060bba14140e63d6a27c0296ec93e53761a4fcadc7f2f0e",
+        "model": "6087a9c4214f4fea46a005e4ae380b4ac2e3aa2fc2b4b7edcac2825a70e66bd7",
+        "preview": "5d79aab81fa32c6a73923be89696f250d6a01443451df88ddb1dda2a3fbf00f0",
+        "colours": {
+          "race": "#B73865",
+          "venue": "#3D6236"
+        }
+      }
+    }
+  },
+  "satsuki-sho": {
+    "name": "皐月賞",
+    "venue": "中山",
+    "signs": {
+      "13": {
+        "asset": "b98f549628f8a32b5486f13388c8e56e889e4a8b1fa5ab337db8ea852de71cd9",
+        "model": "46d77a7d5d6a533f2961c1c72afcf8d88cb179168b0c16262ed726853747a888",
+        "preview": "81bcf4e15ce6bf022601f8280b688cba57a113f375edf7cc1da8d90701a236ed",
+        "colours": {
+          "race": "#0D603A",
+          "venue": "#855006"
+        }
+      },
+      "22": {
+        "asset": "d1c77e9aaea4765455e98ed6198e216b4503b4b4e2bc6692bfa46ec9f0694a09",
+        "model": "87617c03fcf1aa1634bcdfbf3933d92a08fad24749a7cb100684cd924f6dd6b2",
+        "preview": "dcef06c2bfc6b5f91aa44406a3cb7f74727917a1c3e18c43fa0c5b2163a68851",
+        "colours": {
+          "race": "#0D603A",
+          "venue": "#855006"
+        }
+      }
+    }
+  },
+  "tenno-sho-spring": {
+    "name": "天皇賞（春）",
+    "venue": "京都",
+    "signs": {
+      "13": {
+        "asset": "ca0e1fd23990fc538452a3a7ed2ddcd2325953c9de3eab3ff9f4252bba5ce420",
+        "model": "39bf7edbcdee2c873b17d7f2a8e1a835b0b0b97eb08dfe3ddb22d2a0dfc25338",
+        "preview": "7eb26f06dec37bb0d71038dcd21b14dd1927be8dde7e154a89e4acc13b49b302",
+        "colours": {
+          "race": "#43266C",
+          "venue": "#106358"
+        }
+      },
+      "22": {
+        "asset": "44269d7a7d19c36382e7b08f6a15a5332e00ed2e3a60acdfac84e9e05865c0eb",
+        "model": "284ec3cfe69e56038c7104b051da8795ff4f288091b70db579a8b5f8d78d4c68",
+        "preview": "f508007cfe7014e4a0b94509f7e13c743bf99aaad516e28600007ad093157942",
+        "colours": {
+          "race": "#43266C",
+          "venue": "#106358"
+        }
+      }
+    }
+  },
+  "nhk-mile-cup": {
+    "name": "NHKマイルカップ",
+    "venue": "東京",
+    "signs": {
+      "13": {
+        "asset": "e8e06afe08e1b22f344d32f9dd1fb0c3459366a25aab64478e00cf949451c7dd",
+        "model": "5d1344106210896f64cd1a0137f5472d9605452fcfe361f68d7b0e607e499681",
+        "preview": "e4a8407d60e1498a317f9f5bc47f7b16cea19bef97154c4f9dfa9ae9f63c4d6a",
+        "colours": {
+          "race": "#183C9C",
+          "venue": "#A74608"
+        }
+      },
+      "22": {
+        "asset": "ecfc285cb6cd6cc795a7eeb8eee5c714000c5d68bb951a6f24f44aef5a279d39",
+        "model": "0f138fa07a98f282cf392e3e73b925506ef9403f56da556745d6e9aaef2e2312",
+        "preview": "2c2f9ac00313a83933449e2f44f68b723baf20e050ca9de5212b2d9d2b312835",
+        "colours": {
+          "race": "#183C9C",
+          "venue": "#A74608"
+        }
+      }
+    }
+  },
+  "victoria-mile": {
+    "name": "ヴィクトリアマイル",
+    "venue": "東京",
+    "signs": {
+      "13": {
+        "asset": "508f9a66824a7bb5c86e5c4623bb2f3ba431ad398d09a9cf442beebbda0c5bee",
+        "model": "238bbd530a57f0ddb819c6f91e0ffc5daa5df1f4181e76c47ddb2fb842f855d0",
+        "preview": "4bb870eece634052ea5cacdba044843698da78f4cb66ee1fefae4737fcdce048",
+        "colours": {
+          "race": "#704489",
+          "venue": "#9F214D"
+        }
+      },
+      "22": {
+        "asset": "72191ba36308fb5bcbf2474276c6f5b770f6d15ee98aac0aae563d0afa9418e9",
+        "model": "6587c35ff22afd5e8f5cfe88601a1fe609546c7de7e985491c6db463558ed4e8",
+        "preview": "24f1606c8e884ee3c736c796d417326047828072f92e99785b981f55dbfb6315",
+        "colours": {
+          "race": "#704489",
+          "venue": "#9F214D"
+        }
+      }
+    }
+  },
+  "oaks": {
+    "name": "優駿牝馬",
+    "venue": "東京",
+    "signs": {
+      "13": {
+        "asset": "edee7917bf6432cbb76ef451cc58cf0d92b19fe3dd916c4243c89340cfd20856",
+        "model": "dae0c81223ef142bd9dc200255622735f357bc82dca056a0605e759833a498c6",
+        "preview": "86bc6e24be0ae2a4cd55f87791898b31190881278e7ed760655882b0996a0fb8",
+        "colours": {
+          "race": "#AE3A4B",
+          "venue": "#00625D"
+        }
+      },
+      "22": {
+        "asset": "42ae951369ff658457a5194bfee28277a5c213d828cb6d0f59fcd2b2c291458e",
+        "model": "b9da7ec312b066d0ac3f41c35838aff8939387574559703631bfe072e6ee3d3d",
+        "preview": "2a84fe53c7fbdfc63555a99c6eb081278aac3291ad6f931332aa6a5fca717ba9",
+        "colours": {
+          "race": "#AE3A4B",
+          "venue": "#00625D"
+        }
+      }
+    }
+  },
+  "tokyo-yushun": {
+    "name": "東京優駿",
+    "venue": "東京",
+    "signs": {
+      "13": {
+        "asset": "117d49307aeebe7f4531a897b2692f63e777558b3e91a40b30de7c5fa3ec2537",
+        "model": "b205196295bd842e5765c5d20be53e75bcdecb6d1476eb6b16c282ccacd47293",
+        "preview": "9ff5e2715e0ea57a46002b2360b2331d905c69b0b738dc0ff85ca6e6806ae656",
+        "colours": {
+          "race": "#12285C",
+          "venue": "#A3132C"
+        }
+      },
+      "22": {
+        "asset": "419166b111585f79516bd7b3d2a3524271e24996b4d81255d194550ca9e49f45",
+        "model": "d7350362a6472db14912b3bbadfbaac67fe0ede48023ac077ce49e840050f56a",
+        "preview": "49770e88a23222130d0e78732af6fefb185f67ca2ae8b3ba4ef34528baace1b1",
+        "colours": {
+          "race": "#12285C",
+          "venue": "#A3132C"
+        }
+      }
+    }
+  },
+  "yasuda-kinen": {
+    "name": "安田記念",
+    "venue": "東京",
+    "signs": {
+      "13": {
+        "asset": "b50fb38161047ed99c407c9ce0d7591ece58f7599e85674434bd1682f1db2983",
+        "model": "af0d4bcea94ed4ec74e0eb63f4f4152abeaa773b8b04f2fb0988404bbbc94331",
+        "preview": "24054e8374b728bc926d843024f8bcdae426c63b63ab18b2f56e85ed88249dbd",
+        "colours": {
+          "race": "#006C61",
+          "venue": "#17345B"
+        }
+      },
+      "22": {
+        "asset": "68433b392d345c09f722b54dbaf4f63b45ceb52e26b555502cf0def89960bc27",
+        "model": "e969ce3ac08d953994f799fe69c0f74c1f7d61a747b096b922ad13159e1c96de",
+        "preview": "90a9a03937d686ae7417eb517ad20434254bb886e220d3407739b5c162a4c068",
+        "colours": {
+          "race": "#006C61",
+          "venue": "#17345B"
+        }
+      }
+    }
+  },
+  "takarazuka-kinen": {
+    "name": "宝塚記念",
+    "venue": "阪神",
+    "signs": {
+      "13": {
+        "asset": "6e0ba0d841abef0a725856020758e3cd2e638947d4b19d5bf859b5bb8b49892b",
+        "model": "baff1a656a4ba6f4e7cb878dd7fde49acf7f8b4a8afe16dd119ba9713254458e",
+        "preview": "9e2f8a7d84cb59bbcd346fbba93865fb793da81d9bfbc2d8d5392aaa0cf3fbb9",
+        "colours": {
+          "race": "#771938",
+          "venue": "#004238"
+        }
+      },
+      "22": {
+        "asset": "c2d1cdbf9ce4d8e92178408aab478eba98956d7019867cfbc0d9f89fcf8b0746",
+        "model": "59b9900204454749b0e39b21eb5e8a0784ed3417a362a274452c1a35879176b7",
+        "preview": "cf77ede362e949b8c3cbd4a62e4d667058279059449f623a6b14b6bb9731c047",
+        "colours": {
+          "race": "#771938",
+          "venue": "#004238"
+        }
+      }
+    }
+  },
+  "shuka-sho": {
+    "name": "秋華賞",
+    "venue": "京都",
+    "signs": {
+      "13": {
+        "asset": "3590c720a9a38455070e448a296d2a8b16086ea22ee64c663774700a7c5fca59",
+        "model": "38c38ca512b174462dc380bc7379610f138280491a23f80d54663dae35e4d0d3",
+        "preview": "b3308827b8726fea313af81ca627f86751023d088186d958c8917282d07d9d0b",
+        "colours": {
+          "race": "#B14315",
+          "venue": "#5B214C"
+        }
+      },
+      "22": {
+        "asset": "8b9349dd7ceda5a45a76f836ecfd8d02be5409a1a15badb713cd00957887d95e",
+        "model": "de73bf4ad71303e4054a49d1141aebd58ac35888ae2b46328d2cfdd5c4548e1b",
+        "preview": "b7e8b269f0401e342c644c6eae9d81fc8c6404eb534f8f166a51a8bbebba6889",
+        "colours": {
+          "race": "#B14315",
+          "venue": "#5B214C"
+        }
+      }
+    }
+  },
+  "kikuka-sho": {
+    "name": "菊花賞",
+    "venue": "京都",
+    "signs": {
+      "13": {
+        "asset": "bd6e6b44570d93335f5e36791b40e5a6e282c300275b8d0e2baabe12f894d44f",
+        "model": "6153296229d758a071f1e3ada80a68956d1d57e8bb75030b0818eb40ad46cd92",
+        "preview": "116f1e1019ef70b7f24f4336db775b73f0e25bea9b0c5d71537e8b8175beba2c",
+        "colours": {
+          "race": "#885007",
+          "venue": "#562878"
+        }
+      },
+      "22": {
+        "asset": "f8ca3b509df71efd7cbceea9f5cb80060c3ba9e08bc758e91968f36157a93f52",
+        "model": "b9f67b3a877dfb7f268b7d27adbe581e9bf931070d998e01c2e3a51181761949",
+        "preview": "c9416a560e074e8e2c5214127da5ad2d2f7395e73ac4f80456790bf4b73b3db9",
+        "colours": {
+          "race": "#885007",
+          "venue": "#562878"
+        }
+      }
+    }
+  },
+  "tenno-sho-autumn": {
+    "name": "天皇賞（秋）",
+    "venue": "東京",
+    "signs": {
+      "13": {
+        "asset": "c61280454c92995442e7150ac19f1ddccc41b801a7df0b695d2dcb36504ea603",
+        "model": "7456bc510a27816c52449ad28e1ffdf33a1d22bcab48f9909d2ac91d5e11c68b",
+        "preview": "41c92b8015debe5cc6a27592d5fce7e718abcaac2c756cd1be4bbb664ff26776",
+        "colours": {
+          "race": "#941E11",
+          "venue": "#43266C"
+        }
+      },
+      "22": {
+        "asset": "feebba485740123d359a01f370f112b5d519a8d4ff01a305ac01bce6661ad913",
+        "model": "9e47291672b4caa0e68fd41403b91c4f38dbc420d93b02c6d3007391e9abb08d",
+        "preview": "e01203f90f24ca76e14ec6db2e62961abe5ddbecbb799a6982469c7f5ab6fa4b",
+        "colours": {
+          "race": "#941E11",
+          "venue": "#43266C"
+        }
+      }
+    }
+  },
+  "queen-elizabeth-ii-cup": {
+    "name": "エリザベス女王杯",
+    "venue": "京都",
+    "signs": {
+      "13": {
+        "asset": "c990ced992ab1b1021cc00eaf5abe6f71c9155c72d50c266cff7c2f020cc01df",
+        "model": "72445c79e5853476e5b2cdb7663f3820c0529d916ed75a000fd24b1437a1881d",
+        "preview": "d44551b795935a00064192838f283d5472873d32f4e84eb5936b32b29105e3c5",
+        "colours": {
+          "race": "#76226E",
+          "venue": "#1E254D"
+        }
+      },
+      "22": {
+        "asset": "c7d64ced402d0d79a84b60249f6144852f1907aeabb54e26621104187c8f2fe8",
+        "model": "98deeda40228ec74399b801ec447e8d7bba4b1d2b5a40747891df1729e4dff45",
+        "preview": "af400728813451c99295b5bcfb116464adc5f4bff58e02dc521ed8ef70e72503",
+        "colours": {
+          "race": "#76226E",
+          "venue": "#1E254D"
+        }
+      }
+    }
+  },
+  "asahi-hai-futurity": {
+    "name": "朝日杯フューチュリティステークス",
+    "venue": "阪神",
+    "signs": {
+      "13": {
+        "asset": "4b30e073498f2fcdf1c32feef6aa1993819d8304f9ff7b97df7688c3ae9c6441",
+        "model": "6498b743af0ca3ae682e72f423c4561b6a60bc34940b8c01aeba54e3e7c2570a",
+        "preview": "2fa2b1e5c94bda8e264fe418221eac58c04881a3e5959b0dbb9d551eabd8122d",
+        "colours": {
+          "race": "#BE3B22",
+          "venue": "#164984"
+        }
+      },
+      "22": {
+        "asset": "c06a7b3173b41bbb48ca70bcee277c5f943c87b79aea81fcdf62afe5ca16b60f",
+        "model": "2a429804677e2c5d87b72a75864684abdaa86f548b61ae51b5929d2a1b5801e4",
+        "preview": "698c13230a56f40617de6a517fcc829787a11bef1e40a4dcbebd5d5df4bd44c5",
+        "colours": {
+          "race": "#BE3B22",
+          "venue": "#164984"
+        }
+      }
+    }
+  },
+  "arima-kinen": {
+    "name": "有馬記念",
+    "venue": "中山",
+    "signs": {
+      "13": {
+        "asset": "f01e6cbe1991f5e32c34271ff827a3fc991a9b6b57ab37a1f82d507ba034cf3b",
+        "model": "427ed7f5b2f1758fa46c1ee5e02f222c17a09fe6c41fd6a05ff92535eb17fdba",
+        "preview": "8d1d3f2a7c162e3358b5aa7dc7135db0b7d7d7fe6d99dd59a7ce0c1cc54e3974",
+        "colours": {
+          "race": "#06442D",
+          "venue": "#921428"
+        }
+      },
+      "22": {
+        "asset": "63d4b99ddec13158f7c7973ba3c44700bb91c3d904e5cef0f6b0b6afaf013151",
+        "model": "4de52cb48637cf40031da50a996ff77d2a8b115c9a8547c1d32aa5fa2b24a528",
+        "preview": "6e9158f9fcf0c0074fbcc615150568fc0134b82fcad62308ad213881a50c3aa7",
+        "colours": {
+          "race": "#06442D",
+          "venue": "#921428"
+        }
+      }
+    }
+  },
+  "hopeful-stakes": {
+    "name": "ホープフルステークス",
+    "venue": "中山",
+    "signs": {
+      "13": {
+        "asset": "9372a6dd6c77de056a9cbec848670a9c0ca0b89f4ac48f2f02b049dcaeb3308c",
+        "model": "d00da971da4ae4d757f5dc1654b34be97019154c4130b7116bdf182cf932d557",
+        "preview": "49706fb9804d5df1dfd025d5cbfbddba9aa142525fdf53f2b9318e253d949ebd",
+        "colours": {
+          "race": "#212358",
+          "venue": "#00638B"
+        }
+      },
+      "22": {
+        "asset": "fbe75bc4abe6e8575c846eef3c72d62a5ec7903440926f37234aba345bc13622",
+        "model": "c5c6b994b3d78e3d64340eca1875f830bed9a976e56496dbe3cfc92a4ceaaef2",
+        "preview": "79bdc8cd95672c931eee9dc16dcb26d92ede8dd51a508cc348cf516d038c4e84",
+        "colours": {
+          "race": "#212358",
+          "venue": "#00638B"
+        }
+      }
+    }
+  }
+}

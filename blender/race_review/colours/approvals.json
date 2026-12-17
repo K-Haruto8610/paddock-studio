@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-17",
+  "record": "オーナーの回答「5レースとも承認」。前回提示のゴール板と横断幕の配色版、5レース各2点。",
+  "revision": "c24dba05c71c9a3bb0ccd8eb69b247f2e767948a",
+  "variants": {
+    "2026120607040211": {
+      "finish_post@v1": {
+        "digest": "fc62352826672e309832cc7cb3b395ea1125407f330fee17ee17119aa757ccd8",
+        "asset": "078511153a44228724bc2b4dc57277685002958df3b58505385998f7dd114aa7",
+        "preview": "43d452f092f2ea76cc36f69c54c0df848e9735d9419d0a43b0ca3e057b33c8d1"
+      },
+      "banners@v1": {
+        "digest": "e2a7b2cc351d4b7af141c176a8b42d5b51a805deda713505d263f0aa03eeeac7",
+        "asset": "7287ba618115cc928d3be46f4c9a866f64a604cc3714fd4b5b880e899b77280d",
+        "preview": "0decf5c728a6bd7efeb287ff2128fad8fc8dad226c211a40d28acf0a9fe4250e"
+      }
+    },
+    "2026112905050812": {
+      "finish_post@v1": {
+        "digest": "60865c0d3aa1433ff7b40acfd2f95c9b4ff321512b4c1bc85a138a532b03e52d",
+        "asset": "23e3e5ef08e48adfadf39e90eaef37d88d437fb7a940f04ac9ff9909302f9ee9",
+        "preview": "0f2eccb002583b0c9e6a774e71ebac7c0b62465dd4335b22756fefadf08859fe"
+      },
+      "banners@v1": {
+        "digest": "8683467c9bf5fc4a71c20c4600441d0fbe48f255eb1fda3019f5f341b85d184f",
+        "asset": "8738441755f81e38c79a905f71cdb53b661f0508f43b2fffb51a9960dd0fca27",
+        "preview": "5b742b14312b5dead8ae63e71f4908a4c62bc0c45ecf6e2583e60e00a052d7e5"
+      }
+    },
+    "2026112208050611": {
+      "finish_post@v1": {
+        "digest": "882433f33dbba40d36ba4c4f99f07475c11640aee6562e5edb383837f6e856de",
+        "asset": "eeb3bf5ed2bdaaf245736aa73b6481ae380253a297d3ff5935d9e199559978ac",
+        "preview": "3914a61f09db40f9f3ae8f3d842187af444cd12418f548dce9c2a065322ce700"
+      },
+      "banners@v1": {
+        "digest": "8e6ffa84ccd365504622eb2da5c7aba3243966dc8d9ae06c315a10c3eef39b63",
+        "asset": "1fb29613cb3b065a0cde8dbdc84f31b72e6b53e0946e2ee34122670f06ae93cc",
+        "preview": "d382f8485cf4ffbaf9577dd209dcab6b238ce669579abd412b84e875375c282d"
+      }
+    },
+    "2026092706040911": {
+      "finish_post@v1": {
+        "digest": "f682be7a76f37b9cc7c2091513af1950f3af4b4fd3943e1530929bc154af7de8",
+        "asset": "4c6933f943b8514e019c112413531e255e8c4f7749df679c88df2fb541020634",
+        "preview": "15c396661b8319ca36b2b6d98ccb05e618f293315f7cf3ec819632b869495292"
+      },
+      "banners@v1": {
+        "digest": "cf3e8fe3befe1cbcef4c3a71a04e7d301159c677a308d9c7d43eaeb2eba0c8f5",
+        "asset": "c1fb6bb15fff5912cf1fbf105abe337dc92192985e0d620f3bd4001d3915e589",
+        "preview": "de0f1e8cedecd32fb274650e7b64479e772d34a45d3a142900822d07225e48eb"
+      }
+    },
+    "2026121309050411": {
+      "finish_post@v1": {
+        "digest": "e59d3976e90d1b8ade5401c2cd9a20cd37de91959d173d5ebb4012e2b1f10a97",
+        "asset": "4680a67e4224aac09e458e85e1b5a4701ef798e7ddd0b9fff33e7825621f680f",
+        "preview": "7c7fa5b0fe82ef31f0a8b0cdd7108f27f34d830e2bf02984d6ca96c098b5c840"
+      },
+      "banners@v1": {
+        "digest": "2ac3f5f629ac6aa8d1d04a41e1770b7847a0743c2bdf4f15a664f0a7f7510dbd",
+        "asset": "64ef32830d9bc2a5a063bcd1f6d8acd835adbe54071e802e7b531adb0d185e9b",
+        "preview": "598fde1686ff97b069c6fae1fb0a044116751687b474268bdb5ab6d50b8d91bb"
+      }
+    }
+  }
+}

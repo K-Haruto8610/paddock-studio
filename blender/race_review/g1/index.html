@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GⅠのゴール板と横断幕 ｜ Paddock Studio</title>
+<style>
+:root{--paper:#faf7ef;--ink:#173d32;--rust:#963d25;--muted:#54665e;--line:#d7dbce}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 "Yu Gothic UI",Meiryo,sans-serif}
+header,main,footer{width:min(1440px,94%);margin:auto}
+nav,.tools,.filters,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,footer{border-bottom:1px solid var(--line);padding:18px 0 16px}
+nav b{font:700 21px Georgia,serif;margin-right:auto}
+a{color:inherit;text-underline-offset:4px}
+h1{font:700 clamp(25px,3.1vw,41px)/1.35 "Yu Mincho",serif;margin:24px 0 10px}
+p{color:var(--muted);margin:0}
+button,select{font:inherit;cursor:pointer;border-radius:6px;border:1px solid #b7c1b9;color:inherit;background:#fffdf8;padding:7px 13px}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:disabled{opacity:.5}
+.tools{justify-content:space-between;position:sticky;top:0;padding:14px 0;border-bottom:1px solid var(--line);background:var(--paper);z-index:1}
+.filters{gap:5px}
+select{max-width:100%}
+.row{display:grid;grid-template-columns:minmax(225px,1.12fr) 1.55fr 1.95fr;align-items:center;gap:14px}
+article{padding:15px 0;border-bottom:1px solid var(--line);scroll-margin-top:76px;break-inside:avoid}
+.head{padding:12px 0 2px;font-size:14px;font-weight:600}
+em{font:700 16px Georgia,serif;color:var(--rust);margin-right:.6em}
+h2{font-size:clamp(17px,1.55vw,22px);margin:6px 0 12px;text-wrap:balance}
+small{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:4px;align-items:center;margin-bottom:7px}
+i{height:22px;width:38px;border-radius:4px;display:inline-block}
+.chips span{margin-left:5px}
+details{color:var(--muted);font-size:13px}
+summary{cursor:pointer}
+details div{padding-top:4px}
+figure{margin:0}
+figure a{display:block;cursor:zoom-in}
+img{display:block;width:100%;border-radius:9px;background:#eee6d5;aspect-ratio:1.5;object-fit:cover}
+article figure:last-child img{aspect-ratio:1.888}
+footer{justify-content:space-between;border:none;color:var(--muted);font-size:14px;padding-bottom:32px}
+dialog{background:var(--paper);color:var(--ink);border-radius:12px;border:0;max-width:97vw;max-height:96vh;padding:12px}
+dialog::backdrop{background:#092119de}
+dialog img{width:auto;max-width:93vw;max-height:78vh;aspect-ratio:auto;object-fit:contain}
+.controls{margin-bottom:10px}
+.controls b{margin-right:auto}
+@media(max-width:830px){
+ .row{grid-template-columns:1fr 1fr;gap:9px}
+ .row>div:first-child{grid-column:1/-1}
+ .head{display:none}
+ h2{margin:2px 0 4px}
+ article{scroll-margin-top:122px}
+ article figure:last-child img{aspect-ratio:1.5}
+ .chips{display:inline-flex;vertical-align:middle;margin:0 10px 0 0}
+ details{display:inline-block}
+ button,select{font-size:13px;padding:7px}
+ .tools{padding:7px 0;gap:7px}
+ #jump{width:100%}
+}
+@media(max-width:500px){
+ nav b{width:100%}nav,.controls{gap:8px}
+ .controls b{width:100%}
+ .filters{gap:4px}
+ .filters button{font-size:12px;padding:7px 6px}
+}
+@media print{nav,.tools,footer,details,dialog{display:none}article{padding:6px 0}h2{font-size:14px}.row{grid-template-columns:1.2fr 1.5fr 1.9fr}article.row>div{grid-column:auto}}
+</style>
+</head>
+<body>
+<header id="top">
+<nav><b>Paddock Studio</b><a href="../colours.html">承認した5レースの配色設定</a><a href="../index.html">競馬場設備の試写</a></nav>
+<h1>GⅠのゴール板と横断幕</h1>
+<p>新しい19案を開催順に並べました。左はゴール板、右は横断幕です。画像を押すと拡大し、左右キーで順に見られます。</p>
+</header>
+<main>
+<div class="tools">
+<div class="filters" aria-label="表示範囲">
+<button data-filter="new" aria-pressed="true">今回の19案</button>
+<button data-filter="old" aria-pressed="false">承認済み 5</button>
+<button data-filter="all" aria-pressed="false">全24レース</button>
+</div>
+<select id="jump" aria-label="レースを選んで移動"></select>
+</div>
+<div class="row head"><div>開催場・レース名</div><div><em>13</em>ゴール板</div><div><em>22</em>横断幕</div></div>
+<div id="list"></div>
+</main>
+<footer><span>Blender 5.3 ／ Cycles　　各色は作品用の提案です。実際の開催の指定色を示すものではありません。</span><a href="palettes.json">19案の配色データ</a><a href="#top">先頭に戻る ↑</a></footer>
+<dialog id="viewer">
+<div class="controls"><b id="caption"></b><a target="_blank" rel="noopener" id="full">原寸で開く</a><button id="prev" aria-label="前の画像">←</button><button id="next" aria-label="次の画像">→</button><button id="close">閉じる</button></div>
+<img id="large" alt="">
+</dialog>
+<script id="signs" type="application/json">
+[{"id":"february-stakes","number":"01","name":"フェブラリーステークス","venue":"東京","title":"鉄紺と栗茶","arch":"#253D57","badge":"#864220","flag":"#253D57","home":"#864220"},
+ {"id":"takamatsunomiya-kinen","number":"02","name":"高松宮記念","venue":"中京","title":"紅緋と紫紺","arch":"#B42524","badge":"#382451","flag":"#B42524","home":"#382451"},
+ {"id":"osaka-hai","number":"03","name":"大阪杯","venue":"阪神","title":"孔雀青と赤銅","arch":"#00527B","badge":"#883523","flag":"#00527B","home":"#883523"},
+ {"id":"oka-sho","number":"04","name":"桜花賞","venue":"阪神","title":"桜紅と若葉","arch":"#B73865","badge":"#3D6236","flag":"#B73865","home":"#3D6236"},
+ {"id":"satsuki-sho","number":"05","name":"皐月賞","venue":"中山","title":"常磐緑と山吹茶","arch":"#0D603A","badge":"#855006","flag":"#0D603A","home":"#855006"},
+ {"id":"tenno-sho-spring","number":"06","name":"天皇賞（春）","venue":"京都","title":"紫紺と青竹","arch":"#43266C","badge":"#106358","flag":"#43266C","home":"#106358"},
+ {"id":"nhk-mile-cup","number":"07","name":"NHKマイルカップ","venue":"東京","title":"群青と橙","arch":"#183C9C","badge":"#A74608","flag":"#183C9C","home":"#A74608"},
+ {"id":"victoria-mile","number":"08","name":"ヴィクトリアマイル","venue":"東京","title":"藤紫と薔薇","arch":"#704489","badge":"#9F214D","flag":"#704489","home":"#9F214D"},
+ {"id":"oaks","number":"09","name":"優駿牝馬","venue":"東京","title":"珊瑚紅と青緑","arch":"#AE3A4B","badge":"#00625D","flag":"#AE3A4B","home":"#00625D"},
+ {"id":"tokyo-yushun","number":"10","name":"東京優駿","venue":"東京","title":"勝色と紅","arch":"#12285C","badge":"#A3132C","flag":"#12285C","home":"#A3132C"},
+ {"id":"yasuda-kinen","number":"11","name":"安田記念","venue":"東京","title":"緑青と藍","arch":"#006C61","badge":"#17345B","flag":"#006C61","home":"#17345B"},
+ {"id":"takarazuka-kinen","number":"12","name":"宝塚記念","venue":"阪神","title":"葡萄酒と深緑","arch":"#771938","badge":"#004238","flag":"#771938","home":"#004238"},
+ {"id":"2026092706040911","number":null,"name":"スプリンターズステークス","venue":"中山","title":"青緑と墨紺","arch":"#00605D","badge":"#19283C","flag":"#00605D","home":"#19283C"},
+ {"id":"shuka-sho","number":"13","name":"秋華賞","venue":"京都","title":"柿朱と葡萄","arch":"#B14315","badge":"#5B214C","flag":"#B14315","home":"#5B214C"},
+ {"id":"kikuka-sho","number":"14","name":"菊花賞","venue":"京都","title":"黄土と菊紫","arch":"#885007","badge":"#562878","flag":"#885007","home":"#562878"},
+ {"id":"tenno-sho-autumn","number":"15","name":"天皇賞（秋）","venue":"東京","title":"紅葉と紫紺","arch":"#941E11","badge":"#43266C","flag":"#941E11","home":"#43266C"},
+ {"id":"queen-elizabeth-ii-cup","number":"16","name":"エリザベス女王杯","venue":"京都","title":"牡丹紫と濃藍","arch":"#76226E","badge":"#1E254D","flag":"#76226E","home":"#1E254D"},
+ {"id":"2026112208050611","number":null,"name":"マイルチャンピオンシップ","venue":"京都","title":"京紫と葡萄色","arch":"#532D77","badge":"#621E4A","flag":"#532D77","home":"#621E4A"},
+ {"id":"2026112905050812","number":null,"name":"ジャパンカップ","venue":"東京","title":"瑠璃と深紅","arch":"#153F87","badge":"#8C1634","flag":"#153F87","home":"#8C1634"},
+ {"id":"2026120607040211","number":null,"name":"チャンピオンズカップ","venue":"中京","title":"臙脂と濃紺","arch":"#8D2032","badge":"#182B4C","flag":"#97273A","home":"#182B4C"},
+ {"id":"2026121309050411","number":null,"name":"阪神ジュベナイルフィリーズ","venue":"阪神","title":"木苺と紫紺","arch":"#9F2456","badge":"#452653","flag":"#AD285A","home":"#452653"},
+ {"id":"asahi-hai-futurity","number":"17","name":"朝日杯フューチュリティステークス","venue":"阪神","title":"朝焼けと紺青","arch":"#BE3B22","badge":"#164984","flag":"#BE3B22","home":"#164984"},
+ {"id":"arima-kinen","number":"18","name":"有馬記念","venue":"中山","title":"樅の緑と深紅","arch":"#06442D","badge":"#921428","flag":"#06442D","home":"#921428"},
+ {"id":"hopeful-stakes","number":"19","name":"ホープフルステークス","venue":"中山","title":"夜空と青藍","arch":"#212358","badge":"#00638B","flag":"#212358","home":"#00638B"}]
+</script>
+<script>
+const el = id => document.getElementById(id);
+const data = JSON.parse(el('signs').textContent);
+const jump = el('jump'), viewer = el('viewer');
+let images=[],current=0;
+function photo(path,alt){
+  return '<figure><a href="'+path+'"><img loading="lazy" src="'+path+'" alt="'+alt+'"></a></figure>';
+}
+function showSection(mode){
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===mode));
+  jump.replaceChildren(new Option('レースを選んで移動',''));
+  const rows=data.filter(r=>mode==='all'||(mode==='new'?r.number:!r.number));
+  el('list').innerHTML=rows.map(r=>{
+    const id='sign-'+r.id;
+    const folder=(r.number?'':'../colours/')+r.id+'/';
+    const tag=r.number||'承認済み';
+    jump.add(new Option(tag+'　'+r.name,id));
+    const alias=({'oaks':'オークス','tokyo-yushun':'日本ダービー'})[r.id];
+    return '<article class="row" id="'+id+'"><div><small><em>'+tag+'</em>'+r.venue+'競馬場</small>'+
+      '<h2>'+r.name+(alias?' <small>（'+alias+'）</small>':'')+'</h2>'+
+      '<div class="chips"><i style="background:'+r.arch+'"></i><i style="background:'+r.badge+'"></i><span>'+r.title+'</span></div>'+
+      '<details><summary>色番号</summary><div>蹄鉄　'+r.arch+'<br>場名札・紋章　'+r.badge+'<br>左の幕　'+r.home+'<br>右の幕　'+r.flag+'</div></details></div>'+
+      photo(folder+'13.jpg',r.name+'　ゴール板')+photo(folder+'22.jpg',r.name+'　横断幕')+'</article>';
+  }).join('');
+  images=Array.from(el('list').querySelectorAll('img'));
+}
+for(const b of document.querySelectorAll('[data-filter]')){
+  b.onclick=()=>{showSection(b.dataset.filter);window.scrollTo(0,0)};
+}
+jump.onchange=()=>{if(jump.value)el(jump.value).scrollIntoView();jump.selectedIndex=0};
+function openImage(step){
+  current=(current+step+images.length)%images.length;
+  const source=images[current];
+  el('caption').textContent=el('large').alt=source.alt;
+  el('large').src=el('full').href=source.src;
+}
+el('list').onclick=e=>{
+  const a=e.target.closest('figure a');
+  if(!a)return;
+  e.preventDefault();
+  current=images.indexOf(a.querySelector('img'));
+  openImage(0);
+  viewer.showModal();
+};
+el('close').onclick=()=>viewer.close();
+el('prev').onclick=()=>openImage(-1);
+el('next').onclick=()=>openImage(1);
+viewer.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();openImage(e.key==='ArrowLeft'?-1:1);
+  }
+};
+showSection('new');
+</script>
+</body>
+</html>

@@ -34,7 +34,11 @@ $out = "outputs/races"
 
 ## ゴール板と横断幕の配色
 
-[5レースの配色と設定画面](colours.html)で開催を選び、「承認版」と「配色案」の画像を切り替える。下の色見本を押して変更し、「5レースの設定を保存」で `race-colours.json` を書き出す。変更はページを閉じる前に保存する。画像は保存済みの試写で、変更した色は次のモデル制作時に反映される。
+[GⅠ全24レースの一覧](g1/index.html)で今回の19案と承認済みの5レースを見比べられる。2026-12-17にオーナーが[レース別の色を承認した5レース](colours/approvals.json)はスプリンターズステークス、マイルチャンピオンシップ、ジャパンカップ、チャンピオンズカップ、阪神ジュベナイルフィリーズ。提出版 `c24dba05c71c9a3bb0ccd8eb69b247f2e767948a` の13と22の計10点に対応する。
+
+残る19レースの[配色案](g1/palettes.json)は、[GⅠマスター](../../data/g1_races.json)のIDと標準開催場で整理した。出馬表と天候に依存しない[単体試写](g1/studies.json)で、開催年のレースIDや出走情報を仮定していない。実際の開催に使う場合は開催場を確認し、該当する `finish_post` と `banners` の2項目を下記の16桁のレースIDに対して指定する。開催情報の照合や派生版の承認も従来どおり行う。
+
+[5レースの配色と設定画面](colours.html)で開催を選び、「共通色」と「レース別の色」の画像を切り替える。下の色見本を押して変更し、「5レースの設定を保存」で `race-colours.json` を書き出す。変更はページを閉じる前に保存する。画像は保存済みの試写で、変更した色は次のモデル制作時に反映される。
 
 [設定例](colours.json)の形式はレースIDごとに次のとおり。色は6桁のRGB。金の刺繍や白い文字が読みやすいよう濃い地色で試写した。実際の競馬場の指定色を表すものではない。
 
@@ -90,6 +94,8 @@ if shoot.weather:
 ```powershell
 python -B -m unittest discover -s scripts/video_polish -p test_race_setup.py
 python -B -m unittest discover -s scripts/video_polish -p test_race_colours.py
+python -B -m unittest discover -s scripts/video_polish -p test_g1_signs.py
+& $blender -b --factory-startup --python-exit-code 1 -P blender/study_g1_signs.py -- --out outputs/g1-signs --width 1536 --samples 20 --device OPTIX
 & $blender -b --factory-startup --python-exit-code 1 -P blender/check_race_snow.py
 & $blender -b --factory-startup --python-exit-code 1 -P blender/check_racecourse_links.py
 & $blender -b --factory-startup --python-exit-code 1 -P blender/study_snow.py -- --out outputs/snow-review --device OPTIX --width 1020 --samples 16 --weather lightsnow snow

@@ -1,0 +1,211 @@
+{
+  "february-stakes": {
+    "title": "鉄紺と栗茶",
+    "finish_post": {
+      "race": "#253D57",
+      "venue": "#864220"
+    },
+    "banners": {
+      "race": "#253D57",
+      "venue": "#864220"
+    }
+  },
+  "takamatsunomiya-kinen": {
+    "title": "紅緋と紫紺",
+    "finish_post": {
+      "race": "#B42524",
+      "venue": "#382451"
+    },
+    "banners": {
+      "race": "#B42524",
+      "venue": "#382451"
+    }
+  },
+  "osaka-hai": {
+    "title": "孔雀青と赤銅",
+    "finish_post": {
+      "race": "#00527B",
+      "venue": "#883523"
+    },
+    "banners": {
+      "race": "#00527B",
+      "venue": "#883523"
+    }
+  },
+  "oka-sho": {
+    "title": "桜紅と若葉",
+    "finish_post": {
+      "race": "#B73865",
+      "venue": "#3D6236"
+    },
+    "banners": {
+      "race": "#B73865",
+      "venue": "#3D6236"
+    }
+  },
+  "satsuki-sho": {
+    "title": "常磐緑と山吹茶",
+    "finish_post": {
+      "race": "#0D603A",
+      "venue": "#855006"
+    },
+    "banners": {
+      "race": "#0D603A",
+      "venue": "#855006"
+    }
+  },
+  "tenno-sho-spring": {
+    "title": "紫紺と青竹",
+    "finish_post": {
+      "race": "#43266C",
+      "venue": "#106358"
+    },
+    "banners": {
+      "race": "#43266C",
+      "venue": "#106358"
+    }
+  },
+  "nhk-mile-cup": {
+    "title": "群青と橙",
+    "finish_post": {
+      "race": "#183C9C",
+      "venue": "#A74608"
+    },
+    "banners": {
+      "race": "#183C9C",
+      "venue": "#A74608"
+    }
+  },
+  "victoria-mile": {
+    "title": "藤紫と薔薇",
+    "finish_post": {
+      "race": "#704489",
+      "venue": "#9F214D"
+    },
+    "banners": {
+      "race": "#704489",
+      "venue": "#9F214D"
+    }
+  },
+  "oaks": {
+    "title": "珊瑚紅と青緑",
+    "finish_post": {
+      "race": "#AE3A4B",
+      "venue": "#00625D"
+    },
+    "banners": {
+      "race": "#AE3A4B",
+      "venue": "#00625D"
+    }
+  },
+  "tokyo-yushun": {
+    "title": "勝色と紅",
+    "finish_post": {
+      "race": "#12285C",
+      "venue": "#A3132C"
+    },
+    "banners": {
+      "race": "#12285C",
+      "venue": "#A3132C"
+    }
+  },
+  "yasuda-kinen": {
+    "title": "緑青と藍",
+    "finish_post": {
+      "race": "#006C61",
+      "venue": "#17345B"
+    },
+    "banners": {
+      "race": "#006C61",
+      "venue": "#17345B"
+    }
+  },
+  "takarazuka-kinen": {
+    "title": "葡萄酒と深緑",
+    "finish_post": {
+      "race": "#771938",
+      "venue": "#004238"
+    },
+    "banners": {
+      "race": "#771938",
+      "venue": "#004238"
+    }
+  },
+  "shuka-sho": {
+    "title": "柿朱と葡萄",
+    "finish_post": {
+      "race": "#B14315",
+      "venue": "#5B214C"
+    },
+    "banners": {
+      "race": "#B14315",
+      "venue": "#5B214C"
+    }
+  },
+  "kikuka-sho": {
+    "title": "黄土と菊紫",
+    "finish_post": {
+      "race": "#885007",
+      "venue": "#562878"
+    },
+    "banners": {
+      "race": "#885007",
+      "venue": "#562878"
+    }
+  },
+  "tenno-sho-autumn": {
+    "title": "紅葉と紫紺",
+    "finish_post": {
+      "race": "#941E11",
+      "venue": "#43266C"
+    },
+    "banners": {
+      "race": "#941E11",
+      "venue": "#43266C"
+    }
+  },
+  "queen-elizabeth-ii-cup": {
+    "title": "牡丹紫と濃藍",
+    "finish_post": {
+      "race": "#76226E",
+      "venue": "#1E254D"
+    },
+    "banners": {
+      "race": "#76226E",
+      "venue": "#1E254D"
+    }
+  },
+  "asahi-hai-futurity": {
+    "title": "朝焼けと紺青",
+    "finish_post": {
+      "race": "#BE3B22",
+      "venue": "#164984"
+    },
+    "banners": {
+      "race": "#BE3B22",
+      "venue": "#164984"
+    }
+  },
+  "arima-kinen": {
+    "title": "樅の緑と深紅",
+    "finish_post": {
+      "race": "#06442D",
+      "venue": "#921428"
+    },
+    "banners": {
+      "race": "#06442D",
+      "venue": "#921428"
+    }
+  },
+  "hopeful-stakes": {
+    "title": "夜空と青藍",
+    "finish_post": {
+      "race": "#212358",
+      "venue": "#00638B"
+    },
+    "banners": {
+      "race": "#212358",
+      "venue": "#00638B"
+    }
+  }
+}
