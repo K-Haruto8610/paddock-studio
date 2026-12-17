@@ -341,6 +341,28 @@ def _bouquet(f, col, x, y, z, r, white):
     f.bead(col, "French knot", f.gold, (x, y-r, z), (r*.14, r*.12, r*.14))
 
 
+_SMALL = "ァィゥェォッャュョヮぁぃぅぇぉっゃゅょゎ"
+
+
+def _banner_lines(title):
+    """Set short names in one line. Keep common race suffixes together."""
+    if not title.strip():
+        raise ValueError("The banner name cannot be empty")
+    if len(title) <= 6:
+        return (title,)
+    for suffix in ("ステークス", "フィリーズ", "チャンピオンシップ", "マイル", "女王杯", "カップ"):
+        if title.endswith(suffix):
+            left = title[:-len(suffix)]
+            if len(left) > 8 and "杯" in left[:-1]:
+                i = left.index("杯")+1
+                return left[:i], left[i:], suffix
+            return left, suffix
+    cuts = [i for i in range(1, len(title))
+            if title[i] not in _SMALL+"ー）" and title[i-1] != "（"]
+    cut = min(cuts, key=lambda i: abs(2*i-len(title)))
+    return title[:cut], title[cut:]
+
+
 def _flag(f, col, x, z, color, title, side):
     """Two-sided fabric with a real rippled hem. Map all embroidery identically."""
     w, h, depth = 580., 211., 12.
@@ -369,9 +391,29 @@ def _flag(f, col, x, z, color, title, side):
     seam = resample(front(rectangle(w-29, h-30, 10), y-depth/2)+(x, 0, z), 3.5)[:-1]
     f.hem(col, "Gold hem", gold, wave(seam), 17, 2.7)
     home = side < 0
-    f.satin_label(col, f.thread, title, (x-side*64, y-depth/2, z+6),
-                  min(395 if home else 347, 98*len(title)),
-                  81 if home else 91, font='yumindb.ttf', pitch=1.13, loft=3.8, warp=wave)
+    lines = _banner_lines(title)
+    if len(lines) == 1:
+        f.satin_label(col, f.thread, title, (x-side*64, y-depth/2, z+6),
+                      min(395 if home else 347, 98*len(title)),
+                      81 if home else min(91, 425/len(title)), font='yumindb.ttf',
+                      pitch=1.13, loft=3.8, warp=wave)
+    else:
+        # One embroidered object. Centre each line before draping the fabric.
+        cx = x-side*64
+        line_height = 148/len(lines)
+        width = min(347, line_height*max(map(len, lines)))
+        def drape(points):
+            rows = np.floor((z+74-points[..., 2].mean(axis=1))/line_height)
+            for i in range(len(lines)):
+                mask = rows == i
+                xs = points[mask, :, 0]
+                points[mask, :, 0] += cx - (xs.min()+xs.max())/2
+            return wave(points)
+        text = f.satin_label(col, f.thread, "\n".join(lines), (cx, y-depth/2, z),
+                             width, 138, font='yumindb.ttf', pitch=.89, loft=3.8, warp=drape)
+        text.name = text.data.name = "Satin."+title
+        text["text"] = title
+        text["lines"] = "\n".join(lines)
     _fan(f, col, (x+side*181, y-depth/2, z-55), pi/2-side*.37, 1.51, 96, True, wave)
     for dx in (-241, 0, 241):
         # The tabs wrap over and round the entire rail before being tacked
@@ -512,12 +554,28 @@ def _finish_name(f, col, race):
     if not n:
         raise ValueError("The race name cannot be empty")
     spacing = min(126, 390/n)
-    h = min(105, spacing*.85)
+    em = min(105, spacing*.85)
     for i, char in enumerate(race):
         z = 383+(n*.5-.5-i)*spacing
         x = -(140+58*(.5-.5*cos(pi*(z-78)/375))) if z < 453 else -192+(z-503)*.29
-        w = min(100, h*1.02)
+        h = em
+        w = min(100, em*1.02)
+        if char in _SMALL:
+            x += .13*w
+            z += .09*h
+            w *= .68
+            h *= .68
+        if char == "ー":
+            # Rotate the horizontal stroke after satin filling. Fitting its
+            # shallow outline to a full square would turn it into a block.
+            w, h = em*.88, em*.16
+        elif char in "（）()":
+            w, h = em*.29, em*.90
+            z += em*(-.12 if char in "（(" else .12)
+
         def lean(points):
+            if char in "ー（）()":
+                points[..., 0], points[..., 2] = x+points[..., 2]-z, z+x-points[..., 0]
             t = min(.13, max(0., (390-z)*.0012))
             points[..., 0] -= (points[..., 2]-z)*t
             return points

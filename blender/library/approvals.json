@@ -83,5 +83,95 @@
     "date": "2026-12-17",
     "record": "blender/library/README.md#単体試写とモデル",
     "digest": "3f8ae0a089be1b8baa4fd546180fd3f2af7205fc1ed23f17047613df3480c21e"
+  },
+  "hanshin_stand@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "112de140e1df1d4e3e9edd38ac9eb03b834e3a3bb7ef4936672711f59372860e"
+  },
+  "racecourse@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "c207e74c914c9184a58b71f4363ffd70e92612fd7f15053fab0b2c0d56804c2f"
+  },
+  "start_gate@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "5de80547f739b223d79a367596fe4486de14d0a26f3c63c50937303dba0cb73e"
+  },
+  "distance_signs@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "0829b238da5acc9550600b78f3f28c03a3b230636b377eee2198a270f72f5433"
+  },
+  "finish_post@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "0a99cd49a969395fa09ca834088dae3347b900286b83c0680d8e35c1fa2e4d17"
+  },
+  "dirt@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "4a4e36ad882c88d21f696454a9bd93c283eddd3e33f6bc4d513937d2e6062309"
+  },
+  "spectators@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "2f1506e99773592bdfd0df28d3f69e604f9644847534050e25bcb10031fe72db"
+  },
+  "infield_board@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "79bd4fcd732da1d4c5b2696987f40b525b02e9471f272eeb2d9dd91c5d9ef295"
+  },
+  "banked_turn@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "ea3eb07b5f0cab1386f6aae13c89c8daa89a8b91a0df2aafbd8bf180abee3eac"
+  },
+  "zelkova@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "1de613932f35eb9bdaf2555c59adb44533bdf2cadcbd47a089ec2578a462cc2c"
+  },
+  "evergreens@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "1ea5fa5120693d13f18365e07b8edcf3a245e4ba04834da9d7fb61c54f8cfe83"
+  },
+  "shrubs@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "d1743ef12eddaea67e5f61530724ae73ed96637c2a0a5f195fc6265a5137a529"
+  },
+  "seasonal@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "807fbf7b1313752d393e93e4d10b1a08e1fcc82a1407294f1e5eff6eafc639a4"
+  },
+  "banners@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "f8110a88a614c746992dbc87bff16347a5f88d630a9917cf52b0222cb12c15cc"
+  },
+  "venue_stands@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "432ea2fc99c085239d6fbb140d37bd3959925ed6c5ffb4285964b6028338bba0"
+  },
+  "winter@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "07f1fa55895728071eeb047a30e3218be5f8caa5b6f715cd74e5abce9f2ef0ac"
+  },
+  "landmark@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "383b7e6af613d36b4fad748a0681d1ef64fb4116ccdabeab54849b84a98a80e0"
+  },
+  "starting_chute@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#競馬場モデルの採用",
+    "digest": "aafae61f789f55abaded4f5f39d636d5ec7f25afc68d457f142bbb88d52434b3"
   }
 }

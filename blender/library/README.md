@@ -2,15 +2,19 @@
 
 Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目・材質を、複数レースで共有する。[見た目の検収](../../docs/STYLE_GUIDE.md#清書用モデルの検収)を終えた版を[演出票](../../docs/runbooks/video-regeneration.md#演出票)に記載し、次の撮影セッションでリンクする。現在の採否は下の `check` で確認できる。
 
-**競馬場の模型 09〜26**　[見本と試写を左右で比較](racecourse.html) ／ [18点の一覧画像](racecourse.png) ／ [部品の使い方と検査](#競馬場の模型-0926)。2026-12-17 の v1 提出時点では完成見本のみ承認済み。3Dモデルの採否は台帳で確認する。
+**競馬場の模型 09〜26 は全18組の v1 を採用**　[見本と試写を左右で比較](racecourse.html) ／ [18組の一覧画像](racecourse.png) ／ [採用記録と部品の使い方](#競馬場モデルの採用)
 
-**2026-12-17　採用済みのモデル17点と天候6種**　[桜・イチョウ・モミジの各3型](../weather_data/index.html#trees) ／ [馬・植栽・走路の8点](../weather_data/index.html#models) ／ [天候の比較](../weather_data/index.html#weather)
+**2026-12-17　採用済みのモデル35点と天候6種**　[桜・イチョウ・モミジの各3型](../weather_data/index.html#trees) ／ [馬・植栽・走路の8点](../weather_data/index.html#models) ／ [競馬場の18組](racecourse.html) ／ [天候の比較](../weather_data/index.html#weather)
 
 ![保存した馬、芝、直線ラチ、生け垣、松、広葉樹を別のシーンで組み合わせた試写](inspection.jpg)
 
 上は毛足・接地・継ぎ目を確認するための[配置見本](../inspect_library.py)。被写界深度を切り、AgX と検査用の照明を使用。馬は原型の 0.76 倍、ほかは等倍。開催日の寸法、季節、背景配置、太陽、勝負服は未適用。
 
-## 競馬場の模型 09〜26
+## 競馬場モデルの採用
+
+2026-12-17、オーナーの「全部承認する」を受け、[09〜26の比較ページ](racecourse.html)で提示した Blender 5.3 / Cycles の18組をすべて採用。対象は提出版 `a5d887e35466b3ac112d685f6e485850b80c9766` の各 v1。[番号とモデル名の対応](../racecourse_views.py)に従い、各モデルの照合値を[採用台帳](approvals.json)に記録した。別のレース名、馬番、天候などに変更して生成したものはこの版と区別する。
+
+**冬の裸枝**　[従来の承認見本](../../docs/style-check/trees/pass/proposal-3a.jpg)と[Web版の冬の試写](../../docs/style-check/felt/final-dirt.jpg)がある。[Web版](../../app/raceTrees.ts)では葉と花がともになくなると樹冠を消し、同じ個体の幹と枝を残す。[24](winter/v1/preview.jpg) は清書用の保存モデル `winter@v1`。裸枝の `Winter.Fan`、`Winter.Spire`、`Winter.Maple` と、落葉後の `Winter.TwigHedge`、常緑の `Winter.Box` を別々に配置できる。降雪の有無と落葉は別に判断する。
 
 [![左は承認見本、右は保存した3Dモデルの試写](racecourse.png)](racecourse.html)
 
@@ -25,7 +29,11 @@ Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目
 | [11](racecourse.html#11)・[12](racecourse.html#12)・[13](racecourse.html#13)・[22](racecourse.html#22) | [発馬機・標識・幕](../library_src/trackside.py)。展示用の芝台は `DisplayBase`。11は4頭分、前後16枚の扉。対応する `Pin.*` のローカル Z 回転を 0 からカスタムプロパティ `outward_degrees` の角度（度）へ動かす。[全開時の試写](start_gate/v1/open.jpg)。 |
 | [18](racecourse.html#18)〜[21](racecourse.html#21)・[24](racecourse.html#24)・[25](racecourse.html#25) | [植栽](../library_src/nursery.py)。樹木や生け垣は型ごとに独立。25の大木本体は `Landmark.GreatTree`。芝・ラチと遠景は別の子コレクション。 |
 
-**表示の変更**　例示した馬番、枠、距離、レース名、天候をそのまま別の開催に使わず、対象レースの資料と照合する。新たな文字の造形はモデル制作側で行う。保存した試写の文字は立体の刺繍または発光部品。モデルを開く際に外部フォントは不要。刺繍の再生成には Windows の `arialbd.ttf` と `yumindb.ttf` を使用する。
+**レースごとの表示変更**　[承認版と別の開催を想定した試写](../race_variants/index.html)。保存したモデルの文字は立体の刺繍または発光部品で、出馬表や天候を変えても自動更新されない。素材制作時に以下の関数へ対象レースの値を渡し、別の出力先に生成する。承認済みの保存モデルは保持する。モデルを開く際に外部フォントは不要。刺繍の再生成には Windows の `arialbd.ttf` と `yumindb.ttf` を使用する。
+
+- 11は馬番と枠番を別々に渡す。並び順と頭数は入力列の順序と長さで決まる。色は枠番、数字は馬番で照合する。
+- 13と22のレース名は同一にする。場名は13が「阪神」、22が「阪神競馬場」の形式。長い名称は13で縦書きの文字間隔を変え、22で改行する。
+- 16は芝・ダートと距離、晴・曇・小雨・雨・小雪・雪、良・稍重・重・不良を表示できる。天候と馬場状態は別々に発表値を確認する。電光掲示板の文字と空や降水の描画は独立している。積雪の撮影は[天候の対応範囲](../weather_data/README.md)を参照。
 
 ```python
 # 制作時の呼び出し例。各関数は独立したコレクションを返す。
@@ -45,6 +53,8 @@ python -B -m unittest discover -s scripts/video_polish -p test_assets.py
 $keys = 'hanshin_stand@v1 racecourse@v1 start_gate@v1 distance_signs@v1 finish_post@v1 dirt@v1 spectators@v1 infield_board@v1 banked_turn@v1 zelkova@v1 evergreens@v1 shrubs@v1 seasonal@v1 banners@v1 venue_stands@v1 winter@v1 landmark@v1 starting_chute@v1'.Split(' ')
 & $blender -b --factory-startup --python-exit-code 1 -P blender/build_asset.py -- verify @keys
 & $blender -b --factory-startup --python-exit-code 1 -P blender/check_trackside.py -- blender/library
+& $blender -b --factory-startup --python-exit-code 1 -P blender/check_race_labels.py
+& $blender -b --factory-startup --python-exit-code 1 -P blender/check_racecourse_links.py
 # 既存のライブラリに上書きせず、新しいフォルダーに制作・試写
 $out = Join-Path $env:TEMP ("racecourse-" + [guid]::NewGuid())
 & $blender -b --factory-startup --python-exit-code 1 -P blender/study_racecourse.py -- --device OPTIX --out $out --width 1536 --samples 32 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26

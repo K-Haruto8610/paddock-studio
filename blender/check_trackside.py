@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -130,7 +131,42 @@ def variants():
             opening(col, cards)
 
 
+def long_titles():
+    """Inspect stitch geometry as well as the complete machine-readable labels."""
+    for name, venue in (("フェブラリーステークス", "東京"), ("天皇賞（春）", "京都"),
+                        ("天皇賞（秋）", "東京")):
+        build_asset.reset()
+        post = trackside.make_finish_post(race=name, venue=venue)
+        build_asset.describe(post)
+        labels(post, [venue, *name])
+        for obj in post.all_objects:
+            if obj.get("text") == "ー":
+                demand(0 < obj.dimensions.x < obj.dimensions.z/2, "Expected vertical vowel mark")
+            if obj.get("text") in ("（", "）"):
+                demand(0 < obj.dimensions.z < obj.dimensions.x/2, "Expected rotated parenthesis")
+    for rows in (("フェブラリー", "ステークス"), ("マイル", "チャンピオンシップ"),
+                 ("朝日杯", "フューチュリティ", "ステークス")):
+        build_asset.reset()
+        title = "".join(rows)
+        banners = trackside.make_banners(venue="東京競馬場", race=title)
+        build_asset.describe(banners)
+        labels(banners, ["東京競馬場", title])
+        cloth, = [o for o in banners.all_objects if o.get("text") == title]
+        demand(cloth["lines"].splitlines() == list(rows), "Unexpected line breaking")
+        pts = np.empty((len(cloth.data.position_data), 3), np.float32)
+        cloth.data.position_data.foreach_get("vector", pts.ravel())
+        levels = np.sort(pts[:, 2])
+        # The sewn rows must be distinct even after the ripple in the cloth.
+        breaks = np.argsort(np.diff(levels))[-(len(rows)-1):]
+        slices = np.split(levels, np.sort(breaks)+1)
+        demand(all(b[0]-a[-1] > .01 for a, b in zip(slices, slices[1:])),
+               f"Overlapping banner rows in {title}")
+        demand(all(np.ptp(y) > .04 for y in slices), f"Empty banner row in {title}")
+        print("BANNER", " / ".join(rows), flush=True)
+
+
 if __name__ == "__main__":
     saved(Path(sys.argv[sys.argv.index("--")+1]).resolve())
     variants()
+    long_titles()
     print("TRACKSIDE CHECKS FINISHED")
