@@ -1,0 +1,19 @@
+{
+  "key": "ginkgo_b@v2",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.ginkgo_b@v2",
+  "dimensions_m": [
+    4.08767,
+    2.55018,
+    3.96976
+  ],
+  "objects": 11,
+  "materials": [
+    "Ginkgo.Felt.B.Amber",
+    "Ginkgo.Felt.B.Cocoa",
+    "Ginkgo.Felt.B.Marigold",
+    "Ginkgo.Felt.B.Silk"
+  ],
+  "model.blend": "bc0aaebb829ef8cf19e7906244c9cc6dcdc9aa5fa295afea1581b8df0705923a",
+  "preview.jpg": "c2e399800dcb2b56ffbd05cea19ffedeceeb1ce37fca1f0d94cb417d1dc336ba"
+}

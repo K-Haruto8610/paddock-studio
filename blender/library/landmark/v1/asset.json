@@ -1,0 +1,31 @@
+{
+  "key": "landmark@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.landmark@v1",
+  "dimensions_m": [
+    17.59096,
+    14.5,
+    9.20987
+  ],
+  "objects": 131,
+  "materials": [
+    "Boundary hedge",
+    "Clippings",
+    "Cloud",
+    "Far hills",
+    "Hills",
+    "Landmark.Forest",
+    "Landmark.Light",
+    "Landmark.Moss",
+    "Landmark.Olive",
+    "Landmark.Shade",
+    "Rail.Green",
+    "Rail.Ivory",
+    "Saddle felt",
+    "Sward",
+    "Turned seam",
+    "Waxed flax"
+  ],
+  "model.blend": "54330aa34cf58fd76d84f037e810ec07e7687226cb50adc7ec7837002d05fed2",
+  "preview.jpg": "b98bcb78e04dbd184822aa9a90281c42379239999e2d858cbfab7d73186787a8"
+}

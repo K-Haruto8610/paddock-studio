@@ -1,0 +1,17 @@
+{
+  "key": "broadleaf@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.broadleaf@v1",
+  "dimensions_m": [
+    3.75089,
+    2.53591,
+    4.21207
+  ],
+  "objects": 15,
+  "materials": [
+    "Broadleaf.Chestnut",
+    "Broadleaf.Spring"
+  ],
+  "model.blend": "2ef4e9245b3d24ad86354247bc8b0de0fbc65790fdf389476a9205242f9981ff",
+  "preview.jpg": "14c8350bcac327ca99224eaa058c2bf6b194bd56989dccb8766ad000ade402b9"
+}

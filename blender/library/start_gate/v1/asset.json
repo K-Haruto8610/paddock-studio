@@ -1,0 +1,32 @@
+{
+  "key": "start_gate@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.start_gate@v1",
+  "dimensions_m": [
+    7.6725,
+    4.06586,
+    3.91603
+  ],
+  "objects": 601,
+  "materials": [
+    "Textile.Ash",
+    "Textile.Backing",
+    "Textile.Butterscotch",
+    "Textile.Card.Black",
+    "Textile.Card.Blue",
+    "Textile.Card.White",
+    "Textile.Carmine",
+    "Textile.Cream",
+    "Textile.Kick",
+    "Textile.Linen",
+    "Textile.Olive",
+    "Textile.Pearl",
+    "Textile.Pine",
+    "Textile.Spring",
+    "Textile.Spruce",
+    "Textile.Turf edging",
+    "Textile.Tyre"
+  ],
+  "model.blend": "a02493a576b71cbdf5c1da7eb71d51d54e5dc8e848caad2f14bdc7fb199ea2a4",
+  "preview.jpg": "57bca8494a2b45fec85c68a2a9cc6c820f9b08df0361927120b24a6d6a95bdb7"
+}

@@ -1,0 +1,52 @@
+{
+  "2026120607040211": {
+    "finish_post": {
+      "race": "#8D2032",
+      "venue": "#182B4C"
+    },
+    "banners": {
+      "race": "#97273A",
+      "venue": "#182B4C"
+    }
+  },
+  "2026112905050812": {
+    "finish_post": {
+      "race": "#153F87",
+      "venue": "#8C1634"
+    },
+    "banners": {
+      "race": "#153F87",
+      "venue": "#8C1634"
+    }
+  },
+  "2026112208050611": {
+    "finish_post": {
+      "race": "#532D77",
+      "venue": "#621E4A"
+    },
+    "banners": {
+      "race": "#532D77",
+      "venue": "#621E4A"
+    }
+  },
+  "2026092706040911": {
+    "finish_post": {
+      "race": "#00605D",
+      "venue": "#19283C"
+    },
+    "banners": {
+      "race": "#00605D",
+      "venue": "#19283C"
+    }
+  },
+  "2026121309050411": {
+    "finish_post": {
+      "race": "#9F2456",
+      "venue": "#452653"
+    },
+    "banners": {
+      "race": "#AD285A",
+      "venue": "#452653"
+    }
+  }
+}

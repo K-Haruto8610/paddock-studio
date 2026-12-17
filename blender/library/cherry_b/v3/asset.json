@@ -1,0 +1,21 @@
+{
+  "key": "cherry_b@v3",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.cherry_b@v3",
+  "dimensions_m": [
+    3.9041,
+    2.63974,
+    4.10339
+  ],
+  "objects": 92,
+  "materials": [
+    "Cherry.BlushSilk",
+    "Cherry.Boa",
+    "Cherry.Chestnut",
+    "Cherry.PetalPink",
+    "Cherry.RoseSilk",
+    "Cherry.Umber"
+  ],
+  "model.blend": "dcccb8d007645745c0eff21081930705a6707c86545811999bd8089fd075aac9",
+  "preview.jpg": "6518d347a90d787100ddf95c04213e7ed0bb6a388cf173853c03bcd5168f74b9"
+}

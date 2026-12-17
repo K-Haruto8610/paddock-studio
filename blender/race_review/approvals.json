@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-17",
+  "record": "オーナーの回答「全部承認。ただし、ゴール板と横断幕はレースごとに色を変えられると良い」",
+  "revision": "55456ea34c0c4dcbd522661484341a2b6957128a",
+  "renderer": "Blender 5.3 Cycles",
+  "gallery": "blender/race_review/index.html",
+  "scope": "提示済みの5開催×5組、09〜26の小雪・雪、検査用の電光表示と積雪の連動2枚。配色変更後の版や発表値の変更後に生成する版は対象外。",
+  "races": {
+    "2026092706040911": {
+      "digest": "72630ab5a054efdd94df3ee611a14eb80be7025c5e793283b3b32cece7cfcf5c",
+      "assets": {
+        "start_gate@v1": "096bc96fc8324cccafa94f2b0ec19b670b14e045043a103e91bf357174eeddff",
+        "distance_signs@v1": "b8cf764d40192d048d22bf6e29ed58b7299ba58cdeaf9d504d929499d92a37fb",
+        "finish_post@v1": "a60c9d2f1b7b8b109f3d6e478c117f3a275ece28f3e4d87c82943ac3b260614d",
+        "infield_board@v1": "3be137035ba089b7d17d2b6b9ab128b083eab4f6e1cc817a8f6c4322b1860567",
+        "banners@v1": "8e5149f57132a23d4dd6881135e545899c723c482e938f5d6e70fe0aa68c5626"
+      }
+    },
+    "2026112208050611": {
+      "digest": "bf68312ca361b12354c88318a44633a4ffa92484fa0212c57cfaf9c906dc8860",
+      "assets": {
+        "start_gate@v1": "02303c4ed9959545364f50fd0a0a2ee620587824bc800bf9ab4c1b0fd7ad0e00",
+        "distance_signs@v1": "c67365f8af5276e26042dfa4fa0f47f24f1f619c8f4d86928eef9a6e0b9b0f17",
+        "finish_post@v1": "8f3e2136b301fb05d4df5fbb46affa9238c8729a671ced5802f11572cff57dd7",
+        "infield_board@v1": "882d8a37015497cb5382e9e79f78339e65298d867e3d93f50445c770e612b494",
+        "banners@v1": "3fe2f4d49cc49ab7dde6504ed38357e3fd2ae3f34c078fc60babc75ce7ac6b84"
+      }
+    },
+    "2026112905050812": {
+      "digest": "9c701fdbfe8f1c8c5ca4613f43caac6c8aefde420af251e3e04572e76fe39b83",
+      "assets": {
+        "start_gate@v1": "cdabbe26ba56dae55e38fdb75e892dd8f2cd9e6407fa10a7119fb2e3f94ea24b",
+        "distance_signs@v1": "ad9ad39d02a38b9ff047e00704b8dbb8caefbd624f3dde19f4171e2f6b54c7e7",
+        "finish_post@v1": "17aa40c98728656afb4887e054cf2e1101ebb7598da2d4228654c375672c010a",
+        "infield_board@v1": "2ccb7414891e7c5d17e8ccdc49aec527c451ce905bd759b59a4384546c2fb0cd",
+        "banners@v1": "f747043ce6124878744eb3ea7093e6d0bfa0994c571a9650bdfe30ed839855b9"
+      }
+    },
+    "2026120607040211": {
+      "digest": "61c6e26669c47330b37e704740b8953fc7f4d39fc40ad3f9fed0331f5aad26c0",
+      "assets": {
+        "start_gate@v1": "ab9232f75bb7dedd23d41253cb919794dfea70236f2b16e49b69eb6eda0c6641",
+        "distance_signs@v1": "a374ac292d087a725c60b9194b496dccd129cc2829cdab0668375a8f42664ef1",
+        "finish_post@v1": "3c9c40354abf07e4c329f7e2f761fcee3dce0fd466afdadd80a44e9faca086fc",
+        "infield_board@v1": "4267f031b4b45ab6fcaac88227e255ab49694dadf1c03a1bf5ce6693e335f479",
+        "banners@v1": "c1e9089de01c670820715bcbe4bb6c829ae094bba87ddcae18208d8ef813b183"
+      }
+    },
+    "2026121309050411": {
+      "digest": "05467c3556cb583064a4ad590c1b03c0036bd82a0d22ebed1af0cae46215f2b7",
+      "assets": {
+        "start_gate@v1": "0a3f673cc04d23bdc6c2fd0862d9bc47f67a1725729cf2d6284c199f020308b3",
+        "distance_signs@v1": "808d61a7c0919c0a8b3050c4f6dca11468abcc90a5316fa7a31cc1be33442530",
+        "finish_post@v1": "60c634dc82ed75f862ba4ffdca2af94988012a361badc7faaad85209da0c8325",
+        "infield_board@v1": "e0486cf414e6bfb2cd6332bffde06634bddd9d27f1c88f6a6826e4dbe24fb66f",
+        "banners@v1": "66005371b51687e9fdc5178f553bee2dc2b910962b13d3e3ccd948be5679bc84"
+      }
+    }
+  },
+  "snow": {
+    "lightsnow": {
+      "manifest": "lightsnow/manifest.json",
+      "digest": "a02b40512c5d931ee0b81fd7603c25aa2b3e53b9876a0a0139794678d9ed4b44",
+      "studies": 18
+    },
+    "snow": {
+      "manifest": "snow/manifest.json",
+      "digest": "45a1a1c47d02fa7e836a6bfc36e563a114065babea52a40bfed26346cf9bbf15",
+      "studies": 18
+    }
+  },
+  "linked_displays": {
+    "lightsnow": {
+      "file": "led-lightsnow.jpg",
+      "sha256": "c276dcddfa8c50fa2b7b951ebce6228e250de12276f7731a5364cbcc08848594"
+    },
+    "snow": {
+      "file": "led-snow.jpg",
+      "sha256": "c926345bd1bbdcd5f66ee58e5c76d2162ae7940a16796feb5e3f2fda7a07a4b5"
+    }
+  }
+}

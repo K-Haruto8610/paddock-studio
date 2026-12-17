@@ -1,0 +1,393 @@
+{
+  "chukyo-dirt-1800": {
+    "actors": 569,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Chukyo",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/chukyo_dirt_1800",
+    "max_deltas": [
+      0.0,
+      5.239130207446152e-08,
+      0.0
+    ],
+    "model_sha256": "79603d3c6c4279b86db6224a77f5273649c381cea3013ebc10121fd61cdf55ae",
+    "route_sha256": "687e36b9068328d81a9a587872298d035ea3120f47d39a8ec92c2a5b09d0eb5e",
+    "umap_sha256": "8a48a15de89f81648a08d3c05dcd6af1e02604c055ad3cbc52045f4965a18dc1"
+  },
+  "chukyo-turf-1200": {
+    "actors": 568,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Chukyo",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/chukyo_turf_1200",
+    "max_deltas": [
+      0.0,
+      6.345999814527659e-08,
+      0.0
+    ],
+    "model_sha256": "703914a643db8f4a8247944f26325d8c63e29093b7959d9ebce704a34ff998dd",
+    "route_sha256": "4b74ef77d3cc4316b34e06a6d0dcda40960b6bd1f4249f5bc22de11c7b91bfed",
+    "umap_sha256": "6bced6d82c51b375fb9b4c35bbc8102d6ef43092ddb70ecb4f09848ca5d0e19c"
+  },
+  "hanshin-outer-1600": {
+    "actors": 608,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Hanshin",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/hanshin_outer_1600",
+    "max_deltas": [
+      0.0,
+      5.111603118557184e-08,
+      0.0
+    ],
+    "model_sha256": "e98efa97a37a26e5c264912505151960b5d633287e3401ce357b25683bf23ace",
+    "route_sha256": "c3f54e0811486c4234573d529a5851fad40459712b9ca08a102d4c6288f11c7a",
+    "umap_sha256": "f5a65c4329894f659670c586465b667f02e5d0b3c10e229f21d578d7f938b679"
+  },
+  "hanshin-turf-2000": {
+    "actors": 609,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Hanshin",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/hanshin_turf_2000",
+    "max_deltas": [
+      0.0,
+      6.777771843768932e-08,
+      0.0
+    ],
+    "model_sha256": "80de8fe54e046ff7326f7949d070813577c783ca10f535ac04b502f280c02486",
+    "route_sha256": "06ae5b5ecd610887d1d1c340f89509dfdecb90a68567e034668ec604667fdf8c",
+    "umap_sha256": "34f9d88d4c203f5e6cff2f5897b14b0dd54b930d49e39d791066c11335277de1"
+  },
+  "hanshin-turf-2200": {
+    "actors": 613,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Hanshin",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/hanshin_turf_2200",
+    "max_deltas": [
+      0.0,
+      6.77288863881742e-08,
+      0.0
+    ],
+    "model_sha256": "003e73dd1f2d85a77f04a2afed34aa1d93226fefaa859e21978bcfd2f14a3a83",
+    "route_sha256": "f98fe5b62cbc76463fb1e6333de61b85f447ba3dcac51e4a3250197d72906563",
+    "umap_sha256": "eea122fb44c3413ef9994b65edcc290e97bbcfe77f9ba28bd8bfa8969afebb6f"
+  },
+  "kyoto-outer-1600": {
+    "actors": 534,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Kyoto",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/kyoto_outer_1600",
+    "max_deltas": [
+      0.0,
+      6.114797901357605e-08,
+      0.0
+    ],
+    "model_sha256": "9c6f2e00db4b35e80d9e97ccf080737d8b2cd6b0fb06c50f1da68e37eb7c9da0",
+    "route_sha256": "548e0b80b067d1c398210aa5109a4aa15fc4f2dbf98355a5464f92f92e5049bb",
+    "umap_sha256": "c9a1da0b508803c2f0ec297876e67cefe09218ebd5b8c7751f879f608b281615"
+  },
+  "kyoto-outer-2200": {
+    "actors": 526,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Kyoto",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/kyoto_outer_2200",
+    "max_deltas": [
+      0.0,
+      5.493369170661566e-08,
+      0.0
+    ],
+    "model_sha256": "e9211fda7c1453e03ce9a278f0ce4cd6ae85c6bb79b3c5bad6ac0903f3d11734",
+    "route_sha256": "4302deac38bdbb449f8b92f6acfb1bc0b130011a90b1f787c3f0a4296dd4b8bc",
+    "umap_sha256": "b112fdbb1a1af9dd0233b261078d3792450dc72483d0c4cfffcb88d6c37f7b7f"
+  },
+  "kyoto-outer-3000": {
+    "actors": 526,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Kyoto",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/kyoto_outer_3000",
+    "max_deltas": [
+      0.0,
+      5.493369170661566e-08,
+      0.0
+    ],
+    "model_sha256": "7729e19cf979b76b63382dc53acc5753598bb732b1a12455cc78b805e396103f",
+    "route_sha256": "fb6044fd17bfe2b4f18de112ce77ec4d6eb19e4500b66533fa2a21b45251f605",
+    "umap_sha256": "62cde46cd9a94287912ade2cbcb0a50a06c0ca29e5db5ac5580ba4f96c67ae80"
+  },
+  "kyoto-outer-3200": {
+    "actors": 526,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Kyoto",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/kyoto_outer_3200",
+    "max_deltas": [
+      0.0,
+      5.493369170661566e-08,
+      0.0
+    ],
+    "model_sha256": "952ec29f1e6031a612043c197b81d2a13e9f674b9c634a0ae51c037618f5ccb4",
+    "route_sha256": "140c7d6b24db19499dec423bee54a827c2d7cfbfa837bd08d12680a09ecd070e",
+    "umap_sha256": "22118af5fd35cceecbeeccefddb9ef2c6b05b54b6467edf02631a03ef52ed48f"
+  },
+  "kyoto-turf-2000": {
+    "actors": 521,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Kyoto",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/kyoto_turf_2000",
+    "max_deltas": [
+      0.0,
+      5.475989961478689e-08,
+      0.0
+    ],
+    "model_sha256": "4e0d3a71013c4019fc0afe28d0722bd489d88d935ed72b09e392c0e3071841bd",
+    "route_sha256": "ba498af0d897fb0083e656a8add0ca3b9903e1bdb10fdc2f2ea0b2f1c7a93099",
+    "umap_sha256": "ac54caf196acda64b98b935c649e4ae1ba74ef240448a2ec3f1d4cef476113ad"
+  },
+  "nakayama-outer-1200": {
+    "actors": 621,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Nakayama",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/nakayama_outer_1200",
+    "max_deltas": [
+      0.0,
+      7.547000213659061e-08,
+      0.0
+    ],
+    "model_sha256": "4241b65920bfcb17d6b17287b6862610014043ca60530b50f2375eb66388228f",
+    "route_sha256": "25a61155fb5c8fffbf7671fab0a0b029e56395183109b1c8de9d128add432ef4",
+    "umap_sha256": "5e918fd773ae3c5b6fcf797e8a6376ee5d1f74651bdfc7932b08676348618772"
+  },
+  "nakayama-turf-2000": {
+    "actors": 619,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Nakayama",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/nakayama_turf_2000",
+    "max_deltas": [
+      0.0,
+      5.909864753128602e-08,
+      0.0
+    ],
+    "model_sha256": "23a3020975322f22114cf1c8ab450cddd756242eb286aa431260323b9d8d8e00",
+    "route_sha256": "20993ecb167d01650adb89f037f8d706cf310a6ecafbf1144bdc9756af5b78ba",
+    "umap_sha256": "a8317d01dad09e5a7801c6677831488f5986e9d26c1c2f15a4234cccc07bfa2f"
+  },
+  "nakayama-turf-2500": {
+    "actors": 619,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Nakayama",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/nakayama_turf_2500",
+    "max_deltas": [
+      0.0,
+      5.909864753128602e-08,
+      0.0
+    ],
+    "model_sha256": "aea4a2755f2278163d785a790f0c03323165ecff639cf82bc2b8afb4a6039400",
+    "route_sha256": "428db15517c9ef6e84ceb8ff2ea1798c200a51904a3de5b3ac0c5d2696e91382",
+    "umap_sha256": "0f17c3c508c0c66376483e3abfad0c550ad59eaa8700a8d7ee053a7a48eb3226"
+  },
+  "tokyo-dirt-1600": {
+    "actors": 729,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Tokyo",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/tokyo_dirt_1600",
+    "max_deltas": [
+      0.0,
+      6.893312831657283e-08,
+      0.0
+    ],
+    "model_sha256": "bcf5f169573aa54535e40edc376cbff453846350013dc383c4aa79268ade5179",
+    "route_sha256": "747a8156a7f89a80019697f58d00af37bffcb4d4356858252a9134cd7bcbea9d",
+    "umap_sha256": "16d9f2729178c85b7ef0c5d04effc6ce72e5761fa0988a85dc197ade1cfe8aaa"
+  },
+  "tokyo-turf-1600": {
+    "actors": 728,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Tokyo",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/tokyo_turf_1600",
+    "max_deltas": [
+      0.0,
+      5.839926431328024e-08,
+      0.0
+    ],
+    "model_sha256": "09a97b55e4717c173ec4a2b7652d6827613862a738c2536841b2c6632c276732",
+    "route_sha256": "26a610f253c964e23e54a89f440379c6e6bc2c9cc986b6e646dde4d4a8ecd8da",
+    "umap_sha256": "b292047145415ca0b4a51329100c6ec24a81a8c9cc2d8e0a1a01190711dd43bb"
+  },
+  "tokyo-turf-2000": {
+    "actors": 753,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Tokyo",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/tokyo_turf_2000",
+    "max_deltas": [
+      0.0,
+      6.278330544340349e-08,
+      0.0
+    ],
+    "model_sha256": "98a444c94da1f4243ecce2f28df7869e116c1162b4f32ab24ce2a3b89e6c7ad4",
+    "route_sha256": "09f90f4ae27fdc1f02e84bf813761096ff6ef5c9ee4002bcda0199ac3d5654e9",
+    "umap_sha256": "7ea4ce4eb542f6d524274a18494ef19badc6a308b0d692ffcd403a4c92a76c3a"
+  },
+  "tokyo-turf-2400": {
+    "actors": 728,
+    "groups": [
+      "Course.Equipment",
+      "Course.Markers",
+      "Course.Rails",
+      "Courses",
+      "Facilities.Tokyo",
+      "Field",
+      "Finish",
+      "Orchard",
+      "Start.Gate.Study"
+    ],
+    "level": "/Game/Courses/tokyo_turf_2400",
+    "max_deltas": [
+      0.0,
+      5.839926431328024e-08,
+      0.0
+    ],
+    "model_sha256": "421333fa2fabdc3a2800e45fee3157231a741fa0e982afff12eb082e8fbcba21",
+    "route_sha256": "9130f7bd873571c8260ac21ce67fbfcfe583821fa70fb26d12f79b8f49094a23",
+    "umap_sha256": "db1faadcbc63b286d31fcf5b1c5336149195b69de4262676bdd29cf2f252c281"
+  }
+}

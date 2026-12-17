@@ -1,0 +1,17 @@
+{
+  "key": "cherry_c@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.cherry_c@v1",
+  "dimensions_m": [
+    3.89242,
+    2.84513,
+    4.08804
+  ],
+  "objects": 15,
+  "materials": [
+    "Cherry.Blossom",
+    "Cherry.Chestnut"
+  ],
+  "model.blend": "468a2bc03b0f671c8c8f1af24471447cbc5c8f849902419ad81e8e9bca3051cf",
+  "preview.jpg": "320a4f4dd8f7a0e8f685e1225bf0880e65b97e15b81722c38ac93a1bcc3a7f51"
+}

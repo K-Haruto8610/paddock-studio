@@ -1,0 +1,34 @@
+{
+  "key": "banners@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.banners@v1",
+  "dimensions_m": [
+    5.08702,
+    3.57378,
+    1.37218
+  ],
+  "objects": 282,
+  "materials": [
+    "Textile.Blush",
+    "Textile.Bottle leaf",
+    "Textile.Boxwood",
+    "Textile.Butterscotch",
+    "Textile.Cream",
+    "Textile.Fan.Ivory",
+    "Textile.Gold",
+    "Textile.Gold floss",
+    "Textile.Lime",
+    "Textile.Moss",
+    "Textile.Navy",
+    "Textile.Pearl",
+    "Textile.Pine",
+    "Textile.Ruby",
+    "Textile.Sage",
+    "Textile.Sage cloth",
+    "Textile.Spring",
+    "Textile.Turf edging",
+    "Textile.Vanilla"
+  ],
+  "model.blend": "e99fb134181581b8cb56b9268671e6750a43f841ac5aab99d8e7cd8e5484eecc",
+  "preview.jpg": "5df2f96dd485e06e56fd02e9c571cc9e253869592b8ecdd801f9ebb7b29f7594"
+}

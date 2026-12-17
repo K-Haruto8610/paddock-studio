@@ -1,0 +1,21 @@
+{
+  "key": "maple@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.maple@v1",
+  "dimensions_m": [
+    11.85442,
+    7.14601,
+    8.74166
+  ],
+  "objects": 68,
+  "materials": [
+    "Maple.Amber",
+    "Maple.Bark",
+    "Maple.Carmine",
+    "Maple.Orange",
+    "Maple.Persimmon",
+    "Maple.Vermilion"
+  ],
+  "model.blend": "c3386d8ebae0d1a9dfbcd299db033ee1f3e9972a6e60ce5cbd2e2d94cc740881",
+  "preview.jpg": "e02646f8e48ac5b4495075c795bbd6741a6138a86d5624212eaf3ea2ffa898cb"
+}

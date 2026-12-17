@@ -1,0 +1,39 @@
+{
+  "key": "hanshin_stand@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.hanshin_stand@v1",
+  "dimensions_m": [
+    100.90067,
+    55.18594,
+    37.54458
+  ],
+  "objects": 1484,
+  "materials": [
+    "Stand.Blue",
+    "Stand.Cream",
+    "Stand.DarkLeaf",
+    "Stand.Ecru",
+    "Stand.Fir",
+    "Stand.Glass",
+    "Stand.Honey",
+    "Stand.Leaf",
+    "Stand.Linen",
+    "Stand.Marine",
+    "Stand.Moss",
+    "Stand.Ochre",
+    "Stand.Olive",
+    "Stand.Pewter",
+    "Stand.Rail",
+    "Stand.Rosewood",
+    "Stand.Sage",
+    "Stand.Sand",
+    "Stand.Seat",
+    "Stand.Snow",
+    "Stand.Stone",
+    "Stand.StoneDark",
+    "Stand.Thread",
+    "Stand.Turf"
+  ],
+  "model.blend": "95b6a8b070e09da736ff319c0b824fe0e7624016646109eb77776c42e7f259d9",
+  "preview.jpg": "bee02333765fccbbb2fd30041898846bd5103478fdf6a4976efa64c26749135d"
+}

@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-17",
+  "record": "オーナーの「承認する」。左右比較を提出した5場17経路のUE 5.9版と両アングル。開催別の映像は別途確認。",
+  "revision": "5bb0b168f8d868c04a2e79b4af26cf9cafb9975d",
+  "renderer": "Unreal Engine 5.9",
+  "courses": {
+    "tokyo-turf-1600": {
+      "umap_sha256": "b292047145415ca0b4a51329100c6ec24a81a8c9cc2d8e0a1a01190711dd43bb",
+      "preview_sha256": "9bda043a551b5211510acc012aa5a287cc060931d80523b25d5048ce315b6b82",
+      "start_sha256": "6be8644ee2c00fd94d190df163ff71f26feb9122e1b583c7e76753557d94ffd7"
+    },
+    "tokyo-turf-2000": {
+      "umap_sha256": "7ea4ce4eb542f6d524274a18494ef19badc6a308b0d692ffcd403a4c92a76c3a",
+      "preview_sha256": "636b473bcf27a5a798a46ab41bff56f776f6dace5c506b371ddf34a4255b5282",
+      "start_sha256": "5c5804d3a0c593a6a9fba61755cfd50a880c57477a0c575c7124107acd724185"
+    },
+    "tokyo-turf-2400": {
+      "umap_sha256": "db1faadcbc63b286d31fcf5b1c5336149195b69de4262676bdd29cf2f252c281",
+      "preview_sha256": "35b3e990367d25b88884669813f08dc618b9ba20f2f262b15da263b2ce84d30e",
+      "start_sha256": "39f2fce88b3145f0d1bc766eea5b22fd76f6a5858e0188d933ff5be3bfd9e219"
+    },
+    "tokyo-dirt-1600": {
+      "umap_sha256": "16d9f2729178c85b7ef0c5d04effc6ce72e5761fa0988a85dc197ade1cfe8aaa",
+      "preview_sha256": "f88f5b644da231563e951d01c7fae1c880dfec86a7cda03e9a655a544b229449",
+      "start_sha256": "7efbce16600e461574c383a19e1a507dfb0e012f180e365c8a571bddba867c44"
+    },
+    "nakayama-outer-1200": {
+      "umap_sha256": "5e918fd773ae3c5b6fcf797e8a6376ee5d1f74651bdfc7932b08676348618772",
+      "preview_sha256": "a9b1a8b2537932878ba52047b8734fa019c8af35f1a03796c5db8d4cd597d360",
+      "start_sha256": "f900141dfd0227b21810aade28ed2b9643d27c3139ec68c19fc7b6299f4925b7"
+    },
+    "nakayama-turf-2000": {
+      "umap_sha256": "a8317d01dad09e5a7801c6677831488f5986e9d26c1c2f15a4234cccc07bfa2f",
+      "preview_sha256": "90a4a5ba6a6fcbb5f50cfa2b44e8a66b3a4aee6b4e01383c4484234ca007b45d",
+      "start_sha256": "8bcda108c45eb55a1dd49ecbef20e4538fcc2177e4699420a72ebe28b736b679"
+    },
+    "nakayama-turf-2500": {
+      "umap_sha256": "0f17c3c508c0c66376483e3abfad0c550ad59eaa8700a8d7ee053a7a48eb3226",
+      "preview_sha256": "3e0808a26a25416a7b5bb67992892dbbb95545cd042cee1352c18159d27b89aa",
+      "start_sha256": "fff0522f86d8a85cf77482bd08a61927501e73c75c7a0d9866a8ee2972cc2343"
+    },
+    "chukyo-turf-1200": {
+      "umap_sha256": "6bced6d82c51b375fb9b4c35bbc8102d6ef43092ddb70ecb4f09848ca5d0e19c",
+      "preview_sha256": "787858b6b6e65d15f022a5787c9f183e8fd2df4633b4f19b491ff5ec8b7521b2",
+      "start_sha256": "4baf20e6fa2624541e9b0e550d5368c08a122f1625a70fc3c881fe035e3b8e3e"
+    },
+    "chukyo-dirt-1800": {
+      "umap_sha256": "8a48a15de89f81648a08d3c05dcd6af1e02604c055ad3cbc52045f4965a18dc1",
+      "preview_sha256": "f9d766fae9dbe5727b17c7b8c31f0dd09037f0bb70973cad688a1952dd39e751",
+      "start_sha256": "f342d79bc5e4751403be147c85b50675423d856290c82ad084390193129e6766"
+    },
+    "kyoto-outer-1600": {
+      "umap_sha256": "c9a1da0b508803c2f0ec297876e67cefe09218ebd5b8c7751f879f608b281615",
+      "preview_sha256": "6fa5045205b89352ab23068940f4e727020f2444a1134ac9680f4e4940a859ca",
+      "start_sha256": "7e1f396bb179a560afc1a3f4a69dc579da30a94af47d29db583ad037eea09ec9"
+    },
+    "kyoto-turf-2000": {
+      "umap_sha256": "ac54caf196acda64b98b935c649e4ae1ba74ef240448a2ec3f1d4cef476113ad",
+      "preview_sha256": "804e1d4f5b2a2e2435a835953704866f3ee0d86b1113d97f31b5d8a97a344b59",
+      "start_sha256": "41a690ccf8fb67f5b810e17d19b1fa402c334f7875571e8e7278c819614e2591"
+    },
+    "kyoto-outer-2200": {
+      "umap_sha256": "b112fdbb1a1af9dd0233b261078d3792450dc72483d0c4cfffcb88d6c37f7b7f",
+      "preview_sha256": "7cf98f327d9952313c2c8978d9eed17f0295d2134b63102dd6aa9c38b21d7ef5",
+      "start_sha256": "c4927a7ae0739092e9676b1dae0d7c50d3d268d0fce1ee57261b8f2e3c192d60"
+    },
+    "kyoto-outer-3000": {
+      "umap_sha256": "62cde46cd9a94287912ade2cbcb0a50a06c0ca29e5db5ac5580ba4f96c67ae80",
+      "preview_sha256": "b091df9eb82c76694d187f1a228e4667975c40574c31f19ee541eb6705989071",
+      "start_sha256": "50920a8a5aceedc5559a7e572661d7c00cdf3ff582ba40e403babb6bd289183b"
+    },
+    "kyoto-outer-3200": {
+      "umap_sha256": "22118af5fd35cceecbeeccefddb9ef2c6b05b54b6467edf02631a03ef52ed48f",
+      "preview_sha256": "bb929b8178ea6dead21ef6a4097ed428cf60d8c179c14ccdde9338a627f8c917",
+      "start_sha256": "d3b59758ef3f4611e65b9b4942f5db700a434c49695b33830f2091fda638570c"
+    },
+    "hanshin-outer-1600": {
+      "umap_sha256": "f5a65c4329894f659670c586465b667f02e5d0b3c10e229f21d578d7f938b679",
+      "preview_sha256": "43dfbe12d4091ea83adbd88d5c8c186d6e5644a4f8d5db680c32fe71113efc5f",
+      "start_sha256": "958e49443b8f6b86832d0916c4f7f7705607bea4eac4122f19a1606c444d99c6"
+    },
+    "hanshin-turf-2000": {
+      "umap_sha256": "34f9d88d4c203f5e6cff2f5897b14b0dd54b930d49e39d791066c11335277de1",
+      "preview_sha256": "5e79736b3562b748d5c3f6aafb25e5fc0fd1be7525bd0d491ea104d910b89e96",
+      "start_sha256": "36d416c8388ed6070ba94a7e4cccf6d9b0ae135b149b9607344ebcd8ff19f989"
+    },
+    "hanshin-turf-2200": {
+      "umap_sha256": "eea122fb44c3413ef9994b65edcc290e97bbcfe77f9ba28bd8bfa8969afebb6f",
+      "preview_sha256": "c51905d07627ad3e4e5ffd3e7b62ac6a433f95c630a818e9423ae65db0c82800",
+      "start_sha256": "5ff23889237d8fa497cfbc22e97c91391f5e642222d83a69e316778e56780412"
+    }
+  }
+}

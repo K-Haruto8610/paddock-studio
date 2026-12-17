@@ -1,0 +1,26 @@
+{
+  "key": "spectators@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.spectators@v1",
+  "dimensions_m": [
+    6.67226,
+    2.35279,
+    2.03002
+  ],
+  "objects": 42,
+  "materials": [
+    "Stand.Ecru",
+    "Stand.Linden",
+    "Stand.Linen",
+    "Stand.Marine",
+    "Stand.Ochre",
+    "Stand.Rail",
+    "Stand.Rosewood",
+    "Stand.Seat",
+    "Stand.Stone",
+    "Stand.Thread",
+    "Stand.Turf"
+  ],
+  "model.blend": "fd5d882603fffee15c5f5b987c46503d16315ed02f1ae2d449fef4f7ce14bdec",
+  "preview.jpg": "f428decff38b9fdc4ef604468bf02eb4819de6582dd96724332a18bd5d589f2c"
+}

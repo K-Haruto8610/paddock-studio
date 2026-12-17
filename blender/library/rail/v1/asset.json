@@ -1,0 +1,19 @@
+{
+  "key": "rail@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.rail@v1",
+  "dimensions_m": [
+    8.08784,
+    0.85394,
+    1.36702
+  ],
+  "objects": 5,
+  "materials": [
+    "Rail.EcruThread",
+    "Rail.Ivory",
+    "Rail.Jade"
+  ],
+  "pitch_m": 8.0,
+  "model.blend": "3185bd7a1083f7b096e80d4d2da74bcb0042c36050ef1d0e5e4e8f6ece5ebb39",
+  "preview.jpg": "ed23397a1a30479471795e1f3620f07902d120dd8ab5d4cc06a683e1922048f0"
+}

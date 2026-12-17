@@ -1,0 +1,35 @@
+{
+  "key": "infield_board@v1",
+  "renderer": "Blender 5.3 Cycles",
+  "collection": "PS.infield_board@v1",
+  "dimensions_m": [
+    11.13061,
+    3.93381,
+    4.34839
+  ],
+  "objects": 274,
+  "materials": [
+    "Stand.Bulb",
+    "Stand.Cream",
+    "Stand.DarkLeaf",
+    "Stand.Ecru",
+    "Stand.Forest",
+    "Stand.Frame",
+    "Stand.Lime",
+    "Stand.Linen",
+    "Stand.Milk",
+    "Stand.Moss",
+    "Stand.Off",
+    "Stand.Olive",
+    "Stand.Sand",
+    "Stand.Screen",
+    "Stand.Snow",
+    "Stand.Soil",
+    "Stand.Stone",
+    "Stand.Thread",
+    "Stand.Turf",
+    "Stand.YellowThread"
+  ],
+  "model.blend": "6eccba3c6cfe4a8fb5abf9d8a25da44afc0400bfd786be358a22a2653e4709cc",
+  "preview.jpg": "d15c8e4a8d8bf5132256013192fc80b1dead9e7daecb0ee45df6146d34c9a1a3"
+}
