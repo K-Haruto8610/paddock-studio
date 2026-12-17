@@ -20,7 +20,7 @@ import fnmatch
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import shutil
 import subprocess
@@ -101,7 +101,7 @@ def validate(entry, where):
     argv = entry["argv"]
     require(isinstance(argv, list) and argv and all(isinstance(a, str) and a for a in argv),
             f"{name}: argv は空でない文字列の配列")
-    require(not Path(argv[0]).is_absolute(), f"{name}: argv[0] に制作機の絶対パスを書かない")
+    require(not Path(argv[0]).is_absolute() and not PureWindowsPath(argv[0]).is_absolute(), f"{name}: argv[0] に制作機の絶対パスを書かない")
     if entry["env"] == "ci":
         require(not entry.get("inputs"), f"{name}: ci の検査は外部入力を持たない（使うなら machine）")
     else:
