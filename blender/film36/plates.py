@@ -89,7 +89,7 @@ def expose(rows, indices, actor, depth):
         if label.startswith(('PS_SM_Zelkova_', 'PS_SM_PS_pine_', 'PS_SM_PS_broadleaf_')):
             p = a.get_actor_location()
             for k in (11,14,19):
-                if min(math.hypot(p.x*.01-x,p.y*.01-y) for x,y in path[k]) < 26.:
+                if any(math.hypot(p.x*.01-x,p.y*.01-y) < 26. for x,y in path[k]):
                     hidden[k].append(a)
     t.note('camera side', {k:len(v) for k,v in hidden.items()})
     previous = None

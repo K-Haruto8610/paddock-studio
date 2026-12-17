@@ -62,7 +62,7 @@ def inside_on_right(route, length, pitch):
     return signs.pop()
 
 
-def positions(rows, inner_right):
+def legacy_positions(rows, inner_right):
     # Keep a common scale from the back to the leader; ease the bounds at the start.
     # Only repel nearby labels. Carry the previous displacement to avoid flips.
     old, result, min_sep, drift, pair = {}, [], 100, 0, None
@@ -147,12 +147,13 @@ def badge(n,gate,lead):
     return img
 
 
-class Inset:
+class _Panel:
     def __init__(self,work,pitch):
-        self.length,self.fps,self.horses,self.rows,route=load(work,pitch)
+        self.prepare(*load(work,pitch),pitch)
+
+    def prepare(self,length,fps,horses,rows,route,pitch):
+        self.length,self.fps,self.horses,self.rows=length,fps,horses,rows
         self.inner_right=inside_on_right(route,self.length,pitch)
-        self.layouts=positions(self.rows,self.inner_right)
-        print('Inside rail:', 'right' if self.inner_right else 'left',flush=True)
         self.base=Image.new('RGBA',(2*W,2*H))
         d=ImageDraw.Draw(self.base)
         d.rounded_rectangle((0,0,2*W-1,2*H-1),24,fill=(6,26,31,198),outline=(200,233,220,138),width=2)
@@ -163,10 +164,7 @@ class Inset:
         label(d,158,31,'m',21,MINT)
         label(d,W-184,30,'馬群全長',17,WHITE,True,'l')
         label(d,W-26,31,'m',21,MINT)
-        left,right=('外','内') if self.inner_right else ('内','外')
-        label(d,17,69,left,15,'#d8ebe8',True,'l')
-        label(d,W-16,69,right,15,'#d8ebe8',True,'r')
-        d.line((90,137,90,H*2-32),width=2,fill=(184,231,221,145))
+        self.plot(d)
         # Course centerline sampled at 3m intervals. The marker uses the same station as the leader.
         samples=[(r[0],r[2]) for r in route[:1+round(self.length/pitch)]]
         xmin,xmax=min(x for x,z in samples),max(x for x,z in samples)
@@ -177,12 +175,14 @@ class Inset:
         self.stride=max(1,round(3/pitch))
         d.line(self.track[::self.stride]+[self.track[-1]],width=8,fill='#507074',joint='curve')
         for (x,y),name in [(self.track[0],'S'),(self.track[-1],'G')]:
-            label(d,x/2-14,y/2,name,14,'#e9efec')
+            label(d,x/2+self.endpoint_offset(x/2),y/2,name,14,'#e9efec')
             dot(d,x/2,y/2,3,WHITE)
 
-    def render(self,j):
-        head,group=self.rows[j]
-        pos,span,y0,dy=self.layouts[j]
+    def endpoint_offset(self,x):
+        return -14 if x<278 else 14
+
+    def header(self,j,span):
+        head,_=self.rows[j]
         img=self.base.copy()
         d=ImageDraw.Draw(img)
         label(d,144,29,max(0,math.ceil(self.length-head)),32,MINT,False,'r')
@@ -193,6 +193,25 @@ class Inset:
         x,y=trail[-1]
         dot(d,x/2,y/2,7,INK)
         dot(d,x/2,y/2,5.5,GOLD)
+        return img,d
+
+
+class LegacyInset(_Panel):
+    """Reproduce the accepted AS36 film's original upward-facing chart only."""
+    def endpoint_offset(self,x):
+        return -14
+
+    def plot(self,d):
+        self.layouts=legacy_positions(self.rows,self.inner_right)
+        left,right=('外','内') if self.inner_right else ('内','外')
+        label(d,17,69,left,15,'#d8ebe8',True,'l')
+        label(d,W-16,69,right,15,'#d8ebe8',True,'r')
+        d.line((90,137,90,H*2-32),width=2,fill=(184,231,221,145))
+
+    def render(self,j):
+        _,group=self.rows[j]
+        pos,span,y0,dy=self.layouts[j]
+        img,d=self.header(j,span)
         for m in range(0,math.floor((H-15-y0)/dy)+1,5 if dy>=9 else 10):
             y=round(2*(y0+m*dy))
             d.line((92,y,W*2-32,y),fill=(135,192,187,132),width=2)
@@ -202,6 +221,120 @@ class Inset:
             mark=badge(n,self.horses[n],n==lead)
             img.paste(mark,(round(x*2)-40,round(y*2)-40),mark)
         return img.resize((W,H),Image.Resampling.LANCZOS)
+
+# Canonical plot coordinates for a right-handed race. Reflect only the plot,
+# never the course map, text, or runner numbers. The inner rail stays at the top.
+FRONT, BACK, INNER, OUTER = 71, 535, 102, 227
+
+
+def spread(anchors, old, leader, opening):
+    """Relax number labels, pinning the leader once the gate callouts retract."""
+    pull = .94 if opening else .74
+    pos = {n:[x+pull*old.get(n,(0,0))[0], y+pull*old.get(n,(0,0))[1]]
+           for n,(x,y) in anchors.items()}
+    floor = FRONT if opening else anchors[leader][0]
+    # The last frame's corrections help maintain the same side of a close pair.
+    for _ in range(128):
+        for n,p in pos.items():
+            p[0] = anchors[n][0] if n==leader and not opening else min(BACK,max(floor,p[0]))
+            p[1] = min(OUTER,max(INNER,p[1]))
+        moved = False
+        for a,p in pos.items():
+            for b,q in pos.items():
+                if a>=b or abs(p[0]-q[0])>35:
+                    continue
+                dx,dy = p[0]-q[0],p[1]-q[1]
+                gap = math.hypot(dx,dy)
+                needed = 34 if leader in (a,b) else 30.6
+                if gap >= needed-.02:
+                    continue
+                if gap<.001:
+                    dy,gap = -.001,.001
+                k = .5*(needed-gap)/gap
+                p[0]+=k*dx
+                p[1]+=k*dy
+                q[0]-=k*dx
+                q[1]-=k*dy
+                moved = True
+        if not moved:
+            break
+    return {n:(min(BACK,max(floor,x)) if n!=leader or opening else anchors[n][0],
+               min(OUTER,max(INNER,y))) for n,(x,y) in pos.items()}
+
+
+def positions(rows, inner_right):
+    layouts = []
+    old = {}
+    for i,(_,group) in enumerate(rows):
+        span = max(g for g,_ in group.values())
+        lanes = sorted(group, key=lambda n:group[n][1])
+        lo,hi = group[lanes[0]][1], group[lanes[-1]][1]
+        sy = (OUTER-INNER)/max(4.,hi-lo)
+        sx = (BACK-FRONT)/max(6.,span)
+        origin = (FRONT+BACK-span*sx)/2
+        gate = span<2.8
+        anchors = {n:(origin+gap*sx, (INNER+OUTER)/2+(lane-(lo+hi)/2)*sy)
+                   for n,(gap,lane) in group.items()}
+        leader = min(group,key=lambda n:group[n][0])
+        aims = anchors
+        if gate:
+            # Fan labels around the gate line, then retract their pointers
+            # continuously as soon as the field begins to stretch out.
+            t = min(1., span / 2.0)
+            t *= t*(3-2*t)
+            pitch = (OUTER-INNER)/(len(lanes)-1)
+            aims = {n:(t*anchors[n][0]+(1-t)*(origin+(-76,32,-36,72)[k%4]+span*sx*(k%2)),
+                       t*anchors[n][1]+(1-t)*(INNER+k*pitch)) for k,n in enumerate(lanes)}
+        pos = spread(aims,old,leader,gate)
+        old = {n:(x-aims[n][0], y-aims[n][1]) for n,(x,y) in pos.items()}
+        closest = min(math.dist(pos[a],pos[b]) for a in pos for b in pos if a<b)
+        require(closest>=28, f'Crowded labels at frame {i}: {closest:.2f}')
+        if not inner_right:
+            pos = {n:(W-x,y) for n,(x,y) in pos.items()}
+            anchors = {n:(W-x,y) for n,(x,y) in anchors.items()}
+            origin,sx = W-origin,-sx
+        layouts.append((pos,span,origin,sx,anchors))
+    return layouts
+
+
+class Inset(_Panel):
+    @classmethod
+    def from_rows(cls,length,fps,horses,rows,route,pitch):
+        obj=cls.__new__(cls)
+        obj.prepare(length,fps,horses,rows,route,pitch)
+        return obj
+
+    def plot(self,d):
+        self.layouts=positions(self.rows,self.inner_right)
+        def x(v):
+            return v if self.inner_right else W-v
+        for y,t in ((87,'内'),(218,'外')):
+            label(d,x(22),y,t,17,WHITE,True)
+        d.line((2*x(44),136,2*x(44),472),width=2,fill=(184,231,221,130))
+        d.line((2*x(36),305,2*x(10),305),width=7,fill=MINT)
+        d.line([(2*x(21),284),(2*x(10),305),(2*x(21),326)],width=7,fill=MINT,joint='curve')
+
+    def render(self,j):
+        _,group=self.rows[j]
+        pos,span,x0,dx,anchors=self.layouts[j]
+        img,d=self.header(j,span)
+        leader=min(group,key=lambda n:group[n][0]) if span else None
+        ticks = 1 if abs(dx)>=65 else 2 if abs(dx)>=32 else 5 if abs(dx)>=13 else 10
+        for m in range(0,math.floor(span)+1,ticks):
+            x = round(2*(x0+dx*m))
+            d.line((x,169,x,H*2-21),fill=(153,208,201,116),width=2)
+            label(d,x/2,72,str(m)+'m',14,'#d8ebe8')
+        for n,(x,y) in pos.items():
+            px,py = anchors[n]
+            if math.hypot(x-px,y-py)>16:
+                color=GOLD if n==leader else '#b7e1dc'
+                d.line((2*x,2*y,2*px,2*py),width=2,fill=color)
+                dot(d,px,py,2.7,color)
+        for n,(x,y) in pos.items():
+            mark=badge(n,self.horses[n],n==leader)
+            img.paste(mark,(round(x*2)-40,round(y*2)-40),mark)
+        return img.resize((W,H),Image.Resampling.LANCZOS)
+
 
 def encode(args):
     guide = Inset(args.work,args.pitch)
