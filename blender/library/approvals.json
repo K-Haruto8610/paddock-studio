@@ -43,5 +43,45 @@
     "date": "2026-12-17",
     "record": "blender/weather_data/README.md#2026-12-17",
     "digest": "9c23b0b6b01de385ccfe81e89595790fdabca8fb8ac58ddcfedfd920ee3e77d8"
+  },
+  "horse@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "a7bc354dd302f71f51e2b0bafa60cf55cc2e66f0f36f298a692530c605e5b690"
+  },
+  "hooded@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "5811b251deba327146817b98d963539a164e39815b431aee0684a82fe81474bc"
+  },
+  "pine@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "2265e5044ea8ab7dcb9949b1c6ef2301af9ad32f95b562bcdf5a118ab9e5e03c"
+  },
+  "broadleaf@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "9be074e303d3d64722f3108ccc021f6b6f6f9010f14cb66741ed6edcc44c9c31"
+  },
+  "hedge@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "b00b6362a66b45dec996b26714bdfd9e9235b85f4cf571e3c08820a4e340b4b1"
+  },
+  "flowers@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "8a77d0f00157873ff6d87c55a35a67632b13af6ddb1bd2557624be6bc19c4337"
+  },
+  "turf@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "6def1aa59f36d6f9132251745f881070bbd82246ce0f961b20c0dba0a89ef823"
+  },
+  "rail@v1": {
+    "date": "2026-12-17",
+    "record": "blender/library/README.md#単体試写とモデル",
+    "digest": "3f8ae0a089be1b8baa4fd546180fd3f2af7205fc1ed23f17047613df3480c21e"
   }
 }

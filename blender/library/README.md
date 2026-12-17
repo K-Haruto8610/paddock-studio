@@ -2,6 +2,8 @@
 
 Blender 5.3 / Cycles。モデル制作で一度作った形状・毛・縫い目・材質を、複数レースで共有する。[見た目の検収](../../docs/STYLE_GUIDE.md#清書用モデルの検収)を終えた版を[演出票](../../docs/runbooks/video-regeneration.md#演出票)に記載し、次の撮影セッションでリンクする。現在の採否は下の `check` で確認できる。
 
+**2026-12-17　採用済みのモデル17点と天候6種**　[桜・イチョウ・モミジの各3型](../weather_data/index.html#trees) ／ [馬・植栽・走路の8点](../weather_data/index.html#models) ／ [天候の比較](../weather_data/index.html#weather)
+
 ![保存した馬、芝、直線ラチ、生け垣、松、広葉樹を別のシーンで組み合わせた試写](inspection.jpg)
 
 上は毛足・接地・継ぎ目を確認するための[配置見本](../inspect_library.py)。被写界深度を切り、AgX と検査用の照明を使用。馬は原型の 0.76 倍、ほかは等倍。開催日の寸法、季節、背景配置、太陽、勝負服は未適用。
@@ -69,18 +71,20 @@ v4 では毛がまだ詰まって見えるとの指摘を受け、v5 では六�
 
 ## 単体試写とモデル
 
+**2026-12-17　オーナーが「01～08まで承認。」と回答。** [一覧の01〜08](../weather_data/index.html#models)に対応する下の8点をすべて v1 で[採用台帳](approvals.json)に記録した。対象は提出版 `85ef6530d9c27374ae1131591f3c7cde58336b7e` の Blender 5.3 / Cycles 用モデル。番号は画像の掲載順。
+
 画像は各 `model.blend` のコレクションを空のシーンにリンクして撮影したもの。ファイルにはカメラや照明を含めない。単位は m、Z が上、地面は Z=0。反復間隔は毛先を含む外寸と異なるので、等倍での中心間隔 `pitch_m` を使う。
 
-| 馬体 | 馬体・メンコ付き |
+| 01 通常馬 | 02 メンコ付きの馬 |
 |---|---|
-| [![馬](horse/v1/preview.jpg)](horse/v1/preview.jpg) | [![メンコ付き](hooded/v1/preview.jpg)](hooded/v1/preview.jpg) |
+| [![通常馬](horse/v1/preview.jpg)](horse/v1/preview.jpg) | [![メンコ付き](hooded/v1/preview.jpg)](hooded/v1/preview.jpg) |
 | [horse@v1](horse/v1/model.blend)　前は +X。口と顔の縫い目、短い起毛、たてがみ・尾 | [hooded@v1](hooded/v1/model.blend)　目穴と頭頂の縫い糸、耳覆い、専用のたてがみ |
-| [![松](pine/v1/preview.jpg)](pine/v1/preview.jpg) | [![広葉樹](broadleaf/v1/preview.jpg)](broadleaf/v1/preview.jpg) |
+| **03 松** [![松](pine/v1/preview.jpg)](pine/v1/preview.jpg) | **04 広葉樹** [![広葉樹](broadleaf/v1/preview.jpg)](broadleaf/v1/preview.jpg) |
 | [pine@v1](pine/v1/model.blend)　三段の濃緑の樹冠、高さ約 3.62 m | [broadleaf@v1](broadleaf/v1/model.blend)　三つに分かれた樹冠、高さ約 4.21 m |
-| [![生け垣](hedge/v1/preview.jpg)](hedge/v1/preview.jpg) | [![毛糸玉の花壇](flowers/v1/preview.jpg)](flowers/v1/preview.jpg) |
+| **05 生け垣** [![生け垣](hedge/v1/preview.jpg)](hedge/v1/preview.jpg) | **06 花壇** [![毛糸玉の花壇](flowers/v1/preview.jpg)](flowers/v1/preview.jpg) |
 | [hedge@v1](hedge/v1/model.blend)　X 方向 3.40 m。端の毛束を重ねる | [flowers@v1](flowers/v1/model.blend)　X 方向 3.10 m。赤白の毛糸玉 80 個。低い側が −Y |
-| [![ラチ](rail/v1/preview.jpg)](rail/v1/preview.jpg) | [![芝](turf/v1/preview.jpg)](turf/v1/preview.jpg) |
-| [rail@v1](rail/v1/model.blend)　直線用。X 方向 8 m。支柱の足が +Y 側。白い横木の中心は Z=1.10 m | [turf@v1](turf/v1/model.blend)　平坦部用。X・Y 両方向 4 m。裏地は地中に入れる |
+| **07 芝** [![芝](turf/v1/preview.jpg)](turf/v1/preview.jpg) | **08 直線ラチ** [![直線ラチ](rail/v1/preview.jpg)](rail/v1/preview.jpg) |
+| [turf@v1](turf/v1/model.blend)　平坦部用。X・Y 両方向 4 m。裏地は地中に入れる | [rail@v1](rail/v1/model.blend)　直線用。X 方向 8 m。支柱の足が +Y 側。白い横木の中心は Z=1.10 m |
 
 [植栽の毛並み・幹・生け垣の見本](../../docs/style-check/trees/pass/proposal-3.jpg)と[樹形の見本](../../docs/style-check/trees/pass/proposal-3c.jpg)を並べ、質感と形を別々に確認する。馬はプロジェクトに提供された実物写真と比較する。広葉樹は樹形の原型。現状の植栽だけで[全樹種・季節・個体差](../../docs/felt-course-tasks.md#f2-樹木と生け垣)をまかなうことはできない。花壇の配色、曲線部、勾配、場ごとの目印も使用条件を照合する。UE への変換と Web 用モデルは別途検収する。
 
