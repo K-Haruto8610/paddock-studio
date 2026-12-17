@@ -41,7 +41,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 外部データ | [external-data-t5.md](docs/external-data-t5.md) |
 | 3D の見た目、残っている作業、検証 | [STYLE_GUIDE.md](docs/STYLE_GUIDE.md)、[felt-course-tasks.md](docs/felt-course-tasks.md)、[felt-check.md](docs/felt-check.md)、[定点](docs/visual-baseline/README.md) |
 | 勝負服のゼッケン | [owner-silks.md](docs/owner-silks.md) |
-| 動画の再生成と清書 | [モデル制作・演出・撮影の引き渡し](docs/runbooks/video-regeneration.md)、[清書用の素材ライブラリ](blender/library/README.md)、[video-polish.md](docs/video-polish.md)、[Blender と UE](docs/video-polish-ue59.md) |
+| 動画の再生成と清書 | [モデル制作・演出・撮影の引き渡し](docs/runbooks/video-regeneration.md)、[清書用の素材ライブラリ](blender/library/README.md)、[承認版と標準納品](docs/video-polish.md#承認版と標準納品)、[Blender と UE](docs/video-polish-ue59.md)、[中京・左回りの全工程](blender/film38/README.md)、[阪神・右回りの導入と隊列図](blender/film37/README.md) |
 | 終わった指示と引き継ぎ | [archive/](docs/archive/README.md) |
 
 ## 実行
