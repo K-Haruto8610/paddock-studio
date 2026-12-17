@@ -6,7 +6,7 @@ import argparse
 import json
 import math
 import os
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 import sys
 import tempfile
@@ -87,13 +87,14 @@ def studio(col, number, scene, centre, size, scale, direction):
         bevel.segments = 6
         shelf.data.materials.append(cloth)
 
-    workshop.light(scene, centre, scale)
+    # Local weather copies can already own the names Window and Rim.
+    lamps = workshop.light(scene, centre, scale)
     for name, offset, energy, radius, color in [
         ("Day", (-.82, -.48, 1.06), 46, .80, (1, .91, .78)),
         ("Window", (.46, -.88, .46), 11, .89, (1, .965, .91)),
         ("Rim", (-.35, .39, .82), 19, .50, (1, .85, .69)),
     ]:
-        lamp = scene.objects[name]
+        lamp = lamps[name]
         lamp.location = centre + Vector(offset) * scale
         lamp.rotation_euler = (centre - lamp.location).to_track_quat('-Z', 'Y').to_euler()
         lamp.data.energy = energy * scale**2
@@ -147,7 +148,7 @@ def photograph(folder, col, number, options):
         camera.location = Vector((0, 0, 2.25)) + direction*scale*3
     studio(col, number, scene, centre, size, scale, direction)
     scene.render.filepath = str(folder/'preview.jpg')
-    with gpu_slot():
+    with (gpu_slot() if options.device == "OPTIX" else nullcontext()):
         bpy.ops.render.render(write_still=True)
 
 

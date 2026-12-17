@@ -1,0 +1,129 @@
+{
+  "binding": {
+    "recipe": 1,
+    "race": {
+      "race_id": "2026112208050611",
+      "master_id": "mile-championship",
+      "race": "マイルチャンピオンシップ",
+      "date": "20261122",
+      "venue": "京都",
+      "surface": "芝",
+      "metres": 1600,
+      "meeting": {
+        "kai": 5,
+        "day": 6,
+        "course": "C",
+        "courseDay": 2
+      },
+      "post_time": "15:40",
+      "post_time_estimated": false,
+      "cards": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          13,
+          7
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          15,
+          7
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          17,
+          8
+        ],
+        [
+          18,
+          8
+        ]
+      ],
+      "scratched": [],
+      "weather": "晴",
+      "weather_code": "clear",
+      "going": "良"
+    },
+    "templates": {
+      "start_gate@v1": "5de80547f739b223d79a367596fe4486de14d0a26f3c63c50937303dba0cb73e",
+      "distance_signs@v1": "0829b238da5acc9550600b78f3f28c03a3b230636b377eee2198a270f72f5433",
+      "finish_post@v1": "0a99cd49a969395fa09ca834088dae3347b900286b83c0680d8e35c1fa2e4d17",
+      "infield_board@v1": "79bd4fcd732da1d4c5b2696987f40b525b02e9471f272eeb2d9dd91c5d9ef295",
+      "banners@v1": "f8110a88a614c746992dbc87bff16347a5f88d630a9917cf52b0222cb12c15cc"
+    }
+  },
+  "digest": "bf68312ca361b12354c88318a44633a4ffa92484fa0212c57cfaf9c906dc8860",
+  "sources": {
+    "master": "data/g1_races.json",
+    "entries": {
+      "file": "data/entries/2026112208050611.json",
+      "source": "mykeiba DB (JV-Data)",
+      "fetchedAt": "2026-11-22T01:22:25+09:00"
+    },
+    "conditions": {
+      "file": "public/data/race_conditions.json",
+      "source": "race_shosai TENKO_CODE, SHIBA/DIRT_BABAJOTAI_CODE, KAISAI_KAI, KAISAI_NICHIME, COURSE_KUBUN (JV-Data)",
+      "generatedAt": "2026-12-12T15:34:47"
+    },
+    "announced": {}
+  },
+  "assets": {
+    "start_gate@v1": "02303c4ed9959545364f50fd0a0a2ee620587824bc800bf9ab4c1b0fd7ad0e00",
+    "distance_signs@v1": "c67365f8af5276e26042dfa4fa0f47f24f1f619c8f4d86928eef9a6e0b9b0f17",
+    "finish_post@v1": "8f3e2136b301fb05d4df5fbb46affa9238c8729a671ced5802f11572cff57dd7",
+    "infield_board@v1": "882d8a37015497cb5382e9e79f78339e65298d867e3d93f50445c770e612b494",
+    "banners@v1": "3fe2f4d49cc49ab7dde6504ed38357e3fd2ae3f34c078fc60babc75ce7ac6b84"
+  }
+}

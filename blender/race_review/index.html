@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開催別の設備と積雪比較｜Paddock Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183d32;--paper:#f9f7ef;--muted:#54685d;--edge:#d7dbce;--accent:#9c4221}
+body{margin:0;background:var(--paper);font:16px/1.65 'Yu Gothic UI',Meiryo,sans-serif;color:var(--ink)}
+a{color:inherit;text-underline-offset:4px}
+nav,header,main,footer{width:min(1430px,94%);margin:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:20px;border-bottom:1px solid var(--edge);padding:19px 0;font-size:14px}
+nav strong{margin-right:auto;font:700 21px Georgia,serif}
+header{padding:34px 0 20px}
+small{display:block;letter-spacing:.1em;font-weight:bold;color:var(--accent)}
+h1,h2,h3,p{margin:0}
+h1,h2{font:700 clamp(24px,3.2vw,43px)/1.35 'Yu Mincho',serif;margin:8px 0 12px}
+h3{font-size:18px;margin:17px 0 9px;display:flex;align-items:center;gap:12px}
+h3 b{font:700 15px Georgia;color:var(--accent)}
+h3:after{content:"";height:1px;flex:1;background:var(--edge)}
+p,footer{color:var(--muted);font-size:15px}
+.two,.three{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+select,button{font:inherit;color:inherit;border-radius:7px;padding:8px;background:white;border:1px solid #afbaaf;cursor:pointer;max-width:100%}
+select{font-weight:bold;display:block;width:100%;font-size:clamp(14px,1.45vw,20px)}
+.toolbar{position:sticky;top:0;background:var(--paper);padding:12px 0;border-bottom:1px solid var(--edge);z-index:1}
+.toolbar p{margin-top:6px;font-size:14px}
+figure{margin:0;position:relative}
+figure a{display:block;cursor:zoom-in}
+img{display:block;width:100%;border-radius:9px;aspect-ratio:1.5;object-fit:contain;background:#edeadd}
+figcaption{position:absolute;left:9px;top:9px;background:#fffdf2ee;padding:3px 10px;font-size:13px;border-radius:4px;pointer-events:none;font-weight:bold}
+#races img{aspect-ratio:1.95;object-fit:cover}
+#races .gate img{aspect-ratio:3.5}
+#races .regular img{aspect-ratio:1.5}
+#snow,#linked,footer{padding:30px 0;margin-top:36px;border-top:1px solid var(--edge)}
+#snow .toolbar{display:flex;gap:14px;align-items:center}
+#snow select{max-width:350px}
+#snow .toolbar a{font-size:14px}
+dialog{border:0;border-radius:12px;background:var(--paper);color:inherit;width:fit-content;max-width:98%;padding:10px}
+dialog::backdrop{background:#0d1b19e6}
+dialog img{width:auto;max-width:95vw;max-height:78vh;aspect-ratio:auto}
+dialog header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 0;width:100%}
+dialog span{margin-right:auto}
+@media(max-width:700px){
+ nav{gap:10px}nav strong{width:100%}.two,.three{gap:5px}
+ .toolbar p{font-size:12px}select{font-size:13px;padding:6px 2px}
+ .three{grid-template-columns:1fr}.toolbar{padding:6px 0}
+ #snow .toolbar a{display:none}#snow select{max-width:none}
+ #races figcaption{display:none}#linked figcaption{font-size:11px;top:4px;left:4px}
+}
+</style>
+</head>
+<body>
+<nav id="top"><strong>Paddock Studio</strong><a href="#races">開催別の設備</a><a href="#linked">雪の電光表示</a><a href="#snow">積雪の比較</a><a href="../library/racecourse.html">承認済みの原型 ↗</a></nav>
+<header>
+<small>01　／　出馬表とレース情報</small>
+<h1>開催ごとに変わる5つの設備</h1>
+<p>左右のレースを選ぶと、馬番・枠色、発走距離、場名、レース名、電光表示を見比べられます。画像を押すと全体を拡大し、左右キーで切り替えられます。</p>
+</header>
+<main>
+<section id="races">
+<div class="two toolbar" id="choices"></div>
+<div id="pairs"></div>
+<p>各試写は同じスタジオで撮影しています。阪神ジュベナイルフィリーズの天候・馬場は両方とも未発表です。エリザベス女王杯は出馬表の「雨」とレース情報の「小雨」が一致しないため、生成の対象から外れています。</p>
+</section>
+<section id="linked">
+<small>02　／　検査用データ</small>
+<h2>電光表示と積雪の連動</h2>
+<p>ダート1800m・重の条件を固定し、検査用の複製で天候を切り替えた試写です。屋根や植え込みと、画面のオレンジ色の文字に注目してください。</p>
+<div class="two" style="margin-top:16px" id="led"></div>
+</section>
+<section id="snow">
+<small>03　／　09〜26　全18組</small>
+<h2>原型・小雪・雪を見比べる</h2>
+<p>積もり方がわかるよう、空中の雪片を外し、同じ構図で撮影しました。こちらの16番は承認済みの原型を使っているため、3枚とも表示は「芝1600m　晴　良」です。</p>
+<div class="toolbar"><select id="jump" aria-label="模型を選ぶ"><option value="">番号から移動</option></select><a href="lightsnow/manifest.json">小雪の記録</a><a href="snow/manifest.json">雪の記録</a><a href="#top">先頭に戻る ↑</a></div>
+<div id="triples"></div>
+</section>
+</main>
+<footer>Blender 5.3　／　Cycles　　レース別の生成物と積雪処理の確認用試写です。　<a href="#top">先頭に戻る ↑</a></footer>
+<dialog id="viewer">
+<img id="full" alt="">
+<header><span></span><a target="_blank" rel="noopener">原寸 ↗</a><button id="back" aria-label="前の画像">←</button><button id="next" aria-label="次の画像">→</button><button id="close">閉じる</button></header>
+</dialog>
+<script>
+const races = [["2026120607040211","チャンピオンズカップ","中京　16頭　ダート1800m　曇・重"],
+  ["2026121309050411","阪神ジュベナイルフィリーズ","阪神　18頭　芝1600m　天候未定・馬場未定"],
+  ["2026112905050812","ジャパンカップ","東京　18頭　芝2400m　晴・良"],
+  ["2026092706040911","スプリンターズステークス","中山　16頭　芝1200m　曇・稍重"],
+  ["2026112208050611","マイルチャンピオンシップ","京都　18頭　芝1600m　晴・良"]];
+const models = [["09","正面スタンド","hanshin_stand"],
+  ["10","競馬場の全景","racecourse"],
+  ["11","発馬機","start_gate"],
+  ["12","距離ポール・発走看板","distance_signs"],
+  ["13","ゴール板・決勝線","finish_post"],
+  ["14","ダート","dirt"],
+  ["15","観客・座席・観客柵","spectators"],
+  ["16","内馬場の電光掲示板","infield_board"],
+  ["17","曲線ラチ・勾配のある芝","banked_turn"],
+  ["18","ケヤキ 3型","zelkova"],
+  ["19","クスノキ 3型・松 2型","evergreens"],
+  ["20","ツツジ・生け垣","shrubs"],
+  ["21","葉桜・青葉・色づき","seasonal"],
+  ["22","内ラチの横断幕","banners"],
+  ["23","場別のスタンド","venue_stands"],
+  ["24","冬の裸枝・生け垣","winter"],
+  ["25","場内の目印になる大木","landmark"],
+  ["26","引込線と合流部","starting_chute"]];
+const byId = id => document.getElementById(id);
+const figure = (path, alt, caption) =>
+  '<figure><a href="'+path+'"><img loading="lazy" src="'+path+'" alt="'+alt+'"></a><figcaption>'+caption+'</figcaption></figure>';
+const title = (id, text, prefix='') => '<h3 id="study'+prefix+id+'"><b>'+id+'</b>'+text+'</h3>';
+const sides = ['左','右'].map((label,i) => {
+  const col = document.createElement('div');
+  col.innerHTML='<select aria-label="'+label+'のレース">'+races.map(r=>'<option>'+r[1]+'</option>').join('')+'</select><p></p>';
+  byId('choices').append(col);
+  const select = col.querySelector('select');
+  select.selectedIndex = i===0 ? 0 : 2;
+  select.onchange = compare;
+  return select;
+});
+function compare(){
+  const selected = sides.map(select=>{
+    const row = races[select.selectedIndex];
+    select.nextElementSibling.innerHTML=row[2]+'　<a href="races/'+row[0]+'/race.json">入力記録</a>';
+    return row;
+  });
+  byId('pairs').innerHTML=['11','16','13','22','12'].map(id=>{
+    const label=models.find(m=>m[0]===id)[1];
+    const style=id==='11'?'gate':id==='13'||id==='12'?'regular':'';
+    return title(id,label,'r')+'<div class="two '+style+'">'+selected.map(
+      r=>figure('races/'+r[0]+'/'+id+'.jpg',r[1]+'　'+label,r[1])).join('')+'</div>';
+  }).join('');
+}
+compare();
+byId('led').innerHTML=figure('led-lightsnow.jpg','検査用の小雪と重','小雪・重')+figure('led-snow.jpg','検査用の雪と重','雪・重');
+const jump=byId('jump');
+byId('triples').innerHTML=models.map(([id,label,key])=>{
+  jump.add(new Option(id+'　'+label,id));
+  return title(id,label)+'<div class="three">'+
+    figure('../library/'+key+'/v1/preview.jpg',label+'　原型','原型')+
+    figure('lightsnow/'+id+'.jpg',label+'　小雪','小雪')+
+    figure('snow/'+id+'.jpg',label+'　雪','雪')+'</div>';
+}).join('');
+jump.onchange=()=>{
+  if(!jump.value)return;
+  const top=byId('study'+jump.value).getBoundingClientRect().top+window.scrollY;
+  window.scrollTo(0,top-jump.parentElement.offsetHeight-10);
+  jump.selectedIndex=0;
+};
+const viewer=byId('viewer');
+let index, group;
+function show(step){
+  index=(index+step+group.length)%group.length;
+  const img=group[index];
+  byId('full').src=img.src;
+  byId('full').alt=img.alt;
+  viewer.querySelector('span').textContent=img.alt;
+  viewer.querySelector('a').href=img.src;
+}
+document.querySelector('main').onclick=e=>{
+  if(e.target.tagName!=='IMG')return;
+  e.preventDefault();
+  group=Array.from(e.target.closest('section').querySelectorAll('img'));
+  index=group.indexOf(e.target);
+  show(0);
+  viewer.showModal();
+};
+byId('close').onclick=()=>viewer.close();
+byId('back').onclick=()=>show(-1);
+byId('next').onclick=()=>show(1);
+viewer.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    show(e.key==='ArrowLeft'?-1:1);
+  }
+};
+</script>
+</body>
+</html>

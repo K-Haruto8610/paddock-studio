@@ -1,0 +1,129 @@
+{
+  "binding": {
+    "recipe": 1,
+    "race": {
+      "race_id": "2026121309050411",
+      "master_id": "hanshin-juvenile-fillies",
+      "race": "阪神ジュベナイルフィリーズ",
+      "date": "20261213",
+      "venue": "阪神",
+      "surface": "芝",
+      "metres": 1600,
+      "meeting": {
+        "kai": 5,
+        "day": 4,
+        "course": "A",
+        "courseDay": 4
+      },
+      "post_time": "15:40",
+      "post_time_estimated": false,
+      "cards": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          13,
+          7
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          15,
+          7
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          17,
+          8
+        ],
+        [
+          18,
+          8
+        ]
+      ],
+      "scratched": [],
+      "weather": null,
+      "weather_code": null,
+      "going": null
+    },
+    "templates": {
+      "start_gate@v1": "5de80547f739b223d79a367596fe4486de14d0a26f3c63c50937303dba0cb73e",
+      "distance_signs@v1": "0829b238da5acc9550600b78f3f28c03a3b230636b377eee2198a270f72f5433",
+      "finish_post@v1": "0a99cd49a969395fa09ca834088dae3347b900286b83c0680d8e35c1fa2e4d17",
+      "infield_board@v1": "79bd4fcd732da1d4c5b2696987f40b525b02e9471f272eeb2d9dd91c5d9ef295",
+      "banners@v1": "f8110a88a614c746992dbc87bff16347a5f88d630a9917cf52b0222cb12c15cc"
+    }
+  },
+  "digest": "05467c3556cb583064a4ad590c1b03c0036bd82a0d22ebed1af0cae46215f2b7",
+  "sources": {
+    "master": "data/g1_races.json",
+    "entries": {
+      "file": "data/entries/2026121309050411.json",
+      "source": "mykeiba DB (JV-Data)",
+      "fetchedAt": "2026-12-12T15:21:07+09:00"
+    },
+    "conditions": {
+      "file": "public/data/race_conditions.json",
+      "source": "race_shosai TENKO_CODE, SHIBA/DIRT_BABAJOTAI_CODE, KAISAI_KAI, KAISAI_NICHIME, COURSE_KUBUN (JV-Data)",
+      "generatedAt": "2026-12-12T15:34:47"
+    },
+    "announced": {}
+  },
+  "assets": {
+    "start_gate@v1": "0a3f673cc04d23bdc6c2fd0862d9bc47f67a1725729cf2d6284c199f020308b3",
+    "distance_signs@v1": "808d61a7c0919c0a8b3050c4f6dca11468abcc90a5316fa7a31cc1be33442530",
+    "finish_post@v1": "60c634dc82ed75f862ba4ffdca2af94988012a361badc7faaad85209da0c8325",
+    "infield_board@v1": "e0486cf414e6bfb2cd6332bffde06634bddd9d27f1c88f6a6826e4dbe24fb66f",
+    "banners@v1": "66005371b51687e9fdc5178f553bee2dc2b910962b13d3e3ccd948be5679bc84"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "renderer": "Blender 5.3 Cycles",
+  "device": "OPTIX",
+  "samples": 16,
+  "width": 1020,
+  "height": 680,
+  "weather": "lightsnow",
+  "snowCover": 0.45,
+  "falling_particles": false,
+  "studio": "study_racecourse",
+  "studies": {
+    "09": {
+      "key": "hanshin_stand@v1",
+      "objects": 1484,
+      "snow_materials": 23,
+      "model_sha256": "95b6a8b070e09da736ff319c0b824fe0e7624016646109eb77776c42e7f259d9",
+      "file": "09.jpg",
+      "sha256": "be9033e6d1801327fe27b26cb9ab07ad55044ebbe846493283226873f5b365cb"
+    },
+    "10": {
+      "key": "racecourse@v1",
+      "objects": 2555,
+      "snow_materials": 44,
+      "model_sha256": "ee2a320dc5175678eb92104eb4a1598ba893ba8b7dbcfa9122e526c1303089c0",
+      "file": "10.jpg",
+      "sha256": "8c5661be6d26d05c92a428a2bc970d3f3e7e6368eaacdb24eb1209a4f7adedf2"
+    },
+    "11": {
+      "key": "start_gate@v1",
+      "objects": 601,
+      "snow_materials": 13,
+      "model_sha256": "a02493a576b71cbdf5c1da7eb71d51d54e5dc8e848caad2f14bdc7fb199ea2a4",
+      "file": "11.jpg",
+      "sha256": "7c158604b02b3976242e76997de895d302dbbe47cdb017765c57a5d24b24a89a"
+    },
+    "12": {
+      "key": "distance_signs@v1",
+      "objects": 71,
+      "snow_materials": 7,
+      "model_sha256": "13ea0a144f47014c6e03e27b5ac72b5f640336c7d425470dc3e2655e0ece90bf",
+      "file": "12.jpg",
+      "sha256": "7cd1fa7e2d495dd02f008a32d98ef24d8757d55949136652b6a47560d1728b71"
+    },
+    "13": {
+      "key": "finish_post@v1",
+      "objects": 668,
+      "snow_materials": 22,
+      "model_sha256": "e03a1b986a05da1dfe04147dfc8f8a4022c8c79f4551a713f5852aebbc4fbcb6",
+      "file": "13.jpg",
+      "sha256": "613ab776b14b8ddf71fbf566fc44393777c5020ee73235adbedc2c80594df7a8"
+    },
+    "14": {
+      "key": "dirt@v1",
+      "objects": 138,
+      "snow_materials": 10,
+      "model_sha256": "50b21e3d9c5d6bdfb27541d5f359154471cbc599fe19bd414306b01a0474d53e",
+      "file": "14.jpg",
+      "sha256": "4a62481fce2c4c65a43048c6cfb7dadb20dcf7f3fe3e4374a2825fc4edee2113"
+    },
+    "15": {
+      "key": "spectators@v1",
+      "objects": 42,
+      "snow_materials": 11,
+      "model_sha256": "fd5d882603fffee15c5f5b987c46503d16315ed02f1ae2d449fef4f7ce14bdec",
+      "file": "15.jpg",
+      "sha256": "d399e3b4a00987adcf4b115a7e9092669e47aa29d1dd0b027586a0b4f5bfae62"
+    },
+    "16": {
+      "key": "infield_board@v1",
+      "objects": 274,
+      "snow_materials": 17,
+      "model_sha256": "6eccba3c6cfe4a8fb5abf9d8a25da44afc0400bfd786be358a22a2653e4709cc",
+      "file": "16.jpg",
+      "sha256": "126b725f0a979a2ddebcae36b4ac7c416a4bb65b8bf718dad3ace30b4a3a5386"
+    },
+    "17": {
+      "key": "banked_turn@v1",
+      "objects": 183,
+      "snow_materials": 10,
+      "model_sha256": "4b745fefbe7b24117d4367a519568ee3075307fb7e985e93f49866b6eb5e0850",
+      "file": "17.jpg",
+      "sha256": "3c377418def46c5122f38c3d6bd0865f8518b39bc2b408588753ed2b3a60d209"
+    },
+    "18": {
+      "key": "zelkova@v1",
+      "objects": 93,
+      "snow_materials": 6,
+      "model_sha256": "329e892feaf567d2fdf606ab67a8b96f2b694c25a4b5cebe052a2502e18fbdb9",
+      "file": "18.jpg",
+      "sha256": "46ca23eb0ab14727f1f288b532d2a12710f94ffd0337b92520692d010e5315f9"
+    },
+    "19": {
+      "key": "evergreens@v1",
+      "objects": 134,
+      "snow_materials": 5,
+      "model_sha256": "becc0492d9b7439c2fc7d09126eefb24d1e58ee18c8b1d923fd871152689f34c",
+      "file": "19.jpg",
+      "sha256": "1314e8ce4a54fecab52d335ac1ddad68ac2d17cab4c614d3cfa1c463d137e2bc"
+    },
+    "20": {
+      "key": "shrubs@v1",
+      "objects": 174,
+      "snow_materials": 14,
+      "model_sha256": "b707068233ceb10c345570af8940d8860ca5f8b8a9594a6d02190e5d3ca5b277",
+      "file": "20.jpg",
+      "sha256": "a9d257df80f388613bf38aa8359db6f7a6f2f9e4a136918a1cc07d6d8fcd65a3"
+    },
+    "21": {
+      "key": "seasonal@v1",
+      "objects": 323,
+      "snow_materials": 37,
+      "model_sha256": "18ca58a542f5e4d13e5bfe5003c62dc6d2030c5044ba8daa52636c3cd1e2d97d",
+      "file": "21.jpg",
+      "sha256": "e5f30d7c38c1b3e8d323f9361ebe226289236fd551dd96d63657598b995550e2"
+    },
+    "22": {
+      "key": "banners@v1",
+      "objects": 282,
+      "snow_materials": 19,
+      "model_sha256": "e99fb134181581b8cb56b9268671e6750a43f841ac5aab99d8e7cd8e5484eecc",
+      "file": "22.jpg",
+      "sha256": "0e416bf75497b48a2f6a2e9b11aa1a54561707664994ef9fe4aa5bf85e35957e"
+    },
+    "23": {
+      "key": "venue_stands@v1",
+      "objects": 4047,
+      "snow_materials": 21,
+      "model_sha256": "88176542a242861e63e23cabf4c2cce31c67b0a5a664a9291b6265ab1913abf4",
+      "file": "23.jpg",
+      "sha256": "297fc79f3889e58b947149b0a77dc5f9f51cbeb471ddd11624188e8537d6c8a7"
+    },
+    "24": {
+      "key": "winter@v1",
+      "objects": 167,
+      "snow_materials": 5,
+      "model_sha256": "ff103b1e98bfd9e06f85f57b55a9ee847561299a033c2e86e73dfd66b5c58a9a",
+      "file": "24.jpg",
+      "sha256": "bb5060f97c2bf88d26d1d38ac1e5f40229ba5408a67cb90d9117faf5b7fe7ae8"
+    },
+    "25": {
+      "key": "landmark@v1",
+      "objects": 131,
+      "snow_materials": 14,
+      "model_sha256": "54330aa34cf58fd76d84f037e810ec07e7687226cb50adc7ec7837002d05fed2",
+      "file": "25.jpg",
+      "sha256": "17e85ee5459e7b79d063655b25b77868ebace153a2dbbf5e66d3601e991ee72a"
+    },
+    "26": {
+      "key": "starting_chute@v1",
+      "objects": 278,
+      "snow_materials": 10,
+      "model_sha256": "6b50f4910dafe059afe4c4d31f795eefdee1b7bf54acd661a0f007bb15992b11",
+      "file": "26.jpg",
+      "sha256": "2b5be4753ef90b6bc25d6d73ef2efe780c21fa8f045839cc98ee0d31497a2dba"
+    }
+  }
+}

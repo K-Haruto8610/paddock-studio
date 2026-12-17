@@ -101,7 +101,11 @@ def save(folder, key):
             raise ValueError(f"{key}: register a builder for this release first")
         module += "_" + version
     mod = importlib.import_module(module)
-    col = getattr(mod, "build_" + name)()
+    return save_collection(folder, key, getattr(mod, "build_" + name)())
+
+
+def save_collection(folder, key, col):
+    """Save an already built local collection, without changing its geometry."""
     if not col or col.name not in bpy.context.scene.collection.children or bpy.data.libraries:
         raise ValueError(f"{key}: expected one local root collection")
     col.name = "PS." + key
@@ -162,6 +166,7 @@ def setup_studio(scene, device):
 
 
 def light(scene, centre, extent):
+    lamps = {}
     for label, delta, power, radius, rgb in (
         ("Day", (-.86, -.94, 1.38), 57, .92, (1, .91, .78)),
         ("Window", (1, -.4, .52), 13, 1.2, (.80, .9, 1)),
@@ -172,9 +177,11 @@ def light(scene, centre, extent):
         data.size = radius * extent
         data.color = rgb
         obj = bpy.data.objects.new(label, data)
+        lamps[label] = obj
         scene.collection.objects.link(obj)
         obj.location = centre + Vector(delta) * extent
         obj.rotation_euler = (centre - obj.location).to_track_quat('-Z', 'Y').to_euler()
+    return lamps
 
 
 def photograph(folder, col, name, device):

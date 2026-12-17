@@ -70,7 +70,12 @@ def _sign(f, col, shape, ink, trim, text, ctr, size, letter_size,
 
 
 def build_distance_signs():
-    return make_distance_signs(distances=("2", "4"), start="START 1600m")
+    return distance_signs_for_race(1600)
+
+
+def distance_signs_for_race(metres):
+    # Remaining-distance markers are independent of the length of the race.
+    return make_distance_signs(distances=("2", "4"), start=f"START {metres}m")
 
 
 def make_distance_signs(*, distances, start):

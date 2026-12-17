@@ -36,14 +36,18 @@ def _instance(parent, collection, location, yaw, scale):
 
 
 def _condition_tree(weather, key, model):
-    """Let Weather.condition treat every object once, then restore the assembly."""
-    if not model.children or not weather.look["wet"]:
+    """Condition every object once, then restore the assembly."""
+    snow = weather.look["snowCover"]
+    if snow:
+        from racecourse_snow import SNOW_KEYS, snow_batch
+        snow = key in SNOW_KEYS
+    if not snow and (not model.children or not weather.look["wet"]):
         return weather.condition(key, model)
 
     # Weather v1 visits direct members in order. Present the whole assembly at
     # once so members in several groups share a single copy and material cache.
     batch = SimpleNamespace(objects=tuple(model.all_objects))
-    root = weather.condition(key, batch)
+    root = snow_batch(weather, key, batch.objects) if snow else weather.condition(key, batch)
     if root is batch:
         return model
     objects = dict(zip(batch.objects, root.objects, strict=True))
@@ -77,18 +81,49 @@ def _condition_tree(weather, key, model):
 class Shoot:
     """Validate the complete shot list before loading the first collection."""
 
-    def __init__(self, keys, *, weather=None):
+    def __init__(self, keys, *, weather=None, race_id=None, prepared=None,
+                 sun_direction=None, preview=False):
         if bpy.app.version[:2] != (5, 3) or bpy.context.scene.render.engine != 'CYCLES':
             raise ValueError(f"expected {catalog.RENDERER}")
+        if type(preview) is not bool:
+            raise ValueError("preview must be a boolean")
         assets = catalog.ready(catalog.LIBRARY, keys)
+        roots = dict.fromkeys(keys, catalog.LIBRARY)
+        self.race = None
+        if race_id is not None:
+            if weather is not None or prepared is None or sun_direction is None:
+                raise ValueError("supply prepared and sun_direction. Weather comes from race_id")
+            from course_weather import Weather
+            import race_pack
+            folder, binding, _ = race_pack.resolve(prepared, race_id)
+            variants = set(keys).intersection(race_pack.KEYS.values())
+            if variants:
+                if not folder.is_dir():
+                    raise ValueError(f"{race_id}: run prepare_race.py with current race inputs first")
+                race_pack.verify(folder, binding, required=() if preview else variants)
+                roots.update(dict.fromkeys(variants, folder))
+            self.race = binding["race"]
+            code = self.race["weather_code"]
+            if not preview and (not code or not self.race["going"]):
+                raise ValueError(f"{race_id}: missing weather or going, preview only")
+            if code:
+                weather = Weather(bpy.context.scene, code, sun_direction=sun_direction)
+        elif prepared is not None or sun_direction is not None or preview:
+            raise ValueError("race_id required for race-specific options")
         if weather is not None:
             if weather.scene != bpy.context.scene:
                 raise ValueError("weather belongs to another scene")
             approved = catalog.check_weather(catalog.WEATHER, weather.code)
             if weather.look != approved["looks"][weather.code]:
                 raise ValueError("weather settings differ from the approved version")
-        self.models = {key: _link(catalog.LIBRARY.joinpath(*catalog.split_key(key)), item["collection"])
+        self.weather = weather
+        self.models = {key: _link(roots[key].joinpath(*catalog.split_key(key)), item["collection"])
                        for key, item in assets.items()}
+        if self.race:
+            for key in variants:
+                model = self.models[key]
+                if model.get("race_id") != race_id or model.get("race_digest") != folder.name:
+                    raise ValueError(f"{key}: linked model was made for different inputs")
         if weather is not None:
             self.models = {key: _condition_tree(weather, key, model) for key, model in self.models.items()}
 
