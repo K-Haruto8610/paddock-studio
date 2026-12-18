@@ -1,17 +1,15 @@
 """DB なしの発走後採点試験。全予想・実測は架空の3頭立て。"""
 import copy
-import importlib.util
 import json
 import math
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 
-path = Path(__file__).resolve().parents[1] / 'scripts' / 'v4' / 'score_pair.py'
-spec = importlib.util.spec_from_file_location('score_pair', path)
-scoring = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(scoring)
+sys.path.insert(0, 'scripts/v4')
+import score_pair as scoring
 from tahara_pair import freeze
 
 
