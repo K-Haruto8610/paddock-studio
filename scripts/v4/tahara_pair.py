@@ -122,8 +122,7 @@ def freeze(root, pair, files):
     return dest / 'pair.json'
 
 
-def record(sim, code, field, model_path, *, source_path, card_path, out_dir, archive):
-    from regime_card import generate
+def record(sim, code, field, model_path, *, generate, source_path, card_path, out_dir, archive):
     source = json.loads(source_path.read_bytes())
     card = json.loads(card_path.read_bytes())
     ai_bytes = (out_dir / 'pace_forecasts.json').read_bytes()

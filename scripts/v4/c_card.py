@@ -300,8 +300,9 @@ def main():
                                regime_model=a.regimes)
     if a.tahara_pair:
         from tahara_pair import record
+        from regime_card import generate
         code = want[0]
-        record(sim, code, fl[code], a.regimes, out_dir=Path(a.out),
+        record(sim, code, fl[code], a.regimes, generate=generate, out_dir=Path(a.out),
                source_path=cc.ROOT / 'data/tahara' / f'{code}.json',
                card_path=cc.ROOT / 'data/entries' / f'{code}.json', archive=cc.ROOT / 'outputs/tahara-pairs')
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')

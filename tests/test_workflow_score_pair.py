@@ -9,7 +9,7 @@ import unittest
 
 
 sys.path.insert(0, 'scripts/v4')
-import score_pair as scoring
+import pair_metrics as scoring
 from tahara_pair import freeze
 
 
