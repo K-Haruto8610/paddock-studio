@@ -15,10 +15,13 @@ class Draw:
     def __init__(self,field,model):
         self.field,self.model = field,model
 
+    def probabilities(self,f):
+        x,z=features(f)
+        return predict(x@self.model["leader"],ordered(z,np.array(self.model["pace"])),self.model["temperature"])
+
     def __call__(self,pace,race,pe,k,rng,late,nums):
         f=self.field.set_index("UMABAN").loc[nums]
-        x,z=features(f)
-        self.prob=predict(x@self.model["leader"],ordered(z,np.array(self.model["pace"])),self.model["temperature"])
+        self.prob=self.probabilities(f)
         self.ids=rng.choice(self.prob.size,k,p=self.prob.ravel())
         # Draw the class before simulating any horses. Preserve the sampled clock/pace pairing.
         lo,hi=float(f.lo.iloc[0]),float(f.hi.iloc[0])

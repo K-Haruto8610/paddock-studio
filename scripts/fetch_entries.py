@@ -373,8 +373,12 @@ def main():
     ap.add_argument('--refresh', action='store_true', help='ignore cached JRA pages')
     ap.add_argument('--no-db', action='store_true')
     ap.add_argument('--set-going', nargs=2, metavar=('RACE_CODE', 'GOING'), help='record the announced going (良・稍重・重・不良) in a declared card')
+    ap.add_argument('--weather', choices=('晴', '曇', '雨', '小雨', '雪', '小雪'),
+                    help='--set-going と同時に発表済みの天候を記録する（予想の比較記録用）')
     ap.add_argument('--fixture', help='parse a saved 全てのレース or 登録馬 page instead of fetching (parser test)')
     a = ap.parse_args()
+    if a.weather and not a.set_going:
+        ap.error('--weather は --set-going と一緒に指定してください')
     if a.set_going:
         code, going = a.set_going
         if going not in ('良', '稍重', '重', '不良'):
@@ -383,6 +387,8 @@ def main():
         snap = json.loads(path.read_text(encoding='utf-8'))
         snap['conditions'] = {**(snap.get('conditions') or {}), 'going': going, 'source': 'fetch_entries.py --set-going',
                               'recordedAt': datetime.now().astimezone().isoformat(timespec='seconds')}
+        if a.weather:
+            snap['conditions']['weather'] = a.weather
         path.write_text(json.dumps(snap, ensure_ascii=False, indent=1), encoding='utf-8')
         print(code, snap['race']['name'], going)
         return 0

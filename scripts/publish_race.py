@@ -41,6 +41,16 @@ def build(code, work):
         sys.exit(f"{code}：出馬表が確定していません（{snap['status']}）")
     going = (snap.get('conditions') or {}).get('going') or '未発表'
     print('馬場状態', going)
+    board = ROOT / 'data/tahara' / f'{code}.json'
+    paired = []
+    if board.is_file():
+        source = json.loads(board.read_bytes())
+        if datetime.now().astimezone() < datetime.fromisoformat(source['postTime']):
+            paired = ['--tahara-pair']
+        else:
+            print('発走時刻後のため新しい事前比較は作りません')
+    else:
+        print('田原氏の事前記録なし。AI単独で作成します')
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -51,7 +61,7 @@ def build(code, work):
     # data.load は --today より前の日付の行だけを読むので、当日の出馬表を入れるには翌日を渡す
     run(sys.executable, '-I', 'scripts/v4/c_card.py', 'publish', '--today', f'{day + timedelta(days=1):%Y%m%d}', '--K', 1000, '--seed', 42, '--what-if',
         '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4',
-        '--regimes', 'models/regime/regime-model.json')
+        '--regimes', 'models/regime/regime-model.json', *paired)
     print('作成：', work / 'v4')
 
 
