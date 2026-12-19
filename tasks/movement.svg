@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1440 1264" role="img" aria-labelledby="heading description" xml:lang="ja">
+  <title id="heading">②が前に入ると、①の進路はどう変わる？</title>
+  <desc id="description">展開予想の開発目標を示す架空の3頭の例。上が内ラチ、右へ進む。出脚の速い②が①の前に入り速度を落とす。③が外に並ぶ場合は①が待って再加速する仮説を、③が後ろに残る場合は①が外を回る仮説を描く。各馬の位置、速度、走行距離と余力を更新し、各試行の中で展開から着順までを導く。</desc>
+  <style>
+    text {font-family:"Meiryo","Yu Gothic UI","Noto Sans CJK JP","Noto Sans JP",sans-serif; fill:#173432}
+    .bold {font-weight:700}
+    .latin {font-family:"Arial","Helvetica",sans-serif;font-weight:700}
+    .step {font-family:"Arial",sans-serif;font-size:22px;letter-spacing:1px;font-weight:700;fill:#097766}
+    .section {font-size:26px;font-weight:700}
+    .note {font-size:20px;fill:#45605d}
+    .main {font-size:23px;font-weight:700}
+    .pill {font-size:19px;font-weight:700;fill:#fff;text-anchor:middle}
+    .number {font-family:"Arial",sans-serif;text-anchor:middle;font-weight:700;font-size:25px;fill:#fff}
+    .trail {fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+    .one {color:#007569}
+    .two {color:#c14f17}
+    .three {color:#5546a5}
+    .rail {fill:none;stroke-linecap:round}
+    .snow {fill:#fff}
+  </style>
+  <defs>
+    <!-- 馬は上から見た形。鼻先が進行方向を向く。 -->
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#452e24"/><stop offset=".25" stop-color="#925834"/>
+      <stop offset=".56" stop-color="#72432a"/><stop offset="1" stop-color="#37271f"/>
+    </linearGradient>
+    <g id="horse">
+      <ellipse cx="-4" cy="6" rx="55" ry="14" fill="#163b2d" opacity=".13"/>
+      <!-- 尾、四肢、胴、首と頭 -->
+      <path fill="#2b2621" d="M-33 -2 C-46 -5 -54 4 -70 -4 C-63 5 -58 6 -52 6 L-61 8 Q-49 10 -33 3Z"/>
+      <path fill="none" stroke="#442f26" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"
+            d="M-25 -8 L-40 -13 -57 -10 M-24 10 L-33 15 -48 14 M21 -9 L32 -11 49 -10 M22 9 L36 12 57 9"/>
+      <path fill="none" stroke="#221f1d" stroke-width="4.5" stroke-linecap="round"
+            d="M-58 -10l-3 1 M-48 14h-3 M49 -10h3 M57 9h3"/>
+      <path fill="url(#coat)" stroke="#382820" stroke-width="1.5"
+            d="M-40 0 C-40 -12 -30 -16 -17 -14 Q-6 -12 7 -15 C23 -17 28 -11 36 -7 L43 -6 47 -8 50 -6 58 -5 Q67 -5 66 0 Q67 5 58 5 L50 6 47 8 43 6 36 7 C28 11 23 17 7 15 Q-6 12 -17 14 C-30 16 -40 12 -40 0Z"/>
+      <path fill="#241f1c" d="M18 -4 Q30 -10 46 -3 L40 0 44 2 Q26 0 18 5Z M44 -5l7 -5 -2 6 M44 5l7 5 -2 -6"/>
+      <path d="M49 0L63 0" stroke="#f7e1bd" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M55 -6V6 M18 -9 Q38 -7 55 -5 M18 9 Q38 7 55 5" stroke="#241e1a" fill="none" stroke-width="1.8"/>
+      <!-- 騎手とゼッケン -->
+      <path d="M-5 -8L6 -16 15 -12 M-5 8L6 16 15 12" stroke="#faf7ed" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M0 -5Q9 -16 17 -10L29 -6 M0 5Q9 16 17 10L29 6" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M0 -6Q19 -12 23 0Q19 12 0 6Z" fill="currentColor"/>
+      <circle cx="19" r="7" stroke="#fff" stroke-width="1.6" fill="currentColor"/>
+      <path d="M12 0H26" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="-10" cy="0" r="19" fill="currentColor" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    <g id="h1" class="one"><use xlink:href="#horse"/><text class="number" x="-10" y="9">1</text></g>
+    <g id="h2" class="two"><use xlink:href="#horse"/><text class="number" x="-10" y="9">2</text></g>
+    <g id="h3" class="three"><use xlink:href="#horse"/><text class="number" x="-10" y="9">3</text></g>
+    <marker id="arrow1" viewBox="0 0 20 20" refX="17" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#007569" d="M0 0L20 10 0 20 4 10Z"/>
+    </marker>
+    <marker id="arrow2" viewBox="0 0 20 20" refX="17" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#c14f17" d="M0 0L20 10 0 20 4 10Z"/>
+    </marker>
+    <marker id="arrow3" viewBox="0 0 20 20" refX="17" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#5546a5" d="M0 0L20 10 0 20 4 10Z"/>
+    </marker>
+    <!-- 芝、内ラチ、発馬機 -->
+    <pattern id="grass" width="134" height="134" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+      <rect width="134" height="134" fill="#dcecd8"/>
+      <rect width="67" height="134" fill="#d5e8d2"/>
+      <path d="M18 28l2 -5 1 5 4 -4 M90 85l2 -6 2 5 2 -4 M48 112l1 -4 2 4 M116 34l2 -5 1 5" stroke="#7eab7b" fill="none" stroke-width="1.5" opacity=".24"/>
+    </pattern>
+    <pattern id="fence" width="52" height="27" patternUnits="userSpaceOnUse">
+      <rect y="10" width="52" height="10" fill="#819f88"/>
+      <rect x="4" y="9" width="7" height="16" rx="2" fill="#92ac95"/>
+      <rect x="2" y="7" width="7" height="16" rx="2" fill="white"/>
+      <rect y="8" width="52" height="7" fill="#fff"/>
+    </pattern>
+    <g id="gate">
+      <rect x="0" y="-36" width="54" height="72" rx="4" fill="#28514a"/>
+      <path d="M6 -29H52V29H6Z" fill="#7eaa97"/>
+      <path d="M7 -24H52V24H7Z" fill="#41675b"/>
+      <path d="M12 -17H47 M12 -8H47 M12 0H47 M12 8H47 M12 17H47" stroke="#819e8f" stroke-width="2"/>
+      <path d="M40 -29H63 M40 29H63" stroke="#f6f6e6" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <clipPath id="bendBounds"><rect width="650" height="262" rx="12"/></clipPath>
+    <path id="insideRail" d="M-10 42 H288 C411 42 486 16 593 -71"/>
+    <g id="bend" clip-path="url(#bendBounds)">
+      <rect width="650" height="262" fill="url(#grass)"/>
+      <path d="M-10 42H288C411 42 486 16 593 -71H-10Z" fill="#a9cfa4"/>
+      <use xlink:href="#insideRail" class="rail" y="5" stroke="#77987d" stroke-width="10"/>
+      <use xlink:href="#insideRail" class="rail" y="9" stroke="#77987d" stroke-width="15" stroke-dasharray="1 49" stroke-linecap="butt"/>
+      <use xlink:href="#insideRail" y="5" fill="none" stroke="#fff" stroke-width="19" stroke-dasharray="7 43"/>
+      <use xlink:href="#insideRail" class="rail" stroke="#fff" stroke-width="7"/>
+      <text x="23" y="28" font-size="18" font-weight="700" fill="#274a39">内ラチ</text>
+      <!-- 両仮説で②の位置は共通 -->
+      <path class="trail" d="M369 111Q404 109 438 98" stroke="#c14f17" marker-end="url(#arrow2)"/>
+      <use xlink:href="#h2" transform="translate(521 69) rotate(-24) scale(1.08)"/>
+    </g>
+  </defs>
+  <rect width="1440" height="1264" fill="#fcfcf8"/>
+  <g id="intro">
+    <path d="M56 41H95" stroke="#097766" stroke-width="7"/>
+    <text x="111" y="48" class="latin" font-size="19" letter-spacing="2.6" style="fill:#097766">PADDOCK STUDIO</text>
+    <text x="359" y="48" font-size="20" class="bold">展開予想の開発方針</text>
+    <text x="1384" y="48" class="note" text-anchor="end">開発目標を示す架空の3頭の例</text>
+    <text x="54" y="118" font-size="46" class="bold">②が前に入ると、①の進路はどう変わる？</text>
+    <text x="1066" y="111" class="note">上が内側　／　進行方向</text>
+    <path d="M1319 103H1380 M1366 92L1380 103 1366 114" fill="none" stroke="#173432" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="pre-race">
+    <text x="56" y="180" class="step">01</text>
+    <text x="108" y="180" class="section">発走前の手がかり</text>
+    <rect x="56" y="204" width="300" height="298" rx="14" fill="#f1f3ee"/>
+    <path d="M78 318H334 M78 404H334" stroke="#d2ddd4" stroke-width="1.5"/>
+    <g transform="translate(101 275)">
+      <circle r="23" fill="#007569"/><text class="number" y="9">1</text>
+      <text x="42" y="-5" class="main">内枠の注目馬</text>
+      <text x="42" y="25" class="note">出脚は平均的</text>
+    </g>
+    <g transform="translate(101 361)">
+      <circle r="23" fill="#c14f17"/><text class="number" y="9">2</text>
+      <text x="42" y="-5" class="main">隣の先行馬</text>
+      <text x="42" y="25" class="note">過去走では出脚が速い</text>
+    </g>
+    <g transform="translate(101 447)">
+      <circle r="23" fill="#5546a5"/><text class="number" y="9">3</text>
+      <text x="42" y="-5" class="main">さらに外の馬</text>
+      <text x="42" y="25" class="note">出脚にばらつきがある</text>
+    </g>
+  </g>
+
+  <g id="start">
+    <text x="382" y="180" class="step">02</text>
+    <text x="434" y="180" class="section">発馬後、出脚の速い②が前へ出る</text>
+    <text x="1384" y="179" class="note" text-anchor="end">矢印は進路を示す。長さは速さを表さない。</text>
+    <rect x="382" y="204" width="1002" height="298" rx="14" fill="url(#grass)"/>
+    <path d="M382 227V218Q382 204 396 204H1370Q1384 204 1384 218V227Z" fill="#a9cfa4"/>
+    <rect x="382" y="216" width="1002" height="27" fill="url(#fence)"/>
+    <use xlink:href="#gate" transform="translate(405 275)"/>
+    <use xlink:href="#gate" transform="translate(405 361)"/>
+    <use xlink:href="#gate" transform="translate(405 447)"/>
+    <path class="trail" d="M474 275 H740" stroke="#007569" marker-end="url(#arrow1)"/>
+    <path class="trail" d="M474 361 H885 C1000 361 1016 275 1145 275" stroke="#c14f17" marker-end="url(#arrow2)"/>
+    <path class="trail" d="M474 447 H612" stroke="#5546a5" marker-end="url(#arrow3)"/>
+    <use xlink:href="#h1" transform="translate(833 275) scale(1.2)"/>
+    <use xlink:href="#h2" transform="translate(1238 275) scale(1.2)"/>
+    <use xlink:href="#h3" transform="translate(705 447) scale(1.2)"/>
+    <path d="M1007 320L1046 370H1080" stroke="#7c481f" stroke-width="2.25" fill="none"/>
+    <circle cx="1007" cy="320" r="5" fill="#c14f17" stroke="#fff" stroke-width="2"/>
+    <text x="847" y="415" class="main">②が①をかわし、間隔を取って内へ。</text>
+    <text x="847" y="455" font-size="22">ここで②がペースを落とすと仮定する。</text>
+  </g>
+
+  <g id="first-turn">
+    <text x="56" y="558" class="step">03</text>
+    <text x="108" y="558" class="section">最初のコーナーで、③の位置が①の選択肢を変える</text>
+    <text x="1384" y="557" class="note" text-anchor="end">同じ場面から分かれる、二通りの展開</text>
+    <g id="wait" transform="translate(56 579)">
+      <rect x="0" y="0" width="90" height="36" fill="#264a46" rx="6"/>
+      <text x="45" y="25" class="pill">仮説 1</text>
+      <text x="110" y="27" class="section">③が追いついて①の外に並ぶ</text>
+      <g transform="translate(0 50)">
+        <use xlink:href="#bend"/>
+        <path d="M30 111H197" class="trail" stroke="#007569" marker-end="url(#arrow1)"/>
+        <path d="M30 231C118 230 134 175 197 175" class="trail" stroke="#5546a5" marker-end="url(#arrow3)"/>
+        <use xlink:href="#h1" transform="translate(282 111) scale(1.08)"/>
+        <use xlink:href="#h3" transform="translate(282 175) scale(1.08)"/>
+      </g>
+      <text x="0" y="353" font-size="27" class="bold" style="fill:#00685d">①は②の後ろで速度を落とす</text>
+      <text x="0" y="390" font-size="22">前が開くまで待つ時間と、再加速による消耗を追う。</text>
+    </g>
+    <g id="outside" transform="translate(734 579)">
+      <rect x="0" y="0" width="90" height="36" fill="#264a46" rx="6"/>
+      <text x="45" y="25" class="pill">仮説 2</text>
+      <text x="110" y="27" class="section">③が追いつかず、①の後ろに残る</text>
+      <g transform="translate(0 50)">
+        <use xlink:href="#bend"/>
+        <path d="M30 111H106C209 111 198 203 341 177" class="trail" stroke="#007569" marker-end="url(#arrow1)"/>
+        <path d="M30 231Q68 231 102 221" class="trail" stroke="#5546a5" marker-end="url(#arrow3)"/>
+        <use xlink:href="#h1" transform="translate(423 155) rotate(-18) scale(1.08)"/>
+        <use xlink:href="#h3" transform="translate(184 210) rotate(-6) scale(1.08)"/>
+      </g>
+      <text x="0" y="353" font-size="27" class="bold" style="fill:#00685d">①は②の外へ進路を取る</text>
+      <text x="0" y="390" font-size="22">速度を保てても、外を回る分だけ走行距離が延びる。</text>
+    </g>
+  </g>
+
+  <g id="next-section" transform="translate(56 1007)">
+    <rect width="1328" height="158" rx="14" fill="#133b39"/>
+    <text x="32" y="51" class="step" style="fill:#91e1c6">04</text>
+    <text x="84" y="51" class="section snow">次の区間へ</text>
+    <path d="M266 26V65" stroke="#67958b" stroke-width="2"/>
+    <g font-size="25" class="bold">
+      <text x="301" y="51" class="snow">相手の位置と進路</text>
+      <text x="602" y="51" class="snow">速度・距離・消耗</text>
+      <text x="895" y="51" class="snow">残る余力</text>
+      <text x="1087" y="51" class="snow">次の動きの予測</text>
+    </g>
+    <path d="M534 41h34m-10 -9 10 9 -10 9 M829 41h34m-10 -9 10 9 -10 9 M1021 41h34m-10 -9 10 9 -10 9"
+          stroke="#91e1c6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 81H1296" stroke="#476962" stroke-width="1.5"/>
+    <text x="32" y="129" font-size="24" style="fill:#f5faf3">前後・内外の相手が変わるたびに仕掛けを見直し、同じ一走から展開・走破時計・着差・着順を導く。</text>
+  </g>
+  <g id="scope">
+    <text x="56" y="1208" class="note">現行モデルは先頭時計を先に生成する。騎手が仕掛けた瞬間や意図は直接推定していない。</text>
+    <text x="56" y="1240" class="note">接近だけで進路不利を断定しない。映像で示す代表の一走と、複数回の試行を集計した予想値は分けて扱う。</text>
+  </g>
+</svg>

@@ -26,6 +26,8 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 知りたいこと | 文書 |
 |---|---|
 | 作業の決まり、公開の手順 | [AGENTS.md](AGENTS.md) |
+| 1件ずつ作業を引き継ぐ | [次のセッション](NEXT_SESSION.md) ／ [13件の手順](tasks/README.md) ／ [依存関係の図](tasks/workflow.md) ／ [進捗と引き継ぎ](tasks/progress.md) |
+| 馬同士の動きと展開予想 | [開発方針](NEXT_SESSION.md#展開予想の開発方針) ／ [3頭の進路と検証の例](tasks/reference.md#展開予想) |
 | 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
 | エージェントの起動前検査、機械用委任票、実行証拠と署名 | [PC からの起動と独立検収](docs/agent-discipline.md) |
 | 運用の点検（PC の掃除、ワークフローのレビュー） | [掃除 2026-12-16](docs/cleanup-2026-12-16.md)、[レビュー 2026-12-16](docs/review-agent-workflow-2026-12-16.md)、[Opus と Astra の議論と合意案 2026-12-16](docs/debate-opus-astra-2026-12-16.md)、[合意案の実装 2026-12-17](docs/workflow-consensus-2026-12-17.md) |
