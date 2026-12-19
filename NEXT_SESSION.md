@@ -2,9 +2,9 @@
 
 **依頼に合う1件だけを開く。** 1セッションで答える問いは1つ、渡す成果物も1つ。担当者が依頼を分け、ユーザーに番号の指定を求めない。GⅠ開催日はその日の予想・動画を優先する。明示された依頼があればそれに従う。
 
-Dは予想開発、Aは朝日杯FS、Vは清書・修正。`python -B tasks/progress.py next` で[進捗台帳](tasks/progress.json)の着手候補・作業中・待ち条件を確認する。
+Dは予想開発、Aは朝日杯FS、Vは清書・修正。[現在の進捗](https://github.com/K-Haruto8610/paddock-studio/tree/task-progress)と[台帳全文](https://github.com/K-Haruto8610/paddock-studio/blob/task-progress/tasks/progress.json)を GitHub で確認できる。
 
-**実行場所**　クローン単体ではリポジトリ直下で初期状態を確認できる。制作機では `paddock-studio/` と `work/` のある親フォルダーを「制作ルート」と呼び、そこで現行の台帳を読み書きする。[台帳の使い分け](tasks/progress.md)を参照。
+**実行場所**　制作機では `paddock-studio/` と `work/` のある親フォルダーを「制作ルート」と呼ぶ。ここで `python -B tasks/progress.py next` を実行する。更新すると自由記述や保存先を含む台帳全文が公開される。クローン単体にあるのは[初期台帳](tasks/progress.json)。
 
 担当が決まったら `python -B tasks/progress.py show D1` の番号を担当分に替える。前工程の成果物と次の一手を読み、表示された手順書へ進む。取りまとめ役が[台帳に担当と着手を記録](tasks/progress.md)する。終了時には成果物の場所・版、確認結果、次の一手を残す。保留時は理由と再開条件を書く。
 

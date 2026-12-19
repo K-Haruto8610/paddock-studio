@@ -1,9 +1,10 @@
 # 進捗と引き継ぎ
 
-13件の担当と申し送りは、取りまとめ役が1つの台帳に記録する。[作業一覧](README.md)と[依存関係の図](workflow.md)には進捗を書き写さない。
+[現在の進捗](https://github.com/K-Haruto8610/paddock-studio/tree/task-progress)　／　[担当と申し送りの全文](https://github.com/K-Haruto8610/paddock-studio/blob/task-progress/tasks/progress.json)　／　[依存関係の図](workflow.md)
 
-- **クローン単体**　リポジトリ直下から以下のコマンドで[初期台帳](progress.json)を確認できる。
-- **制作機**　`paddock-studio/` の親にある制作ルートで実行する。更新先は制作ルートの `tasks/progress.json` だけ。リポジトリの初期台帳とは自動同期しない。リポジトリ直下から現行の記録を読む場合は `python -B tasks/progress.py --file ../tasks/progress.json next` を使う。
+**制作機で更新すると台帳全文が公開される。** 担当者名、保存先、自由記述は GitHub の履歴に残る。認証情報や非公開情報は記入しない。成果物本体や `tasks/history/` は送らない。
+
+取りまとめ役は `paddock-studio/` の親にある制作ルートで以下のコマンドを実行する。現行の原本はここにある `tasks/progress.json`。`main` の[初期台帳](progress.json)は動作確認用。
 
 [全体の作業表](../AGENT_TASKS.md)と[検収の手順](../docs/change-harness.md)は引き続き適用する。
 
@@ -18,7 +19,7 @@ python -B tasks/progress.py show D1
 
 ## 状態を更新する
 
-制作機では以下の操作もすべて制作ルートで行う。
+`start`、`note`、`hold`、`done`、`reopen` は制作機に保存してから専用ブランチ `task-progress` を自動更新する。GitHub の画面から直接編集しない。
 
 次はD1の書式例。引用符内を実際の値に替え、必要な操作だけを行う。担当名は同じ表記を使う。
 
@@ -55,6 +56,14 @@ python -B tasks/progress.py hold D1 --owner "担当名" --reason "止まった�
 
 `reopen` は旧台帳全体を `tasks/history/` に保存し、指定した完了済みの作業とそれに依存する工程を未着手に戻す。後工程が作業中なら停止する。成果物自体は変更しない。見せ場を変える場合はV1、出馬表の再照合はA1が起点。
 
+## 反映されないとき
+
+「制作機の台帳には保存済み」と表示されたら、同じ更新操作を繰り返さない。通信が戻った後の次の更新か、制作ルートでの `python -B tasks/progress.py sync` で未送信分をまとめて送れる。GitHub 側に別の更新があれば上書きを止める。双方の履歴を確認してから再開する。
+
+制作機では Windows の `PaddockStudio-LedgerSync` がログオン中に5分ごとに `sync --if-needed` を行う。通信失敗後の再送と直接編集された台帳の点検に使う。検査に失敗した台帳は送信しない。変更がなければ通信しない。
+
+初回の設定は制作ルートの `tasks/` に [更新ツール](progress.py)と[同期処理](progress_sync.py)をそろえ、Git の認証を確認して `python -B tasks/progress.py sync --enable` を実行する。設定と未送信の履歴は `tasks/.progress-sync/` にある。クローン内の初期台帳や別のファイルでは有効化しない。
+
 ## 記録を点検する
 
 `python -B tasks/progress.py check` で台帳と手順書を確認する。JSONの `tasks` は番号別で、`status` が未着手・作業中・保留・完了、`handoff` が申し送り。前工程待ち・条件待ち・対象外は表示時に判定する。完了の記録と成果物の検収は別に行う。
@@ -64,4 +73,5 @@ python -B tasks/progress.py hold D1 --owner "担当名" --reason "止まった�
 ```paddock-checks
 {"id":"task-ledger","env":"ci","argv":["python","-B","tasks/progress.py","check"]}
 {"id":"task-handoff","env":"ci","argv":["python","-B","tasks/test_progress.py"]}
+{"id":"task-sync","env":"ci","argv":["python","-B","tasks/test_sync.py"]}
 ```

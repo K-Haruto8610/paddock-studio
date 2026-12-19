@@ -121,8 +121,8 @@ def validate(data):
     TopologicalSorter(graph).prepare()
 
 
-def read(path):
-    data = json.loads(path.read_bytes(), object_pairs_hook=unique)
+def decode(raw):
+    data = json.loads(raw, object_pairs_hook=unique)
     validate(data)
     return data
 
@@ -141,6 +141,7 @@ def write(path, data):
         tmp.replace(path)
     finally:
         tmp.unlink(missing_ok=True)
+    return text.encode("utf-8")
 
 
 def reopen(path, data, key, reason):
@@ -209,18 +210,37 @@ def transition(data, args):
 
 
 def update(path, args):
+    sync = args.action == "sync"
+    enabled = path.name == "progress.json" and (path.parent / ".progress-sync").exists()
+    if sync or enabled:
+        require(path == HERE / "progress.json", "制作ルートの tasks/progress.py を使用してください。")
+        require(not path.is_symlink() and path.stat().st_nlink == 1, "リンクされた台帳は同期できません。")
     lock = path.with_suffix(path.suffix + ".lock")
     try:
         lock.touch(exist_ok=False)
     except FileExistsError:
         raise ValueError(f"別の更新を確認してください。{lock}") from None
     try:
-        data = read(path)
-        if args.action == "reopen":
-            reopen(path, data, args.id, args.reason)
-        else:
-            transition(data, args)
-        write(path, data)
+        raw = path.read_bytes()
+        data = decode(raw)
+        if not sync:
+            if args.action == "reopen":
+                reopen(path, data, args.id, args.reason)
+            else:
+                transition(data, args)
+            raw = write(path, data)
+        if sync or enabled:
+            try:
+                from progress_sync import publish
+                publish(path, raw, data, availability, enable=sync and args.enable,
+                        if_needed=sync and args.if_needed)
+            except (OSError, ValueError, ImportError) as exc:
+                if sync:
+                    raise
+                print("制作機の台帳には保存済みです。GitHub への反映を確認できません。"
+                      f"\n{exc}\n更新操作を繰り返さず python -B tasks/progress.py sync で再送してください。",
+                      file=sys.stderr)
+                sys.exit(3)
         return data
     finally:
         lock.unlink()
@@ -262,6 +282,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, default=HERE / "progress.json")
     commands = parser.add_subparsers(dest="action")
+    sync = commands.add_parser("sync", help="制作機の台帳全文を公開 GitHub に再送")
+    options = sync.add_mutually_exclusive_group()
+    options.add_argument("--enable", action="store_true", help="制作機で全文の自動公開を開始")
+    options.add_argument("--if-needed", action="store_true", help="未反映の変更だけを送信")
     for action in ("list", "next", "check", "show", "start", "note", "hold", "done", "reopen"):
         sub = commands.add_parser(action)
         if action in ("list", "next", "check"):
@@ -283,16 +307,18 @@ def main():
             for name in ("artifact", "version", "check", "next"):
                 sub.add_argument("--" + name, required=action == "done" or (name == "next" and action == "note"))
     args = parser.parse_args()
-    path = args.file.resolve()
+    path = args.file.absolute()
     try:
         for name, value in vars(args).items():
             if isinstance(value, str):
                 require(value.strip(), f"{name} は空にできません。")
                 setattr(args, name, value.strip())
         if args.action in (None, "list", "next", "check", "show"):
-            data = read(path)
+            data = decode(path.read_bytes())
         else:
             data = update(path, args)
+            if args.action == "sync":
+                return
         tasks = data["tasks"]
         if args.action == "check":
             print(f"台帳と手順書の整合を確認　{len(tasks)}件")
@@ -312,5 +338,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.path.insert(0, str(HERE))
+    if sys.stdout is not None:
+        sys.stdout.reconfigure(encoding="utf-8")
     main()
