@@ -1,0 +1,273 @@
+{
+  "format": 1,
+  "previous_snapshot": null,
+  "tasks": {
+    "D1": {
+      "title": "阪神JFの並走相手を照合",
+      "guide": "tasks/D1.md",
+      "depends_on": [],
+      "condition": null,
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "AS53の試作を踏まえ、AS52の通常予想で3角の④・⑮を各17組確認し、2行の表にする。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "D2": {
+      "title": "3角の前後順位を比較",
+      "guide": "tasks/D2.md",
+      "depends_on": [
+        "D1"
+      ],
+      "condition": null,
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "④・⑮の予想順位と公式順位の差を照合する。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "D3": {
+      "title": "動きの仮説を1つ書く",
+      "guide": "tasks/D3.md",
+      "depends_on": [
+        "D1",
+        "D2"
+      ],
+      "condition": null,
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "相手表と順位表を使い、発走前の情報に基づく仮説を1つ残す。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "A1": {
+      "title": "朝日杯FSの出馬表を照合",
+      "guide": "tasks/A1.md",
+      "depends_on": [],
+      "condition": "2026年12月20日当日、発走前に最新のJRA発表を確認。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "12月19日の⑥川田騎手版は試算。出馬表を再取得し、JRA・JV-Data・保存版を照合する。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "A2": {
+      "title": "発走前に両版を保存",
+      "guide": "tasks/A2.md",
+      "depends_on": [
+        "A1"
+      ],
+      "condition": "18頭一致、天候・芝の馬場発表済み、発走前。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "AI単独・田原25%の一対を保存。比較ID、天候・馬場と保存先を渡す。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "A3": {
+      "title": "リスクと内外の点検表を生成",
+      "guide": "tasks/A3.md",
+      "depends_on": [
+        "A2"
+      ],
+      "condition": null,
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "最新の比較IDを照合し、予想を再生成せず2表を同時に更新する。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "A4": {
+      "title": "対象馬の所見を書く",
+      "guide": "tasks/A4.md",
+      "depends_on": [
+        "A3"
+      ],
+      "condition": null,
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "比較ID、確認済み・未確認の馬番を分け、対象馬の所見を残す。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "A5": {
+      "title": "両版の展開Aを採点",
+      "guide": "tasks/A5.md",
+      "depends_on": [
+        "A2"
+      ],
+      "condition": "JV-Dataの成績確定と発走前最後の一対を確認。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "撮影の進捗にかかわらず、レース別フォルダーで両版の展開Aを採点する。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "V0": {
+      "title": "清書・修正の対象と保存版を特定",
+      "guide": "tasks/V0.md",
+      "contributors": [],
+      "depends_on": [],
+      "if_asahi": [
+        "A2"
+      ],
+      "condition": "清書・修正の依頼あり。2026年朝日杯FSは天候・馬場発表後のオーナーによる版と展開の指定が必要。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "開催ID・版・展開と入力の保存先を照合。修正は元版と変更点も確認する。",
+        "reason": null,
+        "resume_when": null,
+        "race_id": null,
+        "route": null
+      }
+    },
+    "V1": {
+      "title": "一走の演出を決める",
+      "guide": "tasks/V1.md",
+      "contributors": [],
+      "depends_on": [
+        "V0"
+      ],
+      "condition": "開始票、保存した事前予想と承認素材を確認。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "新規または旧形式のAS36〜38の演出を決め、演出フォルダーを渡す。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "V2": {
+      "title": "試写で構図を確認",
+      "guide": "tasks/V2.md",
+      "contributors": [],
+      "depends_on": [
+        "V0"
+      ],
+      "if_plan": [
+        "V1"
+      ],
+      "condition": "検収と開始の合図を確認。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "演出済みの一走または共通形式の修正元から試写。新しい試写フォルダーを渡す。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "V3": {
+      "title": "全編を撮影",
+      "guide": "tasks/V3.md",
+      "contributors": [],
+      "depends_on": [
+        "V2"
+      ],
+      "condition": "試写の検収、撮影条件の確定と開始の合図を確認。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "両MP4・再生ページ・全コマ復号の記録を照合する。",
+        "reason": null,
+        "resume_when": null
+      }
+    },
+    "V4": {
+      "title": "別担当が完成映像を検査",
+      "guide": "tasks/V4.md",
+      "depends_on": [
+        "V3"
+      ],
+      "condition": "制作に関わっていない担当が行う。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
+      "handoff": {
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "機械検査と通し再生の結果を分け、開催ID・版・展開・保存先を残す。",
+        "reason": null,
+        "resume_when": null
+      }
+    }
+  }
+}
