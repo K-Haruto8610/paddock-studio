@@ -60,9 +60,17 @@ python -B tasks/progress.py hold D1 --owner "担当名" --reason "止まった�
 
 「制作機の台帳には保存済み」と表示されたら、同じ更新操作を繰り返さない。通信が戻った後の次の更新か、制作ルートでの `python -B tasks/progress.py sync` で未送信分をまとめて送れる。GitHub 側に別の更新があれば上書きを止める。双方の履歴を確認してから再開する。
 
-制作機では Windows の `PaddockStudio-LedgerSync` がログオン中に5分ごとに `sync --if-needed` を行う。通信失敗後の再送と直接編集された台帳の点検に使う。検査に失敗した台帳は送信しない。変更がなければ通信しない。
+制作機では Windows の `PaddockStudio-LedgerSync` がログオン中に5分ごとに `sync --if-needed` を行う。通信失敗後の再送と直接編集された台帳の点検に使う。失敗の記録は `tasks/.progress-sync/last-error.txt` に残り、次の同期成功時に消える。検査に失敗した台帳は送信しない。変更がなければ通信しない。
 
 初回の設定は制作ルートの `tasks/` に [更新ツール](progress.py)と[同期処理](progress_sync.py)をそろえ、Git の認証を確認して `python -B tasks/progress.py sync --enable` を実行する。設定と未送信の履歴は `tasks/.progress-sync/` にある。クローン内の初期台帳や別のファイルでは有効化しない。
+
+### 競合や制作機の移行から復旧する
+
+1. 新しい制作機なら現行の台帳を移して初回設定を行う。既存の `task-progress` と履歴が異なると通常の送信は止まる。
+2. [GitHub の履歴](https://github.com/K-Haruto8610/paddock-studio/commits/task-progress/)で最新の40桁の SHA とその版の台帳を確認する。制作機と突き合わせ、残す内容を制作機側にそろえる。判断できなければここで止める。
+3. **制作機の内容を最新版としてよいと確認した後だけ**、`python -B tasks/progress.py sync --reconcile <確認したSHA>` を実行する。両方の履歴を残す。確認後に GitHub の版が変われば再び止まる。
+
+`progress.json.lock` が残ったときは、定期実行を一時停止して手動・自動とも更新中のプロセスがないことを確認してから、残ったロックだけを外す。台帳を `check` で検査し、`sync` の後に定期実行を再開する。
 
 ## 記録を点検する
 

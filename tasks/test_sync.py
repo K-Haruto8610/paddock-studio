@@ -57,6 +57,27 @@ class SyncTest(unittest.TestCase):
         files = self.git("ls-tree", "-r", "--name-only", BRANCH).splitlines()
         self.assertEqual(files, [b"README.md", b"tasks/progress.json"])
         self.assertEqual(self.git("show", f"{BRANCH}:tasks/progress.json"), self.ledger.read_bytes())
+        identity = b"Paddock Studio Ledger <ledger@paddock.invalid>"
+        authors = self.git("show", "-s", "--format=%an <%ae>%n%cn <%ce>", BRANCH)
+        self.assertEqual(authors.splitlines(), [identity, identity])
+
+    def test_push_releases_ledger_and_needs_no_personal_identity(self):
+        for key in list(self.env):
+            if key.startswith(("GIT_AUTHOR_", "GIT_COMMITTER_")):
+                del self.env[key]
+        self.cli("sync", "--enable")
+        self.assert_published()
+
+        # 一時 Git の pre-push で、送信の時点で台帳が書き込み可能か確かめる。
+        self.env["TEST_LEDGER"] = self.ledger.as_posix()
+        hook = self.ledger.parent / ".progress-sync" / "hooks" / "pre-push"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_bytes(b'#!/bin/sh\ntest -f "$TEST_LEDGER" && test ! -e "$TEST_LEDGER.lock" '
+                         b'&& echo ok > "$TEST_LEDGER.unlocked"\n')
+        hook.chmod(0o755)
+        self.cli("start", "D1", "--owner", "担当甲")
+        self.assertTrue(self.ledger.with_suffix(".json.unlocked").is_file())
+        self.assert_published()
 
     def test_cannot_enable_in_checkout(self):
         subprocess.run(["git", "init", "--quiet"], cwd=self.production,
@@ -125,15 +146,28 @@ class SyncTest(unittest.TestCase):
         self.cli("sync", "--if-needed", reject=True)
         self.assertEqual(self.git("rev-parse", BRANCH), last)
 
-    def test_conflict_never_overwrites_remote(self):
+    def test_conflict_needs_exact_remote_commit_to_reconcile(self):
         self.cli("sync", "--enable")
-        # 別の担当が同期先にコミットした状態を再現する。
-        other = self.git("commit-tree", f"{BRANCH}^{{tree}}", "-p", BRANCH, "-m", "other").strip()
+        initial = self.git("rev-parse", BRANCH).decode().strip()
+        self.cli("start", "D1", "--owner", "担当甲")
+        base = self.git("rev-parse", BRANCH).decode().strip()
+        # 別の担当が同期先だけを初期状態に戻した状況を再現する。
+        other = self.git("commit-tree", f"{initial}^{{tree}}", "-p", base, "-m", "other").strip()
         self.git("update-ref", BRANCH, other.decode())
-        self.cli("start", "D1", "--owner", "担当甲", reject=True)
+        self.cli("note", "D1", "--owner", "担当甲", "--next", "続行", reject=True)
+        saved = self.ledger.read_bytes()
+        local = self.git("--git-dir", self.ledger.parent / ".progress-sync", "rev-parse", BRANCH).strip()
+        self.assertNotEqual(local.decode(), base)
         self.cli("sync", reject=True)
+        self.cli("sync", "--reconcile", base, reject=True)
         self.assertEqual(self.git("rev-parse", BRANCH).strip(), other)
-        self.assertEqual(json.loads(self.ledger.read_bytes())["tasks"]["D1"]["owner"], "担当甲")
+        self.cli("sync", "--reconcile", other.decode())
+        self.assertEqual(self.ledger.read_bytes(), saved)
+        self.assert_published()
+        history = self.git("rev-list", BRANCH).splitlines()
+        self.assertNotIn(history[0], (other, local))
+        self.assertIn(other, history)
+        self.assertIn(local, history)
 
 
 if __name__ == "__main__":

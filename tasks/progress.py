@@ -1,5 +1,6 @@
 """制作ルートの進捗台帳。予想・撮影・承認は実行しない。"""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime
 from graphlib import TopologicalSorter
 import json
@@ -209,41 +210,65 @@ def transition(data, args):
     t["updated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+@contextmanager
+def ledger_lock(path):
+    lock = path.with_suffix(path.suffix + ".lock")
+    # 制作機では強制終了時も Windows がハンドルを閉じてロックを消す。
+    temporary = getattr(os, "O_TEMPORARY", 0)
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY | temporary, 0o600)
+    except FileExistsError:
+        raise ValueError(f"別の更新を確認してください。{lock}") from None
+    try:
+        yield
+    finally:
+        os.close(fd)
+        if not temporary:
+            lock.unlink()
+
+
 def update(path, args):
     sync = args.action == "sync"
     enabled = path.name == "progress.json" and (path.parent / ".progress-sync").exists()
     if sync or enabled:
         require(path == HERE / "progress.json", "制作ルートの tasks/progress.py を使用してください。")
         require(not path.is_symlink() and path.stat().st_nlink == 1, "リンクされた台帳は同期できません。")
-    lock = path.with_suffix(path.suffix + ".lock")
+    if sync:
+        import progress_sync
+        if args.enable:
+            decode(path.read_bytes())
+        repo = progress_sync.storage(path, args.enable)
+        if args.if_needed and progress_sync.up_to_date(repo, path.read_bytes()):
+            return
+        if args.reconcile is not None:
+            progress_sync.verify_remote(repo, args.reconcile)
+
+    saved = False
     try:
-        lock.touch(exist_ok=False)
-    except FileExistsError:
-        raise ValueError(f"別の更新を確認してください。{lock}") from None
-    try:
-        raw = path.read_bytes()
-        data = decode(raw)
-        if not sync:
-            if args.action == "reopen":
-                reopen(path, data, args.id, args.reason)
-            else:
-                transition(data, args)
-            raw = write(path, data)
-        if sync or enabled:
-            try:
-                from progress_sync import publish
-                publish(path, raw, data, availability, enable=sync and args.enable,
-                        if_needed=sync and args.if_needed)
-            except (OSError, ValueError, ImportError) as exc:
-                if sync:
-                    raise
-                print("制作機の台帳には保存済みです。GitHub への反映を確認できません。"
-                      f"\n{exc}\n更新操作を繰り返さず python -B tasks/progress.py sync で再送してください。",
-                      file=sys.stderr)
-                sys.exit(3)
+        with ledger_lock(path):
+            raw = path.read_bytes()
+            data = decode(raw)
+            if not sync:
+                if args.action == "reopen":
+                    reopen(path, data, args.id, args.reason)
+                else:
+                    transition(data, args)
+                raw = write(path, data)
+                if not enabled:
+                    return data
+                saved = True
+                import progress_sync
+                repo = progress_sync.storage(path)
+            commit = progress_sync.stage(repo, raw, data, availability, args.reconcile if sync else None)
+        progress_sync.push(repo, commit)
         return data
-    finally:
-        lock.unlink()
+    except (OSError, ValueError, ImportError) as exc:
+        if not saved:
+            raise
+        print("制作機の台帳には保存済みです。GitHub への反映を確認できません。"
+              f"\n{exc}\n更新操作を繰り返さず python -B tasks/progress.py sync で再送してください。",
+              file=sys.stderr)
+        sys.exit(3)
 
 
 def show(data, key, path):
@@ -286,6 +311,7 @@ def main():
     options = sync.add_mutually_exclusive_group()
     options.add_argument("--enable", action="store_true", help="制作機で全文の自動公開を開始")
     options.add_argument("--if-needed", action="store_true", help="未反映の変更だけを送信")
+    options.add_argument("--reconcile", metavar="SHA", help="照合した遠隔版の履歴を残して制作機の内容を送る")
     for action in ("list", "next", "check", "show", "start", "note", "hold", "done", "reopen"):
         sub = commands.add_parser(action)
         if action in ("list", "next", "check"):
@@ -318,6 +344,7 @@ def main():
         else:
             data = update(path, args)
             if args.action == "sync":
+                (HERE / ".progress-sync" / "last-error.txt").unlink(missing_ok=True)
                 return
         tasks = data["tasks"]
         if args.action == "check":
@@ -333,7 +360,10 @@ def main():
                 print(f"{key}　{state}　{t['title']}　{detail}")
         else:
             show(data, args.id, path)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (OSError, ValueError, ImportError, KeyError, TypeError, AttributeError) as exc:
+        if args.action == "sync" and args.if_needed and (HERE / ".progress-sync").is_dir():
+            (HERE / ".progress-sync" / "last-error.txt").write_text(
+                f"{datetime.now().astimezone().isoformat(timespec='seconds')}\n{exc}\n", encoding="utf-8")
         parser.error(str(exc))
 
 

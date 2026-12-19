@@ -1,5 +1,6 @@
 """制作機から公開用の独立した Git 履歴に、検査した台帳と一覧だけを送る。"""
 import os
+import re
 import subprocess
 
 
@@ -36,6 +37,9 @@ def git(repo, *args, payload=b""):
         "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE",
     }}
     env.update(GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never", LC_ALL="C")
+    for role in ("AUTHOR", "COMMITTER"):
+        env[f"GIT_{role}_NAME"] = "Paddock Studio Ledger"
+        env[f"GIT_{role}_EMAIL"] = "ledger@paddock.invalid"
     try:
         result = subprocess.run(
             ["git", "--git-dir", str(repo), *args], env=env, input=payload,
@@ -51,8 +55,7 @@ def git(repo, *args, payload=b""):
     return result.stdout.decode().strip()
 
 
-def publish(path, raw, data, availability, *, enable=False, if_needed=False):
-    """台帳ロックの内側で実行。コミット済み・未送信の変更は次回も送る。"""
+def storage(path, enable=False):
     repo = path.parent / ".progress-sync"
     source = repo / "source"
     if path.name != "progress.json" or (path.parent.parent / ".git").exists():
@@ -64,7 +67,35 @@ def publish(path, raw, data, availability, *, enable=False, if_needed=False):
         source.write_text(str(path), encoding="utf-8")
     if not source.is_file() or source.read_text(encoding="utf-8") != str(path):
         raise ValueError("この台帳の同期設定がありません。制作機の設定を確認してください。")
+    return repo
 
+
+def revisions(repo):
+    refs = git(repo, "for-each-ref", "--format=%(refname) %(objectname)", HEAD, PUBLISHED)
+    return dict(line.split() for line in refs.splitlines())
+
+
+def up_to_date(repo, raw):
+    refs = revisions(repo)
+    head = refs.get(HEAD)
+    return (head and head == refs.get(PUBLISHED)
+            and git(repo, "rev-parse", head + ":tasks/progress.json")
+            == git(repo, "hash-object", "--stdin", payload=raw))
+
+
+def verify_remote(repo, expected):
+    """復旧時だけ、人が照合したリモート版を取り込む。"""
+    if not re.fullmatch("[0-9a-f]{40}", expected):
+        raise ValueError("照合した GitHub 側の40桁の SHA を指定してください。")
+    git(repo, "fetch", "--quiet", "--no-tags", REMOTE, HEAD)
+    if git(repo, "rev-parse", "FETCH_HEAD") != expected:
+        raise ValueError("GitHub の先端が指定の版と異なります。再照合してください。")
+    if git(repo, "ls-tree", "-r", "--name-only", expected).splitlines() != ["README.md", "tasks/progress.json"]:
+        raise ValueError("同期対象外のファイルがあります。復旧を中止しました。")
+
+
+def stage(repo, raw, data, availability, reconcile=None):
+    """台帳ロック中はローカルの記録だけ作る。"""
     # 作業フォルダーを一括追加せず、固定の2ファイルから Git ツリーを作る。
     def blob(content):
         return git(repo, "hash-object", "-w", "--stdin", payload=content)
@@ -74,17 +105,19 @@ def publish(path, raw, data, availability, *, enable=False, if_needed=False):
     tree = git(repo, "mktree", payload=(
         f"100644 blob {readme}\tREADME.md\n040000 tree {tasks}\ttasks\n"
     ).encode())
-    refs = git(repo, "for-each-ref", "--format=%(refname) %(objectname)", HEAD, PUBLISHED)
-    refs = dict(line.split() for line in refs.splitlines())
-    previous = refs.get(HEAD)
-    if not previous or git(repo, "rev-parse", previous + "^{tree}") != tree:
-        parent = ["-p", previous] if previous else []
-        commit = git(repo, "commit-tree", tree, *parent, "-m", "制作機の進捗台帳を更新")
-        git(repo, "update-ref", HEAD, commit, previous or "")
-    else:
-        commit = previous
-    if if_needed and commit == refs.get(PUBLISHED):
-        return
-    git(repo, "push", "--quiet", "--no-follow-tags", REMOTE, f"{HEAD}:{HEAD}")
+    previous = revisions(repo).get(HEAD)
+    if not reconcile and previous and git(repo, "rev-parse", previous + "^{tree}") == tree:
+        return previous
+    parent = ["-p", previous] if previous else []
+    if reconcile and reconcile != previous:
+        parent += ["-p", reconcile]
+    commit = git(repo, "commit-tree", tree, *parent, "-m", "制作機の進捗台帳を更新")
+    git(repo, "update-ref", HEAD, commit, previous or "")
+    return commit
+
+
+def push(repo, commit):
+    # 送信中に台帳が更新されても、今回の確定版だけを通常の push で送る。
+    git(repo, "push", "--quiet", "--no-follow-tags", REMOTE, f"{commit}:{HEAD}")
     git(repo, "update-ref", PUBLISHED, commit)
     print(f"GitHub に反映済み　{BRANCH}　{commit[:12]}")
