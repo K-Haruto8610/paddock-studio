@@ -1,5 +1,6 @@
 """制作ルートの進捗台帳。予想・撮影・承認は実行しない。"""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime
 from graphlib import TopologicalSorter
 import json
@@ -121,8 +122,8 @@ def validate(data):
     TopologicalSorter(graph).prepare()
 
 
-def read(path):
-    data = json.loads(path.read_bytes(), object_pairs_hook=unique)
+def decode(raw):
+    data = json.loads(raw, object_pairs_hook=unique)
     validate(data)
     return data
 
@@ -141,6 +142,7 @@ def write(path, data):
         tmp.replace(path)
     finally:
         tmp.unlink(missing_ok=True)
+    return text.encode("utf-8")
 
 
 def reopen(path, data, key, reason):
@@ -208,22 +210,65 @@ def transition(data, args):
     t["updated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def update(path, args):
+@contextmanager
+def ledger_lock(path):
     lock = path.with_suffix(path.suffix + ".lock")
+    # 制作機では強制終了時も Windows がハンドルを閉じてロックを消す。
+    temporary = getattr(os, "O_TEMPORARY", 0)
     try:
-        lock.touch(exist_ok=False)
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY | temporary, 0o600)
     except FileExistsError:
         raise ValueError(f"別の更新を確認してください。{lock}") from None
     try:
-        data = read(path)
-        if args.action == "reopen":
-            reopen(path, data, args.id, args.reason)
-        else:
-            transition(data, args)
-        write(path, data)
-        return data
+        yield
     finally:
-        lock.unlink()
+        os.close(fd)
+        if not temporary:
+            lock.unlink()
+
+
+def update(path, args):
+    sync = args.action == "sync"
+    enabled = path.name == "progress.json" and (path.parent / ".progress-sync").exists()
+    if sync or enabled:
+        require(path == HERE / "progress.json", "制作ルートの tasks/progress.py を使用してください。")
+        require(not path.is_symlink() and path.stat().st_nlink == 1, "リンクされた台帳は同期できません。")
+    if sync:
+        import progress_sync
+        if args.enable:
+            decode(path.read_bytes())
+        repo = progress_sync.storage(path, args.enable)
+        if args.if_needed and progress_sync.up_to_date(repo, path.read_bytes()):
+            return
+        if args.reconcile is not None:
+            progress_sync.verify_remote(repo, args.reconcile)
+
+    saved = False
+    try:
+        with ledger_lock(path):
+            raw = path.read_bytes()
+            data = decode(raw)
+            if not sync:
+                if args.action == "reopen":
+                    reopen(path, data, args.id, args.reason)
+                else:
+                    transition(data, args)
+                raw = write(path, data)
+                if not enabled:
+                    return data
+                saved = True
+                import progress_sync
+                repo = progress_sync.storage(path)
+            commit = progress_sync.stage(repo, raw, data, availability, args.reconcile if sync else None)
+        progress_sync.push(repo, commit)
+        return data
+    except (OSError, ValueError, ImportError) as exc:
+        if not saved:
+            raise
+        print("制作機の台帳には保存済みです。GitHub への反映を確認できません。"
+              f"\n{exc}\n更新操作を繰り返さず python -B tasks/progress.py sync で再送してください。",
+              file=sys.stderr)
+        sys.exit(3)
 
 
 def show(data, key, path):
@@ -262,6 +307,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, default=HERE / "progress.json")
     commands = parser.add_subparsers(dest="action")
+    sync = commands.add_parser("sync", help="制作機の台帳全文を公開 GitHub に再送")
+    options = sync.add_mutually_exclusive_group()
+    options.add_argument("--enable", action="store_true", help="制作機で全文の自動公開を開始")
+    options.add_argument("--if-needed", action="store_true", help="未反映の変更だけを送信")
+    options.add_argument("--reconcile", metavar="SHA", help="照合した遠隔版の履歴を残して制作機の内容を送る")
     for action in ("list", "next", "check", "show", "start", "note", "hold", "done", "reopen"):
         sub = commands.add_parser(action)
         if action in ("list", "next", "check"):
@@ -283,16 +333,19 @@ def main():
             for name in ("artifact", "version", "check", "next"):
                 sub.add_argument("--" + name, required=action == "done" or (name == "next" and action == "note"))
     args = parser.parse_args()
-    path = args.file.resolve()
+    path = args.file.absolute()
     try:
         for name, value in vars(args).items():
             if isinstance(value, str):
                 require(value.strip(), f"{name} は空にできません。")
                 setattr(args, name, value.strip())
         if args.action in (None, "list", "next", "check", "show"):
-            data = read(path)
+            data = decode(path.read_bytes())
         else:
             data = update(path, args)
+            if args.action == "sync":
+                (HERE / ".progress-sync" / "last-error.txt").unlink(missing_ok=True)
+                return
         tasks = data["tasks"]
         if args.action == "check":
             print(f"台帳と手順書の整合を確認　{len(tasks)}件")
@@ -307,10 +360,15 @@ def main():
                 print(f"{key}　{state}　{t['title']}　{detail}")
         else:
             show(data, args.id, path)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (OSError, ValueError, ImportError, KeyError, TypeError, AttributeError) as exc:
+        if args.action == "sync" and args.if_needed and (HERE / ".progress-sync").is_dir():
+            (HERE / ".progress-sync" / "last-error.txt").write_text(
+                f"{datetime.now().astimezone().isoformat(timespec='seconds')}\n{exc}\n", encoding="utf-8")
         parser.error(str(exc))
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.path.insert(0, str(HERE))
+    if sys.stdout is not None:
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

@@ -2,7 +2,7 @@
 
 [全体と依存関係を図で見る](workflow.md)　／　[SVGで開く](workflow.svg)　／　[次の1件に戻る](../NEXT_SESSION.md)
 
-担当と申し送りは[進捗台帳の確認・更新手順](progress.md)を参照。リポジトリには[初期台帳](progress.json)を収録。
+[現在の進捗](https://github.com/K-Haruto8610/paddock-studio/tree/task-progress)　／　[担当と申し送りの全文](https://github.com/K-Haruto8610/paddock-studio/blob/task-progress/tasks/progress.json)　／　[制作機での更新手順](progress.md)
 
 手順中の `work/` と `paddock-venv/` は制作機で `paddock-studio/` と同じ階層にある。制作機の保存記録・素材はリポジトリに含まれない。[朝日杯FSに必要な版](reference.md#朝日杯fs)も実行前に確認する。
 
