@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "previous_snapshot": null,
+  "previous_snapshot": "history/20261220-142921-942019-A2.json",
   "tasks": {
     "D1": {
       "title": "阪神JFの並走相手を照合",
@@ -86,15 +86,15 @@
         "A1"
       ],
       "condition": "18頭一致、天候・芝の馬場発表済み、発走前。",
-      "status": "完了",
-      "owner": "正式予想担当",
-      "updated_at": "2026-12-20T13:43:09+09:00",
-      "confirmation": "12月20日13時37分のJRA出馬表と開催お知らせで雨・芝稍重、全18頭一致。15時40分発走予定。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
       "handoff": {
-        "artifact": "paddock-studio/outputs/tahara-pairs/2026122009050611/20261220T134227560181-2f5b4be7dcfd/pair.json",
-        "version": "2f5b4be7dcfd",
-        "check": "12月20日13時42分27秒に雨・芝稍重で発走前固定。13時42分にJRA再確認、全18頭一致。12月13日までの履歴、両版各1,000本、54組、確率計1、同梱5件と通常v4の一致を独立照合。",
-        "next": "A3では比較ID 2f5b4be7dcfd の一対を使う。発走前に変更があれば再照合。",
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "朝日杯FSのJRA当日情報4項目を自動取得して両版を発走前に再作成。前版の一対は保持。",
         "reason": null,
         "resume_when": null
       }
