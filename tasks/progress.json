@@ -162,16 +162,18 @@
     "V0": {
       "title": "清書・修正の対象と保存版を特定",
       "guide": "tasks/V0.md",
-      "contributors": [],
+      "contributors": [
+        "朝日杯動画担当"
+      ],
       "depends_on": [],
       "if_asahi": [
         "A2"
       ],
       "condition": "清書・修正の依頼あり。2026年朝日杯FSは天候・馬場発表後のオーナーによる版と展開の指定が必要。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "朝日杯動画担当",
+      "updated_at": "2026-12-20T14:38:11+09:00",
+      "confirmation": "14時34分の正式版 ed0746513444。オーナー指定は田原25％の展開A、⑥先頭・速い。",
       "handoff": {
         "artifact": null,
         "version": null,
@@ -179,7 +181,7 @@
         "next": "開催ID・版・展開と入力の保存先を照合。修正は元版と変更点も確認する。",
         "reason": null,
         "resume_when": null,
-        "race_id": null,
+        "race_id": "2026122009050611",
         "route": null
       }
     },
