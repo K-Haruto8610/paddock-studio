@@ -12,6 +12,9 @@ import sys
 from racefilm.clock import GATE, INTRO, sources
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from production_memory import has_headroom
+
 REPO = HERE.parents[1]
 SOURCE = HERE/'racefilm/source.mjs'
 BLENDER = REPO/'blender'
@@ -154,7 +157,8 @@ def run(args):
     blend(BLENDER/'film36/horse.py',frames,actor,'--samples',6,*(['--indices',*poses] if preview else []))
     if not preview:
         blend(BLENDER/'film36/check_horses.py',*checks,'--reports',actor)
-    py(HERE/'film38/compose.py','--workers',2,*indices)
+    workers = 8 if has_headroom() else 2
+    py(HERE/'film38/compose.py','--workers',workers,*indices)
     verify_contact_sheet(root,selected)
     print(root/'preview.jpg',flush=True)
     if not preview:

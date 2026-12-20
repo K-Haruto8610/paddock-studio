@@ -427,8 +427,19 @@ def runs_summary(runs, t):
     return float(v.ewm(alpha=HISTORY_ALPHA, ignore_na=True).mean().iloc[-1])
 
 
-def add_history_features(d):
+def add_pace_labels(d):
+    d['pace'] = d.early3 - course_norm(d)
+    first = d[[f'r{c}' for c in CORNERS]].bfill(axis=1).iloc[:, 0]
+    d['led'] = (first <= .15).astype(float).where(first.notna())
+    return d
+
+
+def add_history_features(d, *, card_only=False):
     d = add_move_labels(d.sort_values(['date', 'RACE_CODE', 'UMABAN']).reset_index(drop=True))
+    if card_only:
+        # upcoming_rows computes history at the card date, directly from each runner's
+        # prior starts. Only training needs a separate history at every past start.
+        return add_pace_labels(d)
     by_horse = d.groupby('KETTO_TOROKU_BANGO')
     for t in MOVE_LABELS:
         d['past_' + t] = by_horse[t].transform(lambda s: s.shift().rolling(5, min_periods=1).mean())
@@ -436,9 +447,7 @@ def add_history_features(d):
     d['past_up'] = by_horse['mall'].transform(lambda s: s.shift().rolling(5, min_periods=1).min())
     d['past_down'] = by_horse['mall'].transform(lambda s: s.shift().rolling(5, min_periods=1).max())
     d['starts'] = by_horse.cumcount()
-    d['pace'] = d.early3 - course_norm(d)
-    first = d[[f'r{c}' for c in CORNERS]].bfill(axis=1).iloc[:, 0]
-    d['led'] = (first <= .15).astype(float).where(first.notna())
+    d = add_pace_labels(d)
     by_horse = d.groupby('KETTO_TOROKU_BANGO')
     d['past_pace'] = by_horse.pace.transform(lambda s: s.shift().rolling(5, min_periods=1).mean())
     d['past_led'] = by_horse.led.transform(lambda s: s.shift().rolling(5, min_periods=1).mean())
@@ -1442,7 +1451,9 @@ def main():
         d = add_traffic(add_history_features(d))
     else:
         d, raw = load_frame(today_s)
-        d = add_traffic(add_history_features(add_labels(d)))
+        d = add_history_features(add_labels(d), card_only=bool(args.race))
+        if not args.race:
+            d = add_traffic(d)
     # Opponent-adjusted rating from ALL JRA flat races before today (named or not), on results of earlier days only (rating_index.py)
     rating_table, rating_state = ri.ratings(ri.load_runs(today_s), return_state=True)
     d = ri.attach(d, rating_table)

@@ -2,8 +2,37 @@
 import unittest
 
 import numpy as np
+import pandas as pd
 
-from pace_model import simulate
+from pace_model import (CORNERS, add_history_features, add_traffic, corner_sets,
+                        simulate, upcoming_rows)
+
+
+class CardHistoryTests(unittest.TestCase):
+    def test_card_features_equal_training_path(self):
+        # Unsorted history, two missing corners, more than five starts, one debutant.
+        rows = []
+        for day in range(7, 0, -1):
+            for n in range(1, 6):
+                row = dict(date=f'2025010{day}', RACE_CODE=str(day), UMABAN=n,
+                           KETTO_TOROKU_BANGO=str(n), venue=9, distance=1600, track=18,
+                           surface=0, early3=34 + day/10, last3=33 + n/10,
+                           close3=0, close4=0, out3=0, out4=0)
+                for c in CORNERS:
+                    rank = ((n + c + day) % 5) / 4 if c >= 3 else np.nan
+                    row.update({f'r{c}': rank, f'g{c}': rank*3, f'l{c}': rank})
+                rows.append(row)
+        horses = [dict(status='entered', number=n, horseId=str(n), blinker=False,
+                       weight=56, age=3) for n in range(1, 7)]
+        card = dict(raceId='test', horses=horses, race=dict(
+            date='20250108', distance=1600, surface='芝', venueCode='09', trackCode=18))
+        state = dict(num={'1': 2}, den={'1': 3}, prior=1)
+        full = add_traffic(add_history_features(pd.DataFrame(rows)))
+        short = add_history_features(pd.DataFrame(rows), card_only=True)
+        self.assertNotIn('past_r3', short)
+        self.assertEqual(corner_sets(short)(9, 18, 1600), corner_sets(full)(9, 18, 1600))
+        pd.testing.assert_frame_equal(upcoming_rows(card, short, state),
+                                      upcoming_rows(card, full, state), check_exact=True)
 
 
 class ContentionTests(unittest.TestCase):

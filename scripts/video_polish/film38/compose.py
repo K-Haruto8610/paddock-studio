@@ -146,7 +146,8 @@ def run(root,indices,workers,follow):
                 time.sleep(.6)
         return composite(root,frames,i,light,surface)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for j,report in enumerate(pool.map(process,selected,buffersize=4)):
+        # Keep every worker fed without queuing the entire film.
+        for j,report in enumerate(pool.map(process,selected,buffersize=max(4,workers))):
             if j%10==0 or j==len(selected)-1 or indices:
                 print(report,flush=True)
 
