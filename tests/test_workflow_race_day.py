@@ -167,6 +167,29 @@ class RaceDayTest(unittest.TestCase):
             pub.build(CODE, self.work)
         self.fetch.assert_not_called()
 
+    def test_explicit_exclusion_only_allows_ai_without_pair(self):
+        self.board()
+
+        def no_pair(*cmd):
+            if 'scripts/v4/c_card.py' not in cmd:
+                return
+            self.command(*cmd[:cmd.index('--tahara-pair')])
+            if excluded:
+                folder = Path(cmd[cmd.index('--tahara-stage') + 1]) / CODE
+                folder.mkdir(parents=True)
+                (folder / 'ai-only').touch()
+
+        self.run.side_effect = no_pair
+        excluded = False
+        with self.assertRaisesRegex(ValueError, '比較記録が 0 件'):
+            pub.build(CODE, self.work)
+        self.assertFalse(self.work.exists())
+        self.clock.return_value += timedelta(minutes=1)
+        excluded = True
+        pub.build(CODE, self.work)
+        self.assertTrue((self.work / 'v4/forecasts.json').is_file())
+        self.assertFalse(self.archive.exists())
+
     def test_failed_pair_is_never_scored(self):
         self.board()
         pub.build(CODE, self.work)

@@ -147,7 +147,12 @@ def check_input(card, directory):
 def staged_pair(code, directory, files, post):
     """正式採点の探索先には、同じ出馬表・発走時刻・AI予想を使った一対だけを移す。"""
     from v4.tahara_pair import verify_digest
-    paths = list((directory / 'pending' / code).glob('*/pair.json'))
+    stage = directory / 'pending' / code
+    if (stage / 'ai-only').is_file():
+        if len(list(stage.iterdir())) != 1:
+            raise ValueError('比較対象外の通知と仮保存された比較記録が混在しています')
+        return None
+    paths = list(stage.glob('*/pair.json'))
     if len(paths) != 1:
         raise ValueError(f'仮保存された比較記録が {len(paths)} 件です。1件必要です')
     path = paths[0]

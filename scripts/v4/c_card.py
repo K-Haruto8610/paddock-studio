@@ -315,7 +315,13 @@ def main():
         path = record(sim, code, fl[code], a.regimes, generate=generate, out_dir=Path(a.out),
                       source_path=cc.ROOT / 'data/tahara' / f'{code}.json',
                       card_path=card_path, archive=a.tahara_stage or cc.ROOT / 'outputs/tahara-pairs')
-        print('比較を仮保存' if a.tahara_stage else '発走前比較を保存', path, flush=True)
+        if path is not None:
+            print('比較を仮保存' if a.tahara_stage else '発走前比較を保存', path, flush=True)
+        elif a.tahara_stage:
+            # record が比較外と判定したときだけ、生成失敗と区別して親に伝える。
+            folder = a.tahara_stage / code
+            folder.mkdir(parents=True)
+            (folder / 'ai-only').touch()
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 
