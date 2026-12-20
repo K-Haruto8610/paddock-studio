@@ -18,4 +18,4 @@
 | [V1](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V1.md)　一走の演出を決める | 完了 | 2026-12-20T14:44:43+09:00 |
 | [V2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V2.md)　試写で構図を確認 | 完了 | 2026-12-20T14:53:45+09:00 |
 | [V3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V3.md)　全編を撮影 | 完了 | 2026-12-20T15:20:56+09:00 |
-| [V4](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V4.md)　別担当が完成映像を検査 | 条件待ち | — |
+| [V4](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V4.md)　別担当が完成映像を検査 | 作業中 | 2026-12-20T15:21:00+09:00 |
