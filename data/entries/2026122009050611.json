@@ -252,7 +252,7 @@
    "statusReason": null
   }
  ],
- "fetchedAt": "2026-12-20T13:26:59+09:00",
+ "fetchedAt": "2026-12-20T13:37:22+09:00",
  "changes": [
   {
    "at": "2026-12-19T00:35:47+09:00",
@@ -269,5 +269,11 @@
    "after": "川田将雅"
   }
  ],
- "notices": []
+ "notices": [],
+ "conditions": {
+  "going": "稍重",
+  "source": "fetch_entries.py --set-going",
+  "recordedAt": "2026-12-20T13:38:43+09:00",
+  "weather": "雨"
+ }
 }
