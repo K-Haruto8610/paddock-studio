@@ -1,0 +1,150 @@
+"""Offline coverage of the regular forecast command, including AI-only meetings."""
+import hashlib
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import publish_race as pub
+import race_day as day
+
+CODE = '2026122009050611'
+AT = datetime.fromisoformat('2026-12-20T13:00:00+09:00')
+CARD = """<div id="syutsuba"><div class="cell date">2026年12月20日（日曜） 5回阪神6日</div>
+発走時刻：<strong>15時40分</strong>
+<div class="cell baba"><span>天候</span><span>雨</span><span>芝</span><span>稍重</span></div>
+<img alt="11レース"><span class="race_name">朝日杯フューチュリティステークス<span class="grade_icon"><img src="icon_grade_g1.png">
+<span>コース：</span>1,600<span class="unit">メートル</span><span class="detail">（芝・右 外）</span>
+<thead><div class="cell baba">天候 晴 芝 良</div>"""
+PART = '<div id="rcB" title="阪神"><div class="unit"><div class="time">12月20日（日曜）{}時30分</div>{}</div></div>'
+SURFACE = '<div class="{}"><span class="mg">{}</span><span class="m4c">{}</span></div>'
+
+
+def card(code):
+    return json.loads((ROOT / 'data/entries' / (code + '.json')).read_bytes())
+
+
+class RaceDayTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.work = self.root / 'outputs/release' / CODE
+        self.path = self.root / 'data/entries' / (CODE + '.json')
+        self.path.parent.mkdir(parents=True)
+        self.path.write_bytes(day.encode(dict(card(CODE), conditions={'going': '良', 'weather': '晴'})))
+        self.docs = {
+            'meetings': """<a onclick="doAction('/JRADB/accessD.html','pw01drl00092026050620261220/B5')">阪神</a>""",
+            'races': '<a href="/JRADB/accessD.html?CNAME=pw01dde0109202605061120261220/A0">',
+            'card': CARD,
+            'cushion': PART.format(7, '<div class="cushion">9.0</div>'),
+            'moist': PART.format(5, SURFACE.format('turf', 12.7, 13.7) + SURFACE.format('dirt', 7.4, 6.8))}
+        self.enterContext(patch.object(pub, 'ROOT', self.root))
+        self.clock = self.enterContext(patch.object(day, 'now', return_value=AT))
+        self.fetch = self.enterContext(patch.object(day.jra_client, 'fetch_bytes', side_effect=self.response))
+        self.run = self.enterContext(patch.object(pub, 'run', side_effect=self.command))
+
+    def response(self, url, *, label, data, max_age):
+        self.assertEqual(max_age, 0)
+        if label == 'card':
+            self.assertTrue(url.endswith('pw01dde0109202605061120261220/A0'))
+        return self.docs[label].encode('cp932' if label in ('moist', 'cushion') else 'utf-8')
+
+    def command(self, python, *args):
+        if 'scripts/v4/c_card.py' in args:
+            out = Path(args[args.index('--out') + 1])
+            out.mkdir()
+            going = args[args.index('--going') + 1]
+            snap = json.loads(self.path.read_bytes())
+            self.assertEqual(snap['conditions']['going'], going)
+            self.assertEqual(going, '稍重')
+            data = {CODE: {'v4': {'inputs': {'going': going}}}}
+            (out / 'pace_forecasts.json').write_bytes(day.encode({'races': data}))
+            (out / 'forecasts.json').write_bytes(day.encode({'races': [{'id': CODE}]}))
+
+    def test_ai_then_board_retain_both_snapshots(self):
+        pub.build(CODE, self.work)
+        self.assertNotIn('--tahara-pair', self.run.call_args.args)
+        first = json.loads((self.work / 'conditions.json').read_bytes())['conditions']
+        self.assertEqual(first['weather'], '雨')
+        self.assertEqual(first['going'], '稍重')
+        self.assertEqual(first['turfCushion']['value'], 9.0)
+        self.assertEqual(first['moisturePercent']['turf']['goal'], 12.7)
+        self.assertEqual(first['moisturePercent']['dirt']['corner4'], 6.8)
+        path = self.root / first['archive']
+        for meta in first['sources'].values():
+            self.assertEqual(hashlib.sha256((path / meta['file']).read_bytes()).hexdigest(), meta['sha256'])
+        for file in ('forecasts.json', 'pace_forecasts.json'):
+            self.assertEqual((self.work / 'v4' / file).read_bytes(), (path / file).read_bytes())
+        board = self.root / 'data/tahara' / self.path.name
+        board.parent.mkdir()
+        board.write_bytes(day.encode({'postTime': '2026-12-20T15:40:00+09:00'}))
+        self.clock.return_value += timedelta(minutes=1)
+        self.docs['card'] = CARD.replace('雨', '小雨')
+        pub.build(CODE, self.work)
+        self.assertIn('--tahara-pair', self.run.call_args.args)
+        current = json.loads(self.path.read_bytes())['conditions']
+        self.assertNotEqual(first['archive'], current['archive'])
+        self.assertEqual(current['weather'], '小雨')
+        self.assertEqual(first, json.loads((path / 'entries.json').read_bytes())['conditions'])
+        self.assertEqual(self.fetch.call_count, 10)
+
+    def test_refuse_wrong_or_unannounced_card_and_closed_race(self):
+        for a, b in [('阪神', '京都'), ('2026年', '2025年'), ('11レース', '10レース'),
+                     ('雨', ''), ('稍重', '未発表'), ('芝', 'ダート'), ('15時40分', '13時00分'),
+                     ('1,600', '1,800'), ('朝日杯', '京都')]:
+            with self.subTest(key=a), self.assertRaises(ValueError):
+                day.read_card(CARD.replace(a, b), card(CODE), AT)
+
+    def test_dirt_going(self):
+        dirt = CARD.replace('5回阪神6日', '4回中京2日').replace('20日', '6日').replace('芝', 'ダート')
+        dirt = dirt.replace('右 外', '左').replace('1,600', '1,800').replace('朝日杯フューチュリティステークス', 'チャンピオンズカップ')
+        self.assertEqual(day.read_card(dirt, card('2026120607040211'), AT.replace(day=6))[:2], ('雨', '稍重'))
+
+    def test_failed_fetch_keeps_card_and_release(self):
+        self.work.mkdir(parents=True)
+        kept = self.work / 'previous'
+        kept.write_bytes(b'old')
+        before = self.path.read_bytes()
+        for k in self.docs:
+            with self.subTest(label=k), patch.dict(self.docs, {k: '未発表'}), self.assertRaises(ValueError):
+                pub.build(CODE, self.work)
+        self.fetch.side_effect = OSError('offline')
+        with self.assertRaises(OSError):
+            pub.build(CODE, self.work)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(kept.read_bytes(), b'old')
+        self.run.assert_not_called()
+
+    def test_late_finish_or_changed_card_cannot_replace_the_release(self):
+        self.work.mkdir(parents=True)
+        kept = self.work / 'previous'
+        kept.write_bytes(b'old')
+
+        def late(*cmd):
+            self.command(*cmd)
+            if 'scripts/v4/c_card.py' in cmd:
+                self.clock.return_value = AT.replace(hour=15, minute=40)
+
+        def changed(*cmd):
+            self.command(*cmd)
+            if 'scripts/v4/c_card.py' in cmd:
+                self.path.write_bytes(b'{}')
+
+        for run in (late, changed):
+            self.run.side_effect = run
+            with self.assertRaises(ValueError):
+                pub.build(CODE, self.work)
+            self.assertEqual(kept.read_bytes(), b'old')
+            self.assertFalse((self.work / 'v4').exists())
+            self.clock.return_value = AT + timedelta(minutes=5)
+
+    def test_other_date_no_network(self):
+        self.run.side_effect = None
+        for shift in (-1, 1):
+            self.clock.return_value = AT + timedelta(days=shift)
+            pub.build(CODE, self.work)
+        self.fetch.assert_not_called()

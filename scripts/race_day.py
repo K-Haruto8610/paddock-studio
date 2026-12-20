@@ -139,6 +139,11 @@ def prepare(root, code, snap, board_post):
     return dest
 
 
+def check_input(card, directory):
+    if card.read_bytes() != (directory / 'entries.json').read_bytes():
+        raise ValueError('取得時と生成時の出馬表が異なります。再照合してください')
+
+
 def save_forecast(code, directory, work):
     """田原氏の盤面がない場合も、どの予想に使ったかを再生成後まで残す。"""
     record = json.loads((directory / 'conditions.json').read_bytes())

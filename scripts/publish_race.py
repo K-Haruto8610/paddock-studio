@@ -72,27 +72,41 @@ def build(code, work):
             print('発走時刻後のため新しい事前比較は作りません')
     else:
         print('田原氏の事前記録なし。AI単独で作成します')
-    snapshot = None
     if race_day.now().strftime('%Y%m%d') == code[:8]:
         snapshot = race_day.prepare(ROOT, code, snap, post)
-        snap = json.loads(card.read_bytes())
-        if snap != json.loads((snapshot / 'entries.json').read_bytes()):
-            raise ValueError('取得した条件と生成用の出馬表が異なります')
+        # 検査済みの予想だけを --apply の対象にする。失敗時は元の release を残す。
+        trial = snapshot / 'build'
+        generate(code, trial, paired, card, snapshot)
+        race_day.save_forecast(code, snapshot, trial)
+        if work.exists():
+            shutil.rmtree(work)
+        work.parent.mkdir(parents=True, exist_ok=True)
+        trial.rename(work)
+    else:
+        if work.exists():
+            shutil.rmtree(work)
+        generate(code, work, paired, card, None)
+    print('作成：', work / 'v4')
+
+
+def generate(code, work, paired, card, snapshot):
+    snap = json.loads(card.read_bytes())
+    if snapshot:
+        race_day.check_input(card, snapshot)
     going = (snap.get('conditions') or {}).get('going') or '未発表'
     print('馬場状態', going)
-    if work.exists():
-        shutil.rmtree(work)
     work.mkdir(parents=True)
     day = datetime.strptime(code[:8], '%Y%m%d')
     run(sys.executable, 'scripts/check_entries.py')
     build_priors(code, day, work)
+    if snapshot:
+        race_day.check_input(card, snapshot)
     # data.load は --today より前の日付の行だけを読むので、当日の出馬表を入れるには翌日を渡す
     run(sys.executable, '-I', 'scripts/v4/c_card.py', 'publish', '--today', f'{day + timedelta(days=1):%Y%m%d}', '--K', 1000, '--seed', 42, '--what-if',
         '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4',
         '--regimes', 'models/regime/regime-model.json', *paired)
     if snapshot:
-        race_day.save_forecast(code, snapshot, work)
-    print('作成：', work / 'v4')
+        race_day.check_input(card, snapshot)
 
 
 def apply(code, work, replace):
