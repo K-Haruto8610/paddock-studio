@@ -76,12 +76,11 @@ def build(code, work):
         snapshot = race_day.prepare(ROOT, code, snap, post)
         # 検査済みの予想だけを --apply の対象にする。失敗時は元の release を残す。
         trial = snapshot / 'build'
+        if paired:
+            paired.extend(['--tahara-stage', snapshot / 'pending'])
         generate(code, trial, paired, card, snapshot)
-        race_day.save_forecast(code, snapshot, trial)
-        if work.exists():
-            shutil.rmtree(work)
-        work.parent.mkdir(parents=True, exist_ok=True)
-        trial.rename(work)
+        race_day.save_forecast(code, snapshot, trial, card, work,
+                               ROOT / 'outputs/tahara-pairs' / code if paired else None)
     else:
         if work.exists():
             shutil.rmtree(work)

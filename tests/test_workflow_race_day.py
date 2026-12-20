@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, 'scripts')
 import publish_race as pub
 import race_day as day
+sys.path.insert(0, 'scripts/v4')
+from pair_metrics import latest_pair
+from tahara_pair import freeze
 
 CODE = '2026122009050611'
 AT = datetime.fromisoformat('2026-12-20T13:00:00+09:00')
@@ -33,6 +36,7 @@ class RaceDayTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.work = self.root / 'outputs/release' / CODE
+        self.archive = self.root / 'outputs/tahara-pairs' / CODE
         self.path = self.root / 'data/entries' / (CODE + '.json')
         self.path.parent.mkdir(parents=True)
         self.path.write_bytes(day.encode(dict(card(CODE), conditions={'going': '良', 'weather': '晴'})))
@@ -64,6 +68,20 @@ class RaceDayTest(unittest.TestCase):
             data = {CODE: {'v4': {'inputs': {'going': going}}}}
             (out / 'pace_forecasts.json').write_bytes(day.encode({'races': data}))
             (out / 'forecasts.json').write_bytes(day.encode({'races': [{'id': CODE}]}))
+            if '--tahara-pair' in args:
+                stage = Path(args[args.index('--tahara-stage') + 1])
+                self.assertNotEqual(stage, self.archive.parent)
+                pair = dict(schema='paddock.tahara-pair/v1', race=CODE, createdAt=day.now().isoformat(),
+                            postTime=snap['conditions']['postTime'],
+                            inputs=dict(samples=1000, seed=42, resultsThrough='20261213'))
+                files = {f'{key}/{p.name}': p.read_bytes() for p in out.iterdir() for key in ('ai', 'tahara25')}
+                files['entries.json'] = self.path.read_bytes()
+                self.pending = freeze(stage, pair, files)
+
+    def board(self):
+        board = self.root / 'data/tahara' / self.path.name
+        board.parent.mkdir()
+        board.write_bytes(day.encode({'postTime': '2026-12-20T15:40:00+09:00'}))
 
     def test_ai_then_board_retain_both_snapshots(self):
         pub.build(CODE, self.work)
@@ -79,13 +97,13 @@ class RaceDayTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((path / meta['file']).read_bytes()).hexdigest(), meta['sha256'])
         for file in ('forecasts.json', 'pace_forecasts.json'):
             self.assertEqual((self.work / 'v4' / file).read_bytes(), (path / file).read_bytes())
-        board = self.root / 'data/tahara' / self.path.name
-        board.parent.mkdir()
-        board.write_bytes(day.encode({'postTime': '2026-12-20T15:40:00+09:00'}))
+        self.board()
         self.clock.return_value += timedelta(minutes=1)
         self.docs['card'] = CARD.replace('雨', '小雨')
         pub.build(CODE, self.work)
         self.assertIn('--tahara-pair', self.run.call_args.args)
+        self.assertEqual(latest_pair(self.archive)['createdAt'], self.clock.return_value.isoformat())
+        self.assertFalse(self.pending.exists())
         current = json.loads(self.path.read_bytes())['conditions']
         self.assertNotEqual(first['archive'], current['archive'])
         self.assertEqual(current['weather'], '小雨')
@@ -148,3 +166,41 @@ class RaceDayTest(unittest.TestCase):
             self.clock.return_value = AT + timedelta(days=shift)
             pub.build(CODE, self.work)
         self.fetch.assert_not_called()
+
+    def test_failed_pair_is_never_scored(self):
+        self.board()
+        pub.build(CODE, self.work)
+        previous = latest_pair(self.archive)
+        old = (self.work / 'conditions.json').read_bytes()
+        for reason in ('late', 'card', 'pair', 'rename'):
+            self.clock.return_value += timedelta(minutes=1)
+            start = self.clock.return_value
+
+            def interrupt(*cmd):
+                self.command(*cmd)
+                if 'scripts/v4/c_card.py' not in cmd:
+                    return
+                if reason == 'late':
+                    self.clock.return_value = AT.replace(hour=15, minute=40)
+                elif reason == 'card':
+                    snap = json.loads(self.path.read_bytes())
+                    snap['conditions']['weather'] = '晴'
+                    self.path.write_bytes(day.encode(snap))
+                elif reason == 'pair':
+                    (self.pending.parent / 'entries.json').write_bytes(b'{}')
+
+            rename = Path.rename
+
+            def move(path, dest):
+                if reason == 'rename' and dest.parent == self.archive:
+                    raise OSError('cannot archive pair')
+                return rename(path, dest)
+
+            self.run.side_effect = interrupt
+            with self.subTest(reason=reason), patch.object(Path, 'rename', move), self.assertRaises(
+                    OSError if reason == 'rename' else ValueError):
+                pub.build(CODE, self.work)
+            self.clock.return_value = start
+            self.assertTrue(self.pending.is_file())
+            self.assertEqual(latest_pair(self.archive), previous)
+            self.assertEqual((self.work / 'conditions.json').read_bytes(), old)

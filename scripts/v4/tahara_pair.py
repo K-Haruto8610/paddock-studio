@@ -182,6 +182,4 @@ def record(sim, code, field, model_path, *, generate, source_path, card_path, ou
     if 'archive' in cond:
         pair['inputs'].update({k: cond[k] for k in ('turfCushion', 'moisturePercent', 'recordedAt', 'archive')})
     files['entries.json'] = encoded(card)
-    path = freeze(archive, pair, files)
-    print('発走前比較を保存', path, flush=True)
-    return path
+    return freeze(archive, pair, files)

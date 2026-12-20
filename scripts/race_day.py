@@ -144,16 +144,60 @@ def check_input(card, directory):
         raise ValueError('取得時と生成時の出馬表が異なります。再照合してください')
 
 
-def save_forecast(code, directory, work):
+def staged_pair(code, directory, files, post):
+    """正式採点の探索先には、同じ出馬表・発走時刻・AI予想を使った一対だけを移す。"""
+    from v4.tahara_pair import verify_digest
+    paths = list((directory / 'pending' / code).glob('*/pair.json'))
+    if len(paths) != 1:
+        raise ValueError(f'仮保存された比較記録が {len(paths)} 件です。1件必要です')
+    path = paths[0]
+    pair = json.loads(path.read_bytes())
+    verify_digest(pair)
+    folder = path.parent
+    if (pair['race'] != code or datetime.fromisoformat(pair['postTime']) != post
+            or datetime.fromisoformat(pair['createdAt']) >= post
+            or json.loads((folder / 'entries.json').read_bytes()) != json.loads((directory / 'entries.json').read_bytes())
+            or any((folder / 'ai' / name).read_bytes() != data for name, data in files.items())):
+        raise ValueError('仮保存した比較と取得時の出馬表・発走時刻・AI予想が一致しません')
+    return folder
+
+
+def save_forecast(code, directory, work, card, release, archive):
     """田原氏の盤面がない場合も、どの予想に使ったかを再生成後まで残す。"""
     record = json.loads((directory / 'conditions.json').read_bytes())
     cond = record['conditions']
-    if now() >= datetime.fromisoformat(cond['postTime']):
+    post = datetime.fromisoformat(cond['postTime'])
+    if now() >= post:
         raise ValueError('生成中に発走時刻を過ぎました。正式予想として保存できません')
     files = {name: (work / 'v4' / name).read_bytes() for name in ('forecasts.json', 'pace_forecasts.json')}
     inputs = json.loads(files['pace_forecasts.json'])['races'][code]['v4']['inputs']
     if inputs['going'] != cond['going'] or [r['id'] for r in json.loads(files['forecasts.json'])['races']] != [code]:
         raise ValueError('予想と取得したレース・馬場状態が一致しません')
+    pair = staged_pair(code, directory, files, post) if archive else None
     for name, body in files.items():
         (directory / name).write_bytes(body)
     shutil.copyfile(directory / 'conditions.json', work / 'conditions.json')
+    release.parent.mkdir(parents=True, exist_ok=True)
+    previous = directory / 'previous-release'
+    check_input(card, directory)
+    if release.exists():
+        release.rename(previous)
+    try:
+        work.rename(release)
+        if pair:
+            archive.mkdir(parents=True, exist_ok=True)
+        check_input(card, directory)
+        if now() >= post:
+            raise ValueError('保存中に発走時刻を過ぎました。正式予想として保存できません')
+        if pair:
+            pair.rename(archive / pair.name)
+    except BaseException:
+        if not work.exists():
+            release.rename(work)
+        if previous.exists():
+            previous.rename(release)
+        raise
+    if previous.exists():
+        shutil.rmtree(previous, ignore_errors=True)
+    if pair:
+        print('発走前比較を保存', archive / pair.name / 'pair.json', flush=True)
