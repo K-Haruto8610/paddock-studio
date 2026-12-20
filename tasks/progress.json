@@ -170,19 +170,19 @@
         "A2"
       ],
       "condition": "清書・修正の依頼あり。2026年朝日杯FSは天候・馬場発表後のオーナーによる版と展開の指定が必要。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "朝日杯動画担当",
-      "updated_at": "2026-12-20T14:38:11+09:00",
+      "updated_at": "2026-12-20T14:41:02+09:00",
       "confirmation": "14時34分の正式版 ed0746513444。オーナー指定は田原25％の展開A、⑥先頭・速い。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "開催ID・版・展開と入力の保存先を照合。修正は元版と変更点も確認する。",
+        "artifact": "paddock-studio/outputs/tahara-pairs/2026122009050611/20261220T143400981907-ed0746513444/tahara25/pace_forecasts.json",
+        "version": "ed0746513444 田原25％ 展開A",
+        "check": "当日正式版、⑥先頭・ハイ。18頭、雨・稍重と開催条件を隔離した制作環境で照合。",
+        "next": "V1で指定された保存走の演出を作成。",
         "reason": null,
         "resume_when": null,
         "race_id": "2026122009050611",
-        "route": null
+        "route": "plan"
       }
     },
     "V1": {
