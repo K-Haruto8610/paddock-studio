@@ -237,15 +237,17 @@
     "V3": {
       "title": "全編を撮影",
       "guide": "tasks/V3.md",
-      "contributors": [],
+      "contributors": [
+        "朝日杯本撮影担当"
+      ],
       "depends_on": [
         "V2"
       ],
       "condition": "試写の検収、撮影条件の確定と開始の合図を確認。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "朝日杯本撮影担当",
+      "updated_at": "2026-12-20T14:53:48+09:00",
+      "confirmation": "試写preview2の構図、演出と保存した入力の一致を照合。全編書き出しを開始。",
       "handoff": {
         "artifact": null,
         "version": null,
