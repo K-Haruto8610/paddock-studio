@@ -66,15 +66,15 @@
       "guide": "tasks/A1.md",
       "depends_on": [],
       "condition": "2026年12月20日当日、発走前に最新のJRA発表を確認。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "出馬表照合担当",
-      "updated_at": "2026-12-20T13:36:34+09:00",
+      "updated_at": "2026-12-20T13:38:36+09:00",
       "confirmation": "12月20日13時35分、JRA阪神11Rの当日出馬表と15時40分発走予定を確認。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "12月19日の⑥川田騎手版は試算。出馬表を再取得し、JRA・JV-Data・保存版を照合する。",
+        "artifact": "work/AS-official-20261220/card.md",
+        "version": "出馬表 2026-12-20 13時37分22秒 JST SHA256 3979d08492f17c08269d5aee60d13d4f16b238f2f5f36de575fb3dd31743756a",
+        "check": "13時37分53秒 JRA出馬表・開催お知らせ・JV-Data・保存版で18頭照合 OK。⑥ロンドンガーズ 川田将雅 01088 56kg。取消・再変更なし。",
+        "next": "A2で阪神11Rの発表条件を記録し、発走前の両版を保存。",
         "reason": null,
         "resume_when": null
       }
