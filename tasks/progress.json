@@ -86,10 +86,10 @@
         "A1"
       ],
       "condition": "18頭一致、天候・芝の馬場発表済み、発走前。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "正式予想担当",
+      "updated_at": "2026-12-20T13:38:40+09:00",
+      "confirmation": "12月20日13時37分のJRA出馬表と開催お知らせで雨・芝稍重、全18頭一致。15時40分発走予定。",
       "handoff": {
         "artifact": null,
         "version": null,
