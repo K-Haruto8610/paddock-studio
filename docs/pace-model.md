@@ -90,3 +90,19 @@
 - `data/entries/<race_id>.json`: `status`（registered/declared）、`source`、`fetchedAt`、馬ごとの `status`（entered/scratched）、`changes`（取消・馬具・馬番/枠・騎手・斤量の変更履歴と時刻）、`notices`（JRAの変更情報原文）。取消は確定扱いで、登録リストで枠順確定カードを巻き戻さない。
 - `build_forecasts.py` は最新スナップショットの declared かつ発走日が今日以降のレースを `historical:false` として先頭に追加し、取消馬を除いた頭数で位置を再正規化。`entries`（取得元・時刻・取消・直近の変更）を付与。UIは出馬表の取得元と取消を表示し、実績再生は無効。
 - 運用: 木〜金の出馬表公開後と当日朝に `fetch_entries.py`。予想の作成と公開は `AGENTS.md` の 3 節（`publish_race.py` が `build_forecasts.py` と `pace_model.py` を決まった引数で呼ぶ。直接は呼ばない）。
+
+### 当日の馬場情報
+
+日本時間の開催日に `python scripts/publish_race.py <RACE_CODE>` を実行すると、発走前に次の4項目を自動で記録する。出馬表の照合は従来どおり先に行う。
+
+- JRA出馬表の天候と当該レースの芝またはダートの馬場状態。開催日・競馬場・開催回・日次・レース番号・GⅠ名・コースと発走時刻を確認する。
+- JRA馬場情報の芝クッション値と含水率。芝・ダート別にゴール前と4コーナーを記録する。それぞれ同じ競馬場の当日最新の測定時刻を保持し、含水率の注記も保存する。
+
+測定日時と取得日時は日本時間で別々に残る。4項目のうち予想に使うのは従来の `going` のみ。発表前や通信失敗、開催や時刻の不一致ならエラーを確認して発走前に再実行する。前日以前の試算、翌日以降の再現、作成済みの `--apply` は当日の情報を再取得しない。
+
+出馬表の `conditions` と `outputs/race-conditions/<RACE_CODE>/<取得日時>/conditions.json` で照合できる。取得回ごとにJRAの原資料、出典URL・取得時刻・SHA-256、出馬表を保存する。生成が終わるとAI単独の予想ファイル2件も同じ場所に残り、再作成で過去の記録を置き換えない。田原氏の事前記録があれば[両版](tahara25.md)を同条件で固定する。公開データに測定値を追加しない。
+
+```paddock-checks
+{"id":"jra-measurements","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_measurements.py"]}
+{"id":"race-day","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_race_day.py"]}
+```

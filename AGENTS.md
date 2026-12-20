@@ -57,8 +57,8 @@
 
 ## 3. 公開の手順（途中を手作業で代えない）
 
-1. `python scripts/fetch_entries.py`（出馬表）。発走前に馬場状態が発表されていれば `python scripts/fetch_entries.py --set-going <RACE_CODE> 良`
-2. `python scripts/publish_race.py <RACE_CODE>`：作るだけ。日付・本数・シード・使うモデルはスクリプトが決める
+1. `python scripts/fetch_entries.py` で出馬表を取得し、JRA発表と照合する。
+2. `python scripts/publish_race.py <RACE_CODE>` で作る。日付・本数・シード・使うモデルはスクリプトが決める。当日の正式予想は発走前にJRAの天候・対象馬場・芝クッション値・含水率を自動取得し、[当日記録](docs/pace-model.md#当日の馬場情報)を保存する。未発表・不一致時は正式予想を止める。検査は `python -m unittest discover -s tests -p "test_workflow*.py"`。
 3. `python scripts/publish_race.py <RACE_CODE> --apply`：`public/data` に入れ、検査とビルドを通す。公開済みの差し替えは `--replace` も付ける
 
 - 既に公開した予想は、オーナーが言ったときだけ差し替える。

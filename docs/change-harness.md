@@ -122,7 +122,7 @@ PC の起動ラッパーは拡張を止めており、通常作業の必須経�
 
 [公開手順](../AGENTS.md#3-公開の手順途中を手作業で代えない)を順に使う。作成前に既存の `outputs/release/<RACE_CODE>/` の要否を確認する。再作成で消えるため、比較・引き渡しに必要な成果物は先に別の場所に保全する。
 
-1. `python scripts/fetch_entries.py` で枠順確定後の出馬表を取得し、`declared`、日付、馬番を確認する。馬場状態が発走前に発表済みなら `python scripts/fetch_entries.py --set-going <RACE_CODE> <発表値>` を使う。
+1. `python scripts/fetch_entries.py` で枠順確定後の出馬表を取得し、`declared`、日付、馬番を確認する。当日の正式予想では次の作成コマンドが[天候・馬場状態・クッション値・含水率](pace-model.md#当日の馬場情報)を取得する。手入力は不要。
 2. `python scripts/publish_race.py <RACE_CODE>` で作成だけを行う。日付・本数・シード・モデルはスクリプトに任せる。`v4.inputs` の結果の最終日・馬場を出馬表と入力記録に照合し、P2・展開別予想・全馬を確認する。作成のみの依頼はここで終える。
 3. 公開データへの反映指示があるときに `python scripts/publish_race.py <RACE_CODE> --apply` を使う。既公開分はオーナーが差し替えを指示した場合だけ `--replace` も付ける。検査とビルドの成功、対象と対象外の差分を照合してから PR に渡す。外部公開は別の操作。
 
