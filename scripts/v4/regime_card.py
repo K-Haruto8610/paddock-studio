@@ -36,6 +36,22 @@ def cuts(races, race):
 
 def regimes(sim, code, field, model_path, *, K, seed):
     """出馬表のレース code の展開別予想（pace_forecasts.json のレースの regimes）。field は c_card.fields の発走前の列。"""
+    forecast, _ = generate(sim, code, field, model_path, K=K, seed=seed, leader=None)
+    return forecast
+
+
+class TaharaDraw(Draw):
+    def __init__(self, field, model, leader):
+        super().__init__(field, model)
+        self.leader = leader
+
+    def probabilities(self, f):
+        from tahara_pair import condition
+        return np.asarray(condition(super().probabilities(f), list(map(int, f.index)), self.leader))
+
+
+def generate(sim, code, field, model_path, *, K, seed, leader):
+    """抽選の前にだけ分布を切り替え、採点用の全組も返す。公開JSONの形式は変えない。"""
     race = field.attrs['race']
     if str(race.date) != code[:8]:
         raise ValueError(f'{code}：出馬表の日付 {race.date} がレースの日と違う')
@@ -51,13 +67,14 @@ def regimes(sim, code, field, model_path, *, K, seed):
     f['size'] = f.field / 18
     lo, hi, ref = cuts(races, race)
     f['lo'], f['hi'] = lo, hi
-    draw = Draw(f, model)
+    draw = Draw(f, model) if leader is None else TaharaDraw(f, model, leader)
     res = sim.simulate(code, field=field, K=K, rng=np.random.default_rng(seed), regime=draw)
     D = float(race.distance)
     clocks = np.array([sm.time_at(t, D, first3_end(D)) for t in res['lead']])
     if not np.array_equal(np.where(clocks < lo, 0, np.where(clocks > hi, 2, 1)), draw.ids % 3):
         raise RuntimeError(f'{code}：走らせた前半の時計が引いた区分と合わない')
     items, files = summarize(res, draw, scale=sim.pace_scale(race), h=sim.h, K=K)
+    cells = [{k: item[k] for k in ('horse', 'pace', 'probability', 'samples')} for item in items]
     top = items[:3]
     if len(files) != 3 or any('file' not in i for i in top):
         raise RuntimeError(f'{code}：上位 3 つの形のどれかに標本が無い {top}')
@@ -66,5 +83,6 @@ def regimes(sim, code, field, model_path, *, K, seed):
         if data['horses'][str(i['horse'])]['positions'][0]['rank'] != 1:
             raise RuntimeError(f"{code}：形 {i['horse']}-{i['pace']} の代表で {i['horse']} 番が最初の角の先頭でない")
         i['race'] = data
-    return {'top': top, 'other': float(sum(i['probability'] for i in items[3:])), 'cuts': [lo, hi], 'cutsFrom': ref,
-            'samples': K, 'seed': seed, 'model': {'path': Path(model_path).as_posix(), 'sha256': hashlib.sha256(raw).hexdigest()}}
+    forecast = {'top': top, 'other': float(sum(i['probability'] for i in items[3:])), 'cuts': [lo, hi], 'cutsFrom': ref,
+                'samples': K, 'seed': seed, 'model': {'path': Path(model_path).as_posix(), 'sha256': hashlib.sha256(raw).hexdigest()}}
+    return forecast, cells

@@ -181,6 +181,8 @@ def fields(today_s, codes, blank=(), *, going):
         f = pd.DataFrame({'RACE_CODE': code, 'UMABAN': x.UMABAN.astype(int)})
         for k, v in tr.RUN_COLS.items():
             f[k] = x[v].to_numpy()
+        # 出馬表との照合専用。方策の入力には従来どおり騎手コードを使う。
+        f['jockey_name'] = x.jockey_name.to_numpy()
         for k in tr.RACE_COLS:
             f[k] = races.loc[code, k]
         f['previous_distance'] = previous_distances(runs, races, x.horse, code)
@@ -261,6 +263,7 @@ def main():
     ap.add_argument('--going', choices=list(GOING), help='publish：出馬表のレースの馬場状態（1 レースずつ作る）。発走前に発表が無ければ 未発表')
     ap.add_argument('--blank-results', action='store_true', help='発走後に作り直すとき：対象レースの結果を消して、発走前の出馬表の経路で作る')
     ap.add_argument('--regimes', help='publish：展開別予想のモデル（models/regime/regime-model.json）。出馬表のレースに展開別予想を付ける（2026-12-15 決定で全レースに適用）')
+    ap.add_argument('--tahara-pair', action='store_true', help='登録した金曜の盤面で発走前の2版を別保存')
     a = ap.parse_args()
     if a.what_if and a.K != 1000:
         ap.error('--what-if requires --K 1000')
@@ -292,9 +295,23 @@ def main():
     if want and (len(want) != 1 or not a.going):
         ap.error(f'出馬表のレースは 1 つずつ、--going を付けて作る：{want}')
     fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going}) if want else {}
+    if a.tahara_pair and (not a.blank_results or len(want) != 1 or len(fc['races']) != 1):
+        ap.error('事前比較には結果を伏せた出馬表1件が必要です')
+    if a.tahara_pair:
+        from tahara_pair import check_field, record
+        code = want[0]
+        card_path = cc.ROOT / 'data/entries' / f'{code}.json'
+        card = json.loads(card_path.read_bytes())
+        check_field([h for h in card['horses'] if h['status'] == 'entered'],
+                    list(fl[code].itertuples(index=False)), fc['races'][0]['horses'])
     print('card fields', {k: len(v) for k, v in fl.items()}, f'{time.time() - t0:.0f}s', flush=True)
     pace, skipped = sm.publish(sim, a.K, a.seed, Path(a.out), forecasts_path=fpath, fields=fl, what_if=a.what_if,
                                regime_model=a.regimes)
+    if a.tahara_pair:
+        from regime_card import generate
+        record(sim, code, fl[code], a.regimes, generate=generate, out_dir=Path(a.out),
+               source_path=cc.ROOT / 'data/tahara' / f'{code}.json',
+               card_path=card_path, archive=cc.ROOT / 'outputs/tahara-pairs')
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 

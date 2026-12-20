@@ -10,6 +10,8 @@ HERE = Path(__file__).resolve().parent
 REQUIRED = {      # ファイル → {関数: 必ず渡す引数}
     'v4/simulator.py': {'race_json': ['h', 'scale'], 'dist_summary': ['h'], 'v20_late3': ['window', 'seed']},
     'v4/regime_replay.py': {'save_replays': ['scale', 'h']},
+    'v4/regime_card.py': {'generate': ['K', 'seed', 'leader']},
+    'v4/tahara_pair.py': {'condition': ['numbers', 'leader'], 'record': ['source_path', 'card_path', 'archive']},
     'v4/c_card.py': {'fields': ['codes', 'going'], 'run_tables': ['blank', 'going']},
     'pace_model.py': {'race_output': ['gi_bands', 'shown', 'margins'], 'upcoming_rows': ['rating_state']},
 }
