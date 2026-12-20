@@ -179,7 +179,7 @@ def record(sim, code, field, model_path, *, generate, source_path, card_path, ou
                 weight=WEIGHT, versions=versions, inputs=dict(field.attrs['inputs'], weather=cond.get('weather') or '未発表',
                 seed=base['seed'], samples=base['samples'], cardSHA256=digest(card), model=base['model'],
                 trainingEnd=pace['model']['trainingEnd'], version=pace['model']['version'], generatedAt=pace['generatedAt']))
+    if 'archive' in cond:
+        pair['inputs'].update({k: cond[k] for k in ('turfCushion', 'moisturePercent', 'recordedAt', 'archive')})
     files['entries.json'] = encoded(card)
-    path = freeze(archive, pair, files)
-    print('発走前比較を保存', path, flush=True)
-    return path
+    return freeze(archive, pair, files)

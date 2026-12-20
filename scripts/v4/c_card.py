@@ -264,7 +264,10 @@ def main():
     ap.add_argument('--blank-results', action='store_true', help='発走後に作り直すとき：対象レースの結果を消して、発走前の出馬表の経路で作る')
     ap.add_argument('--regimes', help='publish：展開別予想のモデル（models/regime/regime-model.json）。出馬表のレースに展開別予想を付ける（2026-12-15 決定で全レースに適用）')
     ap.add_argument('--tahara-pair', action='store_true', help='登録した金曜の盤面で発走前の2版を別保存')
+    ap.add_argument('--tahara-stage', type=Path, help='当日の照合が済むまで比較を仮置きする場所')
     a = ap.parse_args()
+    if a.tahara_stage and not a.tahara_pair:
+        ap.error('--tahara-stage には --tahara-pair が必要です')
     if a.what_if and a.K != 1000:
         ap.error('--what-if requires --K 1000')
     if a.cmd == 'publish' and not a.v20_pace:
@@ -309,9 +312,16 @@ def main():
                                regime_model=a.regimes)
     if a.tahara_pair:
         from regime_card import generate
-        record(sim, code, fl[code], a.regimes, generate=generate, out_dir=Path(a.out),
-               source_path=cc.ROOT / 'data/tahara' / f'{code}.json',
-               card_path=card_path, archive=cc.ROOT / 'outputs/tahara-pairs')
+        path = record(sim, code, fl[code], a.regimes, generate=generate, out_dir=Path(a.out),
+                      source_path=cc.ROOT / 'data/tahara' / f'{code}.json',
+                      card_path=card_path, archive=a.tahara_stage or cc.ROOT / 'outputs/tahara-pairs')
+        if path is not None:
+            print('比較を仮保存' if a.tahara_stage else '発走前比較を保存', path, flush=True)
+        elif a.tahara_stage:
+            # record が比較外と判定したときだけ、生成失敗と区別して親に伝える。
+            folder = a.tahara_stage / code
+            folder.mkdir(parents=True)
+            (folder / 'ai-only').touch()
     print('published', len(pace['races']), 'races; skipped', skipped, f'{time.time() - t0:.0f}s')
 
 

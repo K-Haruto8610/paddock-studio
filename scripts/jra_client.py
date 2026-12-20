@@ -1,4 +1,4 @@
-"""Minimal polite client for public JRA pages: generic UA, >=2 s between requests,
+"""Minimal polite client for public JRA pages: generic UA, >=2.5 s between requests,
 raw responses cached under outputs/jra_cache (git-ignored) so reruns do not refetch."""
 import hashlib, time, urllib.request, urllib.parse
 from pathlib import Path
@@ -17,12 +17,17 @@ def _decode(raw):
 
 def fetch(url, data=None, max_age=None, label=None):
     """Return decoded HTML. data: dict for POST. max_age: seconds; None = cache forever."""
+    return _decode(fetch_bytes(url, data, max_age, label))
+
+
+def fetch_bytes(url, data=None, max_age=None, label=None):
+    """Same cache and rate limit, including pages whose encoding is supplied by JRA's script."""
     CACHE.mkdir(parents=True, exist_ok=True)
     key = hashlib.sha1((url + '|' + urllib.parse.urlencode(sorted((data or {}).items()))).encode()).hexdigest()[:16]
     path = CACHE / f'{label or "page"}_{key}.html'
     if path.exists() and (max_age is None or time.time() - path.stat().st_mtime < max_age):
         stats['cached'] += 1
-        return _decode(path.read_bytes())
+        return path.read_bytes()
     wait = MIN_INTERVAL - (time.time() - _last[0])
     if wait > 0:
         time.sleep(wait)
@@ -33,4 +38,4 @@ def fetch(url, data=None, max_age=None, label=None):
     _last[0] = time.time()
     stats['requests'] += 1
     path.write_bytes(raw)
-    return _decode(raw)
+    return raw
