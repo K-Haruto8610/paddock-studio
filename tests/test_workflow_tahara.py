@@ -80,12 +80,24 @@ class TaharaTest(unittest.TestCase):
         self.assertEqual(tp.divergence([[2],[4,1],[3]],{'1':3,'2':1,'3':4,'4':2}),.25)
 
     def test_field_numbers(self):
-        active = [{'number': 3, 'horseId': 'a'}, {'number': 5, 'horseId': 'b'}]
-        rows = [SimpleNamespace(UMABAN=5, horse='b'), SimpleNamespace(UMABAN=3, horse='a')]
-        tp.check_field(active, rows)
+        active = [{'number': 3, 'horseId': 'a', 'jockey': '甲'}, {'number': 5, 'horseId': 'b', 'jockey': '乙'}]
+        rows = [SimpleNamespace(UMABAN=5, horse='b', jockey_name='乙'), SimpleNamespace(UMABAN=3, horse='a', jockey_name='甲')]
+        tp.check_field(active, rows, active)
         rows[0].horse, rows[1].horse = rows[1].horse, rows[0].horse
         with self.assertRaises(ValueError):
-            tp.check_field(active, rows)
+            tp.check_field(active, rows, active)
+
+    def test_changed_jockey(self):
+        active = [{'number': 6, 'horseId': 'a', 'jockey': '斎藤新'}]
+        rows = [SimpleNamespace(UMABAN=6, horse='a', jockey_name='川田将雅')]
+        for value in ('斎藤新', None, ' '):
+            active[0]['jockey'] = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, '6番の騎手'):
+                tp.check_field(active, rows, active)
+        active[0]['jockey'] = '川田　将雅'
+        tp.check_field(active, rows, [{'number': 6, 'jockey': '川田将雅'}])
+        with self.assertRaisesRegex(ValueError, '6番の騎手'):
+            tp.check_field(active, rows, [{'number': 6, 'jockey': '斎藤新'}])
 
 
 if __name__ == '__main__':

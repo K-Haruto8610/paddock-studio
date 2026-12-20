@@ -90,7 +90,7 @@
    "sex": "牡",
    "age": 2,
    "weight": 56.0,
-   "jockey": "斎藤新",
+   "jockey": "川田将雅",
    "blinker": false,
    "status": "entered",
    "statusReason": null
@@ -252,12 +252,21 @@
    "statusReason": null
   }
  ],
- "fetchedAt": "2026-12-19T00:35:47+09:00",
+ "fetchedAt": "2026-12-20T13:26:59+09:00",
  "changes": [
   {
    "at": "2026-12-19T00:35:47+09:00",
    "kind": "declared",
    "count": 18
+  },
+  {
+   "at": "2026-12-20T13:26:59+09:00",
+   "kind": "jockey",
+   "label": "騎手",
+   "number": 6,
+   "name": "ロンドンガーズ",
+   "before": "斎藤新",
+   "after": "川田将雅"
   }
  ],
  "notices": []

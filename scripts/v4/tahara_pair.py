@@ -92,12 +92,22 @@ def version(forecast, cells, source):
             'boardMAE': {c: divergence(source['corners'][c]['groups'], r) for c, r in rank.items()}}
 
 
-def check_field(active, rows):
+def check_field(active, rows, displayed):
     by_number = {int(r.UMABAN): str(r.horse) for r in rows}
     expected = {r['number']: r['horseId'] for r in active}
     if (len(expected) != len(active) or len(set(expected.values())) != len(expected)
             or len(by_number) != len(rows) or expected != by_number):
         raise ValueError(f'馬番と血統登録番号が不一致です。出馬表 {expected}、計算入力 {by_number}')
+    riders = {r['number']: r['jockey'] for r in active}
+    shown = {h['number']: h['jockey'] for h in displayed}
+    if len(shown) != len(displayed) or shown.keys() != expected.keys():
+        raise ValueError('表示用の出走馬が出馬表と不一致です')
+    for row in rows:
+        n = int(row.UMABAN)
+        names = (riders[n], row.jockey_name, shown[n])
+        if (any(not isinstance(name, str) or not name.strip() for name in names)
+                or len({''.join(name.split()) for name in names}) != 1):
+            raise ValueError(f'{n}番の騎手が不一致です。出馬表 {riders[n]}、計算入力 {row.jockey_name}、表示 {shown[n]}')
 
 
 def freeze(root, pair, files):
@@ -132,7 +142,7 @@ def record(sim, code, field, model_path, *, generate, source_path, card_path, ou
     race = pace['races'][code]
     names = {str(x['number']): x['name'] for x in entry['horses']}
     active = [x for x in card['horses'] if x['status'] == 'entered']
-    check_field(active, list(field.itertuples(index=False)))
+    check_field(active, list(field.itertuples(index=False)), entry['horses'])
     if (card['raceId'] != code or entry['id'] != code or set(pace['races']) != {code}
             or len(names) != len(active) or len(names) != len(entry['horses'])
             or names != {str(x['number']): x['name'] for x in active}
