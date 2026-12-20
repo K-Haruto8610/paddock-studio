@@ -252,7 +252,7 @@
    "statusReason": null
   }
  ],
- "fetchedAt": "2026-12-20T13:26:59+09:00",
+ "fetchedAt": "2026-12-20T14:29:25+09:00",
  "changes": [
   {
    "at": "2026-12-19T00:35:47+09:00",
@@ -269,5 +269,67 @@
    "after": "川田将雅"
   }
  ],
- "notices": []
+ "notices": [],
+ "conditions": {
+  "source": "JRA",
+  "recordedAt": "2026-12-20T14:30:11.121313+09:00",
+  "weather": "雨",
+  "going": "稍重",
+  "postTime": "2026-12-20T15:40:00+09:00",
+  "sources": {
+   "meetings": {
+    "url": "https://www.jra.go.jp/JRADB/accessD.html",
+    "file": "meetings.html",
+    "retrievedAt": "2026-12-20T14:30:00.809972+09:00",
+    "sha256": "ebee9ae45130be15d92a2f85b480fb1d88ea8c93f163949d8b580ee8689ef4e3",
+    "post": {
+     "cname": "pw01dli00/F3"
+    }
+   },
+   "races": {
+    "url": "https://www.jra.go.jp/JRADB/accessD.html",
+    "file": "races.html",
+    "retrievedAt": "2026-12-20T14:30:03.412808+09:00",
+    "sha256": "d6113f0ea306af687acf3601699deee83fac61c0467ecee8a864cb8eb7b8855f",
+    "post": {
+     "cname": "pw01drl00092026050620261220/B5"
+    }
+   },
+   "card": {
+    "url": "https://www.jra.go.jp/JRADB/accessD.html?CNAME=pw01dde0109202605061120261220/A0",
+    "file": "card.html",
+    "retrievedAt": "2026-12-20T14:30:06.025692+09:00",
+    "sha256": "0234b149fd6e099025f5571df84d005a9eb2c5deee2957dec60b4fdc3777f2e7"
+   },
+   "cushion": {
+    "url": "https://www.jra.go.jp/keiba/baba/_data_cushion.html",
+    "file": "cushion.html",
+    "retrievedAt": "2026-12-20T14:30:08.579255+09:00",
+    "sha256": "34c76e8180fccdeab9b9e346b381dafc62fda8a7d2f2c0dd4596ca26e280230d"
+   },
+   "moist": {
+    "url": "https://www.jra.go.jp/keiba/baba/_data_moist.html",
+    "file": "moist.html",
+    "retrievedAt": "2026-12-20T14:30:11.121193+09:00",
+    "sha256": "7ee54fe49e91d8565fe28ee645314bd99a18384813ba25f648fafca18b2cc34b"
+   }
+  },
+  "turfCushion": {
+   "measuredAt": "2026-12-20T07:30:00+09:00",
+   "value": 9.0
+  },
+  "moisturePercent": {
+   "measuredAt": "2026-12-20T05:30:00+09:00",
+   "turf": {
+    "goal": 12.7,
+    "corner4": 13.7
+   },
+   "dirt": {
+    "goal": 7.4,
+    "corner4": 6.8
+   },
+   "note": "注記：測定時刻までの当日雨量は0.0ミリメートルでした"
+  },
+  "archive": "outputs/race-conditions/2026122009050611/20261220T143011121313"
+ }
 }
