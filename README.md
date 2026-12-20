@@ -16,6 +16,6 @@
 | [A5](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A5.md)　両版の展開Aを採点 | 条件待ち | — |
 | [V0](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V0.md)　清書・修正の対象と保存版を特定 | 完了 | 2026-12-20T14:41:02+09:00 |
 | [V1](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V1.md)　一走の演出を決める | 完了 | 2026-12-20T14:44:43+09:00 |
-| [V2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V2.md)　試写で構図を確認 | 条件待ち | — |
+| [V2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V2.md)　試写で構図を確認 | 作業中 | 2026-12-20T14:44:47+09:00 |
 | [V3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V3.md)　全編を撮影 | 前工程待ち | — |
 | [V4](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V4.md)　別担当が完成映像を検査 | 前工程待ち | — |

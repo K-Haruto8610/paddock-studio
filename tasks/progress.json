@@ -211,7 +211,9 @@
     "V2": {
       "title": "試写で構図を確認",
       "guide": "tasks/V2.md",
-      "contributors": [],
+      "contributors": [
+        "朝日杯試写担当"
+      ],
       "depends_on": [
         "V0"
       ],
@@ -219,10 +221,10 @@
         "V1"
       ],
       "condition": "検収と開始の合図を確認。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "朝日杯試写担当",
+      "updated_at": "2026-12-20T14:44:47+09:00",
+      "confirmation": "指定の正式予想と演出・出馬表・承認素材を照合。発走後の全コマの構図合格。",
       "handoff": {
         "artifact": null,
         "version": null,
