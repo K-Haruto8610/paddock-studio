@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+import make_film
 from film38.encode import player
 from film38.sequence import markers, schedule
 from make_film import FROZEN, freeze, parse, proof_poses
@@ -12,6 +14,22 @@ from racefilm.clock import INTRO, GATE, START, RUNOUT, sources
 
 
 class FilmTest(unittest.TestCase):
+    def test_composition_capacity_keeps_selected_poses(self):
+        job = dict(race_id='test', variant='A', course_key='test')
+        plan = dict(goal=100, race=dict(surface='芝'))
+        ticket = dict(shots=[], frame_count=300)
+        for available, count in ((False, '2'), (True, '8')):
+            with TemporaryDirectory() as tmp, \
+                    patch.object(make_film, 'has_headroom', return_value=available), \
+                    patch.object(make_film, 'read', side_effect=[job, plan, ticket]), \
+                    patch.object(make_film, 'proof_poses', return_value=[1, 3]), \
+                    patch.object(make_film, 'verify_contact_sheet'), \
+                    patch.object(make_film.subprocess, 'run') as invoke:
+                args = parse(['test', 'A', '--out', str(Path(tmp) / 'trial'), '--until', 'preview'])
+                make_film.run(args)
+                [cmd] = [call.args[0] for call in invoke.call_args_list if '--workers' in call.args[0]]
+                self.assertEqual(cmd[-5:], ['--workers', count, '--indices', '1', '3'])
+
     def test_odd_and_even_crossings_and_extended_data(self):
         for goal in range(4230,4240):
             rows=[{'i':i,'src':j} for i,j in enumerate(sources(goal))]
