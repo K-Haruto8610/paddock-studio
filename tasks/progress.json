@@ -195,15 +195,15 @@
         "V0"
       ],
       "condition": "開始票、保存した事前予想と承認素材を確認。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "朝日杯演出担当",
-      "updated_at": "2026-12-20T14:41:06+09:00",
+      "updated_at": "2026-12-20T14:44:43+09:00",
       "confirmation": "指定の正式予想と出走馬、条件、承認コースおよび保存先を確認済み。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "新規または旧形式のAS36〜38の演出を決め、演出フォルダーを渡す。",
+        "artifact": "D:/PaddockFilms/ASFS-20261220-ed0746513444-A/plan2/direction.json",
+        "version": "ed0746513444 田原25％ 展開A",
+        "check": "18頭・保存走186、23カット、3424コマ。発走後2944コマの先頭画面外0。隊列図589枚。",
+        "next": "V2はplan2を指定して試写し構図と接地を点検。",
         "reason": null,
         "resume_when": null
       }
