@@ -7,7 +7,7 @@ import re
 import shutil
 import tempfile
 
-import fetch_entries as entries
+import jra_card as entries
 import g1_master
 import jra_client
 from jra_measurements import parse_measurements

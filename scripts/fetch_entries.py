@@ -10,27 +10,20 @@ Output: data/entries/<race_id>.json with source, fetchedAt, per-horse rows, a ch
   python scripts/fetch_entries.py [--days 14] [--today YYYY-MM-DD] [--dry-run] [--refresh]
   python scripts/fetch_entries.py --fixture page.html --fixture-date 2026-11-15   (parser test, no network/DB)
 """
-import argparse, html, json, os, re, sys
+import argparse, json, os, re, sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-if __name__ == '__main__':
-    sys.stdout.reconfigure(encoding='utf-8')
+sys.stdout.reconfigure(encoding='utf-8')
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import g1_master, jra_client
+from jra_card import (BASE, VENUE_NAMES, VENUES, WEATHER, GOING, strip_tags, parse_links,
+                      course_of, parse_race_header, race_id)
 
 ROOT = HERE.parent
 ENTRIES = ROOT / 'data' / 'entries'
-BASE = 'https://www.jra.go.jp/JRADB/'
-VENUE_NAMES = {'東京': '05', '中山': '06', '中京': '07', '京都': '08', '阪神': '09'}
 FRESH = 600  # seconds a cached volatile JRA page stays valid unless --refresh
-WEATHER = ('晴', '曇', '雨', '小雨', '雪', '小雪')
-GOING = ('良', '稍重', '重', '不良')
-
-
-def strip_tags(s):
-    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 
 
 def jra_get(page, cname, label, refresh):
@@ -38,45 +31,6 @@ def jra_get(page, cname, label, refresh):
 
 
 # ---------------------------------------------------------------- JRA parsers
-def parse_links(s, page):
-    """[(cname, text)] for doAction('/JRADB/<page>', cname) anchors."""
-    out = []
-    for m in re.finditer(r"doAction\(\s*'/JRADB/" + page + r"'\s*,\s*'([^']+)'\s*\)[^>]*>(.*?)</a>", s, re.S):
-        out.append((m.group(1), strip_tags(m.group(2))))
-    return out
-
-
-def course_of(detail):
-    """(surface, JV-Data track code) of a flat course. Wording it does not know is an error, never a guess."""
-    dirt, right, outer = 'ダート' in detail, '右' in detail, '外' in detail
-    if dirt == ('芝' in detail) or right == ('左' in detail) or re.search('→|直|障', detail):
-        raise ValueError(f'コースの表記を判定できません：（{detail}）')
-    if dirt:
-        return 'ダート', 24 if right else 23
-    return '芝', (18 if outer else 17) if right else (12 if outer else 11)
-
-
-def parse_race_header(block):
-    t = {}
-    m = re.search(r'(\d{4})年(\d+)月(\d+)日.*?(\d+)回(\S+?)(\d+)日', strip_tags(block[:block.find('<thead')]))
-    if m:
-        t['date'] = f'{int(m.group(1)):04d}{int(m.group(2)):02d}{int(m.group(3)):02d}'
-        t['kai'], t['venue'], t['nichi'] = int(m.group(4)), m.group(5), int(m.group(6))
-    m = re.search(r'class="race_name">(.*?)<span class="grade_icon', block, re.S) or re.search(r'class="race_name">(.*?)</span>', block, re.S)
-    t['name'] = strip_tags(m.group(1)) if m else ''
-    t['grade1'] = 'icon_grade_g1' in block
-    m = re.search(r'コース：</span>([\d,]+)<span class="unit">メートル</span><span class="detail">（([^）]*)）', block)
-    if m:
-        t['distance'] = int(m.group(1).replace(',', ''))
-        detail = m.group(2)
-        t['detail'] = detail
-        try:
-            t['surface'], t['trackCode'] = course_of(detail)
-        except ValueError as e:     # a jump race on the same page may be worded otherwise; to_snapshot stops if it is the GI itself
-            t['courseError'] = str(e)
-    return t
-
-
 def parse_card_rows(block):
     rows = []
     for tr in re.findall(r'<tr>(.*?)</tr>', block[block.find('<tbody'):], re.S):
@@ -151,10 +105,6 @@ def parse_notices(s, venue, kai, nichi, race_number):
 
 
 # ---------------------------------------------------------------- sources
-def race_id(date_s, venue, kai, nichi, number):
-    return f'{date_s}{venue}{kai:02d}{nichi:02d}{number:02d}'
-
-
 def from_jra(today, days, refresh, master):
     """Returns list of snapshots-in-progress (no change log yet)."""
     found = []
@@ -246,7 +196,6 @@ def from_db(today, days, master):
 FIELDS = [('number', '馬番'), ('gate', '枠'), ('jockey', '騎手'), ('blinker', 'ブリンカー'), ('weight', '斤量')]
 
 
-VENUES = {code: name for name, code in VENUE_NAMES.items()}
 REQUIRED = ('number', 'gate', 'name', 'horseId', 'sex', 'age', 'weight', 'jockey')
 
 

@@ -1,10 +1,9 @@
 """Synthetic JRA measurement fragments. No network access."""
 from datetime import datetime
-from pathlib import Path
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+sys.path.insert(0, 'scripts')
 from jra_measurements import parse_measurements
 
 AT = datetime.fromisoformat('2026-12-20T13:45:00+09:00')
