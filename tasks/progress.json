@@ -244,15 +244,15 @@
         "V2"
       ],
       "condition": "試写の検収、撮影条件の確定と開始の合図を確認。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "朝日杯本撮影担当",
-      "updated_at": "2026-12-20T14:53:48+09:00",
+      "updated_at": "2026-12-20T15:20:56+09:00",
       "confirmation": "試写preview2の構図、演出と保存した入力の一致を照合。全編書き出しを開始。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "両MP4・再生ページ・全コマ復号の記録を照合する。",
+        "artifact": "D:/PaddockFilms/ASFS-20261220-ed0746513444-A/film/index.html",
+        "version": "ed0746513444 田原25％ 展開A",
+        "check": "試写と走行・構図・隊列図が一致。両MP4は各3424コマ、1920×1080、60fps、時刻・全コマ復号を確認。",
+        "next": "V4で未参加の担当が両版の再生と原本を照合。",
         "reason": null,
         "resume_when": null
       }
