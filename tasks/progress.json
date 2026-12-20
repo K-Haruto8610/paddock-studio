@@ -221,15 +221,15 @@
         "V1"
       ],
       "condition": "検収と開始の合図を確認。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "朝日杯試写担当",
-      "updated_at": "2026-12-20T14:44:47+09:00",
+      "updated_at": "2026-12-20T14:53:45+09:00",
       "confirmation": "指定の正式予想と演出・出馬表・承認素材を照合。発走後の全コマの構図合格。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "演出済みの一走または共通形式の修正元から試写。新しい試写フォルダーを渡す。",
+        "artifact": "D:/PaddockFilms/ASFS-20261220-ed0746513444-A/preview2/preview.jpg",
+        "version": "ed0746513444 田原25％ 展開A",
+        "check": "場内と33姿勢の試写。先頭画面外0、馬と図の重複0。接地・馬体交差、発馬機と決勝線および演出の一致を照合。",
+        "next": "V3は試写済みのpreview2から同じ構図で本撮影。",
         "reason": null,
         "resume_when": null
       }
