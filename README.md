@@ -1,6 +1,6 @@
 # Paddock Studio　作業の進捗
 
-**完了 1 / 13 件**　　[台帳全文](tasks/progress.json)　／　[依存関係](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/workflow.md)　／　[更新手順](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/progress.md)
+**完了 2 / 13 件**　　[台帳全文](tasks/progress.json)　／　[依存関係](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/workflow.md)　／　[更新手順](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/progress.md)
 
 制作機からの自動反映です。更新は制作機で行ってください。
 
@@ -10,10 +10,10 @@
 | [D2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/D2.md)　3角の前後順位を比較 | 前工程待ち | — |
 | [D3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/D3.md)　動きの仮説を1つ書く | 前工程待ち | — |
 | [A1](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A1.md)　朝日杯FSの出馬表を照合 | 完了 | 2026-12-20T13:38:36+09:00 |
-| [A2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A2.md)　発走前に両版を保存 | 作業中 | 2026-12-20T13:38:40+09:00 |
-| [A3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A3.md)　リスクと内外の点検表を生成 | 前工程待ち | — |
+| [A2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A2.md)　発走前に両版を保存 | 完了 | 2026-12-20T13:43:09+09:00 |
+| [A3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A3.md)　リスクと内外の点検表を生成 | 着手候補 | — |
 | [A4](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A4.md)　対象馬の所見を書く | 前工程待ち | — |
-| [A5](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A5.md)　両版の展開Aを採点 | 前工程待ち | — |
+| [A5](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A5.md)　両版の展開Aを採点 | 条件待ち | — |
 | [V0](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V0.md)　清書・修正の対象と保存版を特定 | 条件待ち | — |
 | [V1](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V1.md)　一走の演出を決める | 前工程待ち | — |
 | [V2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V2.md)　試写で構図を確認 | 前工程待ち | — |
