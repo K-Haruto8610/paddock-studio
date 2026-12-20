@@ -1,4 +1,5 @@
 """発走前に固定した2版をJV-Dataの確定通過順・前半時計で採点する。予想生成からは呼ばない。"""
+import hashlib
 import json
 import math
 import re
@@ -47,9 +48,19 @@ def latest_pair(folder):
         require(folder.name == pair['race'] and created.utcoffset() == post.utcoffset() == JST.utcoffset(None)
                 and post.strftime('%Y%m%d') == pair['race'][:8] and created < post, f'記録先または事前固定時刻が不正です {path}')
         require(created not in records, f'固定時刻が重複しています {created}')
-        records[created] = pair
+        records[created] = (pair, snapshot)
     require(records, f'{folder} に比較記録がありません。比較外または未作成です')
-    return records[max(records)]
+    pair, snapshot = records[max(records)]
+    # 正式採点は最新の一対だけを使う。欠損・変更時に以前の版へ戻さない。
+    files = pair.get('files')
+    expected = {'entries.json'} | {f'{key}/{name}' for key in LABELS
+                                  for name in ('forecasts.json', 'pace_forecasts.json')}
+    require(isinstance(files, dict) and files.keys() == expected, '出馬表と両版の保存ファイル一覧が不正です')
+    for name in sorted(expected):
+        path = snapshot / name
+        require(path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == files[name],
+                f'保存ファイルがないか、固定時から変わっています {path}')
+    return pair
 
 
 def validate_version(version, field, first):
@@ -96,7 +107,8 @@ def observations(pair, race, runners):
     actual_post = datetime.strptime(code[:8] + race['HASSO_JIKOKU'], '%Y%m%d%H%M').replace(tzinfo=JST)
     require(created.utcoffset() == post.utcoffset() == JST.utcoffset(None) and post.date() == actual_post.date()
             and created < min(post, actual_post), '発走前の固定記録であることを確認できません')
-    corners = [int(race[f'CORNER{i}']) for i in (1, 2, 3, 4)]
+    # data.RACES_SCHEMA と同じく、空白と '0' は未使用の欄。必須の角は下で照合する。
+    corners = [int(str(race[f'CORNER{i}']).strip() or '0') for i in (1, 2, 3, 4)]
     require(first in (1, 2, 3) and corners[0] == first and {3, 4} <= set(corners),
             f'コーナー不一致。予想は{first}角から、実測は{corners}')
     nums = set()

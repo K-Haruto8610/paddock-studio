@@ -52,6 +52,14 @@ class ScorePair(unittest.TestCase):
     def score(self):
         return scoring.score(self.pair, self.race, self.rows)
 
+    def test_blank_unused_corner_slots(self):
+        expected = self.score()
+        self.race.update(CORNER3=' ', CORNER4='')
+        self.assertEqual(self.score(), expected)
+        for key in ('CORNER1', 'CORNER2'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                scoring.observations(self.pair, {**self.race, key: ' '}, self.rows)
+
     def test_paired_score(self):
         self.rows[2]['IJO_KUBUN_CODE'] = '4'  # 両角の記録があれば競走中止でも含める
         self.rows.reverse()
@@ -136,12 +144,42 @@ class ScorePair(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.score()
 
+    @staticmethod
+    def archive_files():
+        return {name: b'{}' for name in (
+            'entries.json', 'ai/forecasts.json', 'ai/pace_forecasts.json',
+            'tahara25/forecasts.json', 'tahara25/pace_forecasts.json')}
+
+    def test_latest_checks_all_five_files_without_falling_back(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root) / self.pair['race']
+            self.pair.pop('sha256')
+            files = self.archive_files()
+            freeze(Path(root), dict(self.pair, createdAt='2026-01-01T09:45:00+09:00'), files)
+            newest = freeze(Path(root), copy.deepcopy(self.pair), files)
+            saved = scoring.load_pair(newest)
+            for name, original in files.items():
+                with self.subTest(name=name):
+                    path = newest.parent / name
+                    path.write_bytes(b'{"changed": true}')
+                    with self.assertRaises(ValueError):
+                        scoring.latest_pair(folder)
+                    path.unlink()
+                    with self.assertRaises(ValueError):
+                        scoring.latest_pair(folder)
+                    self.assertEqual(scoring.load_pair(newest), saved)
+                    path.write_bytes(original)
+            self.assertEqual(scoring.latest_pair(folder), saved)
+            freeze(Path(root), dict(self.pair, createdAt='2026-01-01T11:00:00+09:00'), {})
+            with self.assertRaises(ValueError):
+                scoring.latest_pair(folder)
+
     def test_latest_is_independent_of_file_time_and_fails_closed(self):
         with tempfile.TemporaryDirectory() as root:
             folder = Path(root) / self.pair['race']
             self.pair.pop('sha256')
-            newer = freeze(Path(root), copy.deepcopy(self.pair), {})
-            older = freeze(Path(root), dict(self.pair, createdAt='2026-01-01T09:45:00+09:00'), {})
+            newer = freeze(Path(root), copy.deepcopy(self.pair), self.archive_files())
+            older = freeze(Path(root), dict(self.pair, createdAt='2026-01-01T09:45:00+09:00'), self.archive_files())
             self.assertEqual(scoring.latest_pair(folder), scoring.load_pair(newer))
             self.assertNotEqual(scoring.load_pair(newer)['sha256'], scoring.load_pair(older)['sha256'])
             broken = scoring.load_pair(newer)
