@@ -9,8 +9,8 @@
   ・v2.0 は保存済みのモデル（models/）をそのまま使う。学習し直さない
   ・v4 は 1,000 本、シード 42。結果が DB に入っていても消してから作る
   ・展開別予想（3 角先頭 × 前半の時計区分の上位 3 つ）を同じ 1,000 本・シード 42 で付ける。モデルは models/regime/regime-model.json（2026-12-15 決定）
-  ・馬場状態は出馬表の記録（data/entries の conditions.going）だけを使い、無ければ「未発表」。DB の値は作る時刻で変わるので読まない。
-    発走前に発表された馬場を入れるとき：python scripts/fetch_entries.py --set-going <RACE_CODE> 良
+  ・当日は発走前にJRAから天候・馬場状態・クッション値・含水率を取得し、出馬表に保存。
+    馬場状態だけを従来の計算に使う。当日以外の試算・過去の再現と --apply は再取得しない。
 入力は前日までの結果だけ。前日の結果が DB に入る前に作ると、その分だけ後で作ったものと違う。どの日までを使ったかは
 pace_forecasts.json のレースの v4.inputs に残る。
 commit・push・公開はしない。
@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from production_memory import has_headroom
+import race_day
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,18 +60,26 @@ def build(code, work):
     snap = json.loads(card.read_text(encoding='utf-8'))
     if snap['status'] != 'declared' or snap['race']['date'] != code[:8]:
         sys.exit(f"{code}：出馬表が確定していません（{snap['status']}）")
-    going = (snap.get('conditions') or {}).get('going') or '未発表'
-    print('馬場状態', going)
     board = ROOT / 'data/tahara' / f'{code}.json'
     paired = []
+    post = None
     if board.is_file():
         source = json.loads(board.read_bytes())
-        if datetime.now().astimezone() < datetime.fromisoformat(source['postTime']):
+        post = datetime.fromisoformat(source['postTime'])
+        if race_day.now() < post:
             paired = ['--tahara-pair']
         else:
             print('発走時刻後のため新しい事前比較は作りません')
     else:
         print('田原氏の事前記録なし。AI単独で作成します')
+    snapshot = None
+    if race_day.now().strftime('%Y%m%d') == code[:8]:
+        snapshot = race_day.prepare(ROOT, code, snap, post)
+        snap = json.loads(card.read_bytes())
+        if snap != json.loads((snapshot / 'entries.json').read_bytes()):
+            raise ValueError('取得した条件と生成用の出馬表が異なります')
+    going = (snap.get('conditions') or {}).get('going') or '未発表'
+    print('馬場状態', going)
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -81,6 +90,8 @@ def build(code, work):
     run(sys.executable, '-I', 'scripts/v4/c_card.py', 'publish', '--today', f'{day + timedelta(days=1):%Y%m%d}', '--K', 1000, '--seed', 42, '--what-if',
         '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4',
         '--regimes', 'models/regime/regime-model.json', *paired)
+    if snapshot:
+        race_day.save_forecast(code, snapshot, work)
     print('作成：', work / 'v4')
 
 

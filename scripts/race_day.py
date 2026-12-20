@@ -1,0 +1,154 @@
+"""当日のJRA出馬表と馬場測定値を取得する。モデルに使うのは従来の going だけ。"""
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+
+import fetch_entries as entries
+import g1_master
+import jra_client
+from jra_measurements import parse_measurements
+
+JST = timezone(timedelta(hours=9))
+BABA = 'https://www.jra.go.jp/keiba/baba/'
+CARD = entries.BASE + 'accessD.html'
+
+
+def now():
+    return datetime.now(JST)
+
+
+def unique(values, label):
+    values = set(values)
+    if len(values) != 1:
+        raise ValueError(f'JRAの{label}を1件に特定できません: {sorted(values)}')
+    return values.pop()
+
+
+def card_url(race, get):
+    # JRAが当日に案内する開催・レースのリンクから取得する。末尾の識別子は作らない。
+    date = race['date']
+    meeting = f"{race['venueCode']}{date[:4]}{race['kai']:02d}{race['nichi']:02d}"
+    listing = get('meetings', CARD, {'cname': 'pw01dli00/F3'})
+    day = unique((key for key, _ in entries.parse_links(listing, 'accessD.html')
+                  if re.fullmatch(rf'pw01drl\d{{2}}{meeting}{date}/[0-9A-Fa-f]+', key)), '開催')
+    races = get('races', CARD, {'cname': day})
+    pattern = rf'/JRADB/accessD\.html\?CNAME=(pw01dde\d{{2}}{meeting}{race["raceNumber"]:02d}{date}/[0-9A-Fa-f]+)"'
+    return CARD + '?CNAME=' + unique(re.findall(pattern, races), 'レース')
+
+
+def read_card(page, snap, at):
+    race = snap['race']
+    # ナビゲーションや各馬の過去走にある別レースの日時・馬場を読まない。
+    _, sep, body = page.partition('<div id="syutsuba">')
+    if not sep or '<thead' not in body:
+        raise ValueError('JRA出馬表の見出しがありません')
+    head = body.split('<thead', 1)[0]
+    parsed = entries.parse_race_header(body)
+    for key in ('date', 'venue', 'kai', 'nichi', 'surface', 'distance', 'trackCode'):
+        if parsed.get(key) != race[key]:
+            raise ValueError(f"JRAと保存出馬表の{key}が不一致: {parsed.get(key)} / {race[key]}")
+    number = int(unique(re.findall(r'alt="(\d+)レース"', head), 'レース番号'))
+    master = g1_master.load()
+    name = g1_master.find_by_name(master, parsed['name'])
+    if (number != race['raceNumber'] or not parsed['grade1'] or not name or name['id'] != snap['masterId']
+            or g1_master.find_by_name(master, race['name']) != name):
+        raise ValueError(f"JRA {number}R {parsed['name']} / 保存出馬表 {race['raceNumber']}R {race['name']}")
+    hour, minute = unique(re.findall(r'発走時刻：\s*<strong>(\d+)時(\d+)分</strong>', head), '発走時刻')
+    post = at.replace(hour=int(hour), minute=int(minute), second=0, microsecond=0)
+    if at.strftime('%Y%m%d') != race['date'] or at >= post:
+        raise ValueError(f'当日の発走前に取得してください（発走 {post.isoformat()}）')
+    block = unique(re.findall(r'<div class="cell baba">(.*?)</div>', head, re.S), '天候と馬場')
+    surface = race['surface']
+    match = re.fullmatch(r'天候\s*(\S+?)\s*' + re.escape(surface) + r'\s*(\S+)', entries.strip_tags(block))
+    if not match or match[1] not in entries.WEATHER or match[2] not in entries.GOING:
+        raise ValueError(f'JRAの天候・{surface}馬場が未発表か不明です: {entries.strip_tags(block)}')
+    return match[1], match[2], post
+
+
+def encode(data):
+    return json.dumps(data, ensure_ascii=False, indent=1, allow_nan=False).encode('utf-8')
+
+
+def collect(snap, directory, board_post):
+    """同じ取得回の原本と出典をまとめる。途中の失敗で保存出馬表を更新しない。"""
+    sources = {}
+
+    def get(label, url, data=None):
+        raw = jra_client.fetch_bytes(url, data=data, label=label, max_age=0)
+        if not raw:
+            raise ValueError(f'JRAの取得結果が空です: {url}')
+        path = directory / (label + '.html')
+        path.write_bytes(raw)
+        sources[label] = dict(url=url, file=path.name, retrievedAt=now().isoformat(),
+                              sha256=hashlib.sha256(raw).hexdigest())
+        if data:
+            sources[label]['post'] = data
+        if label in ('cushion', 'moist'):
+            return raw.decode('cp932')  # JRA baba2025.js が両断片に指定する Shift_JIS
+        return jra_client._decode(raw)
+
+    race = snap['race']
+    url = card_url(race, get)
+    page = get('card', url)
+    weather, going, post = read_card(page, snap, now())
+    if board_post is not None and board_post != post:
+        raise ValueError(f'発走時刻が不一致: JRA {post} / 事前記録 {board_post}')
+    cushion = get('cushion', BABA + '_data_cushion.html')
+    moist = get('moist', BABA + '_data_moist.html')
+    at = now()
+    if at >= post:
+        raise ValueError('取得中に発走時刻を過ぎました')
+    values = parse_measurements(cushion, moist, race['venue'], at)
+    return dict(source='JRA', recordedAt=at.isoformat(), weather=weather, going=going,
+                postTime=post.isoformat(), sources=sources, **values)
+
+
+def prepare(root, code, snap, board_post):
+    race = snap['race']
+    expected = entries.race_id(race['date'], race['venueCode'], race['kai'], race['nichi'], race['raceNumber'])
+    if (snap['raceId'] != code or code != expected or entries.VENUES[race['venueCode']] != race['venue']
+            or race['date'] != now().strftime('%Y%m%d') or snap['status'] != 'declared'):
+        raise ValueError(f'当日の確定出馬表を確認してください: {code} / {expected}')
+    parent = root / 'outputs' / 'race-conditions' / code
+    parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=parent) as tmp:
+        stage = Path(tmp) / 'snapshot'
+        stage.mkdir()
+        conditions = collect(snap, stage, board_post)
+        stamp = datetime.fromisoformat(conditions['recordedAt']).strftime('%Y%m%dT%H%M%S%f')
+        dest = parent / stamp
+        conditions['archive'] = dest.relative_to(root).as_posix()
+        doc = dict(raceId=code, race=race, conditions=conditions)
+        (stage / 'conditions.json').write_bytes(encode(doc))
+        (stage / 'entries.json').write_bytes(encode(dict(snap, conditions=conditions)))
+        stage.rename(dest)
+    card = root / 'data' / 'entries' / (code + '.json')
+    if json.loads(card.read_bytes()) != snap:
+        raise ValueError('取得中に出馬表が変わりました。再照合してください')
+    with tempfile.TemporaryDirectory(dir=card.parent) as tmp:
+        replacement = Path(tmp) / card.name
+        shutil.copyfile(dest / 'entries.json', replacement)
+        replacement.replace(card)
+    print('JRA当日条件を保存', dest / 'conditions.json', flush=True)
+    print(conditions['weather'], race['surface'], conditions['going'],
+          '芝クッション値', conditions['turfCushion'], '含水率(%)', conditions['moisturePercent'], flush=True)
+    return dest
+
+
+def save_forecast(code, directory, work):
+    """田原氏の盤面がない場合も、どの予想に使ったかを再生成後まで残す。"""
+    record = json.loads((directory / 'conditions.json').read_bytes())
+    cond = record['conditions']
+    if now() >= datetime.fromisoformat(cond['postTime']):
+        raise ValueError('生成中に発走時刻を過ぎました。正式予想として保存できません')
+    files = {name: (work / 'v4' / name).read_bytes() for name in ('forecasts.json', 'pace_forecasts.json')}
+    inputs = json.loads(files['pace_forecasts.json'])['races'][code]['v4']['inputs']
+    if inputs['going'] != cond['going'] or [r['id'] for r in json.loads(files['forecasts.json'])['races']] != [code]:
+        raise ValueError('予想と取得したレース・馬場状態が一致しません')
+    for name, body in files.items():
+        (directory / name).write_bytes(body)
+    shutil.copyfile(directory / 'conditions.json', work / 'conditions.json')

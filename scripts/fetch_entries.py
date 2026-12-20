@@ -14,7 +14,8 @@ import argparse, html, json, os, re, sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding='utf-8')
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import g1_master, jra_client
@@ -24,6 +25,8 @@ ENTRIES = ROOT / 'data' / 'entries'
 BASE = 'https://www.jra.go.jp/JRADB/'
 VENUE_NAMES = {'東京': '05', '中山': '06', '中京': '07', '京都': '08', '阪神': '09'}
 FRESH = 600  # seconds a cached volatile JRA page stays valid unless --refresh
+WEATHER = ('晴', '曇', '雨', '小雨', '雪', '小雪')
+GOING = ('良', '稍重', '重', '不良')
 
 
 def strip_tags(s):
@@ -373,7 +376,7 @@ def main():
     ap.add_argument('--refresh', action='store_true', help='ignore cached JRA pages')
     ap.add_argument('--no-db', action='store_true')
     ap.add_argument('--set-going', nargs=2, metavar=('RACE_CODE', 'GOING'), help='record the announced going (良・稍重・重・不良) in a declared card')
-    ap.add_argument('--weather', choices=('晴', '曇', '雨', '小雨', '雪', '小雪'),
+    ap.add_argument('--weather', choices=WEATHER,
                     help='--set-going と同時に発表済みの天候を記録する（予想の比較記録用）')
     ap.add_argument('--fixture', help='parse a saved 全てのレース or 登録馬 page instead of fetching (parser test)')
     a = ap.parse_args()
@@ -381,11 +384,14 @@ def main():
         ap.error('--weather は --set-going と一緒に指定してください')
     if a.set_going:
         code, going = a.set_going
-        if going not in ('良', '稍重', '重', '不良'):
+        if going not in GOING:
             ap.error('GOING は 良・稍重・重・不良')
         path = ENTRIES / f'{code}.json'
         snap = json.loads(path.read_text(encoding='utf-8'))
-        snap['conditions'] = {**(snap.get('conditions') or {}), 'going': going, 'source': 'fetch_entries.py --set-going',
+        old = snap.get('conditions') or {}
+        # 手入力に切り替えるときは以前の自動取得の時刻・測定値・出典を引き継がない。
+        keep = {'weather': old['weather']} if 'weather' in old and 'sources' not in old else {}
+        snap['conditions'] = {**keep, 'going': going, 'source': 'fetch_entries.py --set-going',
                               'recordedAt': datetime.now().astimezone().isoformat(timespec='seconds')}
         if a.weather:
             snap['conditions']['weather'] = a.weather
