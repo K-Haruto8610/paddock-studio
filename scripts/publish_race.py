@@ -16,6 +16,7 @@ pace_forecasts.json のレースの v4.inputs に残る。
 commit・push・公開はしない。
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import shutil
@@ -24,12 +25,31 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from production_memory import has_headroom
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(*cmd):
     print('>', *cmd, flush=True)
     subprocess.run([str(c) for c in cmd], cwd=ROOT, check=True)
+
+
+def build_priors(code, day, work):
+    # --race uses stored models. Each child reads the DB and writes its own JSON.
+    args = ('--race', code, '--today', f'{day:%Y-%m-%d}', '--out')
+    jobs = [(sys.executable, 'scripts/build_forecasts.py', *args, work / 'forecasts.json'),
+            (sys.executable, 'scripts/pace_model.py', *args, work / 'pace_v20.json')]
+    if not has_headroom():
+        for cmd in jobs:
+            run(*cmd)
+        return
+    print('予想の前処理を2並列で実行', flush=True)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(run, *cmd) for cmd in jobs]
+        for future in futures:
+            future.result()  # v4 must never see an incomplete pair.
 
 
 def build(code, work):
@@ -46,8 +66,7 @@ def build(code, work):
     work.mkdir(parents=True)
     day = datetime.strptime(code[:8], '%Y%m%d')
     run(sys.executable, 'scripts/check_entries.py')
-    run(sys.executable, 'scripts/build_forecasts.py', '--race', code, '--today', f'{day:%Y-%m-%d}', '--out', work / 'forecasts.json')
-    run(sys.executable, 'scripts/pace_model.py', '--race', code, '--today', f'{day:%Y-%m-%d}', '--out', work / 'pace_v20.json')
+    build_priors(code, day, work)
     # data.load は --today より前の日付の行だけを読むので、当日の出馬表を入れるには翌日を渡す
     run(sys.executable, '-I', 'scripts/v4/c_card.py', 'publish', '--today', f'{day + timedelta(days=1):%Y%m%d}', '--K', 1000, '--seed', 42, '--what-if',
         '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4',
