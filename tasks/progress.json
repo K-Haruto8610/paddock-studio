@@ -86,10 +86,10 @@
         "A1"
       ],
       "condition": "18頭一致、天候・芝の馬場発表済み、発走前。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "正式予想担当",
+      "updated_at": "2026-12-20T14:29:56+09:00",
+      "confirmation": "12月20日14時29分にJRA出馬表と開催お知らせ、JV-Dataで18頭一致。変更は既知の⑥川田騎手のみ。雨・芝稍重、15時40分発走前。",
       "handoff": {
         "artifact": null,
         "version": null,
