@@ -65,6 +65,16 @@ def run():
     assert fe.course_of('芝・右 外') == ('芝', 18) and fe.course_of('ダート・左') == ('ダート', 23)
     for detail in ('芝', '右', '芝・右 外→内', '芝・直線', '芝・ダート・右'):
         refuses(fe.course_of, detail)
+    # The JRA table writes geldings as せん, while the JV-Data reader emits セ.
+    row = """<tbody><tr><td class="waku"><img alt="枠1白"></td><td class="num">1</td>
+        <td class="horse"><a href="?CNAME=pw01dud002020000001/00">テスト</a></td>
+        <td class="age">{}</td><td class="weight">58.0</td><td class="jockey">騎手</td></tr></tbody>"""
+    for label, sex, age in [('せん6', 'セ', 6), ('セ4', 'セ', 4), ('騸3', '騸', 3), ('牡5', '牡', 5), ('牝3', '牝', 3)]:
+        h, = fe.parse_card_rows(row.format(label))
+        assert (h['sex'], h['age']) == (sex, age), label
+        fe.check_declared({'name': 'テスト', 'horses': [h]})
+    for label in ('せん', '不明6', 'せん不明6'):
+        refuses(fe.check_declared, {'name': 'テスト', 'horses': fe.parse_card_rows(row.format(label))})
     assert fe.scratched_in('出走取消 マイネル （疾病のため）', ['マイネル', 'マイ']) == {'マイネル': '出走取消 マイネル （疾病のため）'}
     refuses(fe.scratched_in, '出走取消 アルファ 騎手変更 ベータ', ['アルファ', 'ベータ'])
     refuses(fe.scratched_in, '出走取消 ガンマ', ['アルファ'])
