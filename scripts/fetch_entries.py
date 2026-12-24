@@ -44,7 +44,7 @@ def parse_card_rows(block):
         age = re.search(r'<td class="age">(.*?)</td>', tr, re.S)
         wt = re.search(r'<td class="weight">\s*([\d.]+)', tr)
         jk = re.search(r'<td class="jockey">(.*?)</td>', tr, re.S)
-        sa = re.match(r'([牡牝セ騸])\D*(\d+)', strip_tags(age.group(1))) if age else None
+        sa = re.fullmatch(r'([牡牝セ騸]|せん)\s*(\d+)', strip_tags(age.group(1))) if age else None
         hid = re.search(r'pw01dud\d{2}(\d{10})', link.group(1)) if link else None
         # Cancellation is read from the non-name/non-odds cells (the marker wording is not yet seen on a real card).
         cells = strip_tags(re.sub(r'<td class="(?:horse|jockey|trainer|odds)">.*?</td>', '', tr, flags=re.S))
@@ -54,7 +54,7 @@ def parse_card_rows(block):
             'gate': int(waku.group(1)) if waku else None,
             'name': strip_tags(link.group(2)) if link else strip_tags(horse.group(1)),
             'horseId': hid.group(1) if hid else None,
-            'sex': sa.group(1) if sa else None,
+            'sex': sa.group(1).replace('せん', 'セ') if sa else None,
             'age': int(sa.group(2)) if sa else None,
             'weight': float(wt.group(1)) if wt else None,
             'jockey': re.sub(r'\s+', '', strip_tags(jk.group(1))) if jk else None,
