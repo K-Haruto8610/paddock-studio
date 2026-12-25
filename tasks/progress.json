@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "previous_snapshot": "history/20261220-142921-942019-A2.json",
+  "previous_snapshot": "history/20261226-075544-087839-V0.json",
   "tasks": {
     "D1": {
       "title": "阪神JFの並走相手を照合",
@@ -162,48 +162,44 @@
     "V0": {
       "title": "清書・修正の対象と保存版を特定",
       "guide": "tasks/V0.md",
-      "contributors": [
-        "朝日杯動画担当"
-      ],
+      "contributors": [],
       "depends_on": [],
       "if_asahi": [
         "A2"
       ],
       "condition": "清書・修正の依頼あり。2026年朝日杯FSは天候・馬場発表後のオーナーによる版と展開の指定が必要。",
-      "status": "完了",
-      "owner": "朝日杯動画担当",
-      "updated_at": "2026-12-20T14:41:02+09:00",
-      "confirmation": "14時34分の正式版 ed0746513444。オーナー指定は田原25％の展開A、⑥先頭・速い。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
       "handoff": {
-        "artifact": "paddock-studio/outputs/tahara-pairs/2026122009050611/20261220T143400981907-ed0746513444/tahara25/pace_forecasts.json",
-        "version": "ed0746513444 田原25％ 展開A",
-        "check": "当日正式版、⑥先頭・ハイ。18頭、雨・稍重と開催条件を隔離した制作環境で照合。",
-        "next": "V1で指定された保存走の演出を作成。",
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "ホープフルステークスの予想動画を新規作成",
         "reason": null,
         "resume_when": null,
-        "race_id": "2026122009050611",
-        "route": "plan"
+        "race_id": null,
+        "route": null
       }
     },
     "V1": {
       "title": "一走の演出を決める",
       "guide": "tasks/V1.md",
-      "contributors": [
-        "朝日杯演出担当"
-      ],
+      "contributors": [],
       "depends_on": [
         "V0"
       ],
       "condition": "開始票、保存した事前予想と承認素材を確認。",
-      "status": "完了",
-      "owner": "朝日杯演出担当",
-      "updated_at": "2026-12-20T14:44:43+09:00",
-      "confirmation": "指定の正式予想と出走馬、条件、承認コースおよび保存先を確認済み。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
       "handoff": {
-        "artifact": "D:/PaddockFilms/ASFS-20261220-ed0746513444-A/plan2/direction.json",
-        "version": "ed0746513444 田原25％ 展開A",
-        "check": "18頭・保存走186、23カット、3424コマ。発走後2944コマの先頭画面外0。隊列図589枚。",
-        "next": "V2はplan2を指定して試写し構図と接地を点検。",
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "一走の演出を決める",
         "reason": null,
         "resume_when": null
       }
@@ -211,9 +207,7 @@
     "V2": {
       "title": "試写で構図を確認",
       "guide": "tasks/V2.md",
-      "contributors": [
-        "朝日杯試写担当"
-      ],
+      "contributors": [],
       "depends_on": [
         "V0"
       ],
@@ -221,15 +215,15 @@
         "V1"
       ],
       "condition": "検収と開始の合図を確認。",
-      "status": "完了",
-      "owner": "朝日杯試写担当",
-      "updated_at": "2026-12-20T14:53:45+09:00",
-      "confirmation": "指定の正式予想と演出・出馬表・承認素材を照合。発走後の全コマの構図合格。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
       "handoff": {
-        "artifact": "D:/PaddockFilms/ASFS-20261220-ed0746513444-A/preview2/preview.jpg",
-        "version": "ed0746513444 田原25％ 展開A",
-        "check": "場内と33姿勢の試写。先頭画面外0、馬と図の重複0。接地・馬体交差、発馬機と決勝線および演出の一致を照合。",
-        "next": "V3は試写済みのpreview2から同じ構図で本撮影。",
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "試写で構図を確認",
         "reason": null,
         "resume_when": null
       }
@@ -237,22 +231,20 @@
     "V3": {
       "title": "全編を撮影",
       "guide": "tasks/V3.md",
-      "contributors": [
-        "朝日杯本撮影担当"
-      ],
+      "contributors": [],
       "depends_on": [
         "V2"
       ],
       "condition": "試写の検収、撮影条件の確定と開始の合図を確認。",
-      "status": "完了",
-      "owner": "朝日杯本撮影担当",
-      "updated_at": "2026-12-20T15:20:56+09:00",
-      "confirmation": "試写preview2の構図、演出と保存した入力の一致を照合。全編書き出しを開始。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
       "handoff": {
-        "artifact": "D:/PaddockFilms/ASFS-20261220-ed0746513444-A/film/index.html",
-        "version": "ed0746513444 田原25％ 展開A",
-        "check": "試写と走行・構図・隊列図が一致。両MP4は各3424コマ、1920×1080、60fps、時刻・全コマ復号を確認。",
-        "next": "V4で未参加の担当が両版の再生と原本を照合。",
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "全編を撮影",
         "reason": null,
         "resume_when": null
       }
@@ -264,15 +256,15 @@
         "V3"
       ],
       "condition": "制作に関わっていない担当が行う。",
-      "status": "完了",
-      "owner": "朝日杯独立検査担当",
-      "updated_at": "2026-12-20T15:24:26+09:00",
-      "confirmation": "本撮影の映像2本・再生ページ・生成記録を確認。制作に参加していない担当が検査する。",
+      "status": "未着手",
+      "owner": null,
+      "updated_at": null,
+      "confirmation": null,
       "handoff": {
-        "artifact": "D:/PaddockFilms/ASFS-20261220-ed0746513444-A/film/index.html",
-        "version": "2026122009050611 ed0746513444 田原25％ 展開A",
-        "check": "両版の通し再生・全6848コマの復号と時刻、18頭、全23カット、開扉・先頭交代・決勝線を照合。先頭通過差0、後続の表示は標準コマ撮りで最大4コマ後。先頭画面外0。",
-        "next": "完成映像を引き渡し。次の依頼があればV0から開始。",
+        "artifact": null,
+        "version": null,
+        "check": null,
+        "next": "別担当が完成映像を検査",
         "reason": null,
         "resume_when": null
       }
