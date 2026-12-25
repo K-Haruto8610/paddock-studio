@@ -162,16 +162,18 @@
     "V0": {
       "title": "清書・修正の対象と保存版を特定",
       "guide": "tasks/V0.md",
-      "contributors": [],
+      "contributors": [
+        "ホープフルS動画担当"
+      ],
       "depends_on": [],
       "if_asahi": [
         "A2"
       ],
       "condition": "清書・修正の依頼あり。2026年朝日杯FSは天候・馬場発表後のオーナーによる版と展開の指定が必要。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "ホープフルS動画担当",
+      "updated_at": "2026-12-26T07:55:47+09:00",
+      "confirmation": "予想動画の依頼あり。JRAで対象開催と発走時刻を確認。",
       "handoff": {
         "artifact": null,
         "version": null,
@@ -179,7 +181,7 @@
         "next": "ホープフルステークスの予想動画を新規作成",
         "reason": null,
         "resume_when": null,
-        "race_id": null,
+        "race_id": "2026122606050711",
         "route": null
       }
     },
