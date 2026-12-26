@@ -211,7 +211,9 @@
     "V2": {
       "title": "試写で構図を確認",
       "guide": "tasks/V2.md",
-      "contributors": [],
+      "contributors": [
+        "ホープフルS試写担当"
+      ],
       "depends_on": [
         "V0"
       ],
@@ -219,10 +221,10 @@
         "V1"
       ],
       "condition": "検収と開始の合図を確認。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "ホープフルS試写担当",
+      "updated_at": "2026-12-26T09:42:06+09:00",
+      "confirmation": "演出票の入力と隊列図、全編の構図を照合。",
       "handoff": {
         "artifact": null,
         "version": null,
