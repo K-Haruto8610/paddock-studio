@@ -223,13 +223,13 @@
       "condition": "検収と開始の合図を確認。",
       "status": "作業中",
       "owner": "ホープフルS試写担当",
-      "updated_at": "2026-12-26T09:42:06+09:00",
+      "updated_at": "2026-12-26T09:48:32+09:00",
       "confirmation": "演出票の入力と隊列図、全編の構図を照合。",
       "handoff": {
         "artifact": null,
         "version": null,
         "check": null,
-        "next": "試写で構図を確認",
+        "next": "掲示板の冒頭12姿勢に遠景の範囲外を検出。掲示板カメラのみ調整し同じ保存走で再試写。",
         "reason": null,
         "resume_when": null
       }
