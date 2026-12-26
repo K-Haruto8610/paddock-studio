@@ -14,7 +14,7 @@
 | [A3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A3.md)　リスクと内外の点検表を生成 | 着手候補 | — |
 | [A4](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A4.md)　対象馬の所見を書く | 前工程待ち | — |
 | [A5](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A5.md)　両版の展開Aを採点 | 条件待ち | — |
-| [V0](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V0.md)　清書・修正の対象と保存版を特定 | 作業中 | 2026-12-26T07:59:34+09:00 |
+| [V0](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V0.md)　清書・修正の対象と保存版を特定 | 作業中 | 2026-12-26T09:22:59+09:00 |
 | [V1](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V1.md)　一走の演出を決める | 前工程待ち | — |
 | [V2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V2.md)　試写で構図を確認 | 前工程待ち | — |
 | [V3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/V3.md)　全編を撮影 | 前工程待ち | — |
