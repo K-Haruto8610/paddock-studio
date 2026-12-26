@@ -244,15 +244,15 @@
         "V2"
       ],
       "condition": "試写の検収、撮影条件の確定と開始の合図を確認。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "ホープフルS本撮影担当",
-      "updated_at": "2026-12-26T09:57:23+09:00",
+      "updated_at": "2026-12-26T10:27:07+09:00",
       "confirmation": "展開Aの再試写、開催、予想、演出と構図を照合済み。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "全編を撮影",
+        "artifact": "D:/PaddockFilms/Hopeful-20261226-96fdd47215fb-A/film",
+        "version": "96fdd47215fb 展開A 代表655 演出e51528937051",
+        "check": "開催2026122606050711。試写と走行・演出・全馬が一致。図入りと図なし各4,130コマ、再生ページと生成時の全コマ復号記録を照合。",
+        "next": "生成時の記録を保管し別担当が独立検査。",
         "reason": null,
         "resume_when": null
       }
