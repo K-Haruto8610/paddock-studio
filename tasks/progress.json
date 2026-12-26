@@ -188,15 +188,17 @@
     "V1": {
       "title": "一走の演出を決める",
       "guide": "tasks/V1.md",
-      "contributors": [],
+      "contributors": [
+        "ホープフルS演出担当"
+      ],
       "depends_on": [
         "V0"
       ],
       "condition": "開始票、保存した事前予想と承認素材を確認。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "ホープフルS演出担当",
+      "updated_at": "2026-12-26T09:40:16+09:00",
+      "confirmation": "オーナー指定の展開Aと制作入力、コースを照合済み。",
       "handoff": {
         "artifact": null,
         "version": null,
