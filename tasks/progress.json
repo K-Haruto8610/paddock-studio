@@ -237,15 +237,17 @@
     "V3": {
       "title": "全編を撮影",
       "guide": "tasks/V3.md",
-      "contributors": [],
+      "contributors": [
+        "ホープフルS本撮影担当"
+      ],
       "depends_on": [
         "V2"
       ],
       "condition": "試写の検収、撮影条件の確定と開始の合図を確認。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "ホープフルS本撮影担当",
+      "updated_at": "2026-12-26T09:57:23+09:00",
+      "confirmation": "展開Aの再試写、開催、予想、演出と構図を照合済み。",
       "handoff": {
         "artifact": null,
         "version": null,
