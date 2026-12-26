@@ -264,10 +264,10 @@
         "V3"
       ],
       "condition": "制作に関わっていない担当が行う。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "ホープフルS独立検査担当",
+      "updated_at": "2026-12-26T10:27:16+09:00",
+      "confirmation": "全編の撮影記録を照合。制作に参加しなかった別担当を割り当て。",
       "handoff": {
         "artifact": null,
         "version": null,
