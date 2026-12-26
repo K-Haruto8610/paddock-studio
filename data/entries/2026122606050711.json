@@ -1,0 +1,313 @@
+{
+ "raceId": "2026122606050711",
+ "masterId": "hopeful-stakes",
+ "status": "declared",
+ "source": "mykeiba DB (JV-Data)",
+ "race": {
+  "name": "ホープフルステークス",
+  "date": "20261226",
+  "venueCode": "06",
+  "venue": "中山",
+  "surface": "芝",
+  "distance": 2000,
+  "trackCode": 17,
+  "kai": 5,
+  "nichi": 7,
+  "raceNumber": 11,
+  "idProvisional": false
+ },
+ "horses": [
+  {
+   "number": 1,
+   "gate": 1,
+   "name": "ノヴァヴェローチェ",
+   "horseId": "2024106455",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "北村友一",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 2,
+   "gate": 1,
+   "name": "オンユアマークス",
+   "horseId": "2024104698",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "武豊",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 3,
+   "gate": 2,
+   "name": "デアグランツ",
+   "horseId": "2024106399",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "浜中俊",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 4,
+   "gate": 2,
+   "name": "ショウナンガレオン",
+   "horseId": "2024106438",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "鮫島克駿",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 5,
+   "gate": 3,
+   "name": "トロカアニマダ",
+   "horseId": "2024103593",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "横山武史",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 6,
+   "gate": 3,
+   "name": "サトノセブンス",
+   "horseId": "2024105106",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "坂井瑠星",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 7,
+   "gate": 4,
+   "name": "ベルウッドディープ",
+   "horseId": "2024101333",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "丹内祐次",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 8,
+   "gate": 4,
+   "name": "ポルトブルー",
+   "horseId": "2024103455",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "西村淳也",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 9,
+   "gate": 5,
+   "name": "オンザボー",
+   "horseId": "2024103472",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "プーシャ",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 10,
+   "gate": 5,
+   "name": "キャピタルストーン",
+   "horseId": "2024105780",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "大野拓弥",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 11,
+   "gate": 6,
+   "name": "スタースポット",
+   "horseId": "2024106264",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "ルメール",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 12,
+   "gate": 6,
+   "name": "ショウナンバトレニ",
+   "horseId": "2024107009",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "松山弘平",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 13,
+   "gate": 7,
+   "name": "アゴルディーノ",
+   "horseId": "2024105444",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "横山和生",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 14,
+   "gate": 7,
+   "name": "ダノンカンタービレ",
+   "horseId": "2024104321",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "岩田望来",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 15,
+   "gate": 8,
+   "name": "ソブリオ",
+   "horseId": "2024106496",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "Ｃ．デム",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 16,
+   "gate": 8,
+   "name": "アラータス",
+   "horseId": "2024106894",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "丸田恭介",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  },
+  {
+   "number": 17,
+   "gate": 8,
+   "name": "イドム",
+   "horseId": "2024102908",
+   "sex": "牡",
+   "age": 2,
+   "weight": 56.0,
+   "jockey": "松本大輝",
+   "blinker": false,
+   "status": "entered",
+   "statusReason": null
+  }
+ ],
+ "fetchedAt": "2026-12-26T09:17:29+09:00",
+ "changes": [
+  {
+   "at": "2026-12-26T09:17:29+09:00",
+   "kind": "declared",
+   "count": 17
+  }
+ ],
+ "notices": [],
+ "conditions": {
+  "source": "JRA",
+  "recordedAt": "2026-12-26T09:17:46.128138+09:00",
+  "weather": "曇",
+  "going": "重",
+  "postTime": "2026-12-26T15:45:00+09:00",
+  "sources": {
+   "meetings": {
+    "url": "https://www.jra.go.jp/JRADB/accessD.html",
+    "file": "meetings.html",
+    "retrievedAt": "2026-12-26T09:17:35.878362+09:00",
+    "sha256": "b05f1e7e52e99715002e7880e118e1a94f7f6072b63e7afebdef2759c830f471",
+    "post": {
+     "cname": "pw01dli00/F3"
+    }
+   },
+   "races": {
+    "url": "https://www.jra.go.jp/JRADB/accessD.html",
+    "file": "races.html",
+    "retrievedAt": "2026-12-26T09:17:38.430758+09:00",
+    "sha256": "a7557be759235992081ea54f5e6acc17dc519df9c10cd9dd349f7a271a7ab514",
+    "post": {
+     "cname": "pw01drl00062026050720261226/2C"
+    }
+   },
+   "card": {
+    "url": "https://www.jra.go.jp/JRADB/accessD.html?CNAME=pw01dde0106202605071120261226/A3",
+    "file": "card.html",
+    "retrievedAt": "2026-12-26T09:17:41.019995+09:00",
+    "sha256": "40ff52d2c7a33f6958c46db54acc83e4d3741c3e0af6a64a1119d47788570985"
+   },
+   "cushion": {
+    "url": "https://www.jra.go.jp/keiba/baba/_data_cushion.html",
+    "file": "cushion.html",
+    "retrievedAt": "2026-12-26T09:17:43.557781+09:00",
+    "sha256": "dfc8a2a0a57e2de641bfcc23ae2484216adb1b2c55c39adaf75abe8722aebea3"
+   },
+   "moist": {
+    "url": "https://www.jra.go.jp/keiba/baba/_data_moist.html",
+    "file": "moist.html",
+    "retrievedAt": "2026-12-26T09:17:46.128049+09:00",
+    "sha256": "536a8ffac39775338a898fea498449afd43f9dcc7dadab317140112d594c55b5"
+   }
+  },
+  "turfCushion": {
+   "measuredAt": "2026-12-26T07:00:00+09:00",
+   "value": 8.0
+  },
+  "moisturePercent": {
+   "measuredAt": "2026-12-26T05:30:00+09:00",
+   "turf": {
+    "goal": 13.7,
+    "corner4": 14.7
+   },
+   "dirt": {
+    "goal": 13.5,
+    "corner4": 13.8
+   },
+   "note": "注記：特になし"
+  },
+  "archive": "outputs/race-conditions/2026122606050711/20261226T091746128138"
+ }
+}
