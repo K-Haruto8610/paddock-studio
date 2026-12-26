@@ -170,17 +170,17 @@
         "A2"
       ],
       "condition": "清書・修正の依頼あり。2026年朝日杯FSは天候・馬場発表後のオーナーによる版と展開の指定が必要。",
-      "status": "保留",
+      "status": "作業中",
       "owner": "ホープフルS動画担当",
-      "updated_at": "2026-12-26T09:26:59+09:00",
-      "confirmation": "予想動画の依頼あり。JRAで対象開催と発走時刻を確認。",
+      "updated_at": "2026-12-26T09:40:08+09:00",
+      "confirmation": "オーナーが正式計算の比較後に展開Aを指定。保存版96fdd47215fb、標本655。",
       "handoff": {
         "artifact": null,
         "version": null,
         "check": null,
         "next": "9時17分取得、芝重。予想96fdd47215fbの17頭と全3案を照合。展開の指定を受けて同じ保存版から演出へ。",
-        "reason": "正式予想96fdd47215fbの展開A〜Cを提示済み。撮影する1案の指定待ち。",
-        "resume_when": "展開の指定後、9時17分の保存版の同じ一走を使用。Aは655、Bは990、Cは903。",
+        "reason": null,
+        "resume_when": null,
         "race_id": "2026122606050711",
         "route": null
       }
