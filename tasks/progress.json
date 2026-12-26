@@ -264,15 +264,15 @@
         "V3"
       ],
       "condition": "制作に関わっていない担当が行う。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "ホープフルS独立検査担当",
-      "updated_at": "2026-12-26T10:27:16+09:00",
+      "updated_at": "2026-12-26T10:29:40+09:00",
       "confirmation": "全編の撮影記録を照合。制作に参加しなかった別担当を割り当て。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "別担当が完成映像を検査",
+        "artifact": "D:/PaddockFilms/Hopeful-20261226-96fdd47215fb-A/film/index.html",
+        "version": "2026122606050711 予想96fdd47215fb 展開A 代表655 図あり7f528b63f946 図なしd305d5b1d98e",
+        "check": "両版で全4130コマの再検査と通し再生完了。再検査記録が生成時と一致。全17頭、28カットの抜粋、先頭交代、決勝、追走を確認。",
+        "next": "納品版を保持。新しい依頼はV0で対象を特定。",
         "reason": null,
         "resume_when": null
       }
