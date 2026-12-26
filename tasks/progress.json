@@ -170,19 +170,19 @@
         "A2"
       ],
       "condition": "清書・修正の依頼あり。2026年朝日杯FSは天候・馬場発表後のオーナーによる版と展開の指定が必要。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "ホープフルS動画担当",
-      "updated_at": "2026-12-26T09:40:08+09:00",
+      "updated_at": "2026-12-26T09:40:12+09:00",
       "confirmation": "オーナーが正式計算の比較後に展開Aを指定。保存版96fdd47215fb、標本655。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "9時17分取得、芝重。予想96fdd47215fbの17頭と全3案を照合。展開の指定を受けて同じ保存版から演出へ。",
+        "artifact": "paddock-studio/outputs/race-conditions/2026122606050711/20261226T091746128138/pace_forecasts.json",
+        "version": "96fdd47215fb 展開A 代表655",
+        "check": "指定版の17頭・出馬表・当日条件一致。曇・重、芝2,000m、1角⑧、3角⑩。",
+        "next": "V1で同じ保存走を使用。",
         "reason": null,
         "resume_when": null,
         "race_id": "2026122606050711",
-        "route": null
+        "route": "plan"
       }
     },
     "V1": {
