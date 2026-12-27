@@ -10,8 +10,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/v4'))
-import track_load as tl  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import scripts.v4.track_load as tl  # noqa: E402
 
 CODE = '2026122009050611'
 AT = '2026-12-20T14:00:00+09:00'
