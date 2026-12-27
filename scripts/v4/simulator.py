@@ -552,6 +552,11 @@ class Sim:
         at_point, at_mark, lane_at = {}, {}, {}
         # S0：最初の観測点の秒差を 1 回で引き、距離で比例配分する（S0 に走りの状態は無い）
         p1 = pts[1][1]
+        ground = None
+        if field is not None and 'track' in field.attrs:
+            from track_load import LoadState
+            ground = LoadState(code, nums, field.attrs['track'], lead, marks, p1, P)
+            lead = ground.lead
         vals = {**abil, **self._seg_vals(segs[0], D, 0.0, p1, K * n)}
         eps0 = self._noise('S0', K, n, rng, sample)
         y0_raw = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + eps0
@@ -616,17 +621,25 @@ class Sim:
                 mu = self.pol[cls].dynamic(vals).reshape(K, n) + eff[cls]
                 if cls == 'S3' and self.m2_k:
                     mu = mu + self.m2_k * P[:, None] * (norm_rank(gap) - 0.5)
-                gap = gap + mu * (x_next - x) / (e_pos - x) + eps * (x_next - x) / (e_pos - s_pos)
+                proposal = gap + mu * (x_next - x) / (e_pos - x) + eps * (x_next - x) / (e_pos - s_pos)
+                gap = (proposal if ground is None else
+                       ground.advance(gap, proposal, last_lane, segs[i][0], x, x_next))
                 gap = gap - gap.min(1, keepdims=True)
                 x = x_next
                 hit = marks[np.isclose(marks, x_next)]
                 if len(hit):
+                    if ground is not None:
+                        lead[:, marks == hit[0]] += ground.shift[:, None]
                     at_mark[float(hit[0])] = gap.copy()
             at_point[i] = gap.copy()
         res = {'code': code, 'race': race, 'D': D, 'K': K, 'nums': nums, 'horses': horses, 'jockeys': jockeys, 'points': pts,
                'gap': {pts[i + 1][0]: at_point[i] for i in at_point}, 'lane': {pts[i][0]: lane_at[i] for i in lane_at},
                'lead': lead, 'P': P, 'marks': marks, 'mark_gap': at_mark, 'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')},
                'field_avg': nums[field_avg].tolist()}
+        if ground is not None:
+            if not np.isfinite(lead).all() or (np.diff(lead, axis=1) <= 0).any():
+                raise ValueError(f'{code}：馬場反映後の先頭時計が不正です')
+            res['trackSummary'] = ground.summary()
         return self._finish(res)
 
     def _noise(self, cls, K, n, rng, sample):
