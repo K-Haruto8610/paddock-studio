@@ -28,6 +28,8 @@ def capture(res, ids, cells, forecast, *, corners, names):
         raise ValueError('展開の抽選数・試行数または通過地点が一致しません')
     data = dict(schema=SCHEMA, race=res['code'], nums=nums, names=names, corners=sorted(corners),
                 marks=marks, cells=cells, trials=[], **{k: forecast[k] for k in ('samples', 'seed', 'cuts')})
+    if 'trackSummary' in res:
+        data['trackSummary'] = res['trackSummary']
     for k, idx in enumerate(ids):
         horse, pace = divmod(int(idx), len(PACES))
         positions = []
@@ -85,6 +87,14 @@ def _validate_rows(data):
         raise ValueError('AI本体の展開試行を指定してください')
     nums, marks, corners = data['nums'], data['marks'], data['corners']
     cells, trials = data['cells'], data['trials']
+    if 'trackSummary' in data:
+        track = data['trackSummary']
+        if (not all(re.fullmatch('[0-9a-f]{64}', track[k]) for k in ('inputSHA256', 'estimateSHA256'))
+                or set(track['horses']) != set(map(str, nums))
+                or any(not all(_finite(h[k]) for k in ('effectSec', 'accelerationLossSec', 'fatigue'))
+                       or not 0 <= h['fatigue'] <= 1 or h['accelerationLossSec'] < 0
+                       for h in track['horses'].values())):
+            raise ValueError('馬場データの版・馬番・負荷が不正です')
     lo, hi = data['cuts']
     if (not re.fullmatch('[0-9]{16}', data['race'])
             or type(data['seed']) is not int or type(data['samples']) is not int
