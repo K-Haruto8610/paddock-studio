@@ -10,8 +10,8 @@
   ・v4 は 1,000 本、シード 42。結果が DB に入っていても消してから作る
   ・展開別予想（3 角先頭 × 前半の時計区分の上位 3 つ）を同じ 1,000 本・シード 42 で付ける。モデルは models/regime/regime-model.json（2026-12-15 決定）
   ・当日は発走前にJRAから天候・馬場状態・クッション値・含水率を取得し、出馬表に保存。
-    馬場状態だけを従来の計算に使う。当日以外の試算・過去の再現と --apply は再取得しない。
-入力は前日までの結果だけ。前日の結果が DB に入る前に作ると、その分だけ後で作ったものと違う。どの日までを使ったかは
+    週間雨量と同開催・同一馬場の先行確定成績を馬場推定に渡す。当日以外の試算・過去の再現と --apply は再取得しない。
+過去走は前日までの結果だけ。前日の結果が DB に入る前に作ると、その分だけ後で作ったものと違う。どの日までを使ったかは
 pace_forecasts.json のレースの v4.inputs に残る。
 commit・push・公開はしない。
 """
@@ -103,7 +103,8 @@ def generate(code, work, paired, card, snapshot):
     # data.load は --today より前の日付の行だけを読むので、当日の出馬表を入れるには翌日を渡す
     run(sys.executable, '-I', 'scripts/v4/c_card.py', 'publish', '--today', f'{day + timedelta(days=1):%Y%m%d}', '--K', 1000, '--seed', 42, '--what-if',
         '--blank-results', '--going', going, '--forecasts', work / 'forecasts.json', '--v20-pace', work / 'pace_v20.json', '--out', work / 'v4',
-        '--regimes', 'models/regime/regime-model.json', *paired)
+        '--regimes', 'models/regime/regime-model.json',
+        *(['--track-input', snapshot / 'track-input.json'] if snapshot else []), *paired)
     if snapshot:
         race_day.check_input(card, snapshot)
 
