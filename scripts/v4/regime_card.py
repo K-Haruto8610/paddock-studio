@@ -1,13 +1,13 @@
 """展開別予想（レジーム）を出馬表のレースに付ける。2026-12-15 のオーナー決定「今後の予想全体に適用」（Issue #28、質問 21 の回答）。
 
 阪神JFの試験版（regime_jf.py）と同じ作りを、レースから決まる値だけで行う：
-  ・3 角先頭の馬と前半の時計区分（速い・中間・遅い）の同時確率を、凍結したモデル（models/regime/regime-model.json：2025 年より前で学習、
+  ・初角先頭の馬と前半の時計区分（速い・中間・遅い）の同時確率を、凍結したモデル（models/regime/regime-model.json：2025 年より前で学習、
     2025-01〜08 で温度を較正。scripts/v4/regime.py の出力）で出す
   ・時計区分の境界は、2025 年より前の同じ芝・ダート、同じ距離の全クラスのレースの前半（races.early3）の 33%・67% 点。
     同じ競馬場で 100 レース以上あればその場だけ、無ければ全場（regime.sample_table と同じ決め方）。全場でも 100 未満なら止める
   ・前走からの距離の変化は、レースの日より前の走だけから取る
   ・K 本を、確率どおりに引いた形ごとに走らせ（先頭と時計区分を先に決める）、確率の上位 3 つに各形の代表の 1 本（medoid）を付ける
-上位 3 つのどれかに標本が 1 本も無ければ止める。何も書かず、呼ぶ側（simulator.publish）が pace_forecasts.json のレースに付ける。
+上位 3 つのどれかに標本が 1 本も無ければ止める。呼ぶ側（simulator.publish）が公開形式の展開別予想と非公開の全試行を別々に保存する。
 """
 import hashlib
 import json
@@ -34,10 +34,13 @@ def cuts(races, race):
     return float(lo), float(hi), {'basis': basis, 'races': int(use.early3.count()), 'before': str(REF_END)}
 
 
-def regimes(sim, code, field, model_path, *, K, seed):
-    """出馬表のレース code の展開別予想（pace_forecasts.json のレースの regimes）。field は c_card.fields の発走前の列。"""
-    forecast, _ = generate(sim, code, field, model_path, K=K, seed=seed, leader=None)
-    return forecast
+def regimes(sim, code, field, model_path, *, K, seed, names):
+    """本体の展開別予想と、同じ走りの全試行。比較版の再現・条件付き抽選は保存しない。"""
+    from regime_trials import capture
+    forecast, cells, res, ids = _generate(sim, code, field, model_path, K=K, seed=seed, leader=None)
+    if res['code'] != code or list(map(int, res['nums'])) != list(map(int, field.UMABAN)):
+        raise ValueError(f'{code}：展開試行と計算入力で開催ID・馬番が異なります')
+    return forecast, capture(res, ids, cells, forecast, corners=sm.corner_of(res), names=names)
 
 
 class TaharaDraw(Draw):
@@ -52,6 +55,11 @@ class TaharaDraw(Draw):
 
 def generate(sim, code, field, model_path, *, K, seed, leader):
     """抽選の前にだけ分布を切り替え、採点用の全組も返す。公開JSONの形式は変えない。"""
+    forecast, cells, _, _ = _generate(sim, code, field, model_path, K=K, seed=seed, leader=leader)
+    return forecast, cells
+
+
+def _generate(sim, code, field, model_path, *, K, seed, leader):
     race = field.attrs['race']
     if str(race.date) != code[:8]:
         raise ValueError(f'{code}：出馬表の日付 {race.date} がレースの日と違う')
@@ -85,4 +93,4 @@ def generate(sim, code, field, model_path, *, K, seed, leader):
         i['race'] = data
     forecast = {'top': top, 'other': float(sum(i['probability'] for i in items[3:])), 'cuts': [lo, hi], 'cutsFrom': ref,
                 'samples': K, 'seed': seed, 'model': {'path': Path(model_path).as_posix(), 'sha256': hashlib.sha256(raw).hexdigest()}}
-    return forecast, cells
+    return forecast, cells, res, draw.ids

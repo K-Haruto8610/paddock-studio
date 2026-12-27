@@ -68,7 +68,7 @@
   }
 }
 ```
-- 任意 `regimes`（展開別予想、2026-12-15 から出馬表のレースに必ず付ける。`scripts/v4/regime_card.py`）：`top` は「3角先頭の馬（`horse`）× 前半600mの時計区分（`pace`：fast・medium・slow）」の同時確率の上位3つで、`probability`・形ごとの標本数 `samples`・代表の1本の番号 `sample`・その1本のレースの中身 `race`（上の `corners`・`horses`・`pace` と同じ形）を持つ。`other` は残りの確率の合計、`cuts` は時計区分の境界（秒）、`cutsFrom.basis` は境界を取った過去レース（`venue`＝同じ競馬場・芝ダート・距離、`allVenues`＝全競馬場）、`samples`・`seed`・`model`（モデルのファイルと SHA-256）。確率は勝率ではない。画面は通常予想の横に3つを並べ、選んだ形の `race` で再生し、動画は形ごとに保存する。`race` の `pace` は通常予想と同じ物差し（`check_published.mjs` で検査）。阪神JF（2026121309050411）だけは試験版のまま `app/jfRegimes.json` に同梱。
+- 任意 `regimes`（展開別予想、2026-12-15 から出馬表のレースに必ず付ける。`scripts/v4/regime_card.py`）：`top` は「初角先頭の馬（`horse`）× 前半3区間の時計区分（`pace`：fast・medium・slow）」の同時確率の上位3つで、`probability`・形ごとの標本数 `samples`・代表の1本の番号 `sample`・その1本のレースの中身 `race`（上の `corners`・`horses`・`pace` と同じ形）を持つ。`other` は残りの確率の合計、`cuts` は時計区分の境界（秒）、`cutsFrom.basis` は境界を取った過去レース（`venue`＝同じ競馬場・芝ダート・距離、`allVenues`＝全競馬場）、`samples`・`seed`・`model`（モデルのファイルと SHA-256）。確率は勝率ではない。画面は通常予想の横に3つを並べ、選んだ形の `race` で再生し、動画は形ごとに保存する。`race` の `pace` は通常予想と同じ物差し（`check_published.mjs` で検査）。阪神JF（2026121309050411）だけは試験版のまま `app/jfRegimes.json` に同梱。
 - 出走馬全頭がそろい、出走していない馬番を含まず、全頭の角が `corners` と一致するレースだけを使う。合わないレースは理由を表示して旧モデル（通過順位モデル）で再生する。
 - 再生：角ごとに番手順で並べ、馬身差×（馬の表示倍率）で前後、`lane` で内外に置く。重なる場合は後ろへずらすだけで、順位と内外の左右関係は保つ。実績データは一切使わない（`check_pace.mjs` で検査）。
 
@@ -100,9 +100,37 @@
 
 測定日時と取得日時は日本時間で別々に残る。4項目のうち予想に使うのは従来の `going` のみ。発表前や通信失敗、開催や時刻の不一致ならエラーを確認して発走前に再実行する。前日以前の試算、翌日以降の再現、作成済みの `--apply` は当日の情報を再取得しない。
 
-出馬表の `conditions` と `outputs/race-conditions/<RACE_CODE>/<取得日時>/conditions.json` で照合できる。取得回ごとにJRAの原資料、出典URL・取得時刻・SHA-256、出馬表を保存する。生成が終わるとAI単独の予想ファイル2件も同じ場所に残り、再作成で過去の記録を置き換えない。田原氏の事前記録があれば[両版](tahara25.md)を同条件で固定する。公開データに測定値を追加しない。
+出馬表の `conditions` と `outputs/race-conditions/<RACE_CODE>/<取得日時>/conditions.json` で照合できる。取得回ごとにJRAの原資料、出典URL・取得時刻・SHA-256、出馬表を保存する。生成が終わるとAI単独の予想ファイル2件と展開試行も同じ場所に残り、再作成で過去の記録を置き換えない。田原氏の事前記録があれば[両版](tahara25.md)を同条件で固定する。公開データに測定値を追加しない。
 
 ```paddock-checks
 {"id":"jra-measurements","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_measurements.py"]}
 {"id":"race-day","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_race_day.py"]}
+```
+
+### 展開別の全試行と勝ち馬別の集計
+
+`publish_race.py` の作成時に、AI本体の展開別予想で走らせた1,000本を `outputs/release/<RACE_CODE>/v4/regime-trials/<RACE_CODE>.json` に保存する。当日は取得日時ごとのフォルダーにも `regime-trials.json` として残す。どちらも非公開。通常予想の `what-if`、田原25%版とは試行番号を結合しない。過去の代表走や馬ごとの中央値から試行を復元することはできない。
+
+- `paddock.regime-trials/v1` の `cells` は初角先頭の馬番と前半3区間の時計区分の全組。モデルの確率 `probability` と実際の抽選本数 `samples` を区別する。最初の角は `corners[0]`、前半の終了地点は `marks[2]`。例えば2,500mでは最初の区間が100mで、前半3区間は500m。
+- `trials` の1行が1試行。`sample` は0始まり。`shape` は `1-fast` などの「馬番-時計区分」。`marks` は各標識、`corners[].order` は各角、`finish` はゴールの通過順で、いずれも先頭から馬番を並べる。`splits`（標識ごとの累積秒）、`corners[].gap`（先頭との秒差）、`corners[].lane`（内から0始まりの参考位置）、`times`（ゴール秒）は馬番一覧 `nums` の列順。時計が同じときも列順を保つ。
+- [集計](../scripts/v4/regime_trials.py)では展開・勝ち馬の両方、片方、または指定なしで絞る。`shapeSamples` は展開該当数、`samples` は絞り込み後の本数。勝ち馬指定時の `winnerProbability` は後者を前者で割る。`horses` の `counts` と `probabilities` は1着から最下位の順。`top2`、`top3`、`top5` は各馬の入着と、`pairs` の2頭が同時に入った件数と割合。分母は絞り込み後の本数。全試行の集計も各行を1回だけ数える。分母が0の率は `None`。
+
+リポジトリのルートから、対象の開催IDと馬番・展開を指定する例。
+
+```python
+import json
+from pathlib import Path
+from scripts.v4 import regime_trials as rt
+
+code = "<RACE_CODE>"
+base = Path("outputs/release") / code / "v4"
+data = json.loads((base / "regime-trials" / f"{code}.json").read_bytes())
+rt.verify_files(data, {name: (base / name).read_bytes() for name in rt.FILES})
+index = rt.Summaries(data)
+print(index.summarize(shape="1-fast", winner=2))
+print(index.summarize()["pairs"])
+```
+
+```paddock-checks
+{"id":"regime-trials","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_regime_trials.py"]}
 ```

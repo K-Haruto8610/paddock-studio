@@ -169,6 +169,7 @@ def staged_pair(code, directory, files, post):
 
 def save_forecast(code, directory, work, card, release, archive):
     """田原氏の盤面がない場合も、どの予想に使ったかを再生成後まで残す。"""
+    from v4 import regime_trials
     record = json.loads((directory / 'conditions.json').read_bytes())
     cond = record['conditions']
     post = datetime.fromisoformat(cond['postTime'])
@@ -179,6 +180,14 @@ def save_forecast(code, directory, work, card, release, archive):
     if inputs['going'] != cond['going'] or [r['id'] for r in json.loads(files['forecasts.json'])['races']] != [code]:
         raise ValueError('予想と取得したレース・馬場状態が一致しません')
     pair = staged_pair(code, directory, files, post) if archive else None
+    trials = (work / 'v4' / 'regime-trials' / (code + '.json')).read_bytes()
+    data = json.loads(trials)
+    regime_trials.verify_files(data, files)
+    regime_trials.validate(data)
+    names = {str(h['number']): h['name'] for h in json.loads(card.read_bytes())['horses'] if h['status'] == 'entered'}
+    if data['race'] != code or data['names'] != names:
+        raise ValueError('展開試行と当日の出馬表で開催ID・出走馬が異なります')
+    (directory / 'regime-trials.json').write_bytes(trials)
     for name, body in files.items():
         (directory / name).write_bytes(body)
     shutil.copyfile(directory / 'conditions.json', work / 'conditions.json')
