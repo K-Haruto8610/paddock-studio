@@ -115,3 +115,24 @@ class TrialTests(unittest.TestCase):
         files['pace_forecasts.json'] = b'other'
         with self.assertRaises(ValueError):
             rt.verify_files(loaded, files)
+
+    def test_complete_rows_cannot_be_spliced_or_resealed(self):
+        files = {name: name.encode() for name in rt.FILES}
+        for part in ('corner', 'goal', 'metadata'):
+            data = example()
+            original = data['sha256']
+            a, b = data['trials'][:2]
+            if part == 'corner':
+                a['corners'][1] = b['corners'][1]
+            elif part == 'goal':
+                a['finish'], a['times'] = b['finish'], b['times']
+                a['marks'][-1], a['splits'][-1] = b['marks'][-1], b['splits'][-1]
+            else:
+                data['seed'] += 1
+            with self.subTest(part=part), tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaisesRegex(ValueError, '生成時'):
+                    rt.Summaries(data)
+                with self.assertRaisesRegex(ValueError, '生成時'):
+                    rt.write(data, Path(tmp), files)
+                self.assertEqual(data['sha256'], original)
+                self.assertFalse(list(Path(tmp).iterdir()))

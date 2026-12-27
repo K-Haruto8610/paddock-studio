@@ -41,8 +41,16 @@ def capture(res, ids, cells, forecast, *, corners, names):
         data['trials'].append(dict(sample=k, shape=f'{nums[horse]}-{PACES[pace]}', early3=float(res['lead'][k][2]),
                                    corners=positions, marks=[_order(nums, row) for row in splits], splits=splits,
                                    times=times, finish=_order(nums, times)))
-    validate(data)
+    _validate_rows(data)
+    data['sha256'] = _digest(data)
     return data
+
+
+def _digest(data):
+    # 生成時の試行とメタデータを固定。予想ファイル2件のハッシュは後で別に照合する。
+    body = {k: v for k, v in data.items() if k not in ('files', 'sha256')}
+    raw = json.dumps(body, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest()
 
 
 def _hashes(files):
@@ -51,6 +59,7 @@ def _hashes(files):
 
 def write(data, directory, files):
     """公開形式の2ファイルと対応を固定。公開・what-if の探索先には入れない。"""
+    validate(data)
     directory.mkdir(parents=True, exist_ok=True)
     body = json.dumps(dict(data, files=_hashes(files)), ensure_ascii=False, allow_nan=False, separators=(',', ':'))
     (directory / (data['race'] + '.json')).write_text(body, encoding='utf-8')
@@ -66,6 +75,12 @@ def _finite(x):
 
 
 def validate(data):
+    _validate_rows(data)
+    if data.get('sha256') != _digest(data):
+        raise ValueError('生成時の展開試行と内容が一致しません')
+
+
+def _validate_rows(data):
     if data.get('schema') != SCHEMA:
         raise ValueError('AI本体の展開試行を指定してください')
     nums, marks, corners = data['nums'], data['marks'], data['corners']
