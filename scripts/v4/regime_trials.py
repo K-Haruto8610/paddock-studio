@@ -89,6 +89,8 @@ def _validate_rows(data):
     cells, trials = data['cells'], data['trials']
     if 'trackSummary' in data:
         track = data['trackSummary']
+        if 'motionVersion' in track and (type(track['motionVersion']) is not int or track['motionVersion'] != 1):
+            raise ValueError('馬場負荷の走行方式が不正です')
         if (not all(re.fullmatch('[0-9a-f]{64}', track[k]) for k in ('inputSHA256', 'estimateSHA256'))
                 or set(track['horses']) != set(map(str, nums))
                 or any(not all(_finite(h[k]) for k in ('effectSec', 'accelerationLossSec', 'fatigue'))

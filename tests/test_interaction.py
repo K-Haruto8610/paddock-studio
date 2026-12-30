@@ -1,5 +1,4 @@
 """実競走、DB、学習ファイルを使わない v4 相互作用の機能検査。"""
-from pathlib import Path
 import json
 import sys
 import unittest
@@ -8,7 +7,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/v4'))
+sys.path.insert(0, 'scripts/v4')
 import simulator as sm
 import regime_card
 import regime_trials
@@ -163,6 +162,27 @@ class Interactions(unittest.TestCase):
         self.assertTrue(any(i['horses'][n]['toLane'] != j['horses'][n]['toLane']
                             for i, j in zip(a, b) for n in set(i['horses']) & set(j['horses']) - {'2'}))
         self.assertTrue((abs(baseline['P'] - changed['P']) > 1e-9).any())
+        # 反実仮想の具体例。直前の2番の動きで3番の希望進路が塞がれる。
+        def example(change):
+            return sim.simulate(CODE, K=K, field=f, rng=np.random.default_rng(SEED),
+                                intervention=change, trace_sample=1)
+        a, b = example(None), example((5, 2, 2.))
+        self.assertEqual(a['trace']['steps'][:5], b['trace']['steps'][:5])
+        for r in (a, b):
+            at = r['trace']['steps']
+            horse = at[6]['horses']['3']
+            print('試行1　5秒 ②速度', round(at[5]['horses']['2']['speed'], 6),
+                  '6秒 ③希望・実現・競合相手', horse['wanted'], horse['toLane'], horse['denied'],
+                  '外の距離', round(horse['outside'], 6), '余力', round(horse['reserve'], 6),
+                  '先頭600m', round(float(r['lead600'][1]), 6))
+        left, right = (r['trace']['steps'][6]['horses']['3'] for r in (a, b))
+        self.assertEqual(left['wanted'], right['wanted'])
+        self.assertEqual(left['toLane'], 1)
+        self.assertEqual(right['denied'], 2)
+        self.assertEqual(right['toLane'], 2)
+        self.assertGreater(right['outside'] - left['outside'], 1e-9)
+        self.assertGreater(left['reserve'] - right['reserve'], 1e-9)
+        self.assertGreater(abs(a['lead600'][1] - b['lead600'][1]), 1e-9)
 
     def test_one_run_and_row_order(self):
         for d in (1600, 1700):
@@ -224,6 +244,20 @@ class Interactions(unittest.TestCase):
                 self.assertEqual(row['shape'], f"{item['horse']}-{item['pace']}")
                 self.assertEqual(item['samples'], item['race']['v4']['samples'])
                 check_display(self, item['race'], np.array(row['splits']), data['nums'])
+
+    def test_no_silent_clipping_of_run(self):
+        sim, f = fixture(1600)
+        r = sim.simulate(CODE, K=K, field=f, rng=np.random.default_rng(SEED))
+        with patch.object(sm.om, 'widths', return_value=WIDTHS):
+            for key, bad in [('last3', 27.9), ('last3Free', 50.1), ('finish', 80.1)]:
+                race = sm.race_json(r, h=sim.h, scale=sim.pace_scale(r['race']))
+                h = race['horses']['1']
+                if key == 'finish':
+                    h[key]['gap'] = bad
+                else:
+                    h[key] = bad
+                with self.assertRaisesRegex(ValueError, '表示範囲外'):
+                    sm.clip_race(race)
 
     def test_stop_and_legacy_request(self):
         sim, f = fixture(1600)

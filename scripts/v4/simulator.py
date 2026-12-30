@@ -945,16 +945,20 @@ def clip_race(rj):
     """公開形式の範囲（app/paceForecast.ts の zod）に収め、範囲が表示の値を含むようにする。"""
     for h in rj['horses'].values():
         for p in h['positions']:
-            p['gap'] = float(min(p['gap'], 60.0))
+            if not 0. <= p['gap'] <= 60.:
+                raise ValueError('代表走の角の馬身差が表示範囲外です')
             p['lane'] = float(min(max(p['lane'], 0.0), 12.0))
             lo, hi = p['rankRange']
             p['rankRange'] = [max(1, min(lo, p['rank'])), max(hi, p['rank'])]
         for k in ('last3', 'last3Free'):
-            h[k] = float(min(max(h[k], 28.0), 50.0))
+            if not 28. <= h[k] <= 50.:
+                raise ValueError('代表走の上がりが表示範囲外です')
         lo, hi = h['last3Range']
         h['last3Range'] = [float(min(max(min(lo, h['last3']), 28.0), 50.0)), float(min(max(max(hi, h['last3']), 28.0), 50.0))]
-        h['finish']['gap'] = float(min(h['finish']['gap'], 80.0))
-    rj['pace']['early'] = float(min(max(rj['pace']['early'], -10), 10))
+        if not 0. <= h['finish']['gap'] <= 80.:
+            raise ValueError('代表走の着差が表示範囲外です')
+    if not -10. <= rj['pace']['early'] <= 10.:
+        raise ValueError('前半ペースの中央値が表示範囲外です')
     return rj
 
 

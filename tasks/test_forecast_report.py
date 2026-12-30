@@ -157,9 +157,10 @@ class ReportTests(unittest.TestCase):
             self.assertIn('序盤の時計区分が決まった後', panel)
             data['trackSummary']['motionVersion'] = 1
             self.assertIn('発馬から各馬の希望速度', report.track_details(data, folder))
-            data['trackSummary']['motionVersion'] = 99
-            with self.assertRaises(ValueError):
-                report.track_details(data, folder)
+            for version in (99, True, 1.0):
+                data['trackSummary']['motionVersion'] = version
+                with self.assertRaises(ValueError):
+                    report.track_details(data, folder)
             del data['trackSummary']['motionVersion']
             self.assertNotIn('<img', panel)
             for item in (source, path):

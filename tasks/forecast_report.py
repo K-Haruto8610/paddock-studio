@@ -77,7 +77,7 @@ def track_details(data, directory):
         return ''
     summary = data['trackSummary']
     if 'motionVersion' in summary:
-        if summary['motionVersion'] != 1:
+        if type(summary['motionVersion']) is not int or summary['motionVersion'] != 1:
             raise ValueError('馬場負荷の走行方式を確認できません。')
         adjustment = '発馬から各馬の希望速度に使う共通補正'
     else:
