@@ -19,6 +19,7 @@
 1 回の走りとして矛盾が無い。範囲（rankRange・last3Range）と確率はサンプルの分布から作る。
 """
 import argparse
+from functools import cache
 import json
 import sys
 import time
@@ -173,6 +174,13 @@ def course_templates(t, races, before):
         seg = g[g['shape'].map(lambda s: s[0]) == best]['shape'].iloc[0][1]
         out[key] = {'points': best, 'seg': seg, 'races': int(len(g)), 'share': float(vc.iloc[0] / len(g))}
     return out
+
+
+@cache
+def load_curve(venue, track, distance):
+    """当日馬場を使うときだけ、コースごとに全試行共通の曲率を用意する。"""
+    from track_load import LoadCurve
+    return LoadCurve(cs.race_course(venue, track, distance))
 
 
 def lead_marks(D):
@@ -556,6 +564,7 @@ class Sim:
         if field is not None and 'track' in field.attrs:
             from track_load import LoadState
             ground = LoadState(code, nums, field.attrs['track'], lead, marks, p1, P)
+            curve = load_curve(*key)
             lead = ground.lead
         vals = {**abil, **self._seg_vals(segs[0], D, 0.0, p1, K * n)}
         eps0 = self._noise('S0', K, n, rng, sample)
@@ -623,7 +632,7 @@ class Sim:
                     mu = mu + self.m2_k * P[:, None] * (norm_rank(gap) - 0.5)
                 proposal = gap + mu * (x_next - x) / (e_pos - x) + eps * (x_next - x) / (e_pos - s_pos)
                 gap = (proposal if ground is None else
-                       ground.advance(gap, proposal, last_lane, segs[i][0], x, x_next))
+                       ground.advance(gap, proposal, last_lane, curve.mean(x, x_next), x, x_next))
                 gap = gap - gap.min(1, keepdims=True)
                 x = x_next
                 hit = marks[np.isclose(marks, x_next)]
