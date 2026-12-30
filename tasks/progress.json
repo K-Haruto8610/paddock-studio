@@ -128,13 +128,13 @@
       "condition": null,
       "status": "作業中",
       "owner": "朝日杯FS全馬所見担当",
-      "updated_at": "2026-12-31T04:15:03+09:00",
+      "updated_at": "2026-12-31T04:15:07+09:00",
       "confirmation": null,
       "handoff": {
         "artifact": null,
-        "version": null,
+        "version": "ed0746513444",
         "check": null,
-        "next": "比較ID、確認済み・未確認の馬番を分け、対象馬の所見を残す。",
+        "next": "確認済みなし、未確認①～⑱。両版の全体と各展開の代表走、枠・騎手・過去走を点検して1冊にまとめる。",
         "reason": null,
         "resume_when": null
       }
