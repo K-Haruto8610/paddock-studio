@@ -111,12 +111,24 @@
 
 1. 当日記録の `track-input.json` に週間雨量、確定結果、対象外の理由と原本の出典を残す。v4 の履歴表には従来どおり前日までの結果だけを使う。別経路で当日資料を受け取り、同場・同芝ダ・同距離・同クラス帯の過去時計を、前半600m、年齢帯、頭数、馬場区分が近いほど重く扱う。新馬と未勝利は同じ帯、過去の年齢帯は出走馬の年齢から近似する。先行レースの時計がその基準からどれだけずれたかを測る。オッズ、人気、対象自身や後続レースの結果、一日全体で計算した時計は使わない。
 2. `track-estimate.json` の `load` は走りにくさの試算（0〜1）。`offsetSec600` は既存の馬場区分を含む基準時計に追加する600mあたりの共通秒差。先行レースがない時点では測定値と降雨の事前推定を使う。比較例のない先行レースは `referenceN=0`、残差なし。芝のクッション値はダートに使わず、ダートの共通秒差は先行結果のみによる。含水率は路盤・コース差を十分に補正できていない。
-3. 各馬の `sensitivity` が正なら同じ芝ダの稍重以上で良よりレース内の相対時計が遅い。良と稍重以上の小さい側の標本数で縮小する。片方が0件なら個性は未判定で0とし、`dryN` と `wetN` を必ず添える。初出走や道悪経験不足でも、ペース・進路・仕掛けで負荷は変わる。
+3. 各馬の `sensitivity` が正なら、同じ芝ダの稍重以上で良よりレース内の相対時計が遅くなる予測。本人の湿乾差に、良での走りと他産駒に基づく事前推定を組み合わせる。本人に湿乾の比較例がないときは事前推定だけを使う。
 4. 抽選済みの最初の3標識の先頭時計は維持する。発馬から消耗を積算し、最初の観測点以降、前との差を詰める要求、カーブの曲率・推定進路、4角とゴールの含水率差と消耗を各区間で反映する。相対的に外を回ると曲線の負荷が増す仮説であり、スロットは内柵からの実測距離ではない。内の芝の傷みや外有利を一律に仮定しない。各馬の補正後に先頭時計を更新して、次の区間へ渡す。
 5. 当日の `regime-trials.json` の `trackSummary.horses` に、全展開を合わせた試行の馬別中央値を残す。`fatigue` はゴール時の馬場由来の消耗指数（0〜1）、`effectSec` は個別に加えた秒差の累計、`accelerationLossSec` はそのうち追い上げの制約分。共通時計・隊列の変化を通した間接効果を含まないため、予想走破秒の前後差にはならない。試行に観測・推定の両ファイルの SHA-256 を記録して原本と照合する。
 
+#### 道悪適性の事前推定
+
+[良の走りの事前登録](wet-fit-prereg.md)（`276e45c`）と[血統の事前登録](wet-family-prereg.md)（`7b63704`）に基づく試算。
+[wet_fit.py](../scripts/v4/wet_fit.py) は2020年から出馬表の `resultsThrough` までの同芝ダで、正常完走し走破と上がりのある走だけを使う。本人の走破と上がりのレース内偏差は従来と同じ。本人ごとの `track-estimate.json` の `horses[馬番]` に次の根拠を残す（`method=wet-fit/v1`）。
+
+- 走法の手掛かりは、良の直近3走以内で初めに記録された角の前方度 `styleFront`（先頭1、最後尾0）と4角までの上昇幅 `styleGain`。加速の手掛かり `accelSec` は終盤600mの前後で600mあたり何秒速くなったかを同じレースの中央値からの偏差で表したもの。各指標は中央値と観測走数 `styleN`・`gainN`・`accelN` を記録する。映像による走法、瞬間的な加速度、蹄の滑りは測っていない。
+- 出走馬を全て除く比較馬 `peerN` 頭について、初道悪より前の良での上記3項目から、その後の湿乾差を予測する重み付きリッジ回帰を当てる。走法と加速の寄与を観測走数で縮め、`motionPrior = stylePrior + accelPrior`。未観測の項目や比較馬30頭未満のときは該当の寄与が0。
+- [wet_family.py](../scripts/v4/wet_family.py) は父と母父がそれぞれ同じ他馬のうち、良・道悪両方を走った馬の実頭数を `sireN`・`damSireN` に残す。本人を除いた湿乾差を縮めた `sirePrior` と `damSirePrior` を2対1で合成して `familyPrior` とする。比較例がある片方だけでも使える。海外馬等で全桁0の親番号は未登録として名前だけを残し、同名で結合しない。照合にはJV-Dataの競走馬マスターの静的な親子関係を用いる。発走当時のマスターの完全な複製は必要とせず、累積成績は読まない。
+- `prior` は `familyWeight × familyPrior + (1 − familyWeight) × motionPrior` を±0.5に収めた値。両方あれば各半分、片方だけならその推定、両方なければ0。良 `dryN` と道悪 `wetN` の少ない側の走数を m とし、`ownWeight = m / (m + 4)`。従来の縮小済みの本人分 `direct` に `(1 − ownWeight) × prior` を加え、±0.5に収めたものが `sensitivity`（600mあたりの秒相当）。消耗や加速への反映経路は共通。血統と走りの影響が独立かどうか、実際に得意な馬を識別できるかは未検証。
+
 ```paddock-checks
 {"id":"jra-measurements","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_measurements.py"]}
+{"id":"wet-fit","env":"machine","argv":["python","-m","unittest","discover","-s","tests","-p","test_wet_fit.py"],"inputs":[]}
+{"id":"wet-family","env":"machine","argv":["python","-m","unittest","discover","-s","tests","-p","test_wet_family.py"],"inputs":[]}
 {"id":"track-load","env":"machine","argv":["python","-m","unittest","discover","-s","tests","-p","test_track_load.py"],"inputs":[]}
 {"id":"track-input","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_track_input.py"]}
 {"id":"race-day","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_race_day.py"]}

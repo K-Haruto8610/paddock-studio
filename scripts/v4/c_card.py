@@ -197,7 +197,7 @@ def fields(today_s, codes, blank=(), *, going, track_input=None):
         f.attrs['inputs'] = {'going': going if going == 'db' else going[code], 'resultsThrough': through}
         if track_input is not None:
             import track_load
-            track_load.prepare(track_input, code, f, races, runs)
+            track_load.prepare(track_input, code, f, races, runs, pymysql_kwargs=dd.settings.pymysql_kwargs)
         out[code] = f
     return out
 

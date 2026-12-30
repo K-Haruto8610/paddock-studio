@@ -8,6 +8,11 @@ import unicodedata
 
 import numpy as np
 
+if __package__:
+    from . import wet_fit
+else:
+    import wet_fit
+
 VERSION = 'paddock.track-estimate/v1'
 GOING_CODE = {'良': 1, '稍重': 2, '重': 3, '不良': 4}
 RAIN = {'晴': 0, '曇': 0, '小雨': .5, '小雪': .5, '雨': 1, '雪': 1}
@@ -126,27 +131,23 @@ def reference(p, history):
                 residualSec600=float(np.clip(delta, -1.5, 1.5)))
 
 
-def history_inputs(code, field, races, runs, prior):
+def history_inputs(code, field, races, runs, prior, *, pedigree=None, pymysql_kwargs=None):
     """履歴の許可列だけを対象日より前に制限。3F/時計の比較はレース内偏差で行う。"""
     race = field.attrs['race']
-    past = races.loc[(races.date < code[:8]) & (races.surface == race.surface) & races.going.between(1, 4),
+    cutoff = field.attrs['inputs']['resultsThrough']
+    _check(re.fullmatch('[0-9]{8}', cutoff) and cutoff < code[:8] == str(race.date), '履歴締切・対象日')
+    past = races.loc[races.date.between('20200101', cutoff) & (races.surface == race.surface) & races.going.between(1, 4),
                       ['date', 'venue', 'field', 'distance', 'going', 'cls', 'lead']]
-    use = runs.loc[(runs.date < code[:8]) & runs.RACE_CODE.isin(past.index) & runs.normal & runs.fin.notna()
-                   & runs.soha.notna() & runs.last3.notna(), ['RACE_CODE', 'horse', 'age', 'soha', 'last3', 'fin']].copy()
-    _check((use.RACE_CODE.str[:8] < code[:8]).all(), '過去走の開催日')
+    _check(past.index.is_unique and (past.index.str[:8] == past.date).all(), '過去競走の開催日・重複')
+    use = runs.loc[runs.date.between('20200101', cutoff) & runs.RACE_CODE.isin(past.index) & runs.normal & runs.fin.notna()
+                   & runs.soha.notna() & runs.last3.notna(),
+                   ['RACE_CODE', 'date', 'horse', 'age', 'soha', 'last3', 'fin', *wet_fit.CORNERS]].copy()
+    _check((use.RACE_CODE.str[:8] == use.date).all(), '過去走の開催日')
     by = use.groupby('RACE_CODE')
     use['diff'] = (.55 * (use.last3 - by.last3.transform('median'))
                    + .45 * (use.soha - by.soha.transform('median')) * 600 / use.RACE_CODE.map(past.distance)).clip(-2, 2)
     use['wet'] = use.RACE_CODE.map(past.going) >= 2
-    subset = use[use.horse.isin(field.horse)]
-    horses = {}
-    for num, horse in zip(field.UMABAN, field.horse, strict=True):
-        sample = subset[subset.horse == horse]
-        wet, dry = sample.loc[sample.wet, 'diff'], sample.loc[~sample.wet, 'diff']
-        n = min(len(wet), len(dry))
-        delta = (wet.median() - dry.median()) if n else 0.
-        horses[str(int(num))] = dict(wetN=len(wet), dryN=len(dry),
-                                     sensitivity=float(np.clip(delta * n / (n + 4), -.5, .5)))
+    horses = wet_fit.estimate(field, use, past, pedigree=pedigree, cutoff=cutoff, pymysql_kwargs=pymysql_kwargs)
     ref = past[(past.venue == race.venue) & past.distance.isin([p['distance'] for p in prior])].copy()
     ref['win'] = use[use.fin == 1].groupby('RACE_CODE').soha.min().reindex(ref.index)
     ref['late'] = by.last3.median().reindex(ref.index)
@@ -179,12 +180,13 @@ def environment(obs, refs):
                 moistureContrast=corner, rainIndex=rain, prior=refs)
 
 
-def prepare(path, code, field, races, runs):
+def prepare(path, code, field, races, runs, *, pedigree=None, pymysql_kwargs=None):
     """非公開の観測値と推定値を同じ保存版に固定。公開形式 v4.inputs は変えない。"""
     inputs = field.attrs['inputs']
     _check(re.fullmatch('[0-9]{8}', inputs['resultsThrough']) and inputs['resultsThrough'] < code[:8], '履歴締切')
     obs, digest = read(path, code, field.attrs['race'], inputs['going'])
-    horses, refs = history_inputs(code, field, races, runs, obs['prior'])
+    horses, refs = history_inputs(code, field, races, runs, obs['prior'], pedigree=pedigree,
+                                  pymysql_kwargs=pymysql_kwargs)
     estimate = dict(schema=VERSION, raceId=code, inputSHA256=digest, recordedAt=obs['recordedAt'],
                     resultsThrough=inputs['resultsThrough'], horses=horses, **environment(obs, refs))
     raw = json.dumps(estimate, ensure_ascii=False, indent=1, allow_nan=False).encode('utf-8')
