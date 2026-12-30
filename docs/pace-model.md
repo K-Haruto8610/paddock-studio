@@ -68,7 +68,7 @@
   }
 }
 ```
-- 任意 `regimes`（展開別予想、2026-12-15 から出馬表のレースに必ず付ける。`scripts/v4/regime_card.py`）：`top` は「3角先頭の馬（`horse`）× 前半600mの時計区分（`pace`：fast・medium・slow）」の同時確率の上位3つで、`probability`・形ごとの標本数 `samples`・代表の1本の番号 `sample`・その1本のレースの中身 `race`（上の `corners`・`horses`・`pace` と同じ形）を持つ。`other` は残りの確率の合計、`cuts` は時計区分の境界（秒）、`cutsFrom.basis` は境界を取った過去レース（`venue`＝同じ競馬場・芝ダート・距離、`allVenues`＝全競馬場）、`samples`・`seed`・`model`（モデルのファイルと SHA-256）。確率は勝率ではない。画面は通常予想の横に3つを並べ、選んだ形の `race` で再生し、動画は形ごとに保存する。`race` の `pace` は通常予想と同じ物差し（`check_published.mjs` で検査）。阪神JF（2026121309050411）だけは試験版のまま `app/jfRegimes.json` に同梱。
+- 任意 `regimes`（展開別予想、2026-12-15 から出馬表のレースに必ず付ける。`scripts/v4/regime_card.py`）：`top` は「初角先頭の馬（`horse`）× 前半3区間の時計区分（`pace`：fast・medium・slow）」の同時確率の上位3つで、`probability`・形ごとの標本数 `samples`・代表の1本の番号 `sample`・その1本のレースの中身 `race`（上の `corners`・`horses`・`pace` と同じ形）を持つ。`other` は残りの確率の合計、`cuts` は時計区分の境界（秒）、`cutsFrom.basis` は境界を取った過去レース（`venue`＝同じ競馬場・芝ダート・距離、`allVenues`＝全競馬場）、`samples`・`seed`・`model`（モデルのファイルと SHA-256）。確率は勝率ではない。画面は通常予想の横に3つを並べ、選んだ形の `race` で再生し、動画は形ごとに保存する。`race` の `pace` は通常予想と同じ物差し（`check_published.mjs` で検査）。阪神JF（2026121309050411）だけは試験版のまま `app/jfRegimes.json` に同梱。
 - 出走馬全頭がそろい、出走していない馬番を含まず、全頭の角が `corners` と一致するレースだけを使う。合わないレースは理由を表示して旧モデル（通過順位モデル）で再生する。
 - 再生：角ごとに番手順で並べ、馬身差×（馬の表示倍率）で前後、`lane` で内外に置く。重なる場合は後ろへずらすだけで、順位と内外の左右関係は保つ。実績データは一切使わない（`check_pace.mjs` で検査）。
 
@@ -93,16 +93,84 @@
 
 ### 当日の馬場情報
 
-日本時間の開催日に `python scripts/publish_race.py <RACE_CODE>` を実行すると、発走前に次の4項目を自動で記録する。出馬表の照合は従来どおり先に行う。
+日本時間の開催日に `python scripts/publish_race.py <RACE_CODE>` を実行すると、発走前に次の資料を自動で記録する。出馬表の照合は従来どおり先に行う。
 
 - JRA出馬表の天候と当該レースの芝またはダートの馬場状態。開催日・競馬場・開催回・日次・レース番号・GⅠ名・コースと発走時刻を確認する。
 - JRA馬場情報の芝クッション値と含水率。芝・ダート別にゴール前と4コーナーを記録する。それぞれ同じ競馬場の当日最新の測定時刻を保持し、含水率の注記も保存する。
 
-測定日時と取得日時は日本時間で別々に残る。4項目のうち予想に使うのは従来の `going` のみ。発表前や通信失敗、開催や時刻の不一致ならエラーを確認して発走前に再実行する。前日以前の試算、翌日以降の再現、作成済みの `--apply` は当日の情報を再取得しない。
+- JRA週間情報の当日発表時点までの雨量とその前6日分。発表後の雨量を推測で補わず、取得時の天候も使う。
+- 取得したレース一覧で既に確定し詳細成績のある、同じ開催日の同場・同じ芝かダートの平地先行レース。対象より小さなレース番号で、発走と取得が対象の発走前のものに限る。先行結果のコース、クラス、年齢条件、頭数、勝ち時計、全完走馬の上がり中央値、前半600mを使う。100mで始まるコースはラップを線形補間して600mを求める。
 
-出馬表の `conditions` と `outputs/race-conditions/<RACE_CODE>/<取得日時>/conditions.json` で照合できる。取得回ごとにJRAの原資料、出典URL・取得時刻・SHA-256、出馬表を保存する。生成が終わるとAI単独の予想ファイル2件も同じ場所に残り、再作成で過去の記録を置き換えない。田原氏の事前記録があれば[両版](tahara25.md)を同条件で固定する。公開データに測定値を追加しない。
+測定日時と取得日時は日本時間で別々に残る。発表前、通信失敗、時刻や開催の不一致、週間表や先行成績の形式不明があれば、当日の正式予想は停止する。先行成績を取得できなかった場合を0件として扱わない。原因を確認して発走前に再実行すると、別の取得回として保存する。
+
+出馬表の `conditions` と `outputs/race-conditions/<RACE_CODE>/<取得日時>/conditions.json` で照合できる。取得回ごとにJRAの原資料、出典URL・取得時刻・SHA-256、出馬表を保存する。生成が終わるとAI単独の予想ファイル2件と展開試行も同じ場所に残り、再作成で過去の記録を置き換えない。田原氏の事前記録があれば[両版](tahara25.md)を同条件で固定する。公開データに測定値を追加しない。
+
+前日以前の試算と翌日以降の通常実行には、当日の観測を渡さない。当日の補正を含めて再計算するには、当時の観測、出馬表、同じ締切の履歴、同じモデルと実装が必要になる。`--apply` は作成済みの予想を反映する操作で、観測の再取得や予想の再生成は行わない。既存の保存版に新しい補正を遡って加えない。
+
+#### 当日馬場を余力と加速に反映する仕組み
+
+[事前登録](track-load-prereg.md)（`2ed0e64`）では主系への統合を保留していた。2026年12月31日のオーナーのマージ指示により、制作機で使用中の当日予想の機能を主系に統合する。精度改善を根拠にした採用判断と公表には、引き続き別途の検証と判断が必要になる。係数は機能確認用の仮説で、実際のグリップ力や未知の競走での精度改善は未検証。
+
+[当日の作成処理](../scripts/publish_race.py)は毎回、取得した `track-input.json` を [v4](../scripts/v4/c_card.py) に渡す。[track_load.py](../scripts/v4/track_load.py) の推定を通常、展開別、田原比較に共通で使う。既存方策の学習列は変えない。
+
+1. `track-input.json` に週間雨量、確定結果、対象外の理由と原本の出典を残す。当日に取得した先行成績と比べる過去の競走は同場・同芝ダ・同距離・同クラス帯に限る。新馬と未勝利は同じ帯、1〜3勝クラスは別々、オープン以上はまとめる。過去の年齢帯は出走馬の年齢から近似する。オッズ、人気、対象自身や後続レースの結果、一日全体で計算した時計は使わない。
+2. 先行レースごとに、前半600m、頭数、馬場区分、年齢帯の近さで各過去競走に重みを付け、勝ち時計と上がりの基準をそれぞれ重み付き中央値で求める。勝ち時計の差を600m換算した値と上がりの差を45対55で混ぜ、**混合後**に±1.5秒に収める。過去競走の重みの合計を W とし、当該先行レースの重みを `W / (8 + W)` とする。比較例がなければ `referenceN=0`、残差なし、重み0とする。
+3. 各馬の `sensitivity` が正なら、同じ芝ダの稍重以上で良よりレース内の相対時計が遅くなる予測。本人の湿乾差に、良での走りと他産駒に基づく事前推定を組み合わせる。本人に湿乾の比較例がないときは事前推定だけを使う。
+4. `track-estimate.json` の `offsetSec600` は、既存の馬場区分を含む基準時計に全馬一律で加える項だけを表す。先行レースの残差と事前値（重み2）を重み付き平均し、±0.75秒/600mに収める。芝では測定値・雨量・天候から事前値を推定し、ダートでは事前値を0とする。ダートのこの項に寄与するのは先行成績だけで、比較できる先行成績がなければ0になる。
+5. `load` は走りにくさの試算（0〜1）。ダートでも馬場区分・含水率・雨量・天候が効く。芝クッション値は芝にだけ使う。抽選済みの最初の3標識の先頭時計は維持する。発馬から消耗を積算し、最初の観測点以降、前との差を詰める要求、カーブの曲率・推定進路、4角とゴールの含水率差と消耗を各区間で反映する。相対的に外を回ると曲線の負荷が増す仮説であり、スロットは内柵からの実測距離ではない。内の芝の傷みや外有利を一律に仮定しない。第3標識を過ぎた分に共通項と個別補正（±0.6秒/600m）を適用する。
+6. [シミュレーター](../scripts/v4/simulator.py)は、個別補正の前後で各試行の最小秒差がどう動いたかを積算し、各標識の先頭時計に反映する。`offsetSec600` が0でも、進路・要求加速・それまでの消耗などによる個別補正で、先頭と全馬の時計が同方向に動くことがある。基準時計が織り込んだ馬場の影響とこの補正が重なる可能性があり、精度への影響は未検証。含水率も路盤・コース差を十分に補正できていない。
+7. 当日の `regime-trials.json` の `trackSummary.horses` に、全展開を合わせた試行の馬別中央値を残す。`fatigue` はゴール時の馬場由来の消耗指数（0〜1）、`effectSec` は個別に加えた秒差の累計、`accelerationLossSec` はそのうち追い上げの制約分。共通時計・隊列の変化を通した間接効果を含まないため、予想走破秒の前後差にはならない。試行に観測・推定の両ファイルの SHA-256 を記録して原本と照合する。
+
+#### 道悪適性の事前推定
+
+[良の走りの事前登録](wet-fit-prereg.md)（`276e45c`）と[血統の事前登録](wet-family-prereg.md)（`7b63704`）に基づく試算。
+
+当日の正式経路では、[履歴の抽出](../scripts/v4/track_load.py)で**本人・比較馬・血統別の成績と、先行レースの比較に使う過去競走**をすべて2020年1月1日から `resultsThrough` まで（両端を含む）にそろえる。`resultsThrough` は作成時点にDBにある対象日前の最終結果日で、対象日以降なら処理を止める。履歴表に締切より新しい行や2020年より前の行があれば除く。当日の先行成績は別途取得した観測としてのみ使う。
+
+[事前登録](wet-fit-prereg.md)で想定した共通の先行レース比較は、対照版でも履歴を同期間にそろえた場合に成り立つ。期間外の行が対照版だけに入ると、比較件数・残差や `load`・`offsetSec600` も変わり得る。その差を道悪適性の推定だけによる効果とは扱えない。[締切の検査](../tests/test_track_load.py)の `test_cutoff_before_target_day` で、対象日前でも締切後の成績が比較に入らないことを確認できる。
+
+[wet_fit.py](../scripts/v4/wet_fit.py) は対象と同じ芝ダで正常完走し、走破と上がりのある走だけを使う。本人の走破と上がりのレース内偏差は従来と同じ。本人ごとの `track-estimate.json` の `horses[馬番]` に次の根拠を残す（`method=wet-fit/v1`）。
+
+- 走法の手掛かりは、良の直近3走以内で初めに記録された角の前方度 `styleFront`（先頭1、最後尾0）と4角までの上昇幅 `styleGain`。加速の手掛かり `accelSec` は終盤600mの前後で600mあたり何秒速くなったかを同じレースの中央値からの偏差で表したもの。各指標は中央値と観測走数 `styleN`・`gainN`・`accelN` を記録する。映像による走法、瞬間的な加速度、蹄の滑りは測っていない。
+- 出走馬を全て除く比較馬 `peerN` 頭について、初道悪より前の良での上記3項目から、その後の湿乾差を予測する重み付きリッジ回帰を当てる。走法と加速の寄与を観測走数で縮め、`motionPrior = stylePrior + accelPrior`。未観測の項目や比較馬30頭未満のときは該当の寄与が0。
+- [wet_family.py](../scripts/v4/wet_family.py) は父と母父がそれぞれ同じ他馬のうち、良・道悪両方を走った馬の実頭数を `sireN`・`damSireN` に残す。本人を除いた湿乾差を縮めた `sirePrior` と `damSirePrior` を2対1で合成して `familyPrior` とする。比較例がある片方だけでも使える。海外馬等で全桁0の親番号は未登録として名前だけを残し、同名で結合しない。照合にはJV-Dataの競走馬マスターの静的な親子関係を用いる。発走当時のマスターの完全な複製は必要とせず、累積成績は読まない。
+- `prior` は `familyWeight × familyPrior + (1 − familyWeight) × motionPrior` を±0.5に収めた値。両方あれば各半分、片方だけならその推定、両方なければ0。良 `dryN` と道悪 `wetN` の少ない側の走数を m とし、`ownWeight = m / (m + 4)`。従来の縮小済みの本人分 `direct` に `(1 − ownWeight) × prior` を加え、±0.5に収めたものが `sensitivity`（600mあたりの秒相当）。消耗や加速への反映経路は共通。血統と走りの影響が独立かどうか、実際に得意な馬を識別できるかは未検証。
 
 ```paddock-checks
 {"id":"jra-measurements","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_measurements.py"]}
+{"id":"wet-fit","env":"machine","argv":["python","-m","unittest","discover","-s","tests","-p","test_wet_fit.py"],"inputs":[]}
+{"id":"wet-family","env":"machine","argv":["python","-m","unittest","discover","-s","tests","-p","test_wet_family.py"],"inputs":[]}
+{"id":"track-load","env":"machine","argv":["python","-m","unittest","discover","-s","tests","-p","test_track_load.py"],"inputs":[]}
+{"id":"track-input","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_track_input.py"]}
 {"id":"race-day","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_race_day.py"]}
+```
+
+### 展開別の全試行と勝ち馬別の集計
+
+`publish_race.py` の作成時に、AI本体の展開別予想で走らせた1,000本を `outputs/release/<RACE_CODE>/v4/regime-trials/<RACE_CODE>.json` に保存する。当日は取得日時ごとのフォルダーにも `regime-trials.json` として残す。どちらも非公開。通常予想の `what-if`、田原25%版とは試行番号を結合しない。過去の代表走や馬ごとの中央値から試行を復元することはできない。
+
+- `paddock.regime-trials/v1` の `cells` は初角先頭の馬番と前半3区間の時計区分の全組。モデルの確率 `probability` と実際の抽選本数 `samples` を区別する。最初の角は `corners[0]`、前半の終了地点は `marks[2]`。例えば2,500mでは最初の区間が100mで、前半3区間は500m。
+- `trials` の1行が1試行。`sample` は0始まり。`shape` は `1-fast` などの「馬番-時計区分」。`marks` は各標識、`corners[].order` は各角、`finish` はゴールの通過順で、いずれも先頭から馬番を並べる。`splits`（標識ごとの累積秒）、`corners[].gap`（先頭との秒差）、`corners[].lane`（内から0始まりの参考位置）、`times`（ゴール秒）は馬番一覧 `nums` の列順。時計が同じときも列順を保つ。
+- [集計](../scripts/v4/regime_trials.py)では展開・勝ち馬の両方、片方、または指定なしで絞る。`shapeSamples` は展開該当数、`samples` は絞り込み後の本数。勝ち馬指定時の `winnerProbability` は後者を前者で割る。`horses` の `counts` と `probabilities` は1着から最下位の順。`top2`、`top3`、`top5` は各馬の入着と、`pairs` の2頭が同時に入った件数と割合。分母は絞り込み後の本数。全試行の集計も各行を1回だけ数える。分母が0の率は `None`。
+
+生成時に全試行とメタデータの SHA-256 を `sha256` に固定する。書き出し・集計時に照合し、別試行の角やゴール一式が混入した場合も停止する。後から追加する `files` は対象外で、予想ファイル2件の SHA-256 を別に照合する。
+
+リポジトリのルートから、対象の開催IDと馬番・展開を指定する例。
+
+```python
+import json
+from pathlib import Path
+from scripts.v4 import regime_trials as rt
+
+code = "<RACE_CODE>"
+base = Path("outputs/release") / code / "v4"
+data = json.loads((base / "regime-trials" / f"{code}.json").read_bytes())
+rt.verify_files(data, {name: (base / name).read_bytes() for name in rt.FILES})
+index = rt.Summaries(data)
+print(index.summarize(shape="1-fast", winner=2))
+print(index.summarize()["pairs"])
+```
+
+```paddock-checks
+{"id":"regime-trials","env":"ci","argv":["python","-m","unittest","discover","-s","tests","-p","test_workflow_regime_trials.py"]}
 ```

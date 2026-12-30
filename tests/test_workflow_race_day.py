@@ -15,6 +15,7 @@ import race_day as day
 sys.path.insert(0, 'scripts/v4')
 from pair_metrics import latest_pair
 from tahara_pair import freeze
+import regime_trials as rt
 
 CODE = '2026122009050611'
 AT = datetime.fromisoformat('2026-12-20T13:00:00+09:00')
@@ -26,6 +27,13 @@ CARD = """<div id="syutsuba"><div class="cell date">2026年12月20日（日曜�
 <thead><div class="cell baba">天候 晴 芝 良</div>"""
 PART = '<div id="rcB" title="阪神"><div class="unit"><div class="time">12月20日（日曜）{}時30分</div>{}</div></div>'
 SURFACE = '<div class="{}"><span class="mg">{}</span><span class="m4c">{}</span></div>'
+WEEK = ('<h2>第5回阪神競馬第6日<span>（2026年12月20日（日曜））</span></h2>'
+        '<h2>週間情報</h2><table><div class="opt">12月20日（日曜）8時現在</div><thead><th></th>'
+        + ''.join(f'<th>{14+i}日（{w}曜）</th>' for i, w in enumerate('月火水木金土日'))
+        + '</thead><tr class="rain"><th>雨量（ミリメートル）</th>' + '<td>0.0</td>'*7 + '</tr></table>')
+LIST = ('<table id="race_list"><tbody>'
+        + ''.join(f'<tr><th><img alt="{n}レース"></th><td class="result">未確定</td></tr>' for n in range(1, 13))
+        + '</tbody></table>')
 
 
 def card(code):
@@ -42,7 +50,8 @@ class RaceDayTest(unittest.TestCase):
         self.path.write_bytes(day.encode(dict(card(CODE), conditions={'going': '良', 'weather': '晴'})))
         self.docs = {
             'meetings': """<a onclick="doAction('/JRADB/accessD.html','pw01drl00092026050620261220/B5')">阪神</a>""",
-            'races': '<a href="/JRADB/accessD.html?CNAME=pw01dde0109202605061120261220/A0">',
+            'races': '<a href="/JRADB/accessD.html?CNAME=pw01dde0109202605061120261220/A0">' + LIST,
+            'weekly': WEEK,
             'card': CARD,
             'cushion': PART.format(7, '<div class="cushion">9.0</div>'),
             'moist': PART.format(5, SURFACE.format('turf', 12.7, 13.7) + SURFACE.format('dirt', 7.4, 6.8))}
@@ -55,6 +64,8 @@ class RaceDayTest(unittest.TestCase):
         self.assertEqual(max_age, 0)
         if label == 'card':
             self.assertTrue(url.endswith('pw01dde0109202605061120261220/A0'))
+        if label == 'weekly':
+            self.assertTrue(url.endswith('/keiba/baba/index2.html'))
         return self.docs[label].encode('cp932' if label in ('moist', 'cushion') else 'utf-8')
 
     def command(self, python, *args):
@@ -63,6 +74,14 @@ class RaceDayTest(unittest.TestCase):
             out.mkdir()
             going = args[args.index('--going') + 1]
             snap = json.loads(self.path.read_bytes())
+            track = Path(args[args.index('--track-input') + 1])
+            inputs = json.loads(track.read_bytes())
+            self.assertEqual(inputs['conditions'], snap['conditions'])
+            self.assertEqual(inputs['prior'], [])
+            self.assertEqual(len(inputs['skipped']), 10)
+            digest = hashlib.sha256(track.read_bytes()).hexdigest()
+            estimate = day.encode(dict(inputSHA256=digest, raceId=CODE, recordedAt=inputs['recordedAt']))
+            track.with_name('track-estimate.json').write_bytes(estimate)
             self.assertEqual(snap['conditions']['going'], going)
             self.assertEqual(going, '稍重')
             data = {CODE: {'v4': {'inputs': {'going': going}}}}
@@ -77,6 +96,20 @@ class RaceDayTest(unittest.TestCase):
                 files = {f'{key}/{p.name}': p.read_bytes() for p in out.iterdir() for key in ('ai', 'tahara25')}
                 files['entries.json'] = self.path.read_bytes()
                 self.pending = freeze(stage, pair, files)
+            names = {str(h['number']): h['name'] for h in snap['horses'] if h['status'] == 'entered'}
+            nums = list(map(int, names))
+            gap = [i/4 for i in range(len(nums))]
+            cells = [dict(horse=n, pace=p, probability=1/(3*len(nums)), samples=int(n == nums[0] and p == 'medium'))
+                     for n in nums for p in rt.PACES]
+            res = dict(code=CODE, K=1, nums=nums, marks=[200, 400, 600, 800], T=[[48 + x for x in gap]],
+                       lead=[[12, 24, 36, 48]], gap={'c3': [gap]}, lane={'c3': [[0]*len(nums)]},
+                       mark_gap={m: [gap] for m in [200, 400, 600, 800]})
+            trial = rt.capture(res, [1], cells, dict(samples=1, seed=42, cuts=[35, 37]), corners={3: 'c3'}, names=names)
+            trial['trackSummary'] = dict(inputSHA256=digest, estimateSHA256=hashlib.sha256(estimate).hexdigest(),
+                                         horses={str(n): dict(fatigue=0., accelerationLossSec=0., effectSec=0.)
+                                                 for n in nums})
+            trial['sha256'] = rt._digest(trial)
+            rt.write(trial, out / 'regime-trials', {name: (out / name).read_bytes() for name in rt.FILES})
 
     def board(self):
         board = self.root / 'data/tahara' / self.path.name
@@ -97,6 +130,7 @@ class RaceDayTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((path / meta['file']).read_bytes()).hexdigest(), meta['sha256'])
         for file in ('forecasts.json', 'pace_forecasts.json'):
             self.assertEqual((self.work / 'v4' / file).read_bytes(), (path / file).read_bytes())
+        self.assertEqual((self.work / 'v4/regime-trials' / self.path.name).read_bytes(), (path / 'regime-trials.json').read_bytes())
         self.board()
         self.clock.return_value += timedelta(minutes=1)
         self.docs['card'] = CARD.replace('雨', '小雨')
@@ -106,9 +140,52 @@ class RaceDayTest(unittest.TestCase):
         self.assertFalse(self.pending.exists())
         current = json.loads(self.path.read_bytes())['conditions']
         self.assertNotEqual(first['archive'], current['archive'])
+        self.assertEqual((self.work / 'v4/regime-trials' / self.path.name).read_bytes(),
+                         (self.root / current['archive'] / 'regime-trials.json').read_bytes())
         self.assertEqual(current['weather'], '小雨')
         self.assertEqual(first, json.loads((path / 'entries.json').read_bytes())['conditions'])
-        self.assertEqual(self.fetch.call_count, 10)
+        self.assertEqual(self.fetch.call_count, 12)
+
+    def test_track_file_changed_after_calculation(self):
+        def changed(*cmd):
+            self.command(*cmd)
+            if '--track-input' in cmd:
+                Path(cmd[cmd.index('--track-input') + 1]).write_bytes(b'{}')
+        self.run.side_effect = changed
+        with self.assertRaisesRegex(ValueError, '馬場推定入力'):
+            pub.build(CODE, self.work)
+        self.assertFalse(self.work.exists())
+
+    def test_track_originals_and_estimate_are_bound(self):
+        pub.build(CODE, self.work)
+        record = json.loads((self.work / 'conditions.json').read_bytes())
+        directory = self.root / record['conditions']['archive']
+        data = json.loads((directory / 'regime-trials.json').read_bytes())
+        for name in ('races.html', 'weekly.html', 'moist.html', 'track-estimate.json'):
+            path = directory / name
+            before = path.read_bytes()
+            path.write_bytes(before + b' ')
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                day.verify_track(directory, record, data)
+            path.write_bytes(before)
+        with self.assertRaises(ValueError):
+            day.verify_track(directory, record, dict(data, trackSummary={}))
+
+    def test_mismatched_trial_source_cannot_replace_release(self):
+        self.work.mkdir(parents=True)
+        kept = self.work / 'previous'
+        kept.write_bytes(b'old')
+
+        def changed(*cmd):
+            self.command(*cmd)
+            if 'scripts/v4/c_card.py' in cmd:
+                path = Path(cmd[cmd.index('--out') + 1]) / 'forecasts.json'
+                path.write_bytes(path.read_bytes() + b' ')
+
+        self.run.side_effect = changed
+        with self.assertRaisesRegex(ValueError, '展開試行の保存元'):
+            pub.build(CODE, self.work)
+        self.assertEqual(kept.read_bytes(), b'old')
 
     def test_refuse_wrong_or_unannounced_card_and_closed_race(self):
         for a, b in [('阪神', '京都'), ('2026年', '2025年'), ('11レース', '10レース'),

@@ -1,4 +1,4 @@
-"""当日のJRA出馬表と馬場測定値を取得する。モデルに使うのは従来の going だけ。"""
+"""当日のJRA出馬表・馬場測定値・週間雨量・先行レースの確定結果を取得する。"""
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -10,6 +10,7 @@ import tempfile
 import jra_card as entries
 import g1_master
 import jra_client
+import jra_track
 from jra_measurements import parse_measurements
 
 JST = timezone(timedelta(hours=9))
@@ -73,8 +74,13 @@ def encode(data):
     return json.dumps(data, ensure_ascii=False, indent=1, allow_nan=False).encode('utf-8')
 
 
-def collect(snap, directory, board_post):
-    """同じ取得回の原本と出典をまとめる。途中の失敗で保存出馬表を更新しない。"""
+def decode(label, raw):
+    if label in ('cushion', 'moist'):
+        return raw.decode('cp932')  # JRA baba2025.js が両断片に指定する Shift_JIS
+    return jra_client._decode(raw)
+
+
+def reader(directory):
     sources = {}
 
     def get(label, url, data=None):
@@ -87,24 +93,121 @@ def collect(snap, directory, board_post):
                               sha256=hashlib.sha256(raw).hexdigest())
         if data:
             sources[label]['post'] = data
-        if label in ('cushion', 'moist'):
-            return raw.decode('cp932')  # JRA baba2025.js が両断片に指定する Shift_JIS
-        return jra_client._decode(raw)
+        return decode(label, raw)
 
+    return get, sources
+
+
+def replay_reader(directory, sources, start, end):
+    """保存した取得回からのみ読む。必要な出典を1件ずつ照合し、未使用の項目も呼び元で調べる。"""
+    remaining = dict(sources)
+
+    def get(label, url, data=None):
+        meta = remaining.pop(label, None)
+        path = directory / (label + '.html')
+        if (not meta or (meta['url'], meta.get('post'), meta['file']) != (url, data, path.name)
+                or not start <= datetime.fromisoformat(meta['retrievedAt']) <= end):
+            raise ValueError(f'JRA取得元・取得時刻が異なります: {label}')
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != meta['sha256']:
+            raise ValueError(f'JRA取得原本の版が不一致です: {label}')
+        return decode(label, raw)
+
+    return get, remaining
+
+
+def read_conditions(snap, board_post, get, sources, clock):
     race = snap['race']
     url = card_url(race, get)
     page = get('card', url)
-    weather, going, post = read_card(page, snap, now())
+    weather, going, post = read_card(page, snap, clock())
     if board_post is not None and board_post != post:
         raise ValueError(f'発走時刻が不一致: JRA {post} / 事前記録 {board_post}')
     cushion = get('cushion', BABA + '_data_cushion.html')
     moist = get('moist', BABA + '_data_moist.html')
-    at = now()
+    at = clock()
     if at >= post:
         raise ValueError('取得中に発走時刻を過ぎました')
     values = parse_measurements(cushion, moist, race['venue'], at)
     return dict(source='JRA', recordedAt=at.isoformat(), weather=weather, going=going,
                 postTime=post.isoformat(), sources=sources, **values)
+
+
+def collect(snap, directory, board_post):
+    """同じ取得回の原本と出典をまとめる。途中の失敗で保存出馬表を更新しない。"""
+    get, sources = reader(directory)
+    return read_conditions(snap, board_post, get, sources, now)
+
+
+def observation(doc, directory, get, sources):
+    """同じ読み取り関数で、取得時と保存時に週間表・先行結果を照合する。"""
+    race, cond = doc['race'], doc['conditions']
+    post = datetime.fromisoformat(cond['postTime'])
+    listing_at = datetime.fromisoformat(cond['sources']['races']['retrievedAt'])
+    page = jra_client._decode((directory / 'races.html').read_bytes())
+    candidates, skipped = jra_track.earlier(page, race, listing_at, post)
+    cushion = (directory / 'cushion.html').read_bytes().decode('cp932')
+    weekly = get('weekly', BABA + jra_track.weekly_path(cushion, race['venue']))
+    rain = jra_track.rainfall(weekly, race, datetime.fromisoformat(sources['weekly']['retrievedAt']))
+    prior = []
+    for candidate in candidates:
+        label = 'prior' + candidate['raceId'][-2:]
+        raw = get(label, candidate['url'])
+        row = jra_track.result(raw, race, candidate, datetime.fromisoformat(sources[label]['retrievedAt']))
+        if row is None:
+            skipped.append(dict(raceId=candidate['raceId'], reason='確定直後・詳細未掲載'))
+        else:
+            prior.append(row)
+    return dict(rain=rain, prior=prior, skipped=skipped)
+
+
+def track_input(doc, directory):
+    """当日の出馬表一覧の取得時点に既に確定していた結果だけを当日記録に追加する。"""
+    fetch, sources = reader(directory)
+    cond = doc['conditions']
+    post = datetime.fromisoformat(cond['postTime'])
+
+    def get(label, url):
+        if now() >= post:
+            raise ValueError('先行レース取得中に対象の発走時刻を過ぎました')
+        return fetch(label, url)
+
+    values = observation(doc, directory, get, sources)
+    at = now()
+    if not datetime.fromisoformat(cond['recordedAt']) <= at < post:
+        raise ValueError('馬場資料取得が当日条件の取得後・発走前ではありません')
+    return dict(**doc, schema=jra_track.SCHEMA, recordedAt=at.isoformat(), sources=sources, **values)
+
+
+def verify_track(directory, record, trials):
+    """試行→推定→観測→当日原本をつなぐ。再取得せず、別の取得回との混在を拒否。"""
+    raw = (directory / 'track-input.json').read_bytes()
+    estimate_raw = (directory / 'track-estimate.json').read_bytes()
+    estimate = json.loads(estimate_raw)
+    summary = trials.get('trackSummary', {})
+    digest = hashlib.sha256(raw).hexdigest()
+    if (estimate['inputSHA256'] != digest or summary.get('inputSHA256') != digest
+            or summary.get('estimateSHA256') != hashlib.sha256(estimate_raw).hexdigest()):
+        raise ValueError('試行・馬場推定入力と推定版が不一致です')
+    track = json.loads(raw)
+    cond = record['conditions']
+    saved = json.loads((directory / 'entries.json').read_bytes())
+    if (any(record[k] != saved[k] or record[k] != track[k] for k in ('raceId', 'race', 'conditions'))
+            or estimate['raceId'] != record['raceId'] or estimate['recordedAt'] != track['recordedAt']):
+        raise ValueError('取得回・開催ID・出馬表が馬場資料と不一致です')
+    at = datetime.fromisoformat(track['recordedAt'])
+    split = datetime.fromisoformat(cond['recordedAt'])
+    if not split <= at < datetime.fromisoformat(cond['postTime']):
+        raise ValueError('馬場資料の時系列が不正です')
+    midnight = split.replace(hour=0, minute=0, second=0, microsecond=0)
+    replay, unused = replay_reader(directory, cond['sources'], midnight, split)
+    original = read_conditions(saved, None, replay, cond['sources'], lambda: split)
+    if unused or dict(original, archive=cond['archive']) != cond:
+        raise ValueError('馬場推定の開催情報・測定値と取得原本が不一致です')
+    replay, unused = replay_reader(directory, track['sources'], split, at)
+    values = observation(record, directory, replay, track['sources'])
+    if unused or any(track[k] != v for k, v in values.items()):
+        raise ValueError('馬場推定入力と雨量・先行結果の原本が不一致です')
 
 
 def prepare(root, code, snap, board_post):
@@ -123,6 +226,8 @@ def prepare(root, code, snap, board_post):
         dest = parent / stamp
         conditions['archive'] = dest.relative_to(root).as_posix()
         doc = dict(raceId=code, race=race, conditions=conditions)
+        track = track_input(doc, stage)
+        (stage / 'track-input.json').write_bytes(encode(track))
         (stage / 'conditions.json').write_bytes(encode(doc))
         (stage / 'entries.json').write_bytes(encode(dict(snap, conditions=conditions)))
         stage.rename(dest)
@@ -134,6 +239,8 @@ def prepare(root, code, snap, board_post):
         shutil.copyfile(dest / 'entries.json', replacement)
         replacement.replace(card)
     print('JRA当日条件を保存', dest / 'conditions.json', flush=True)
+    print('JRA馬場推定入力を保存', dest / 'track-input.json', '週間雨量', track['rain'],
+          '先行レース', len(track['prior']), '件', flush=True)
     print(conditions['weather'], race['surface'], conditions['going'],
           '芝クッション値', conditions['turfCushion'], '含水率(%)', conditions['moisturePercent'], flush=True)
     return dest
@@ -169,6 +276,7 @@ def staged_pair(code, directory, files, post):
 
 def save_forecast(code, directory, work, card, release, archive):
     """田原氏の盤面がない場合も、どの予想に使ったかを再生成後まで残す。"""
+    from v4.regime_trials import validate, verify_files
     record = json.loads((directory / 'conditions.json').read_bytes())
     cond = record['conditions']
     post = datetime.fromisoformat(cond['postTime'])
@@ -179,6 +287,15 @@ def save_forecast(code, directory, work, card, release, archive):
     if inputs['going'] != cond['going'] or [r['id'] for r in json.loads(files['forecasts.json'])['races']] != [code]:
         raise ValueError('予想と取得したレース・馬場状態が一致しません')
     pair = staged_pair(code, directory, files, post) if archive else None
+    trials = (work / 'v4' / 'regime-trials' / (code + '.json')).read_bytes()
+    data = json.loads(trials)
+    verify_files(data, files)
+    validate(data)
+    verify_track(directory, record, data)
+    names = {str(h['number']): h['name'] for h in json.loads(card.read_bytes())['horses'] if h['status'] == 'entered'}
+    if data['race'] != code or data['names'] != names:
+        raise ValueError('展開試行と当日の出馬表で開催ID・出走馬が異なります')
+    (directory / 'regime-trials.json').write_bytes(trials)
     for name, body in files.items():
         (directory / name).write_bytes(body)
     shutil.copyfile(directory / 'conditions.json', work / 'conditions.json')

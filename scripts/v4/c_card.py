@@ -164,7 +164,7 @@ def previous_distances(runs, races, horses, code):
     return horses.map(distances)
 
 
-def fields(today_s, codes, blank=(), *, going):
+def fields(today_s, codes, blank=(), *, going, track_input=None):
     """{RACE_CODE: 発走前の列の表}（codes：DB に出馬表のあるレース）。"""
     races, runs, cards = run_tables(today_s, codes, blank, going)
     through = races.attrs['resultsThrough']
@@ -195,6 +195,9 @@ def fields(today_s, codes, blank=(), *, going):
             f[c] = a[c].to_numpy()
         f.attrs['race'] = races.loc[code]
         f.attrs['inputs'] = {'going': going if going == 'db' else going[code], 'resultsThrough': through}
+        if track_input is not None:
+            import track_load
+            track_load.prepare(track_input, code, f, races, runs, pymysql_kwargs=dd.settings.pymysql_kwargs)
         out[code] = f
     return out
 
@@ -265,6 +268,7 @@ def main():
     ap.add_argument('--regimes', help='publish：展開別予想のモデル（models/regime/regime-model.json）。出馬表のレースに展開別予想を付ける（2026-12-15 決定で全レースに適用）')
     ap.add_argument('--tahara-pair', action='store_true', help='登録した金曜の盤面で発走前の2版を別保存')
     ap.add_argument('--tahara-stage', type=Path, help='当日の照合が済むまで比較を仮置きする場所')
+    ap.add_argument('--track-input', type=Path, help='当日の発走前に取得した同一保存版の track-input.json')
     a = ap.parse_args()
     if a.tahara_stage and not a.tahara_pair:
         ap.error('--tahara-stage には --tahara-pair が必要です')
@@ -297,7 +301,10 @@ def main():
     want = [r['id'] for r in fc['races'] if r['id'] not in have or a.blank_results]
     if want and (len(want) != 1 or not a.going):
         ap.error(f'出馬表のレースは 1 つずつ、--going を付けて作る：{want}')
-    fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going}) if want else {}
+    if a.track_input and (not a.blank_results or len(want) != 1 or len(fc['races']) != 1):
+        ap.error('当日馬場には結果を伏せた出馬表1件が必要です')
+    fl = fields(a.today, want, blank=want if a.blank_results else (), going={want[0]: a.going},
+                track_input=a.track_input) if want else {}
     if a.tahara_pair and (not a.blank_results or len(want) != 1 or len(fc['races']) != 1):
         ap.error('事前比較には結果を伏せた出馬表1件が必要です')
     if a.tahara_pair:
