@@ -127,6 +127,52 @@ class Interactions(unittest.TestCase):
         for values in (gap, rank, rel):
             np.testing.assert_array_equal(values, [[0., np.nan, np.nan, np.nan, np.nan]])
 
+    def test_previous_gap_survives_overtake_and_finish(self):
+        # 通過を確認するまで最後の馬は後続に数えない。
+        stamps = np.array([[36., 36.2, 36.6, np.inf]])
+        np.testing.assert_allclose(sm.previous_gap_behind(stamps), [[.2, .4, np.nan, np.nan]],
+                                   atol=1e-9, rtol=0)
+        stamps[0, 3] = 37.
+        np.testing.assert_allclose(sm.previous_gap_behind(stamps), [[.2, .4, .4, np.nan]],
+                                   atol=1e-9, rtol=0)
+
+        # 最終区間の方策に渡った値と、毎秒の位置から復元した直前の観測点の記録を照合。
+        sim, f = fixture(1600)
+        motion, policy = sm.moving_field, Policy.dynamic
+        previous = np.zeros((K, len(f)))
+        recorded = np.full_like(previous, np.nan)
+        tick, passed, relative_used = 0, False, False
+
+        def capture(x, speed, lane, active):
+            nonlocal previous, tick, selected, relative, relative_used
+            hit = (previous < 650.) & (x >= 650.)
+            recorded[hit] = tick - 1 + (650. - previous[hit]) / (x[hit] - previous[hit])
+            previous = x
+            tick += 1
+            gap, rank, relative = motion(x, speed, lane, active)
+            selected = np.nonzero((x >= 1010.) & active)
+            relative_used |= bool(np.any(relative[selected] != lane[selected]))
+            return gap, rank, relative
+
+        def check(values):
+            nonlocal passed
+            k, h = selected
+            np.testing.assert_array_equal(values['lane_start'], relative[k, h])
+            delta = recorded[k] - recorded[k, h, None]
+            behind = np.where(delta > 0., delta, np.inf)
+            nearest = behind.argmin(1)
+            expected = behind.min(1)
+            passed |= bool(np.any(np.isfinite(expected) & (previous[k, nearest] == 1600.)))
+            np.testing.assert_allclose(values['gap_behind_prev'], np.where(np.isfinite(expected), expected, np.nan),
+                                       atol=1e-9, rtol=0)
+            return policy(sim.pol['S3'], values)
+
+        selected = relative = None
+        with patch.object(sm, 'moving_field', capture), patch.object(sim.pol['S3'], 'dynamic', check):
+            sim.simulate(CODE, K=K, field=f, rng=np.random.default_rng(SEED))
+        self.assertTrue(passed, '前の地点で後ろだった馬が追い抜いて先にゴールする例が必要')
+        self.assertTrue(relative_used, '仮想の通り道と異なる群内位置の照合が必要')
+
     def test_policy_sees_nan_outside_corners(self):
         sim, f = fixture(1600)
         course = sim.tmpl[(1, 10, 1600)]

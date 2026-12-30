@@ -326,6 +326,11 @@ def relations(gap):
     return ga, nn, gb
 
 
+def previous_gap_behind(stamps):
+    """過去の地点で次に通った馬との秒差。完走後も記録を保ち、未通過だけを除く。"""
+    return relations(np.where(np.isfinite(stamps), stamps, np.nan))[2]
+
+
 def norm_rank(gap):
     n = gap.shape[1]
     r = pd.DataFrame(gap.T).rank(method='average').to_numpy().T
@@ -755,14 +760,9 @@ class Sim:
                         continue
                     cls = classes[j]
                     remain = bounds[j + 1] - x[k, h]
-                    # 直前区間の始点では、その時点までの通過だけが既知。
                     gb = np.full(len(k), np.nan)
                     if j >= 2:
-                        stamps = clocks[at[bounds[j - 1]]]
-                        known = np.isfinite(stamps) & active
-                        with np.errstate(invalid='ignore'):
-                            behind = relations(np.where(known, stamps, np.nan))[2]
-                        gb = behind[k, h]
+                        gb = previous_gap_behind(clocks[at[bounds[j - 1]]])[k, h]
                     vals = {**self._seg_vals(segs[j], D, x[k, h], bounds[j + 1], len(k)),
                             'fig_mean': fig_pre[h] + (current[k] <= edge) * b_fast[h], 'perf_rho': rho[k, h],
                             'rank_start': rank[k, h], 'gap_start': gap[k, h], 'gap_ahead': ga[k, h],
