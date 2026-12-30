@@ -41,7 +41,8 @@ def synthetic():
         for i, h in enumerate('ABC'):
             diff = ((going == 2) * [1., -1., 0.][i])
             runs.append(dict(RACE_CODE=code, date=day, horse=h, age=2, soha=96.+diff, last3=36.+diff,
-                             normal=True, fin=(i+1 if going == 1 else [3, 1, 2][i])))
+                             normal=True, fin=(i+1 if going == 1 else [3, 1, 2][i]),
+                             r1=np.nan, r2=np.nan, r3=i/2, r4=i/2))
     races = pd.DataFrame(races).T.infer_objects()
     f.attrs.update(race=races.loc[CODE], inputs=dict(going='稍重', resultsThrough='20261022'))
     return f, races, pd.DataFrame(runs)
@@ -53,6 +54,7 @@ class GroundTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.obs = measurements()
         self.f, self.races, self.runs = synthetic()
+        self.pedigree = {h:dict(sire=None, damSire=None) for h in 'ABCD'}
         self.path = Path(self.tmp.name)/'track-input.json'
         self.snapshot = self.path.with_name('conditions.json')
         self.snapshot.write_text(json.dumps({k:self.obs[k] for k in ['raceId','race','conditions']}), encoding='utf-8')
@@ -63,17 +65,19 @@ class GroundTests(unittest.TestCase):
 
     def test_snapshot(self):
         self.get(self.obs)
-        tl.prepare(self.path, CODE, self.f, self.races, self.runs)
+        tl.prepare(self.path, CODE, self.f, self.races, self.runs, pedigree=self.pedigree)
         estimate = self.path.with_name('track-estimate.json')
         tr = self.f.attrs['track']
         self.assertEqual(tr['inputSHA256'], hashlib.sha256(self.path.read_bytes()).hexdigest())
         self.assertEqual(tr['estimateSHA256'], hashlib.sha256(estimate.read_bytes()).hexdigest())
         self.assertEqual(tr['horses']['3']['sensitivity'], 0)
+        self.assertEqual(tr['horses']['1']['method'], 'wet-fit/v1')
+        self.assertAlmostEqual(tr['horses']['1']['direct'], (.55 + .45 * 600 / 1600) / 3)
         self.assertLess(tr['horses']['2']['sensitivity'], 0)
         self.assertGreater(tr['horses']['1']['sensitivity'], 0)
         self.assertEqual(tr['prior'][0]['referenceN'], 4)
         with self.assertRaises(FileExistsError):
-            tl.prepare(self.path, CODE, self.f, self.races, self.runs)
+            tl.prepare(self.path, CODE, self.f, self.races, self.runs, pedigree=self.pedigree)
 
     def test_reject_late_mixed_current_duplicate_missing(self):
         for patch in (dict(raceId=CODE), dict(raceId=CODE[:-2]+'12'), dict(raceId='2026122006050603'),
@@ -92,7 +96,18 @@ class GroundTests(unittest.TestCase):
             self.get(self.obs)
 
     def history(self, prior):
-        return tl.history_inputs(CODE, self.f, self.races, self.runs, prior)
+        return tl.history_inputs(CODE, self.f, self.races, self.runs, prior, pedigree=self.pedigree)
+
+    def test_cutoff_before_target_day(self):
+        self.f.attrs['inputs']['resultsThrough'] = '20261015'
+        horses, refs = self.history(self.obs['prior'])
+        self.assertEqual(horses['1']['wetN'], 1)
+        self.assertEqual(refs[0]['referenceN'], 3)
+        self.runs.loc[self.runs.date > '20261015', ['r3','soha']] = [2., 10.]
+        self.assertEqual(self.history(self.obs['prior']), (horses, refs))
+        self.f.attrs['inputs']['resultsThrough'] = CODE[:8]
+        with self.assertRaises(ValueError):
+            self.history([])
 
     def test_no_prior_and_leakage(self):
         horses, refs = self.history([])
