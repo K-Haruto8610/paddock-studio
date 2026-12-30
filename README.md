@@ -8,7 +8,7 @@
 |---|---|---|
 | [D1](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/D1.md)　阪神JFの並走相手を照合 | 完了 | 2026-12-31T03:58:30+09:00 |
 | [D2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/D2.md)　3角の前後順位を比較 | 完了 | 2026-12-31T04:08:59+09:00 |
-| [D3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/D3.md)　動きの仮説を1つ書く | 着手候補 | — |
+| [D3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/D3.md)　動きの仮説を1つ書く | 作業中 | 2026-12-31T04:09:03+09:00 |
 | [A1](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A1.md)　朝日杯FSの出馬表を照合 | 完了 | 2026-12-20T13:38:36+09:00 |
 | [A2](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A2.md)　発走前に両版を保存 | 完了 | 2026-12-20T14:35:35+09:00 |
 | [A3](https://github.com/K-Haruto8610/paddock-studio/blob/main/tasks/A3.md)　リスクと内外の点検表を生成 | 完了 | 2026-12-31T04:07:32+09:00 |
