@@ -106,15 +106,15 @@
         "A2"
       ],
       "condition": null,
-      "status": "作業中",
+      "status": "完了",
       "owner": "朝日杯FS点検表担当",
-      "updated_at": "2026-12-31T04:04:51+09:00",
+      "updated_at": "2026-12-31T04:07:32+09:00",
       "confirmation": "12月13日締め・芝稍重の固定入力を発見。保存ハッシュ、18頭、騎手変更、P2、最終版の一対を照合。両版の全組・代表走が一致した場合のみ保存標本で集計。",
       "handoff": {
-        "artifact": null,
+        "artifact": "work/AS49/snapshots/ed0746513444/",
         "version": "ed0746513444",
-        "check": null,
-        "next": "保存した当時の条件で再現可能か確認する。",
+        "check": "現在の12月19日締めで停止。12月13日締めの照合済み入力で両版各1000本・54組と各代表3本が保存版に一致。リスクと内外の両画面は最終ID・雨・芝稍重。計2880項目を再集計し一致。",
+        "next": "A4はこの保存先のindex.htmlとlateral.htmlで全18頭を点検する。",
         "reason": null,
         "resume_when": null
       }
