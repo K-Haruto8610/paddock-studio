@@ -146,10 +146,10 @@
         "A2"
       ],
       "condition": "JV-Dataの成績確定と発走前最後の一対を確認。",
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
-      "confirmation": null,
+      "status": "作業中",
+      "owner": "朝日杯FS確定採点担当",
+      "updated_at": "2026-12-31T03:58:34+09:00",
+      "confirmation": "JV-Dataのレース・18頭が確定区分7。15時40分発走前の保存3件中、最後は14時34分のed0746513444でA2と一致。",
       "handoff": {
         "artifact": null,
         "version": null,
