@@ -146,15 +146,15 @@
         "A2"
       ],
       "condition": "JV-Dataの成績確定と発走前最後の一対を確認。",
-      "status": "作業中",
+      "status": "完了",
       "owner": "朝日杯FS確定採点担当",
-      "updated_at": "2026-12-31T03:58:34+09:00",
+      "updated_at": "2026-12-31T04:01:13+09:00",
       "confirmation": "JV-Dataのレース・18頭が確定区分7。15時40分発走前の保存3件中、最後は14時34分のed0746513444でA2と一致。",
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "撮影の進捗にかかわらず、レース別フォルダーで両版の展開Aを採点する。",
+        "artifact": "paddock-studio/outputs/tahara-scores/2026122009050611.json",
+        "version": "ed0746513444",
+        "check": "latest、最終版のSHAと同梱5件が一致。18頭の3角・4角の展開A平均絶対誤差はAI単独3.944番手、田原25%は3.556番手。4角はともに3.722番手。独立検算一致。",
+        "next": "この一対の採点は終了。映像照合や採否は別工程。",
         "reason": null,
         "resume_when": null
       }
