@@ -154,6 +154,13 @@ class ReportTests(unittest.TestCase):
             panel = report.track_details(data, folder)
             self.assertIn('先行レース 0件', panel)
             self.assertIn('0.15秒', panel)
+            self.assertIn('序盤の時計区分が決まった後', panel)
+            data['trackSummary']['motionVersion'] = 1
+            self.assertIn('発馬から各馬の希望速度', report.track_details(data, folder))
+            data['trackSummary']['motionVersion'] = 99
+            with self.assertRaises(ValueError):
+                report.track_details(data, folder)
+            del data['trackSummary']['motionVersion']
             self.assertNotIn('<img', panel)
             for item in (source, path):
                 before = item.read_bytes()

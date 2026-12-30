@@ -339,9 +339,15 @@ CLEARANCE = 2.2   # 同じ進路を走る前後の最小間隔 (m)
 SLOT_M = 1.05
 
 
-def _nearest(cost, mask):
+def _nearest(cost, mask, nums):
     """(試行, 自馬, 相手) から相手の列を返す。該当なしは -1。"""
-    return np.where(mask.any(2), np.argmin(np.where(mask, cost, np.inf), axis=2), -1)
+    distance = np.where(mask, cost, np.inf)
+    if np.all(nums[1:] > nums[:-1]):
+        choice = distance.argmin(2)
+    else:
+        order = np.argsort(nums)
+        choice = order[distance[:, :, order].argmin(2)]
+    return np.where(mask.any(2), choice, -1)
 
 
 def _at(values, index):
@@ -353,22 +359,22 @@ def resolve_lanes(x, lane, wanted, active, priority, nums):
     delta = x[:, None, :] - x[:, :, None]
     near = (abs(delta) < 5.) & active[:, None, :] & active[:, :, None]
     changing = (wanted != lane) & active
-    occupied = _nearest(abs(delta), near & changing[:, :, None] & (wanted[:, :, None] == lane[:, None, :]))
+    occupied = _nearest(abs(delta), near & changing[:, :, None] & (wanted[:, :, None] == lane[:, None, :]), nums)
     moving = changing & (occupied < 0)
     better = ((priority[:, None, :] > priority[:, :, None])
               | ((priority[:, None, :] == priority[:, :, None]) & (nums[None, :] < nums[:, None])))
     contest = (near & moving[:, :, None] & moving[:, None, :] & better
                & (wanted[:, :, None] == wanted[:, None, :]))
-    winner = _nearest(-priority[:, None, :], contest)
+    winner = _nearest(-priority[:, None, :], contest, nums)
     denied = np.where(occupied >= 0, occupied, winner)
     return np.where(moving & (winner < 0), wanted, lane), denied
 
 
-def follow_limits(x, lanes, distance, active):
+def follow_limits(x, lanes, distance, active, nums):
     """同じ進路のすぐ前の馬までの余地を使い、減速が列の後ろまで同じ刻みで届くようにする。"""
     gap = x[:, None, :] - x[:, :, None]
     front = _nearest(gap, active[:, :, None] & active[:, None, :] & (gap > 0)
-                     & (lanes[:, :, None] == lanes[:, None, :]))
+                     & (lanes[:, :, None] == lanes[:, None, :]), nums)
     room = np.where(front >= 0, _at(x, front) - x - CLEARANCE, np.inf)
     if (room < -1e-8).any():
         raise ValueError('進路確定時に同じ進路の前後間隔が不足しています')
@@ -401,10 +407,10 @@ class Motion:
         dx = x[:, None, :] - x[:, :, None]
         dl = lane[:, None, :] - lane[:, :, None]
         pair = active[:, None, :] & active[:, :, None]
-        side = _nearest(abs(dx), pair & (abs(dl) == 1) & (abs(dx) < 2.5))
-        front = _nearest(dx, pair & (dl == 0) & (dx > 0))
+        side = _nearest(abs(dx), pair & (abs(dl) == 1) & (abs(dx) < 2.5), self.nums)
+        front = _nearest(dx, pair & (dl == 0) & (dx > 0), self.nums)
         sweep = _nearest(abs(dx), pair & (dl > 0) & (dl <= 2) & (dx >= -5.) & (dx <= 2.)
-                         & (v[:, None, :] > v[:, :, None] + .55))
+                         & (v[:, None, :] > v[:, :, None] + .55), self.nums)
         parallel = (side >= 0) & (sweep < 0) & (x < .5 * self.distance)
         duel = parallel & (urge >= .55) & (energy > .4) & (_at(v, side) >= v - .5)
         ease = parallel & (urge < .45) & (_at(v, side) >= v - .5)
@@ -430,7 +436,7 @@ class Motion:
         # 曲率×外側への距離だけ弧長が延びる。前後制約は内柵沿いに進んだ距離で解く。
         ratio = 1. + abs(curvature) * SLOT_M * (lane + taken) / 2.
         free = np.where(active, wanted_v / ratio, 0.)
-        advance, brake = follow_limits(x, taken, free, active)
+        advance, brake = follow_limits(x, taken, free, active, self.nums)
         if not np.isfinite(advance).all() or (advance[active] <= 0).any():
             raise ValueError('各馬の進んだ距離が不正です')
         move = np.minimum(advance, self.distance - x)
@@ -543,7 +549,7 @@ class Sim:
         self.noise, self.m2_k = noise, m2_k
 
     def gi_bands(self):
-        """GⅠ の表示のペースの帯（v2.0 と同じ決め方：締切より前の GⅠ の予想のペースの 3 分位点）。予想のペースは P の中央値 = c0 + c1 × pe。"""
+        """GⅠ の表示のペースの帯。締切前の GⅠ の事前予測 c0 + c1 × pe の3分位点。"""
         s0 = self.t[(self.t.seg_cat == 'S0') & (self.t.date < self.fit_end)].drop_duplicates('RACE_CODE').set_index('RACE_CODE')
         gi = self.races[(self.races.cls == 7) & (self.races.date < self.fit_end)]
         pe = s0.pace_expected.reindex(gi.index)
@@ -571,6 +577,8 @@ class Sim:
         tm = self.tmpl[key]
         pts, segs = list(tm['points']), tm['seg']
         f = field_rows(self.t, code) if field is None else field
+        # 馬番順に統一してから乱数を割り当てる。出馬表の行順によって発揮度を変えない。
+        f = f.sort_values('UMABAN').reset_index(drop=True)
         n = len(f)
         if n < 3:
             return None
@@ -707,7 +715,7 @@ class Sim:
             target += (seg == 0) * (urge - .5) * 1.8
             if ((seg > 0) & active).any():
                 # 同じ時刻の縦位置を速度スケールで秒差に変換する。未通過の未来の値は参照しない。
-                gap = (x.max(1, keepdims=True) - x) / np.maximum(v.max(1, keepdims=True), 1.)
+                gap = (x.max(1, keepdims=True) - x) / np.maximum(np.where(active, v, 0.).max(1, keepdims=True), 1.)
                 ga, nn, _ = relations(gap)
                 rank = norm_rank(gap)
                 for j in range(1, len(segs)):
@@ -775,7 +783,7 @@ class Sim:
         res = {'code': code, 'race': race, 'D': D, 'K': K, 'nums': nums, 'horses': horses, 'jockeys': jockeys, 'points': pts,
                'gap': {kd: gaps[at[p]] for kd, p in pts[1:]},
                'lane': {kd: lateral[at[p]] for kd, p in pts[1:] if any(s.startswith('c') for s in kd.split('+'))},
-               'lead': lead, 'P': early, 'marks': marks, 'mark_gap': {p: gaps[at[p]] for p in marks},
+               'lead': lead, 'P': early, 'lead600': clocks[at[600.]].min(1), 'marks': marks, 'mark_gap': {p: gaps[at[p]] for p in marks},
                'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')}, 'field_avg': nums[field_avg].tolist(),
                'motion': dict(reserve=motion.reserve, outside=motion.extra, restart=motion.restart)}
         if trace_sample is not None:
@@ -850,7 +858,7 @@ def per_horse(res, k=None):
     for i, num in enumerate(res['nums']):
         r = {'RACE_CODE': res['code'], 'UMABAN': int(num), 'T': float(tm[i]), 'last3': float(l3m[i]),
              'T_medoid': float(res['T'][k, i]), 'last3_medoid': float(res['last3'][k, i]),
-             'lead600': float(time_at(res['lead'][k], res['D'], 600.0)), 'P': float(res['P'][k]), 'medoid': k}
+             'lead600': float(res['lead600'][k]), 'P': float(res['P'][k]), 'medoid': k}
         for c, kind in cmap.items():
             r[f'ct{c}'] = float(res['gap'][kind][k, i])
             r[f'gl{c}'] = float(gl[c][i])
@@ -912,7 +920,7 @@ def race_json(res, k=None, *, h, scale):
     for pos_, i in enumerate(np.argsort(T, kind='stable')):
         horses[str(res['nums'][i])]['finish'] = {'rank': pos_ + 1, 'gap': round(float(fin[i]), 2)}
     bands = scale['bands']
-    early = float(np.median(res['P']))          # レース単位の予想（上がりと同じく中央値。表示する 1 本の P は v4.runP）
+    early = float(np.median(res['P']))          # レース全体の中央値。代表走の P は v4.runP
     front = [int(res['nums'][i]) for i in np.argsort(-ds['firstLeadProb']) if ds['firstLeadProb'][i] >= 0.15]
     pace = {'early': round(early, 2), 'label': 'H' if early <= bands[0] else ('S' if early >= bands[1] else 'M'), 'bands': [round(b, 2) for b in bands],
             'basis': scale['basis'], 'frontRunners': front,

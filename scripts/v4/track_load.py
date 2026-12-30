@@ -237,5 +237,5 @@ class LoadState:
             horses[n] = dict(fatigue=float(np.median(self.debt[:, i])),
                              accelerationLossSec=float(np.median(self.loss[:, i])),
                              effectSec=float(np.median(self.effect[:, i])))
-        return dict(inputSHA256=self.estimate['inputSHA256'], estimateSHA256=self.estimate['estimateSHA256'],
+        return dict(motionVersion=1, inputSHA256=self.estimate['inputSHA256'], estimateSHA256=self.estimate['estimateSHA256'],
                     horses=horses)

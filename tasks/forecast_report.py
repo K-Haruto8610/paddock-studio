@@ -76,6 +76,12 @@ def track_details(data, directory):
     if 'trackSummary' not in data:
         return ''
     summary = data['trackSummary']
+    if 'motionVersion' in summary:
+        if summary['motionVersion'] != 1:
+            raise ValueError('馬場負荷の走行方式を確認できません。')
+        adjustment = '発馬から各馬の希望速度に使う共通補正'
+    else:
+        adjustment = '序盤の時計区分が決まった後の共通補正'
     inputs = (directory / 'track-input.json').read_bytes()
     stats = (directory / 'track-estimate.json').read_bytes()
     observed, estimate = json.loads(inputs), json.loads(stats)
@@ -136,7 +142,7 @@ def track_details(data, directory):
        当日雨量 {rain['dailyMm'][-1]:g}mm（{clock(rain['asOf'])}時点）{spring}　
        含水率 ゴール前 {rates['goal']:.1f}%・4角 {rates['corner4']:.1f}%（{clock(moisture['measuredAt'])}）</p>
       <p><strong>先行成績</strong>　{comparison}</p>
-      <p><strong>推定</strong>　序盤の時計区分が決まった後の共通補正 {estimate['offsetSec600']:+.2f}秒 / 600m。
+      <p><strong>推定</strong>　{adjustment} {estimate['offsetSec600']:+.2f}秒 / 600m。
        負荷は大きいほど走りにくいと推定しています。</p>
       {evidence}
       <div class="scroll"><table aria-label="馬場による推定負担"><thead><tr>

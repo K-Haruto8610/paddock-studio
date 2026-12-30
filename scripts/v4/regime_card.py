@@ -38,7 +38,7 @@ def regimes(sim, code, field, model_path, *, K, seed, names):
     """本体の展開別予想と、同じ走りの全試行。比較版の再現・条件付き抽選は保存しない。"""
     from regime_trials import capture
     forecast, cells, res, ids = _generate(sim, code, field, model_path, K=K, seed=seed, leader=None)
-    if res['code'] != code or list(map(int, res['nums'])) != list(map(int, field.UMABAN)):
+    if res['code'] != code or list(map(int, res['nums'])) != sorted(map(int, field.UMABAN)):
         raise ValueError(f'{code}：展開試行と計算入力で開催ID・馬番が異なります')
     return forecast, capture(res, ids, cells, forecast, corners=sm.corner_of(res), names=names)
 
