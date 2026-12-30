@@ -238,8 +238,10 @@ class LoadState:
     def advance(self, previous, proposal, lane, curvature, start, end):
         """基礎方策が要求した追い上げ・踏ん張りに応じて加速を制約し、余力を次に渡す。"""
         dx = end - start
-        # 前との差を詰めようとした分。1秒/600m以上の相対的な追い上げで飽和。
-        demand = np.clip((previous - proposal) * (600 / dx), 0, 1)
+        # 各試行の新しい先頭を0秒にそろえ、区間前後の先頭差を比較する。
+        proposed_lead = proposal.min(axis=1, keepdims=True)
+        relative = proposal - proposed_lead
+        demand = np.clip((previous - relative) * (600 / dx), 0, 1)
         bend = min(abs(curvature) * BEND_RADIUS, 1.)
         # スロットは併走群内の相対位置。外の曲線負荷を最大25%とし、絶対的な内荒れは断定しない。
         outside = 0. if lane is None else np.clip(lane / 4, 0, 1) * bend
@@ -257,7 +259,7 @@ class LoadState:
         self.debt = np.clip(self.debt + exposure * (1 + .25 * self.pressure + .5 * demand) * dx / self.distance, 0, 1)
         # 先頭が入れ替わっても補正分の最小差を先頭時刻に戻す。各馬の絶対時刻を保持する。
         shifted = proposal + correction
-        self.shift += shifted.min(axis=1) - proposal.min(axis=1)
+        self.shift += shifted.min(axis=1) - proposed_lead[:, 0]
         return shifted
 
     def summary(self):
