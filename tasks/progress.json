@@ -128,13 +128,13 @@
       "condition": null,
       "status": "作業中",
       "owner": "朝日杯FS全馬所見担当",
-      "updated_at": "2026-12-31T04:18:16+09:00",
+      "updated_at": "2026-12-31T04:25:04+09:00",
       "confirmation": null,
       "handoff": {
-        "artifact": null,
+        "artifact": "work/朝日杯FS照合/全18頭の所見.html",
         "version": "ed0746513444",
         "check": "①～⑱の全体・組別集計、両版の代表3走の3角・4角計216場面と過去52走を担当側で照合。",
-        "next": "集計の確認済み①～⑱、未確認なし。馬別の所見と表示は①～⑱を作成・点検中。",
+        "next": "所見の確認済み①～⑱、未確認なし。表示内容と同じ版の点検表を独立照合済み。",
         "reason": null,
         "resume_when": null
       }
