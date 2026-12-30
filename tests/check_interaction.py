@@ -27,7 +27,7 @@ def no_network(event, args):
 
 def compare_baseline():
     """基準のコードだけを一時展開。提出版と同じ試験ファイルを別の Python で使う。"""
-    raw = subprocess.check_output(['git', 'archive', '--format=zip', BASE, 'scripts'])
+    raw = subprocess.check_output(['git', 'archive', '--format=zip', BASE, 'scripts', 'models/pace/report.json'])
     with TemporaryDirectory(prefix='v4-reference-') as folder:
         with ZipFile(io.BytesIO(raw)) as archive:
             archive.extractall(folder)
@@ -83,6 +83,8 @@ def main():
     sys.modules['backend.config'] = config
     sys.addaudithook(no_network)
     suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests'), pattern=Path(TEST).name)
+    if unittest.defaultTestLoader.errors or suite.countTestCases() == 0:
+        raise RuntimeError(f'試験を読み込めません {unittest.defaultTestLoader.errors}')
     if reference:
         test = sys.modules['test_interaction']
         if Path(test.sm.__file__).resolve() != source / 'scripts/v4/simulator.py':
