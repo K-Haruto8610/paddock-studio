@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>展開別の着順と道中</title>
+<style>
+:root{color-scheme:light;--ink:#162e36;--muted:#51686f;--teal:#006b5b;--edge:#dce6e5;--amber:#ffda84}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f6;color:var(--ink);font:14px/1.6 "Segoe UI","Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1460px,96%);margin:0 auto 40px}
+header{padding:24px 0 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,2.5vw,28px);line-height:1.4;letter-spacing:.01em}h2{font-size:18px}
+small,footer,.hint{color:var(--muted);font-size:13px}
+.eyebrow{font-weight:700;color:var(--teal);margin-bottom:4px;letter-spacing:.04em}
+section,.filters{background:white;border:1px solid var(--edge);border-radius:13px}
+.filters{display:grid;grid-template-columns:minmax(240px,1.45fr) minmax(200px,1fr) auto;gap:16px;align-items:end;padding:16px 20px;background:#123c40;color:white;border:0}
+.filters label{font-weight:600;font-size:13px;display:block}
+.filters select{margin-top:5px;width:100%;height:40px}
+select,button,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select{cursor:pointer;border:1px solid #bdcfce;background:#fff;color:var(--ink);padding:6px 12px;border-radius:7px;max-width:100%}
+button:hover:not(:disabled){background:#e4f2ef;color:var(--teal)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #eca626;outline-offset:2px}
+#reset{border-color:#779595;color:white;background:transparent;height:40px}
+#reset:hover{background:#285057;color:white}
+.metrics{display:flex;flex-wrap:wrap;column-gap:32px;row-gap:4px;grid-column:1/-1;color:#d6e8e6;font-size:13px;align-items:baseline}
+.metrics b{color:white;margin-left:6px;font-size:17px}
+.metrics span:first-child b{color:var(--amber)}
+nav,.toolbar,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{margin:16px 0 12px;gap:5px}
+nav button{background:transparent;color:var(--muted);border:0;font-weight:bold;padding:9px 17px}
+nav button[aria-pressed=true],.primary{background:var(--teal);color:white;border-color:var(--teal)}
+nav button:last-child{margin-left:auto;font-weight:600;border:1px solid #bfcecc;padding:7px 14px}
+section{overflow:hidden}.toolbar{padding:16px 18px 6px;justify-content:space-between}
+#desc{padding:3px 18px 15px}
+.scroll{overflow:auto;max-height:70vh}
+table{font-size:13px;white-space:nowrap;border-spacing:0;width:100%;text-align:right}
+td,th{border-bottom:1px solid #e5ebeb;padding:9px 11px}
+thead th{position:sticky;top:0;background:#edf3f2;color:#415b60;font-size:12px;z-index:2}
+tbody th,thead th:first-child{left:0;text-align:left;position:sticky}
+tbody th{background:white;z-index:1}thead th:first-child{z-index:3}
+tbody tr:last-child>*{border-bottom:none}
+tbody tr:hover>*,tbody tr:hover th{box-shadow:inset 0 0 0 999px #3c69530b}
+tbody tr.win th{background:#fff5da}
+.num{display:inline-block;text-align:center;font-size:12px;line-height:22px;min-width:24px;background:#e8f1ef;color:#184d47;border-radius:5px;margin-right:7px;font-weight:700}
+.win .num{background:var(--amber);color:#594113}
+.sep{border-left:1px solid var(--edge)}
+.rate{color:var(--teal);font-weight:700;background:#f6fbfa}
+.zero{color:#748686}
+.jump{display:block;color:inherit;font:inherit;background:none;width:100%;border:0;padding:0;line-height:1.6;text-align:right}
+.jump:hover{text-decoration:underline}
+.act{padding:3px 9px;font-size:12px;color:var(--teal);font-weight:600}
+.dot{color:#96a6a7;margin:0 8px}
+#empty{padding:50px 20px;color:var(--muted);text-align:center}
+.note{font-size:12px;color:var(--muted);margin:14px 0}
+#path{overflow:auto;padding:0 16px}
+svg{display:block;min-width:600px;width:100%;max-height:440px}
+svg text{font:12px "Segoe UI","Yu Gothic UI",sans-serif;fill:var(--muted)}
+svg .trace{fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg .marked{font-weight:700}
+footer{padding:14px 3px}
+strong{color:var(--teal)}
+.ground{border:1px solid var(--edge);border-radius:10px;background:white;margin-bottom:12px}
+.ground summary{padding:10px 16px;cursor:pointer;font-weight:600;color:#123c40}
+.ground summary span{color:var(--teal);font-size:13px;white-space:nowrap}
+.ground p{margin:2px 16px 10px}
+.ground .scroll{max-height:46vh;margin-bottom:10px}
+.ground .hint{font-size:12px}
+.aptitude{margin:10px 14px 14px;border:1px solid #c5dfd6;border-radius:8px;background:#f5faf8}
+.aptitude summary{padding:8px 12px;color:var(--teal)}
+.aptitude table{background:white}
+@media(max-width:760px){
+main{width:96%}header{padding:14px 4px}h1 span{display:block;font-size:15px;color:var(--muted)}.filters{grid-template-columns:1fr auto;padding:12px;gap:10px}.filters label:first-child{grid-column:1/-1}
+.metrics{column-gap:16px;line-height:1.4}.metrics b{font-size:15px}nav{gap:3px}nav button,nav button:last-child{padding:7px 9px;font-size:13px}
+tbody th{font-size:12px}.num{margin-right:4px;min-width:20px}td,th{padding:8px 7px}
+.toolbar{padding:12px 10px 5px}#desc{padding:4px 10px 12px}.actions{font-size:13px}
+#pairs th:first-child{white-space:normal;width:160px;min-width:142px;position:static}#pairs thead th:first-child{position:sticky}
+#pairs .dot{display:block;font-size:0}#pairs th span{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><p id="subtitle" class="eyebrow"></p><h1 id="title"></h1></div><small id="version"></small></header>
+__TRACK_EVIDENCE__
+<div class="filters">
+<label>展開<select id="shape"></select></label>
+<label>1着の馬<select id="winner"></select></label>
+<button id="reset">条件を戻す</button>
+<div id="stats" class="metrics" aria-live="polite"></div>
+</div>
+<nav aria-label="表示内容">
+<button data-tab="ranks">着順分布</button><button data-tab="pairs">一緒に来る馬</button><button data-tab="paths">道中と着順</button>
+<button id="csv">CSV 保存</button>
+</nav>
+<section>
+<div class="toolbar"><h2 id="heading"></h2><div class="actions" id="tools"></div></div>
+<p class="hint" id="desc"></p>
+<div id="path"></div>
+<div class="scroll"><table id="table"></table></div>
+<p id="empty" hidden></p>
+</section>
+<footer>割合は指定条件に該当したシミュレーション内の頻度です。本数が少ない条件ほど大きく変動します。展開確率はモデルの推定値です。試行はその確率で抽選済みです。</footer>
+</main>
+<script id="payload" type="application/json">__FORECAST_DATA__</script>
+<script>
+'use strict';
+const {data:d,meta,notice,tables}=JSON.parse(document.getElementById('payload').textContent);
+const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const nums=d.nums, name=n=>`${n} ${d.names[n]}`, horse=n=>`<span><span class="num">${n}</span>${esc(d.names[n])}</span>`;
+const pace={fast:'速い',medium:'中間',slow:'遅い'};
+const key=c=>`${c.horse}-${c.pace}`, percent=x=>x==null?'—':(x*100).toFixed(1)+'%', pct=(x,n)=>n?percent(x/n):'—';
+const shapeName=s=>{const [n,p]=s.split('-');return `${d.corners[0]}角先頭 ${name(n)} ・ 前半${pace[p]}`};
+const shape=$('shape'), winner=$('winner'), tabButtons=[...document.querySelectorAll('[data-tab]')];
+const btn=(id,text)=>`<button id="${id}">${text}</button>`;
+let mode='ranks', sort='top3', cutoff=3, partners=true, focus=[], sampleIndex=0, match=null, csv=[];
+const title=`${meta.name}　展開別の着順`;
+document.title=title;
+$('title').innerHTML=esc(meta.name)+' <span>展開別の着順</span>';
+$('subtitle').textContent=`${d.race.slice(0,4)}.${d.race.slice(4,6)}.${d.race.slice(6,8)}　${meta.venue} ${Number(d.race.slice(-2))}R　${meta.surface}${meta.distance}m　${nums.length}頭`;
+$('version').textContent=`${notice}　／　AI 展開別 ${d.samples.toLocaleString()} 本`;
+shape.add(new Option('すべての展開','*'));
+const cells=[...d.cells].sort((a,b)=>b.probability-a.probability);
+cells.forEach((c,i)=>shape.add(new Option(`${i<3?'展開'+'ABC'[i]+'　':''}${shapeName(key(c))}　${percent(c.probability)}（${c.samples}本）`,key(c))));
+winner.add(new Option('すべての勝ち馬','*'));
+for(const n of [...nums].sort((a,b)=>a-b))winner.add(new Option(name(n),n));
+function select(id,items,current){
+  return `<select id="${id}">${items.map(([k,v])=>`<option value="${k}" ${k==current?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
+}
+const table=$('table');
+function showTable(labels,rows){
+  table.innerHTML='<thead><tr>'+labels.map(h=>`<th scope="col">${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody>';
+}
+function empty(reason){
+  $('empty').textContent=reason;
+  $('empty').hidden=false;
+  $('csv').disabled=true;
+}
+function switchTab(next){
+  mode=next;sampleIndex=0;match=null;focus=[];render();
+}
+function inspect(numbers, last, exact){
+  focus=numbers;sampleIndex=0;mode='paths';
+  match={last,exact};render();
+}
+function render(){
+  const s=shape.value, w=winner.value==='*'?null:Number(winner.value), t=tables[s+'/'+winner.value];
+  const cell=cells.find(c=>key(c)===s), n=t?.n??0, pool=cell?.samples??d.samples;
+  for(const option of [...winner.options].slice(1)){
+    const count=tables[s+'/'+option.value]?.n??0;
+    option.textContent=`${name(option.value)}　${pct(count,pool)}（${count}本）`;
+  }
+  const metrics=[['該当',`${n} / ${d.samples} 本`],['展開確率',percent(cell?.probability??1)],['展開の試行',`${pool} 本`]];
+  if(w)metrics.push(['この展開での勝率',pct(n,pool)]);
+  $('stats').innerHTML=metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('');
+  for(const b of tabButtons)b.setAttribute('aria-pressed',b.dataset.tab===mode);
+  for(const id of ['tools','desc','path','empty','table'])$(id).replaceChildren();
+  $('empty').hidden=true;$('csv').disabled=false;csv=[];table.parentElement.scrollTo(0,0);
+  table.parentElement.id=mode;
+  $('heading').textContent={ranks:'各馬の着順',pairs:'2頭がそろって上位に入る割合',paths:'1試行の動き'}[mode];
+  if(!n){empty('この条件に該当する試行は0本のため、割合を算出できません。展開か1着の馬を変更してください。');return}
+  if(mode==='ranks')ranks(t,w);
+  if(mode==='pairs')pairs(t,w);
+  if(mode==='paths')paths(s,w);
+}
+function ranks(t,w){
+  const k=t.n;
+  const labels=nums.map((_,i)=>`${i+1}着`);
+  const order=[['top3','3着内率'],['top5','5着内率'],['top2','連対率'],['number','馬番'],...labels.map((s,i)=>[i,s+'率'])];
+  $('tools').innerHTML='<label>並び順 '+select('order',order,sort)+'</label>';
+  $('order').onchange=e=>{sort=e.target.value;render()};
+  $('desc').textContent=`該当${k}本での割合（%）。数字を選ぶと、その馬が該当した試行の道中を確認できます。右にスクロールすると最下位まで表示します。`;
+  const top=(a,n)=>a.slice(0,n).reduce((x,y)=>x+y,0);
+  const value=n=>sort==='number'?-n:sort.startsWith('top')?top(t.ranks[n],+sort.slice(3)):t.ranks[n][+sort];
+  const list=[...nums].sort((a,b)=>Number(b===w)-Number(a===w)||value(b)-value(a)||a-b);
+  const headers=['馬番・馬名','連対','3着内','5着内',...labels];
+  csv=[['馬番','馬名','該当本数',...headers.slice(1).flatMap(v=>[v+' 本数',v+' 率'])]];
+  const rows=list.map(n=>{
+    const counts=t.ranks[n], all=[top(counts,2),top(counts,3),top(counts,5),...counts];
+    csv.push([n,d.names[n],k,...all.flatMap(c=>[c,c/k])]);
+    const cells=all.map((c,i)=>{
+      const p=c/k, style=i<3?'':`background:rgba(10,133,106,${Math.sqrt(p)*.56})`;
+      const caption=`${name(n)}　${headers[i+1]}　${c} / ${k} 本`;
+      const number=c?`<button class="jump" title="${esc(caption)}" aria-label="${esc(caption)}の道中" data-n="${n}" data-i="${i}">${(100*p).toFixed(1)}</button>`:'0';
+      return `<td class="${i<3?'rate':i===3?'sep':''} ${!c?'zero':''}" style="${style}">${number}</td>`;
+    });
+    return `<tr class="${n===w?'win':''}"><th scope="row">${horse(n)}</th>${cells.join('')}</tr>`;
+  });
+  showTable(headers,rows);
+  for(const b of table.querySelectorAll('.jump'))b.onclick=()=>{
+    const i=+b.dataset.i;inspect([+b.dataset.n],i<3?[2,3,5][i]:i-2,i>=3);
+  };
+}
+function pairs(t,w){
+  const only=w && cutoff!==2 && partners;
+  $('tools').innerHTML=(w&&cutoff!==2?`<label><input id="other" type="checkbox" ${only?'checked':''}> 勝ち馬を除く</label>`:'')+
+    '<label>並び順 '+select('cut',[[2,'2着内'],[3,'3着内'],[5,'5着内']],cutoff)+'</label>';
+  $('cut').onchange=e=>{cutoff=Number(e.target.value);render()};
+  if($('other'))$('other').onchange=e=>{partners=e.target.checked;render()};
+  $('desc').textContent=`該当${t.n}本のうち、2頭とも指定の着順以内に入った割合です。${only&&cutoff===3?'勝ち馬に続いて2・3着を占めた組を上に表示しています。':''}「道中」で該当する試行を確認できます。`;
+  const observed=new Map(t.pairs.map(([a,b,...counts])=>[[a,b].sort((x,y)=>x-y).join('-'),counts]));
+  const list=[], idx=[2,3,5].indexOf(cutoff);
+  const field=[...nums].sort((a,b)=>a-b).filter(n=>!only||n!==w);
+  for(const [i,a] of field.entries())for(const b of field.slice(i+1)){
+    const c=observed.get(a+'-'+b)??[0,0,0];list.push({a,b,c});
+  }
+  list.sort((x,y)=>y.c[idx]-x.c[idx]||y.c[2]-x.c[2]||x.a-y.a||x.b-y.b);
+  csv=[['馬番A','馬名A','馬番B','馬名B','該当本数',...[2,3,5].flatMap(x=>[x+'着内 本数',x+'着内 率'])]];
+  const rows=list.map(({a,b,c})=>{
+    csv.push([a,d.names[a],b,d.names[b],t.n,...c.flatMap(v=>[v,v/t.n])]);
+    return `<tr><th scope="row">${horse(a)}<span class="dot">＋</span>${horse(b)}</th>
+      <td class="rate">${c[idx]} 本</td>${c.map((v,j)=>`<td class="${j===idx?'rate':''} ${v?'':'zero'}">${pct(v,t.n)}</td>`).join('')}
+      <td>${c[idx]?`<button class="act" data-pair="${a},${b}">道中</button>`:'—'}</td></tr>`;
+  });
+  showTable(['組み合わせ',cutoff+'着内の本数','2着内','3着内','5着内','試行'],rows);
+  for(const button of table.querySelectorAll('button'))button.onclick=()=>{
+    inspect(button.dataset.pair.split(',').map(Number),cutoff,false);
+  };
+}
+function traces(t){
+  const W=1060, left=35, right=875, h=nums.length*21+52;
+  const cols=[...d.marks], x=j=>left+(right-left)*(cols[j]-cols[0])/(cols.at(-1)-cols[0]);
+  const y=rank=>rank*21+10;
+  const selected=focus.length?focus:t.finish.slice(0,3);
+  const highlighted=[...new Set([t.finish[0],...selected])];
+  const colors=['#08796a','#3472bc','#c25a15'];
+  const bg=cols.map((m,i)=>`<line x1="${x(i)}" x2="${x(i)}" y1="18" y2="${h-28}" stroke="#d7e5e4"/><text x="${x(i)}" y="${h-8}" text-anchor="middle">${i===cols.length-1?'ゴール':m+'m'}</text>`).join('');
+  const lines=[...nums].sort((a,b)=>highlighted.indexOf(a)-highlighted.indexOf(b)).map(n=>{
+    const i=highlighted.indexOf(n),color=colors[i]??'#ccd9da',rank=t.finish.indexOf(n)+1;
+    const points=t.marks.map((order,j)=>[x(j),y(order.indexOf(n)+1)].join(',')).join(' ');
+    return `<polyline class="trace" stroke="${color}" stroke-width="${i<0?1.2:3.5}" points="${points}"><title>${esc(name(n))}</title></polyline>
+      <text x="16" y="${y(rank)+4}" text-anchor="middle">${rank}</text>
+      <text x="886" y="${y(rank)+4}" class="${i<0?'':'marked'}" style="fill:${i<0?'#54656a':color}">${esc(name(n))}</text>`;
+  }).join('');
+  $('path').innerHTML=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="距離ごとの通過順位。上が先頭">${bg}${lines}</svg>`;
+}
+function paths(s,w){
+  const runs=d.trials.filter(t=>(s==='*'||t.shape===s)&&(!w||t.finish[0]===w)
+    &&(!match||focus.every(n=>match.exact?t.finish[match.last-1]===n:t.finish.slice(0,match.last).includes(n))));
+  const t=runs[sampleIndex];
+  if(!t){empty('該当する試行がありません。');return}
+  $('heading').textContent=`試行 ＃${t.sample}　${shapeName(t.shape)}`;
+  $('tools').innerHTML=(match?btn('clear','絞り込み解除'):'')+btn('prev','前へ')+
+    select('sample',runs.map((r,i)=>[i,`${i+1} / ${runs.length}　＃${r.sample}`]),sampleIndex)+btn('next','次へ')+
+    btn('allCsv',`該当${runs.length}本をCSV保存`);
+  $('sample').onchange=e=>{sampleIndex=+e.target.value;render()};
+  $('prev').disabled=sampleIndex===0;$('next').disabled=sampleIndex===runs.length-1;
+  $('prev').onclick=()=>{sampleIndex--;render()};$('next').onclick=()=>{sampleIndex++;render()};
+  if(match)$('clear').onclick=()=>switchTab('paths');
+  const info=match?`${focus.map(name).join(' と ')} が${focus.length===2?'ともに':''}${match.last}着${match.exact?'':'以内'}の${runs.length}本。`:'';
+  $('desc').textContent=info+`前半${d.marks[2]}mは${t.early3.toFixed(2)}秒。上が先頭で、線は各地点の通過順位を結んでいます。角の横位置は内を0とする推定値です。`;
+  traces(t);
+  const headers=['馬番・馬名',...d.corners.flatMap(c=>[c+'角', '先頭差 (秒)','横位置']),'着順','走破秒'];
+  csv=[['試行番号','展開','馬番','馬名',...headers.slice(1),...d.marks.flatMap(m=>[m+'m 順位',m+'m 秒'])]];
+  function record(run,n,rank){
+    const i=nums.indexOf(n);
+    return [run.sample,run.shape,n,d.names[n],...run.corners.flatMap(c=>[c.order.indexOf(n)+1,c.gap[i],c.lane[i]]),
+      rank+1,run.times[i],...run.marks.flatMap((o,j)=>[o.indexOf(n)+1,run.splits[j][i]])];
+  }
+  $('allCsv').onclick=()=>{
+    const rows=runs.flatMap(run=>run.finish.map((n,rank)=>record(run,n,rank)));
+    const suffix=match?`_${focus.join('-')}番${match.last}着${match.exact?'':'内'}`:'';
+    saveCsv([csv[0],...rows],`道中${runs.length}本${suffix}`);
+  };
+  const rows=t.finish.map((n,rank)=>{
+    const row=record(t,n,rank);
+    csv.push(row);
+    const values=row.slice(4,4+3*d.corners.length);
+    const fields=values.map((v,j)=>j%3===0?`<td class="sep"><b>${v}番手</b></td>`:`<td>${j%3===1?v.toFixed(3):v}</td>`);
+    return `<tr class="${rank===0||focus.includes(n)?'win':''}"><th scope="row">${horse(n)}</th>${fields.join('')}<td class="rate sep">${rank+1}着</td><td>${t.times[nums.indexOf(n)].toFixed(3)}</td></tr>`;
+  });
+  showTable(headers,rows);
+}
+shape.onchange=winner.onchange=()=>switchTab(mode);
+$('reset').onclick=()=>{shape.value=winner.value='*';sort='top3';partners=true;cutoff=3;switchTab('ranks')};
+for(const b of tabButtons)b.onclick=()=>switchTab(b.dataset.tab);
+$('csv').onclick=()=>saveCsv(csv,mode==='paths'?'試行'+csv[1][0]:mode==='pairs'?'組合せ':'着順');
+function saveCsv(rows,label){
+  const text=rows.map(row=>row.map(item=>'"'+String(item).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/csv;charset=utf-8'}));
+  a.download=[d.race,shape.value==='*'?'全展開':shape.value,winner.value==='*'?'全勝ち馬':winner.value+'番勝利',label].join('_')+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+render();
+</script>
+</body>
+</html>
