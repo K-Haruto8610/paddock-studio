@@ -48,15 +48,15 @@
         "D2"
       ],
       "condition": null,
-      "status": "作業中",
+      "status": "完了",
       "owner": "阪神JF発馬仮説担当",
-      "updated_at": "2026-12-31T04:09:03+09:00",
+      "updated_at": "2026-12-31T04:10:25+09:00",
       "confirmation": null,
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "相手表と順位表を使い、発走前の情報に基づく仮説を1つ残す。",
+        "artifact": "work/JF-3角/仮説.md",
+        "version": "阪神JF 897a98ac6e9f",
+        "check": "⑮と内隣⑭の枠・騎手を確認。⑭が先行して空きができた場合の⑮の進路と順位変化、否定できる条件を4項目各1文で保存。200mは検証用の基準で実挙動は未確認。",
+        "next": "検証するときは発走から3角までの映像と比較条件を別工程で整える。単一レースで採否を決めない。",
         "reason": null,
         "resume_when": null
       }
