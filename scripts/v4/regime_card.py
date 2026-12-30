@@ -6,7 +6,7 @@
   ・時計区分の境界は、2025 年より前の同じ芝・ダート、同じ距離の全クラスのレースの前半（races.early3）の 33%・67% 点。
     同じ競馬場で 100 レース以上あればその場だけ、無ければ全場（regime.sample_table と同じ決め方）。全場でも 100 未満なら止める
   ・前走からの距離の変化は、レースの日より前の走だけから取る
-  ・K 本を、確率どおりに引いた形ごとに走らせ（先頭と時計区分を先に決める）、確率の上位 3 つに各形の代表の 1 本（medoid）を付ける
+  ・各馬の発馬意向に事前確率を反映。K 本の通過結果を分類し、事前1本分を加えた確率の上位3形に該当する代表走を付ける
 上位 3 つのどれかに標本が 1 本も無ければ止める。呼ぶ側（simulator.publish）が公開形式の展開別予想と非公開の全試行を別々に保存する。
 """
 import hashlib
@@ -54,7 +54,7 @@ class TaharaDraw(Draw):
 
 
 def generate(sim, code, field, model_path, *, K, seed, leader):
-    """抽選の前にだけ分布を切り替え、採点用の全組も返す。公開JSONの形式は変えない。"""
+    """各馬を走らせる前にだけ事前分布を切り替え、採点用の全組も返す。公開JSONの形式は変えない。"""
     forecast, cells, _, _ = _generate(sim, code, field, model_path, K=K, seed=seed, leader=leader)
     return forecast, cells
 
@@ -80,7 +80,7 @@ def _generate(sim, code, field, model_path, *, K, seed, leader):
     D = float(race.distance)
     clocks = np.array([sm.time_at(t, D, first3_end(D)) for t in res['lead']])
     if not np.array_equal(np.where(clocks < lo, 0, np.where(clocks > hi, 2, 1)), draw.ids % 3):
-        raise RuntimeError(f'{code}：走らせた前半の時計が引いた区分と合わない')
+        raise RuntimeError(f'{code}：前半の実現時計と分類が合わない')
     items, files = summarize(res, draw, scale=sim.pace_scale(race), h=sim.h, K=K)
     cells = [{k: item[k] for k in ('horse', 'pace', 'probability', 'samples')} for item in items]
     top = items[:3]
