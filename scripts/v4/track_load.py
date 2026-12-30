@@ -16,6 +16,7 @@ else:
 VERSION = 'paddock.track-estimate/v1'
 GOING_CODE = {'良': 1, '稍重': 2, '重': 3, '不良': 4}
 RAIN = {'晴': 0, '曇': 0, '小雨': .5, '小雪': .5, '雨': 1, '雪': 1}
+BEND_RADIUS = 150.0  # m、この半径以下で曲線負荷は飽和
 
 
 def _check(condition, reason):
@@ -195,6 +196,25 @@ def prepare(path, code, field, races, runs, *, pedigree=None, pymysql_kwargs=Non
     field.attrs['track'] = dict(estimate, estimateSHA256=hashlib.sha256(raw).hexdigest())
 
 
+class LoadCurve:
+    """当日負荷用の曲率。10mごとの旋回量から、飽和を考慮した絶対曲率を先に作る。"""
+
+    def __init__(self, course):
+        self.step = course.step
+        self.distance = course.distance
+        _check(self.step > 0 and self.distance > 0 and len(course.turn) * self.step == self.distance
+               and np.isfinite(course.turn).all(), '旋回量・コース距離')
+        self.curvature = np.minimum(np.abs(course.turn) / self.step, 1 / BEND_RADIUS)
+
+    def mean(self, start, end):
+        """区間に重なる長さで加重平均。端がセルの途中でも、直線だけなら厳密に0。"""
+        _check(0 <= start < end <= self.distance, '曲率の対象区間')
+        first, stop = math.floor(start / self.step), math.ceil(end / self.step)
+        left = np.arange(first, stop) * self.step
+        overlap = np.minimum(left + self.step, end) - np.maximum(left, start)
+        return float(overlap @ self.curvature[first:stop]) / (end - start)
+
+
 class LoadState:
     """(試行, 馬) の累積負荷。新しい simulate ごとに空から作る。"""
 
@@ -220,7 +240,7 @@ class LoadState:
         dx = end - start
         # 前との差を詰めようとした分。1秒/600m以上の相対的な追い上げで飽和。
         demand = np.clip((previous - proposal) * (600 / dx), 0, 1)
-        bend = min(abs(curvature) * 150, 1.)
+        bend = min(abs(curvature) * BEND_RADIUS, 1.)
         # スロットは併走群内の相対位置。外の曲線負荷を最大25%とし、絶対的な内荒れは断定しない。
         outside = 0. if lane is None else np.clip(lane / 4, 0, 1) * bend
         local = self.load
