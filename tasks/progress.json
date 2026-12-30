@@ -126,9 +126,9 @@
         "A3"
       ],
       "condition": null,
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
+      "status": "作業中",
+      "owner": "朝日杯FS全馬所見担当",
+      "updated_at": "2026-12-31T04:15:03+09:00",
       "confirmation": null,
       "handoff": {
         "artifact": null,
