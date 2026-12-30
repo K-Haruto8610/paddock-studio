@@ -106,17 +106,17 @@
         "A2"
       ],
       "condition": null,
-      "status": "作業中",
+      "status": "保留",
       "owner": "朝日杯FS点検表担当",
-      "updated_at": "2026-12-31T04:00:23+09:00",
+      "updated_at": "2026-12-31T04:04:33+09:00",
       "confirmation": null,
       "handoff": {
         "artifact": null,
-        "version": null,
+        "version": "ed0746513444",
         "check": null,
-        "next": "最新の比較IDを照合し、予想を再生成せず2表を同時に更新する。",
-        "reason": null,
-        "resume_when": null
+        "next": "保存した当時の条件で再現可能か確認する。",
+        "reason": "指定のlive再現は履歴締切・馬場の照合で停止。発走前保存は12月13日締めの稍重。旧画面の流用は不可。",
+        "resume_when": "当時の締切と馬場に固定した同一版の入力が確認でき、最終版の全組と代表走を両版とも一致させられること。"
       }
     },
     "A4": {
