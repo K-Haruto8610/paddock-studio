@@ -196,49 +196,40 @@ def prepare(path, code, field, races, runs, *, pedigree=None, pymysql_kwargs=Non
 
 
 class LoadState:
-    """(試行, 馬) の累積負荷。新しい simulate ごとに空から作る。"""
+    """各馬の望む速度への抵抗と累積負荷。先頭時計の固定や補正は行わない。"""
 
-    def __init__(self, code, nums, estimate, lead, marks, first, pace):
+    def __init__(self, code, nums, estimate, distance, K):
         self.nums = list(map(str, nums))
         _check(estimate['raceId'] == code and set(estimate['horses']) == set(self.nums), '開催ID・馬番')
         self.estimate = estimate
+        self.distance = distance
         self.sensitivity = np.array([estimate['horses'][n]['sensitivity'] for n in self.nums])[None, :]
-        self.load = estimate['load']
-        self.distance = marks[-1]
-        # 先頭の最初の3標識は展開抽選の条件そのもの。そこまでは消耗だけを蓄える。
-        self.cut = marks[2]
-        self.lead = lead + np.maximum(marks - self.cut, 0)[None, :] * estimate['offsetSec600'] / 600
-        self.shift = np.zeros(len(lead))
-        self.pressure = np.clip(-pace[:, None] / 2, 0, 1)
-        self.debt = self.load * (1 + self.sensitivity) * (1 + .25 * self.pressure) * first / self.distance
-        self.debt = np.clip(self.debt, 0, 1)
+        self.load = _number(estimate['load'], 0., 1.)
+        self.debt = np.zeros((K, len(nums)))
         self.loss = np.zeros_like(self.debt)
         self.effect = np.zeros_like(self.debt)
 
-    def advance(self, previous, proposal, lane, curvature, start, end):
-        """基礎方策が要求した追い上げ・踏ん張りに応じて加速を制約し、余力を次に渡す。"""
-        dx = end - start
-        # 前との差を詰めようとした分。1秒/600m以上の相対的な追い上げで飽和。
-        demand = np.clip((previous - proposal) * (600 / dx), 0, 1)
-        bend = min(abs(curvature) * 150, 1.)
-        # スロットは併走群内の相対位置。外の曲線負荷を最大25%とし、絶対的な内荒れは断定しない。
-        outside = 0. if lane is None else np.clip(lane / 4, 0, 1) * bend
-        local = self.load
-        if self.distance - start <= 600 and bend:
-            local = np.clip(local + .12 * bend * self.estimate['moistureContrast'], 0, 1)
-        exposure = local * (1 + self.sensitivity) * (1 + .25 * outside)
-        rate = .44 * (exposure - self.load) + .16 * self.debt
-        accel = .19 * demand * (exposure + self.debt)
-        # 未消化の区間距離に対して1回だけ加える。区間の分割で固定加算を繰り返さない。
-        scale = max(0., end - max(start, self.cut)) / 600
-        correction = np.clip(rate + accel, -.6, .6) * scale
-        self.loss += correction - np.clip(rate, -.6, .6) * scale
-        self.effect += correction
-        self.debt = np.clip(self.debt + exposure * (1 + .25 * self.pressure + .5 * demand) * dx / self.distance, 0, 1)
-        # 先頭が入れ替わっても補正分の最小差を先頭時刻に戻す。各馬の絶対時刻を保持する。
-        shifted = proposal + correction
-        self.shift += shifted.min(axis=1) - proposal.min(axis=1)
-        return shifted
+    def adjust(self, target, speed, lane, curvature, x):
+        """同時点の馬場負荷で希望速度を抑える。実際に進めた距離だけ record で計上する。"""
+        bend = np.minimum(abs(curvature) * 150, 1.)
+        local = np.clip(self.load + .12 * bend * self.estimate['moistureContrast']
+                        * (self.distance - x <= 600), 0., 1.)
+        outside = np.clip(lane / 4., 0., 1.) * bend
+        self.exposure = local * (1 + self.sensitivity) * (1 + .25 * outside)
+        self.demand = np.clip(target - speed, 0., 1.) * (x >= 20.)
+        rate = .44 * (self.exposure - self.load) + .16 * self.debt
+        accel = .19 * self.demand * (self.exposure + self.debt)
+        self.cost = np.clip(rate + accel, -.6, .6)
+        self.penalty = self.cost - np.clip(rate, -.6, .6)
+        seconds = self.cost + self.estimate['offsetSec600']
+        return 600. / (600. / target + seconds)
+
+    def record(self, move, restart):
+        self.loss += self.penalty * move / 600.
+        self.effect += self.cost * move / 600.
+        use = self.exposure * (move / self.distance + .012 * restart)
+        self.debt = np.clip(self.debt + use, 0., 1.)
+        return .18 * use
 
     def summary(self):
         horses = {}
@@ -246,5 +237,5 @@ class LoadState:
             horses[n] = dict(fatigue=float(np.median(self.debt[:, i])),
                              accelerationLossSec=float(np.median(self.loss[:, i])),
                              effectSec=float(np.median(self.effect[:, i])))
-        return dict(inputSHA256=self.estimate['inputSHA256'], estimateSHA256=self.estimate['estimateSHA256'],
+        return dict(motionVersion=1, inputSHA256=self.estimate['inputSHA256'], estimateSHA256=self.estimate['estimateSHA256'],
                     horses=horses)

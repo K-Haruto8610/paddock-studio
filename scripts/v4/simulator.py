@@ -1,22 +1,10 @@
-"""v4 フェーズ C：200m 刻みの遷移でレースの流れを走らせ、分布で予想を出すシミュレーター（設計 第 9 章、8.6 判定と訂正 2026-12-06）。
+"""v4 フェーズ C：共通時刻の判断でレースの流れを走らせ、分布で予想を出すシミュレーター。
 
   python -I scripts/v4/simulator.py one  --race <RACE_CODE> --window sel [--seed 42] [--K 400]   -> outputs/v4/c/one_<race>.json（公開形式 1 レース）
   python -I scripts/v4/simulator.py run  --window sel|rep [--seed 42] [--K 400]                    -> outputs/v4/c/sim_<window>_s<seed>.pkl（馬ごと）
 
-1 レースの流れ（9.1）
-  1. 当日プラン：帰無モデル（7.7 の分岐）。応答の項は無く、各馬の序盤の行動は S0 の方策（枠・頭数・過去走のスタイル・予想のペース・能力・騎手 α・馬 γ）から出る
-  2. ペース：C-p1。v2.0 のペースモデルの事前の値（全レース版 pe_public、pace_expect.py）を先頭の時計に当てる。先頭の 200m 標識ごとの
-     累積時刻 = 標識ごとのコース標準 + a(標識の位置) × P。P = c0 + c1 × 予想のペース（+ 残差）、a と c0・c1 は締切より前のレースの回帰
-  3. 走り：観測点（発馬、各角、残り 600m、ゴール。50m 以内はまとめる）の間の区間ごとに、各馬の行動（先頭からの秒差の変化 Δ秒差）を
-     A1 型の方策 d_gap ~ StudentT(ν, Xw + b0 + α_j + γ_h, σ) から出す。200m 標識ごとに状態（順位・秒差・前との差・前 0.3 秒の頭数・
-     残り距離・実測のペース・先行努力）を走らせた値で作り直し、区間の残りの平均の行動のうち、その 200m の分だけを進める
-     （区間の雑音は区間の始めに 1 回引き、距離の割合で配る）。S0 は状態が無いので、最初の観測点の秒差を 1 回で引いて距離で比例配分する
-  4. 出力：各地点の秒差と先頭の時計から、各馬の 200m ごとの通過時刻・各角の順位と馬身差（B5：秒 → 記号（最も近い幅）→ 馬身）・
-     上がり 3F・ゴールを 1 回の走りから読む（R4）
-能力：B2 最終形の予測平均 fig_mean（速い流れのバケツは走らせたペースで決める）と発揮度 ρ（サンプルでは学習期間の ρ をレース内で中心化した経験分布から引き、較正の倍率 rho_scale を掛ける、
-点では 0）。移動と消耗の (vc, W) モデルは使わない（8.6）。ペースへの応答は方策の pace の項と、M2 の実測関係に合わせる補正（m2_k）で置く。
-決定的モードとサンプルモードを分ける（教訓 4）：公開・評価の点予想は K 本のサンプルのうち平均の並びに最も近い 1 本（medoid）で、
-1 回の走りとして矛盾が無い。範囲（rankRange・last3Range）と確率はサンプルの分布から作る。
+各馬の意向と近隣への反応を1秒ごとに同時更新し、実際に通過した時計から展開を分類する。
+従来の学習済み方策を使う。運動と余力の係数は仮説。docs/interaction.md を参照。
 """
 import argparse
 import json
@@ -40,7 +28,6 @@ import elevation as el  # noqa: E402
 
 ps.ABILITY = list(cc.ABILITY_C)
 NEAR_S = tr.NEAR_S
-ABREAST_S = 0.1          # 秒：角でこれ未満の差の馬は 1 つの併走群（内外の幾何の参考の規則）
 MARK = 200.0
 RHO_CLIP = (0.005, 0.995)   # 発揮度の経験分布の両端の打ち切り（極端な止まり方を 1 本の走りの外れ値にしない）
 FIG_CLIP = (0.0005, 0.9995) # 能力の予測平均の打ち切り（学習期間の分布の分位点。B2 の figure が異常な 1 走で −6 になる馬が 2 頭いる）
@@ -186,7 +173,7 @@ def time_at(lead, D, x):
 
 
 class PaceModel:
-    """先頭の時計（C-p1）。dev_j = a_b(j)·P + s_b(j)·Z、P = c0 + c1·pe + e。芝ダ別、標識の位置の割合を 10 の箱に分ける。"""
+    """コースの基準時計・ペースの事前分布。芝ダ別、標識の位置の割合を 10 の箱に分ける。"""
     BINS = 10
 
     def __init__(self, races, t, before):
@@ -228,32 +215,7 @@ class PaceModel:
             std = loose.get((r.surface, r.distance))
         return std
 
-    def lead(self, race, pe, K, rng, sample, le=np.nan):
-        """(K, marks) の先頭の累積時刻と (K,) の P。"""
-        std = self._std(race)
-        D = float(race.distance)
-        m = lead_marks(D)
-        sf = int(race.surface)
-        c = self.c[sf]
-        if not np.isfinite(pe):
-            raise ValueError(f'予想のペースが無い：{race.name}')
-        P = np.full(K, c['c0'] + c['c1'] * pe)
-        Z = np.zeros(K)
-        if sample:
-            P = P + c['sd'] * rng.standard_normal(K)
-            Z = rng.standard_normal(K)
-        bins = np.minimum((m / D * self.BINS).astype(int), self.BINS - 1)
-        a = np.array([self.a[(sf, b)] for b in bins])
-        s = np.array([self.s[(sf, b)] for b in bins])
-        lead = std[None, :] + P[:, None] * a[None, :] + Z[:, None] * s[None, :]
-        lead = np.maximum.accumulate(lead, axis=1)
-        return self.late_adjust(race, lead, P, le, rng, sample), P
-
-    # 論点 P2（オーナーの回答「P2 を採る」2026-12-06）：先頭の終盤の時計に v2.0 の上がりの予想（レース平均）を事前として入れる（C-p1 の後半版）。
-    # L = 先頭の最後の 600m の時計 − コース標準の最後の 600m、x = v2.0 の上がりの予想のレース平均 − 同じ標準。L = d0 + d1·x + d2·P + sd·e。
-    # 係数は選定期間（2025-06〜08）の v2.0 の予想（outputs/v3/v20_sel_seed<seed>.pkl、締切前で学習した v2.0）のあるレースで 1 回だけ当てる。
-    # 本ごとに、600m の標識より後ろの先頭の時刻を、残りの距離の割合で比例してずらし、最後の 600m を L に合わせる（600m までの時計は C-p1 のまま）。
-    # v2.0 の予想の無いレース（le が NaN）は P2 なしの元の時計
+    # v2.0 の上がり（P2）は終盤の希望速度の参考にする。
     def late_point(self, race, lead_row):
         D = float(race.distance)
         m = lead_marks(D)
@@ -299,23 +261,6 @@ class PaceModel:
                      'bias_without_p2': float(base_res.mean()), 'mae_without_p2': float(np.abs(base_res).mean()), 'mae_with_p2': float(np.abs(res).mean())}
         self.info['late'] = self.late
         return self.late
-
-    def late_adjust(self, race, lead, P, le, rng, sample):
-        if self.late is None or le is None or np.isnan(le):
-            return lead
-        lp = self.late_point(race, lead[0])
-        if lp is None:
-            return lead
-        j, std_late, _ = lp
-        L = self.late['d0'] + self.late['d1'] * (le - std_late) + self.late['d2'] * P
-        if sample:
-            L = L + self.late['sd'] * rng.standard_normal(len(P))
-        cur = lead[:, -1] - lead[:, j] - std_late
-        m = lead_marks(float(race.distance))
-        w = (m[j:] - m[j]) / 600.0
-        lead = lead.copy()
-        lead[:, j:] += (L - cur)[:, None] * w[None, :]
-        return np.maximum.accumulate(lead, axis=1)
 
     def actual(self, race, lead, x):
         """leader_pace と同じ：x 以前の最後の標識での (累積時刻 − 標準、標識の位置、z)。lead は (K, marks)。"""
@@ -381,31 +326,192 @@ def relations(gap):
     return ga, nn, gb
 
 
+def previous_gap_behind(stamps):
+    """過去の地点で次に通った馬との秒差。完走後も記録を保ち、未通過だけを除く。"""
+    return relations(np.where(np.isfinite(stamps), stamps, np.nan))[2]
+
+
 def norm_rank(gap):
     n = gap.shape[1]
     r = pd.DataFrame(gap.T).rank(method='average').to_numpy().T
     return (r - 1) / max(n - 1, 1)
 
 
-def lanes(gap, habit, prev=None):
-    """角の進路スロット（0 = 内、幾何の参考の規則。v2.0 と同じく列ごとにリセットしない）。
-    併走群（隣との差 ABREAST_S 未満でつながる馬）の中の位置（群の中は過去走の内外の癖 habit の小さい順）を基本に、
-    前の角のスロット prev から内へは 1 つまでしか戻らない（外を回った馬が次の角で急にラチ沿いに戻らない）。
-    戻り値は（群の中の位置 ＝ 方策の状態 lane_start と同じ定義（遷移表の l<c>）、表示するスロット）。"""
-    K, n = gap.shape
-    out = np.zeros((K, n))
-    for k in range(K):
-        o = np.argsort(gap[k], kind='stable')
-        grp = [o[0]]
-        for a, b in zip(o[:-1], o[1:]):
-            if gap[k, b] - gap[k, a] < ABREAST_S:
-                grp.append(b)
-                continue
-            out[k, grp] = np.argsort(np.argsort(habit[grp], kind='stable'), kind='stable')
-            grp = [b]
-        out[k, grp] = np.argsort(np.argsort(habit[grp], kind='stable'), kind='stable')
-    shown = out if prev is None else np.maximum(out, prev - 1)
-    return out, shown
+# ------------------------------------------------------------------------------------------------ 共通時刻の運動
+# 係数は機能を確かめるための仮説。速度は各 1 秒間の平均 m/s、横は仮想の通り道。
+CLEARANCE = 2.2   # 同じ進路を走る前後の最小間隔 (m)
+SLOT_M = 1.05
+ABREAST_S = .1    # 従来の同一併走群の判定。隣との秒差がこの値未満ならつなげる。
+
+
+def moving_field(x, speed, lane, active):
+    """走行中の馬だけの秒差・正規化順位・併走群内の横順位を同じ時刻で作る。"""
+    head = np.where(active, x, 0.).max(1, keepdims=True)
+    scale = np.maximum(np.where(active, speed, 0.).max(1, keepdims=True), 1.)
+    gap = np.where(active, (head - x) / scale, np.nan)
+    rank = pd.DataFrame(gap.T).rank(method='average').to_numpy().T
+    rank = (rank - 1) / np.maximum(active.sum(1, keepdims=True) - 1, 1)
+    order = np.argsort(gap, axis=1, kind='stable')
+    step = np.diff(_at(gap, order), axis=1)
+    group = np.cumsum(np.c_[np.ones(len(x), bool), ~(step < ABREAST_S)], axis=1)
+    group = _at(group, np.argsort(order, axis=1))
+    together = (group[:, :, None] == group[:, None, :])
+    # 長い併走群で同じ通り道を2頭が使う場合は、前の馬から数える。
+    inside = (lane[:, None, :] < lane[:, :, None]) | (
+        (lane[:, None, :] == lane[:, :, None]) & (gap[:, None, :] < gap[:, :, None]))
+    relative = np.where(active, (together & inside).sum(2), np.nan)
+    return gap, rank, relative
+
+
+def policy_lanes(kind, relative):
+    """遷移表の lane_start は始点が角のときだけ併走群内の内外を持つ。"""
+    if any(part.startswith('c') for part in kind.split('+')):
+        return relative
+    return np.full_like(relative, np.nan, dtype=float)
+
+
+def _nearest(cost, mask, nums):
+    """(試行, 自馬, 相手) から相手の列を返す。該当なしは -1。"""
+    distance = np.where(mask, cost, np.inf)
+    if np.all(nums[1:] > nums[:-1]):
+        choice = distance.argmin(2)
+    else:
+        order = np.argsort(nums)
+        choice = order[distance[:, :, order].argmin(2)]
+    return np.where(mask.any(2), choice, -1)
+
+
+def _at(values, index):
+    return np.take_along_axis(values, index, axis=1)
+
+
+def resolve_lanes(x, lane, wanted, active, priority, nums):
+    """今の占有を優先。近くの同じ空き枠への競合は切迫度、同値なら馬番順。交換やすり抜けを許さない。"""
+    delta = x[:, None, :] - x[:, :, None]
+    near = (abs(delta) < 5.) & active[:, None, :] & active[:, :, None]
+    changing = (wanted != lane) & active
+    occupied = _nearest(abs(delta), near & changing[:, :, None] & (wanted[:, :, None] == lane[:, None, :]), nums)
+    moving = changing & (occupied < 0)
+    better = ((priority[:, None, :] > priority[:, :, None])
+              | ((priority[:, None, :] == priority[:, :, None]) & (nums[None, :] < nums[:, None])))
+    contest = (near & moving[:, :, None] & moving[:, None, :] & better
+               & (wanted[:, :, None] == wanted[:, None, :]))
+    winner = _nearest(-priority[:, None, :], contest, nums)
+    denied = np.where(occupied >= 0, occupied, winner)
+    return np.where(moving & (winner < 0), wanted, lane), denied
+
+
+def follow_limits(x, lanes, distance, active, nums):
+    """同じ進路のすぐ前の馬までの余地を使い、減速が列の後ろまで同じ刻みで届くようにする。"""
+    gap = x[:, None, :] - x[:, :, None]
+    front = _nearest(gap, active[:, :, None] & active[:, None, :] & (gap > 0)
+                     & (lanes[:, :, None] == lanes[:, None, :]), nums)
+    room = np.where(front >= 0, _at(x, front) - x - CLEARANCE, np.inf)
+    if (room < -1e-8).any():
+        raise ValueError('進路確定時に同じ進路の前後間隔が不足しています')
+    # 前がその前の影響を受ける場合も、一斉に上限を伝播する。馬番順には依存しない。
+    result = distance
+    for _ in range(x.shape[1] - 1):
+        limited = np.minimum(result, _at(result, front) + np.maximum(room, 0.))
+        if np.array_equal(result, limited):
+            break
+        result = limited
+    return result, np.where(result < distance - 1e-9, front, -1)
+
+
+class Motion:
+    """全馬のスナップショットから希望を作り、競合を解決した後にだけ次の状態を確定する。"""
+
+    def __init__(self, nums, K, distance, ground):
+        self.nums, self.distance, self.ground = nums, distance, ground
+        shape = (K, len(nums))
+        self.x = np.zeros(shape)
+        self.v = np.zeros(shape)
+        self.reserve = np.ones(shape)
+        self.lane = np.broadcast_to(np.argsort(np.argsort(nums)), shape).copy()
+        self.extra = np.zeros(shape)
+        self.restart = np.zeros(shape)
+
+    def step(self, target, urge, aim_lane, curvature):
+        x, v, lane, energy = self.x, self.v, self.lane, self.reserve
+        active = x < self.distance
+        dx = x[:, None, :] - x[:, :, None]
+        dl = lane[:, None, :] - lane[:, :, None]
+        pair = active[:, None, :] & active[:, :, None]
+        side = _nearest(abs(dx), pair & (abs(dl) == 1) & (abs(dx) < 2.5), self.nums)
+        front = _nearest(dx, pair & (dl == 0) & (dx > 0), self.nums)
+        sweep = _nearest(abs(dx), pair & (dl > 0) & (dl <= 2) & (dx >= -5.) & (dx <= 2.)
+                         & (v[:, None, :] > v[:, :, None] + .55), self.nums)
+        parallel = (side >= 0) & (sweep < 0) & (x < .5 * self.distance)
+        duel = parallel & (urge >= .55) & (energy > .4) & (_at(v, side) >= v - .5)
+        ease = parallel & (urge < .45) & (_at(v, side) >= v - .5)
+        challenge = (sweep >= 0) & (energy > .35)
+        early = challenge & (urge >= .7)
+        follow = challenge & ~early & (urge >= .4)
+        wait = (sweep >= 0) & ~(follow | early)
+
+        aim = target + .45 * duel - .35 * ease + .85 * early + .5 * follow - .25 * wait
+        # 直前の余力と当日の馬場負荷で、踏み直せる量を制限する。
+        aim = aim - 1.4 * (1 - energy) ** 2
+        if self.ground is not None:
+            aim = self.ground.adjust(aim, v, lane, curvature, x)
+        wanted_v = v + np.clip(aim - v, -2., np.where(x < 20., 6., .35 + .85 * energy))
+        close = (front >= 0) & (_at(x, front) - x < 6. + np.maximum(wanted_v - _at(v, front), 0.))
+        pass_out = close & (wanted_v > _at(v, front)) & (energy > .3) & ~wait
+        inward = (lane > aim_lane) & ~pass_out & ~follow & ~early
+        wanted = lane + np.where(pass_out, 1, np.where(inward, -1, 0))
+        wanted = np.where(active, np.clip(wanted, 0, len(self.nums) - 1), lane)
+        priority = pass_out + urge * .5 + .1 * energy
+        taken, denied = resolve_lanes(x, lane, wanted, active, priority, self.nums)
+
+        # 曲率×外側への距離だけ弧長が延びる。前後制約は内柵沿いに進んだ距離で解く。
+        ratio = 1. + abs(curvature) * SLOT_M * (lane + taken) / 2.
+        free = np.where(active, wanted_v / ratio, 0.)
+        advance, brake = follow_limits(x, taken, free, active, self.nums)
+        if not np.isfinite(advance).all() or (advance[active] <= 0).any():
+            raise ValueError('各馬の進んだ距離が不正です')
+        move = np.minimum(advance, self.distance - x)
+        duration = np.divide(move, advance, out=np.zeros_like(x), where=active)
+        speed = np.where(active, advance * ratio, v)
+        outside = move * (ratio - 1.)
+        # 発馬の加速は踏み直しに含めない。競り合い・外回り・加速を使った後の余力を保持する。
+        restart = np.where(x >= 20., np.maximum(speed - v, 0.) * duration, 0.)
+        effort = move * (.42 + .23 * duel + .18 * (follow | early)) / self.distance
+        spent = effort + .004 * outside + .013 * restart
+        if self.ground is not None:
+            spent += self.ground.record(move, restart)
+        self.reserve = np.maximum(energy - spent, 0.)
+        self.extra += outside
+        self.restart += restart
+        self.x, self.v, self.lane = np.minimum(x + advance, self.distance), speed, taken
+        action = np.select([duel, ease, early, follow, wait], [1, 2, 3, 4, 5], default=0)
+        return dict(advance=advance, action=action, rival=np.where(sweep >= 0, sweep, side),
+                    front=front, denied=denied, brake=brake, wanted=wanted, wantedSpeed=wanted_v,
+                    outside=outside, restart=restart)
+
+
+ACTIONS = ('cruise', 'duel', 'ease', 'early', 'follow', 'wait')
+
+
+def step_trace(motion, event, before, sample, second):
+    """識別子には列番号を使わず馬番を使う。診断用の指定した一走だけを保持。"""
+    x, v, lane, energy = before
+    rows = {}
+    for i, number in enumerate(motion.nums):
+        idx = (sample, i)
+        if x[idx] >= motion.distance:
+            continue
+        row = dict(startM=float(x[idx]), endM=float(motion.x[idx]), fromLane=int(lane[idx]),
+                   toLane=int(motion.lane[idx]), startSpeed=float(v[idx]), speed=float(motion.v[idx]),
+                   before=float(energy[idx]), reserve=float(motion.reserve[idx]),
+                   action=ACTIONS[event['action'][idx]], wanted=int(event['wanted'][idx]))
+        for key in ('rival', 'front', 'denied', 'brake'):
+            col = event[key][idx]
+            row[key] = int(motion.nums[col]) if col >= 0 else None
+        for key in ('wantedSpeed', 'outside', 'restart'):
+            row[key] = float(event[key][idx])
+        rows[str(number)] = row
+    return dict(second=second, horses=rows)
 
 
 # ------------------------------------------------------------------------------------------------ 1 レース
@@ -472,10 +578,9 @@ class Sim:
         self.overseas_first = pd.read_pickle(op)
         self.thr = ab.attrs['fast_threshold']
         self.noise, self.m2_k = noise, m2_k
-        self.substeps = True          # 200m 標識ごとに状態を作り直す（False は観測点の区間を 1 歩で進める。確認用）
 
     def gi_bands(self):
-        """GⅠ の表示のペースの帯（v2.0 と同じ決め方：締切より前の GⅠ の予想のペースの 3 分位点）。予想のペースは P の中央値 = c0 + c1 × pe。"""
+        """GⅠ の表示のペースの帯。締切前の GⅠ の事前予測 c0 + c1 × pe の3分位点。"""
         s0 = self.t[(self.t.seg_cat == 'S0') & (self.t.date < self.fit_end)].drop_duplicates('RACE_CODE').set_index('RACE_CODE')
         gi = self.races[(self.races.cls == 7) & (self.races.date < self.fit_end)]
         pe = s0.pace_expected.reindex(gi.index)
@@ -489,9 +594,11 @@ class Sim:
             return {'basis': 'gi', 'bands': self.gi_bands()[0]}
         return {'basis': 'all', 'bands': PACE_BANDS}
 
-    def simulate(self, code, K=400, sample=True, rng=None, pe_override=None, field=None, condition=None, regime=None):
+    def simulate(self, code, K=400, sample=True, rng=None, pe_override=None, field=None, condition=None, regime=None,
+                 *, intervention=None, trace_sample=None):
         """1 レースを K 本走らせる。sample=False は決定的モード（雑音・発揮度・γ の幅・ペースの残差なし）。
-        field：発走前の列の表（既定は遷移表のそのレースの行。公開する将来のレースは出馬表から作ったもの）。"""
+        field：発走前の列の表（既定は遷移表のそのレースの行。公開する将来のレースは出馬表から作ったもの）。
+        intervention は (発走後の整数秒, 馬番, 希望速度の増減 m/s)。trace_sample は追跡する試行番号。"""
         rng = rng or np.random.default_rng(self.seed)
         race = self.races.loc[code] if field is None else field.attrs['race']
         D = float(race.distance)
@@ -501,9 +608,13 @@ class Sim:
         tm = self.tmpl[key]
         pts, segs = list(tm['points']), tm['seg']
         f = field_rows(self.t, code) if field is None else field
+        # 馬番順に統一してから乱数を割り当てる。出馬表の行順によって発揮度を変えない。
+        f = f.sort_values('UMABAN').reset_index(drop=True)
         n = len(f)
-        if n < 3:
-            return None
+        if n < 3 or (field is not None and (not f.field.eq(n).all() or f.field.isna().any())):
+            raise ValueError(f'{code}：出走頭数と馬ごとの入力が一致しません')
+        if f.UMABAN.isna().any() or not f.UMABAN.eq(f.UMABAN.astype(int)).all():
+            raise ValueError(f'{code}：馬番は正の整数で指定します')
         nums = f.UMABAN.astype(int).to_numpy()
         horses, jockeys = f.horse.astype(str).tolist(), f.jockey.astype(str).tolist()
         if field is None:
@@ -514,16 +625,54 @@ class Sim:
             fig_pre, b_fast, fsd = f.fig_pre_ctx.to_numpy(), f.b_fast.fillna(0).to_numpy(), f.figure_sd.to_numpy()
             n_obs = f.n_obs.to_numpy(float)
         pe = float(f.pace_expected.iloc[0]) if pe_override is None else pe_override
+        if pe_override is None and (f.pace_expected.isna().any() or not f.pace_expected.eq(pe).all()):
+            raise ValueError(f'{code}：ペース事前の欠測または不一致があります')
         late = float(self.late_prior.get(code, np.nan))
         if self.window == 'pub' and self.pace.late is not None and np.isnan(late):
             raise ValueError(f'{code}：v2.0 の上がりの事前（P2）が無い。sim.late_prior に足す')     # sel・rep は v2.0 の対象外のレースがあるので P2 なしで走る
-        if regime is None:
-            lead, P = self.pace.lead(race, pe, K, rng, sample, le=late)
-        else:
-            if condition is not None or not sample or not any(p.startswith("c") for p in pts[1][0].split("+")):
-                raise ValueError("Regime pilot requires an initial corner without a second intervention")
-            lead, P, leaders = regime(self.pace, race, pe, K, rng, late, nums)
-        fast = (P <= (self.thr['dirt'] if race.surface == 1 else self.thr['turf'])).astype(float)
+        marks = lead_marks(D)
+        std = self.pace._std(race)
+        if (std is None or len(std) != len(marks) or not np.isfinite(std).all()
+                or np.any(np.diff(np.r_[0., std]) <= 0) or not np.isfinite(pe)):
+            raise ValueError(f'{code}：コース標準・ペース事前に欠測または逆転があります')
+        if (K < 1 or D <= 600. or len(np.unique(nums)) != n or not (nums > 0).all()
+                or len(pts) != len(segs) + 1 or pts[-1][1] != D or pts[0][1] != 0.
+                or np.any(np.diff([p for _, p in pts]) <= 0)):
+            raise ValueError(f'{code}：試行数・出走馬・通過地点が不正です')
+        if trace_sample is not None and (type(trace_sample) is not int or not 0 <= trace_sample < K):
+            raise ValueError('追跡する試行番号が範囲外です')
+        if condition is not None:
+            raise ValueError('角での順位・秒差の上書きは非対応です。行動の変更には intervention を指定してください')
+        if intervention is not None:
+            tick, horse, delta = intervention
+            if (type(tick) is not int or tick < 0 or type(horse) is not int or horse not in nums or not np.isfinite(delta)
+                    or not 0 < abs(delta) <= 3.):
+                raise ValueError('介入は発走後の整数秒・出走馬番・希望速度の増減（絶対値 0 超 3 m/s 以下）を指定')
+        intent = np.zeros(n)
+        if regime is not None:
+            if getattr(regime, 'conditional_s0', False):
+                raise ValueError('旧研究用の conditional_s0 による先頭馬の固定は非対応です')
+            if not sample or not any(p.startswith('c') for p in pts[1][0].split('+')):
+                raise ValueError('展開別予想には標本と最初の観測点の角が必要です')
+            rf = regime.field.set_index('UMABAN').loc[nums]
+            prior = regime.probabilities(rf)
+            if (prior.shape != (n, 3) or not (prior > 0).all()
+                    or abs(float(prior.sum()) - 1.) > 1e-9):
+                raise ValueError('展開事前確率の全組・確率和が不正です')
+            by_horse = prior.sum(1)
+            intent = np.clip(np.log(n * by_horse), -2., 2.) + (prior[:, 0] - prior[:, 2]) / by_horse
+        # v2 の事前は巡航の希望速度にだけ反映。P 自体は走行後の先頭通過から読む。
+        c = self.pace.c[int(race.surface)]
+        pace_hint = np.full(K, c['c0'] + c['c1'] * pe, dtype=float)
+        if sample:
+            pace_hint += c['sd'] * rng.standard_normal(K)
+        late_hint = np.zeros(K)
+        p2 = self.pace.late
+        if p2 is not None and np.isfinite(late):
+            late_hint = p2['d0'] + p2['d1'] * (late - (std[-1] - std[-4]))
+            late_hint = late_hint + (p2['sd'] * rng.standard_normal(K) if sample else np.zeros(K))
+        edge = self.thr['dirt'] if race.surface == 1 else self.thr['turf']
+        fast = (pace_hint <= edge).astype(float)
         fig_pre = np.clip(fig_pre, *self.fig_clip)
         ov = np.array([h in self.overseas_first.index and self.overseas_first[h] < race.date for h in horses])
         field_avg = (n_obs == 0) & ov
@@ -547,99 +696,141 @@ class Sim:
         habit = {c: f[f'past_l{c}'].fillna(f[f'past_l{c}'].median() if f[f'past_l{c}'].notna().any() else 0).to_numpy() + 1e-3 * nums
                  for c in (1, 2, 3, 4)}
         eff = {c: self.pol[c].effects(jockeys, horses, K, rng, sample) + stat[c][None, :] for c in cc.CLASSES}
-        abil = {'fig_mean': fig.reshape(-1), 'perf_rho': rho.reshape(-1)}
-        marks = lead_marks(D)
-        at_point, at_mark, lane_at = {}, {}, {}
-        # S0：最初の観測点の秒差を 1 回で引き、距離で比例配分する（S0 に走りの状態は無い）
-        p1 = pts[1][1]
+        # 区間の誤差と発走前の意向は先に引く。時刻やゴール時の差は引かない。
+        bounds = np.array([p for _, p in pts])
+        classes = ['S0'] + ['S3' if kd.endswith('goal') else ('S2' if D - p <= tr.LATE_M else 'S1')
+                            for kd, p in pts[2:]]
+        eps = [self._noise(cls, K, n, rng, sample) for cls in classes]
+        vals = dict(fig_mean=fig.reshape(-1), perf_rho=rho.reshape(-1),
+                    **self._seg_vals(segs[0], D, 0., bounds[1], K * n))
+        opening = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + eps[0]
+        # S0 は予め達成される秒差ではない。併走相手への反応と発馬の速度差に使う。
+        urge = np.clip(.5 - .65 * (opening - np.median(opening, axis=1, keepdims=True))
+                       + .13 * intent[None, :], 0., 1.)
         ground = None
         if field is not None and 'track' in field.attrs:
             from track_load import LoadState
-            ground = LoadState(code, nums, field.attrs['track'], lead, marks, p1, P)
-            lead = ground.lead
-        vals = {**abil, **self._seg_vals(segs[0], D, 0.0, p1, K * n)}
-        eps0 = self._noise('S0', K, n, rng, sample)
-        y0_raw = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + eps0
-        y0 = np.maximum(y0_raw, 0.0)
-        gap = y0 - y0.min(1, keepdims=True)
-        if regime is not None:
-            if getattr(regime, 'conditional_s0', False):
-                # 先頭馬が実際に最小になる雑音だけを採る（最大 40 回の引き直し。残りは下の固定で扱う）
-                mu0, todo = y0_raw - eps0, np.flatnonzero(y0_raw.argmin(1) != leaders)
-                for _ in range(40):
-                    if not len(todo):
-                        break
-                    trial = mu0[todo] + self._noise('S0', len(todo), n, rng, sample)
-                    ok = trial.argmin(1) == leaders[todo]
-                    y0_raw[todo[ok]] = trial[ok]
-                    todo = todo[~ok]
-                regime.forced_share = len(todo) / K
-                y0 = np.maximum(y0_raw, 0.0)
-                gap = y0 - y0.min(1, keepdims=True)
-                gap = gap * regime.s0_scale(K)[:, None]
-            gap += 1e-5
-            gap[np.arange(K), leaders] = 0.0
-        for x in marks[marks < p1 + 1e-6]:
-            at_mark[float(x)] = gap * min(x / p1, 1.0)
-        at_point[0] = gap.copy()
-        last_lane = None
-        if condition is not None:
-            from whatif_condition import place, reserve
-            if not any(f"c{condition['corner']}" in k.split("+") for k, _ in pts[1:-1]):
-                raise ValueError("Unavailable corner")
-        for i in range(1, len(pts) - 1):
-            s_kind, s_pos = pts[i]
-            e_kind, e_pos = pts[i + 1]
-            cls = 'S3' if e_kind.endswith('goal') else ('S2' if D - e_pos <= tr.LATE_M else 'S1')
-            corner = [int(k[1]) for k in s_kind.split('+') if k.startswith('c')]
+            ground = LoadState(code, nums, field.attrs['track'], D, K)
+        motion = Motion(nums, K, D, ground)
+        # 観測点と標識が近くても統合しない。前半600m、上がりの始点は正確な距離で測る。
+        posts = np.unique(np.r_[marks, bounds[1:], 600., D - 600.])
+        at = {float(p): i for i, p in enumerate(posts)}
+        clocks = np.full((len(posts), K, n), np.inf)
+        lateral = np.zeros_like(clocks, dtype=int)
+        mark_ix = np.searchsorted(posts, marks)
+        lead = np.full((K, len(marks)), np.inf)
+        pa, pmk, pz = (np.full(K, np.nan) for _ in range(3))
+        early = np.full(K, np.nan)
+        lengths, seconds = np.diff(np.r_[0., marks]), np.diff(np.r_[0., std])
+        seconds[0] -= 1.   # 発馬からの加速に要する分は1秒刻みの速度の立ち上がりで負担する
+        if seconds[0] <= 0:
+            raise ValueError('最初の標識の基準秒が不正です')
+        cruise = lengths / seconds
+        std600 = time_at(std, D, 600.)
+        curvature = np.array([s[0] for s in segs])
+        habits = np.zeros((len(segs), n))
+        for j, (kd, _) in enumerate(pts[1:]):
+            corner = [int(p[1]) for p in kd.split('+') if p.startswith('c')]
             if corner:
-                fixed = condition is not None and condition["corner"] in corner
-                if fixed:
-                    gap, fixed_horse = place(gap, nums, condition["corner"], condition)
-                    at_point[i-1] = gap.copy()
-                    if s_pos in at_mark:
-                        at_mark[s_pos] = gap.copy()
-                ln, last_lane = lanes(gap, habit[corner[0]], last_lane)
-                if fixed:
-                    last_lane = reserve(gap, last_lane, fixed_horse, condition.get("lane"), ABREAST_S)
-                    ln = last_lane.copy()
-                lane_at[i] = last_lane
-            else:
-                ln = np.full((K, n), np.nan)
-            gb_prev = relations(at_point[i - 2])[2] if i >= 2 else np.full((K, n), np.nan)   # ひとつ前の観測点（発馬なら無し）
-            eps = self._noise(cls, K, n, rng, sample)
-            grid = ([float(x) for x in marks if s_pos + 1e-6 < x < e_pos - 1e-6] if self.substeps else []) + [e_pos]
-            x = s_pos
-            for x_next in grid:
+                habits[j] = np.rint(np.clip(habit[corner[0]], 0., n - 1))
+        trace = []
+        intervened = False
+        for tick_now in range(int(D) + 1):
+            x, v, lane, energy = motion.x, motion.v, motion.lane, motion.reserve
+            active = x < D
+            if not active.any():
+                break
+            seg = np.minimum(np.searchsorted(bounds[1:], x, side='right'), len(segs) - 1)
+            post = np.minimum(np.searchsorted(marks, x, side='right'), len(marks) - 1)
+            current = np.where(np.isfinite(early), early, pace_hint)
+            final_hint = late_hint
+            if p2 is not None and np.isfinite(late):
+                final_hint = final_hint + p2['d2'] * current
+            shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
+            nominal = cruise[post]
+            target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
+            target += (seg == 0) * (urge - .5) * 1.8
+            gap, rank, relative = moving_field(x, v, lane, active)
+            if ((seg > 0) & active).any():
+                # 同じ時刻の縦位置を速度スケールで秒差に変換する。未通過の未来の値は参照しない。
                 ga, nn, _ = relations(gap)
-                pa, pmk, pz = self.pace.actual(race, lead, x)
-                vals = {**abil, **self._seg_vals(segs[i], D, x, e_pos, K * n),
-                        'rank_start': norm_rank(gap).reshape(-1), 'gap_start': gap.reshape(-1), 'gap_ahead': ga.reshape(-1),
-                        'n_ahead_03': nn.reshape(-1), 'gap_behind_prev': gb_prev.reshape(-1), 'lane_start': ln.reshape(-1),
-                        'pace_actual': np.repeat(pa, n), 'pace_actual_z': np.repeat(pz, n), 'pace_mark': np.full(K * n, pmk),
-                        'effort_proxy': (gap - pmean[cls][None, :]).reshape(-1)}
-                mu = self.pol[cls].dynamic(vals).reshape(K, n) + eff[cls]
-                if cls == 'S3' and self.m2_k:
-                    mu = mu + self.m2_k * P[:, None] * (norm_rank(gap) - 0.5)
-                proposal = gap + mu * (x_next - x) / (e_pos - x) + eps * (x_next - x) / (e_pos - s_pos)
-                gap = (proposal if ground is None else
-                       ground.advance(gap, proposal, last_lane, segs[i][0], x, x_next))
-                gap = gap - gap.min(1, keepdims=True)
-                x = x_next
-                hit = marks[np.isclose(marks, x_next)]
-                if len(hit):
-                    if ground is not None:
-                        lead[:, marks == hit[0]] += ground.shift[:, None]
-                    at_mark[float(hit[0])] = gap.copy()
-            at_point[i] = gap.copy()
+                for j in range(1, len(segs)):
+                    k, h = np.nonzero((seg == j) & active)
+                    if not len(k):
+                        continue
+                    cls = classes[j]
+                    remain = bounds[j + 1] - x[k, h]
+                    gb = np.full(len(k), np.nan)
+                    if j >= 2:
+                        gb = previous_gap_behind(clocks[at[bounds[j - 1]]])[k, h]
+                    vals = {**self._seg_vals(segs[j], D, x[k, h], bounds[j + 1], len(k)),
+                            'fig_mean': fig_pre[h] + (current[k] <= edge) * b_fast[h], 'perf_rho': rho[k, h],
+                            'rank_start': rank[k, h], 'gap_start': gap[k, h], 'gap_ahead': ga[k, h],
+                            'n_ahead_03': nn[k, h], 'gap_behind_prev': gb, 'lane_start': policy_lanes(pts[j][0], relative[k, h]),
+                            'pace_actual': pa[k], 'pace_actual_z': pz[k], 'pace_mark': pmk[k],
+                            'effort_proxy': gap[k, h] - pmean[cls][h]}
+                    mu = self.pol[cls].dynamic(vals) + eff[cls][k, h]
+                    if cls == 'S3':
+                        mu += self.m2_k * current[k] * (rank[k, h] - .5)
+                    # Δ秒差を区間の希望速度差へ一次換算。末端の短い残距離では発散させない。
+                    rate = mu / np.maximum(remain, 200.) + eps[j][k, h] / (bounds[j + 1] - bounds[j])
+                    target[k, h] -= np.clip(nominal[k, h] ** 2 * rate, -1.8, 1.8)
+            if intervention is not None and tick_now == tick:
+                if not active[:, nums == horse].all():
+                    raise ValueError('介入時点で対象馬がゴールしています')
+                target[:, nums == horse] += delta
+                intervened = True
+            # past_l は絶対位置ではない。内を好む馬か、普段より群の外にいる馬が内を試みる仮説。
+            usual = habits[seg, np.arange(n)]
+            aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
+            event = motion.step(np.clip(target, 10., 22.), urge, aim_lane, curvature[seg])
+            if trace_sample is not None and active[trace_sample].any():
+                trace.append(step_trace(motion, event, (x, v, lane, energy), trace_sample, tick_now))
+            # 時点をまたいだ標識だけ、実際の進みから各馬の通過秒を線形補間。
+            lo = np.searchsorted(posts, x[active].min(), side='right')
+            hi = np.searchsorted(posts, motion.x[active].max(), side='right')
+            for z in range(lo, hi):
+                k, h = np.nonzero((x < posts[z]) & (motion.x >= posts[z]))
+                if not len(k):
+                    continue
+                clocks[z, k, h] = tick_now + (posts[z] - x[k, h]) / event['advance'][k, h]
+                lateral[z, k, h] = motion.lane[k, h]
+                rows = np.unique(k)
+                first = clocks[z, rows].min(1)
+                if posts[z] == 600.:
+                    early[rows] = first - std600
+                if z in mark_ix:
+                    m = int(np.searchsorted(mark_ix, z))
+                    new = ~np.isfinite(lead[rows, m])
+                    lead[rows, m] = first
+                    if new.any():
+                        seen = rows[new]
+                        pa[seen], pmk[seen], pz[seen] = self.pace.actual(race, lead[seen], posts[z])
+        else:
+            raise ValueError(f'{code}：全馬のゴールを確認できません')
+        if intervention is not None and not intervened:
+            raise ValueError('介入指定が競走終了後です')
+        if (not np.isfinite(clocks).all() or not np.isfinite(early).all()
+                or not (np.diff(clocks, axis=0) > 0).all() or not np.isfinite(motion.reserve).all()):
+            raise ValueError(f'{code}：走行の通過秒・余力に不正があります')
+        gaps = clocks - clocks.min(2, keepdims=True)
         res = {'code': code, 'race': race, 'D': D, 'K': K, 'nums': nums, 'horses': horses, 'jockeys': jockeys, 'points': pts,
-               'gap': {pts[i + 1][0]: at_point[i] for i in at_point}, 'lane': {pts[i][0]: lane_at[i] for i in lane_at},
-               'lead': lead, 'P': P, 'marks': marks, 'mark_gap': at_mark, 'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')},
-               'field_avg': nums[field_avg].tolist()}
+               'gap': {kd: gaps[at[p]] for kd, p in pts[1:]},
+               'lane': {kd: lateral[at[p]] for kd, p in pts[1:] if any(s.startswith('c') for s in kd.split('+'))},
+               'lead': lead, 'P': early, 'lead600': clocks[at[600.]].min(1), 'marks': marks, 'mark_gap': {p: gaps[at[p]] for p in marks},
+               'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')}, 'field_avg': nums[field_avg].tolist(),
+               'motion': dict(reserve=motion.reserve, outside=motion.extra, restart=motion.restart)}
+        if trace_sample is not None:
+            res['trace'] = dict(sample=trace_sample, steps=trace)
         if ground is not None:
-            if not np.isfinite(lead).all() or (np.diff(lead, axis=1) <= 0).any():
-                raise ValueError(f'{code}：馬場反映後の先頭時計が不正です')
             res['trackSummary'] = ground.summary()
+        if regime is not None:
+            # 実現した先頭・時計から分類。対数損失用の確率にだけ事前を1本分残す。
+            first = res['gap'][pts[1][0]].argmin(1)
+            lo, hi = float(rf.lo.iloc[0]), float(rf.hi.iloc[0])
+            regime.ids = 3 * first + np.where(lead[:, 2] < lo, 0, np.where(lead[:, 2] > hi, 2, 1))
+            counts = np.bincount(regime.ids, minlength=n * 3).reshape(n, 3)
+            regime.prob = (counts + prior) / (K + 1)
         return self._finish(res)
 
     def _noise(self, cls, K, n, rng, sample):
@@ -656,18 +847,11 @@ class Sim:
 
     def _finish(self, res):
         """時刻・上がり・ゴールを読む。"""
-        D, lead, marks = res['D'], res['lead'], res['marks']
-        K = lead.shape[0]
-        kinds = [k for k, _ in res['points']]
-        g600 = None
-        for k, p in res['points']:
-            if 'f600' in k:
-                g600 = res['gap'][k]
-        if g600 is None:
-            g600 = res['mark_gap'].get(D - 600.0)
-        ggoal = res['gap'][kinds[-1]]
-        t_goal = lead[:, -1][:, None] + ggoal
-        t600 = np.array([time_at(lead[k], D, D - 600.0) for k in range(K)])[:, None] + g600
+        lead, marks = res['lead'], res['marks']
+        if marks[-1] - marks[-4] != 600.:
+            raise ValueError('上がりの始点が一致しません')
+        t_goal = lead[:, -1, None] + res['mark_gap'][marks[-1]]
+        t600 = lead[:, -4, None] + res['mark_gap'][marks[-4]]
         res['T'] = t_goal
         res['last3'] = t_goal - t600
         res['t600'] = t600
@@ -708,7 +892,7 @@ def per_horse(res, k=None):
     for i, num in enumerate(res['nums']):
         r = {'RACE_CODE': res['code'], 'UMABAN': int(num), 'T': float(tm[i]), 'last3': float(l3m[i]),
              'T_medoid': float(res['T'][k, i]), 'last3_medoid': float(res['last3'][k, i]),
-             'lead600': float(time_at(res['lead'][k], res['D'], 600.0)), 'P': float(res['P'][k]), 'medoid': k}
+             'lead600': float(res['lead600'][k]), 'P': float(res['P'][k]), 'medoid': k}
         for c, kind in cmap.items():
             r[f'ct{c}'] = float(res['gap'][kind][k, i])
             r[f'gl{c}'] = float(gl[c][i])
@@ -725,8 +909,8 @@ def dist_summary(res, h):
     hr, hl = h['rank'], h['last3']
     K, n = res['T'].shape
     first = res['gap'][res['points'][1][0]]
-    lead_p = (first <= first.min(1, keepdims=True) + 1e-9).mean(0)
-    win_p = (res['T'] <= res['T'].min(1, keepdims=True) + 1e-9).mean(0)
+    lead_p = np.bincount(first.argmin(1), minlength=n) / K
+    win_p = np.bincount(res['T'].argmin(1), minlength=n) / K
     out = {'firstLeadProb': lead_p, 'winProb': win_p, 'rankQ': {}, 'last3Q': np.quantile(res['last3'], [.5 - hl, .5, .5 + hl], axis=0)}
     for c, kind in corner_of(res).items():
         rk = np.argsort(np.argsort(res['gap'][kind], 1, kind='stable'), 1, kind='stable') + 1
@@ -747,7 +931,7 @@ def race_json(res, k=None, *, h, scale):
     corners = sorted(cmap)
     n = len(res['nums'])
     ds = dist_summary(res, h)
-    l3m, tm = point_finish(res)
+    l3m, tm = res['last3'][k], res['T'][k]
     horses = {}
     gl = {c: om.seconds_to_lengths(res['gap'][cmap[c]][k], c, rule='nearest') for c in corners}
     for i, num in enumerate(res['nums']):
@@ -767,10 +951,10 @@ def race_json(res, k=None, *, h, scale):
                                    'finishRange': [int(round(ds['finishQ'][0, i])), int(round(ds['finishQ'][2, i]))], 'split200': splits}}
     T = tm
     fin = om.finish_seconds_to_lengths(T - T.min())
-    for pos_, i in enumerate(sorted(range(n), key=lambda i: (T[i], res['nums'][i]))):
+    for pos_, i in enumerate(np.argsort(T, kind='stable')):
         horses[str(res['nums'][i])]['finish'] = {'rank': pos_ + 1, 'gap': round(float(fin[i]), 2)}
     bands = scale['bands']
-    early = float(np.median(res['P']))          # レース単位の予想（上がりと同じく中央値。表示する 1 本の P は v4.runP）
+    early = float(np.median(res['P']))          # レース全体の中央値。代表走の P は v4.runP
     front = [int(res['nums'][i]) for i in np.argsort(-ds['firstLeadProb']) if ds['firstLeadProb'][i] >= 0.15]
     pace = {'early': round(early, 2), 'label': 'H' if early <= bands[0] else ('S' if early >= bands[1] else 'M'), 'bands': [round(b, 2) for b in bands],
             'basis': scale['basis'], 'frontRunners': front,
@@ -784,31 +968,31 @@ def race_json(res, k=None, *, h, scale):
 
 # ------------------------------------------------------------------------------------------------ 公開形式
 VERSION = '4.0'
-NOTES = ['v4 シミュレーター：発馬からゴールまで 200m 刻みで全馬を走らせ、1 本の走りから各角の順位・馬身差・200m ごとの通過を読む（隊列は同じ 1 回の走り）。',
-         '上がりとゴールは、同じサンプルの馬ごとの中央値（範囲の中心）。',
-         '各馬の行動（観測点の間の、先頭からの秒差の変化）は、過去の全 JRA 平地レースの遷移から推定した方策（状態・文脈・能力・騎手の癖 α・馬のスタイル γ）で決め、200m ごとに状態（順位・秒差・前との差・前の馬の数・残り距離・実際のペース）を作り直す。',
-         '能力は時計の指数 figure の予測平均（B2 最終形：距離変更・馬場・頭数・クラスと、大頭数・速い流れ・距離延長・重不良・休み明けの馬ごとの得手不得手）。その日の出来（発揮度）は過去の実測の分布から引く。',
-         '前半のペースは v2.0 のペースモデルの予想を先頭の時計に当てる。速い流れで前が止まる関係（ペース 1 秒あたり前後の上がり差、学習期間の実測 −0.26 秒）に合うよう、最後の区間に応答を足す。',
-         f'サンプル（1 レース 1,000 本）の分布から範囲と確率を作り、表示する馬は平均の並びに最も近い 1 本（それ自体が 1 回の走り）。範囲は 2025 年 6〜8 月で表示上の被覆率が 50% になるよう合わせる。',
-         '角の馬身は秒差を通過順の記号（角ごとの実測の幅）に直して JRA の記号の馬身に、ゴールは 1 秒 = 5.7 馬身。内外は併走群の中の位置（過去走の内外の癖による幾何の参考）。',
-         'JRA の出走が無く海外の走がある馬は、能力（figure の予測平均とレーティング）をそのレースの JRA の出走がある馬の平均で置く（v4.fieldAverageAbility の馬番）。',
-         'オッズ・人気・払戻・馬体重の増減・対象レースの結果は使わない。']
+NOTES = ['v4：毎秒、同じ時点の全馬の位置・速度・余力から加減速と希望進路を決める。進路の競合と後続の減速を解決して全馬を進める。',
+         '各角の順位・通過秒・上がり・ゴールは表示する1本の走り。確率と範囲は標本分布。展開別の確率は実現本数に事前分布1本分を加えて推定。',
+         '発走前の方策は能力・脚質・騎手・枠を使用。v2.0のペース・上がりは速度の判断材料。進路・余力・応答の係数は仮設定で精度は未検証。',
+         '角の馬身差は通過順の記号から、ゴールは1秒5.7馬身で換算。横位置は内側を0とする仮想の通り道。',
+         '海外の走だけの馬は同じ競走でJRA出走歴のある馬の能力の平均を置く。対象の結果、オッズ・人気・払戻・馬体重の増減は使わない。']
 
 
 def clip_race(rj):
     """公開形式の範囲（app/paceForecast.ts の zod）に収め、範囲が表示の値を含むようにする。"""
     for h in rj['horses'].values():
         for p in h['positions']:
-            p['gap'] = float(min(p['gap'], 60.0))
+            if not 0. <= p['gap'] <= 60.:
+                raise ValueError('代表走の角の馬身差が表示範囲外です')
             p['lane'] = float(min(max(p['lane'], 0.0), 12.0))
             lo, hi = p['rankRange']
             p['rankRange'] = [max(1, min(lo, p['rank'])), max(hi, p['rank'])]
         for k in ('last3', 'last3Free'):
-            h[k] = float(min(max(h[k], 28.0), 50.0))
+            if not 28. <= h[k] <= 50.:
+                raise ValueError('代表走の上がりが表示範囲外です')
         lo, hi = h['last3Range']
         h['last3Range'] = [float(min(max(min(lo, h['last3']), 28.0), 50.0)), float(min(max(max(hi, h['last3']), 28.0), 50.0))]
-        h['finish']['gap'] = float(min(h['finish']['gap'], 80.0))
-    rj['pace']['early'] = float(min(max(rj['pace']['early'], -10), 10))
+        if not 0. <= h['finish']['gap'] <= 80.:
+            raise ValueError('代表走の着差が表示範囲外です')
+    if not -10. <= rj['pace']['early'] <= 10.:
+        raise ValueError('前半ペースの中央値が表示範囲外です')
     return rj
 
 
@@ -887,9 +1071,9 @@ def publish(sim, K, seed, out_dir, *, regime_model, forecasts_path=None, fields=
              'p2Late': {**(sim.pace.late or {}), 'appliedTo': [c for c in races if not np.isnan(float(sim.late_prior.get(c, np.nan)))]} if sim.pace.late else None,
              'v4Pace': {'giBands': list(gi_bands), 'giRaces': n_gi, 'bands': list(PACE_BANDS), 'rule': 'GⅠ は締切前の GⅠ の予想のペースの 3 分位点（v2.0 と同じ決め方）'}}
     pace = {'schema': 'paddock.pace-forecast/v1', 'revision': '1.1', 'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%S'), 'model': model,
-            'units': {'gap': '馬身（先頭から）', 'lane': '併走群の中の位置（0=内側、幾何の参考）', 'last3': '秒'}, 'races': races}
+            'units': {'gap': '馬身（先頭から）', 'lane': '仮想の通り道（0=内側）', 'last3': '秒'}, 'races': races}
     fc['generatedAt'] = pace['generatedAt']
-    fc['model'] = {**fc['model'], 'v4': {'version': VERSION, 'note': 'positions は v4 シミュレーターの表示する 1 本の走り、last3 は同じサンプルの馬ごとの中央値'}}
+    fc['model'] = {**fc['model'], 'v4': {'version': VERSION, 'note': 'positions と last3 は v4 の同じ代表走'}}
     fc['races'] = [r for r in fc['races'] if r['id'] in races]
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'pace_forecasts.json').write_text(json.dumps(pace, ensure_ascii=False, allow_nan=False), encoding='utf-8')

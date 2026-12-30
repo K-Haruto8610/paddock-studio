@@ -160,17 +160,18 @@ class GroundTests(unittest.TestCase):
         hs = {str(i+1):dict(sensitivity=x) for i,x in enumerate([.2, .2, -.2])}
         tr = dict(raceId=CODE, horses=hs, load=.6, moistureContrast=.1, offsetSec600=.2,
                   inputSHA256='a'*64, estimateSHA256='b'*64)
-        state = tl.LoadState(CODE, [1,2,3], tr, np.arange(12,97,12)[None,:], np.arange(200,1601,200),600,np.zeros(1))
-        self.assertTrue((state.lead[0,:3] == [12.,24.,36.]).all())
-        prev = np.ones((1,3))
-        move = state.advance(prev, prev-.1, np.array([[0.,3.,0.]]), .01,600,800)
-        self.assertGreater(move[0,1],move[0,0])
-        self.assertGreater(move[0,0],move[0,2])
+        state = tl.LoadState(CODE, [1,2,3], tr, 1600., 1)
+        prev = np.full((1, 3), 16.)
+        start = np.full_like(prev, 600.)
+        target = prev + .6
+        move = state.adjust(target, prev, np.array([[0.,3.,0.]]), .01, start)
+        self.assertLess(move[0,1],move[0,0])
+        self.assertLess(move[0,0],move[0,2])
+        state.record(np.full_like(prev, 200.), np.full_like(prev, .6))
         self.assertGreater(state.loss[0,1],state.loss[0,0])
-        self.assertAlmostEqual(move.min() - .9, state.shift[0])
         # 次区間で同じ進路・同じ追い上げを要求しても既に使った余力の差が残る。
-        move = state.advance(prev, prev-.1, np.zeros_like(prev),0.,800,1000)
-        self.assertGreater(move[0,1],move[0,0])
+        move = state.adjust(target, prev, np.zeros_like(prev), 0., start + 200.)
+        self.assertLess(move[0,1],move[0,0])
         self.assertTrue((state.loss > 0).all())
         self.assertTrue((state.debt <= 1).all())
         self.assertEqual(state.summary()['inputSHA256'], 'a'*64)

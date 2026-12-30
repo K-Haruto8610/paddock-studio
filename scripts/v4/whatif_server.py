@@ -9,6 +9,17 @@ import simulator as sm
 from whatif_index import make_index
 
 
+def reply(request, base):
+    """条件は走行済みの標本から画面側で絞る。旧 API の途中固定を通常の標本で代用しない。"""
+    k, condition = request["k"], request["condition"]
+    if k not in (200, 1000) or (condition is not None and not isinstance(condition, dict)):
+        raise ValueError("Invalid request")
+    if condition is not None:
+        error = {"error": "角で順位や差を強制すると同じ走りの通過記録と食い違うため、途中固定には対応していません。"}
+        return 422, json.dumps(error, ensure_ascii=False).encode()
+    return 200, base
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--race", required=True)
@@ -38,12 +49,8 @@ def main():
         from c_card import fields
         field = fields(args.today,[args.race],going={args.race:args.going})[args.race]
 
-    def compute(k, condition):
-        res = sim.simulate(args.race,K=k,rng=np.random.default_rng(42 if condition is None else 43),
-                           field=field,condition=condition)
-        return json.dumps(make_index(res,condition),allow_nan=False,separators=(",",":")).encode()
-
-    base = compute(1000,None)
+    res = sim.simulate(args.race, K=1000, rng=np.random.default_rng(42), field=field)
+    base = json.dumps(make_index(res), allow_nan=False, separators=(",", ":")).encode()
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
@@ -53,15 +60,10 @@ def main():
                 size = int(self.headers.get("Content-Length","0"))
                 if not 0 < size <= 1024:
                     return self.send_error(400)
-                request = json.loads(self.rfile.read(size))
-                k = request["k"]
-                cond = request["condition"]
-                if k not in (200,1000) or (cond is not None and not isinstance(cond,dict)):
-                    return self.send_error(400)
-                body = base if cond is None else compute(k,cond)
+                status, body = reply(json.loads(self.rfile.read(size)), base)
             except (ValueError,IndexError,KeyError,TypeError,OverflowError):
                 return self.send_error(400)
-            self.send_response(200)
+            self.send_response(status)
             self.send_header("Access-Control-Allow-Origin",args.origin)
             self.send_header("Content-Type","application/json")
             self.send_header("Content-Length",str(len(body)))
