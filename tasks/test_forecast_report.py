@@ -156,7 +156,11 @@ class ReportTests(unittest.TestCase):
             self.assertIn('0.15秒', panel)
             self.assertIn('序盤の時計区分が決まった後', panel)
             data['trackSummary']['motionVersion'] = 1
-            self.assertIn('発馬から各馬の希望速度', report.track_details(data, folder))
+            updated = report.track_details(data, folder)
+            self.assertIn('発馬から各馬の希望速度', updated)
+            self.assertIn('個別の補正（秒換算）', updated)
+            self.assertIn('走破秒には加算しません', updated)
+            self.assertNotIn('走破秒には加算しません', panel)
             for version in (99, True, 1.0):
                 data['trackSummary']['motionVersion'] = version
                 with self.assertRaises(ValueError):

@@ -270,7 +270,9 @@ class Interactions(unittest.TestCase):
             sim.simulate(CODE, field=f, K=K, condition=dict(horse=1))
         with self.assertRaises(ValueError):
             sim.simulate(CODE, field=f, K=K, intervention=(1, 99, 1.))
-        f['pace_expected'] = np.nan
+        with self.assertRaises(ValueError):
+            sim.simulate(CODE, field=f.iloc[:-1], K=K)
+        f.loc[1, 'pace_expected'] = np.nan
         with self.assertRaises(ValueError):
             sim.simulate(CODE, field=f, K=K)
 

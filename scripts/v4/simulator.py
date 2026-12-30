@@ -28,7 +28,6 @@ import elevation as el  # noqa: E402
 
 ps.ABILITY = list(cc.ABILITY_C)
 NEAR_S = tr.NEAR_S
-ABREAST_S = 0.1          # 秒：角でこれ未満の差の馬は 1 つの併走群（内外の幾何の参考の規則）
 MARK = 200.0
 RHO_CLIP = (0.005, 0.995)   # 発揮度の経験分布の両端の打ち切り（極端な止まり方を 1 本の走りの外れ値にしない）
 FIG_CLIP = (0.0005, 0.9995) # 能力の予測平均の打ち切り（学習期間の分布の分位点。B2 の figure が異常な 1 走で −6 になる馬が 2 頭いる）
@@ -580,8 +579,10 @@ class Sim:
         # 馬番順に統一してから乱数を割り当てる。出馬表の行順によって発揮度を変えない。
         f = f.sort_values('UMABAN').reset_index(drop=True)
         n = len(f)
-        if n < 3:
-            return None
+        if n < 3 or (field is not None and (not f.field.eq(n).all() or f.field.isna().any())):
+            raise ValueError(f'{code}：出走頭数と馬ごとの入力が一致しません')
+        if f.UMABAN.isna().any() or not f.UMABAN.eq(f.UMABAN.astype(int)).all():
+            raise ValueError(f'{code}：馬番は正の整数で指定します')
         nums = f.UMABAN.astype(int).to_numpy()
         horses, jockeys = f.horse.astype(str).tolist(), f.jockey.astype(str).tolist()
         if field is None:
@@ -592,6 +593,8 @@ class Sim:
             fig_pre, b_fast, fsd = f.fig_pre_ctx.to_numpy(), f.b_fast.fillna(0).to_numpy(), f.figure_sd.to_numpy()
             n_obs = f.n_obs.to_numpy(float)
         pe = float(f.pace_expected.iloc[0]) if pe_override is None else pe_override
+        if pe_override is None and (f.pace_expected.isna().any() or not f.pace_expected.eq(pe).all()):
+            raise ValueError(f'{code}：ペース事前の欠測または不一致があります')
         late = float(self.late_prior.get(code, np.nan))
         if self.window == 'pub' and self.pace.late is not None and np.isnan(late):
             raise ValueError(f'{code}：v2.0 の上がりの事前（P2）が無い。sim.late_prior に足す')     # sel・rep は v2.0 の対象外のレースがあるので P2 なしで走る
@@ -604,13 +607,13 @@ class Sim:
                 or len(pts) != len(segs) + 1 or pts[-1][1] != D or pts[0][1] != 0.
                 or np.any(np.diff([p for _, p in pts]) <= 0)):
             raise ValueError(f'{code}：試行数・出走馬・通過地点が不正です')
-        if trace_sample is not None and not 0 <= trace_sample < K:
+        if trace_sample is not None and (type(trace_sample) is not int or not 0 <= trace_sample < K):
             raise ValueError('追跡する試行番号が範囲外です')
         if condition is not None:
             raise ValueError('角での順位・秒差の上書きは非対応です。行動の変更には intervention を指定してください')
         if intervention is not None:
             tick, horse, delta = intervention
-            if (type(tick) is not int or tick < 0 or horse not in nums or not np.isfinite(delta)
+            if (type(tick) is not int or tick < 0 or type(horse) is not int or horse not in nums or not np.isfinite(delta)
                     or not 0 < abs(delta) <= 3.):
                 raise ValueError('介入は発走後の整数秒・出走馬番・希望速度の増減（絶対値 0 超 3 m/s 以下）を指定')
         intent = np.zeros(n)

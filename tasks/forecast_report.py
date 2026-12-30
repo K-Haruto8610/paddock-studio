@@ -80,8 +80,12 @@ def track_details(data, directory):
         if type(summary['motionVersion']) is not int or summary['motionVersion'] != 1:
             raise ValueError('馬場負荷の走行方式を確認できません。')
         adjustment = '発馬から各馬の希望速度に使う共通補正'
+        individual = '個別の補正（秒換算）'
+        detail = '希望速度への影響を進んだ距離に応じて秒に換算した値です。走破秒には加算しません。'
     else:
         adjustment = '序盤の時計区分が決まった後の共通補正'
+        individual = '個別の時計補正'
+        detail = '共通の補正や隊列の変化による影響は含みません。'
     inputs = (directory / 'track-input.json').read_bytes()
     stats = (directory / 'track-estimate.json').read_bytes()
     observed, estimate = json.loads(inputs), json.loads(stats)
@@ -147,11 +151,11 @@ def track_details(data, directory):
       {evidence}
       <div class="scroll"><table aria-label="馬場による推定負担"><thead><tr>
       <th scope="col">馬名</th><th scope="col">過去走数　良 / 稍重～不良</th><th scope="col">道悪への反応</th>
-      <th scope="col">消耗（0～1）</th><th scope="col">加速の遅れ</th><th scope="col">個別の時計補正</th></tr></thead>
+      <th scope="col">消耗（0～1）</th><th scope="col">加速の遅れ</th><th scope="col">{individual}</th></tr></thead>
       <tbody>{''.join(rows)}</tbody></table></div>
       <p class="hint">道悪への反応はプラスほど負担が大きく、{basis}
        消耗以降は全展開 {data['samples']:,} 試行の中央値です。個別の補正は加速の遅れを含み、
-       プラスが遅くなる方向です。共通の補正や隊列の変化による影響は含みません。</p>
+       プラスが遅くなる方向です。{detail}</p>
     </details>"""
 
 
