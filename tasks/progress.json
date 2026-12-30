@@ -7,9 +7,9 @@
       "guide": "tasks/D1.md",
       "depends_on": [],
       "condition": null,
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
+      "status": "作業中",
+      "owner": "阪神JF並走照合担当",
+      "updated_at": "2026-12-31T03:57:30+09:00",
       "confirmation": null,
       "handoff": {
         "artifact": null,
