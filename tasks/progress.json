@@ -27,15 +27,15 @@
         "D1"
       ],
       "condition": null,
-      "status": "作業中",
+      "status": "完了",
       "owner": "阪神JF順位差担当",
-      "updated_at": "2026-12-31T04:07:36+09:00",
+      "updated_at": "2026-12-31T04:08:59+09:00",
       "confirmation": null,
       "handoff": {
-        "artifact": null,
-        "version": null,
-        "check": null,
-        "next": "④・⑮の予想順位と公式順位の差を照合する。",
+        "artifact": "work/JF-3角/順位.md",
+        "version": "AS52 通常予想3角 a0b90727c2d7",
+        "check": "④は公式3番手・予想11番手で+8、⑮は公式3番手・予想9番手で+6。両方の絶対誤差が一致。",
+        "next": "D3で隣の馬の出方と自馬の位置の仮説、否定できる条件を1組記す。",
         "reason": null,
         "resume_when": null
       }
