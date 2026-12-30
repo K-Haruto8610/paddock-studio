@@ -336,6 +336,33 @@ def norm_rank(gap):
 # 係数は機能を確かめるための仮説。速度は各 1 秒間の平均 m/s、横は仮想の通り道。
 CLEARANCE = 2.2   # 同じ進路を走る前後の最小間隔 (m)
 SLOT_M = 1.05
+ABREAST_S = .1    # 従来の同一併走群の判定。隣との秒差がこの値未満ならつなげる。
+
+
+def moving_field(x, speed, lane, active):
+    """走行中の馬だけの秒差・正規化順位・併走群内の横順位を同じ時刻で作る。"""
+    head = np.where(active, x, 0.).max(1, keepdims=True)
+    scale = np.maximum(np.where(active, speed, 0.).max(1, keepdims=True), 1.)
+    gap = np.where(active, (head - x) / scale, np.nan)
+    rank = pd.DataFrame(gap.T).rank(method='average').to_numpy().T
+    rank = (rank - 1) / np.maximum(active.sum(1, keepdims=True) - 1, 1)
+    order = np.argsort(gap, axis=1, kind='stable')
+    step = np.diff(_at(gap, order), axis=1)
+    group = np.cumsum(np.c_[np.ones(len(x), bool), ~(step < ABREAST_S)], axis=1)
+    group = _at(group, np.argsort(order, axis=1))
+    together = (group[:, :, None] == group[:, None, :])
+    # 長い併走群で同じ通り道を2頭が使う場合は、前の馬から数える。
+    inside = (lane[:, None, :] < lane[:, :, None]) | (
+        (lane[:, None, :] == lane[:, :, None]) & (gap[:, None, :] < gap[:, :, None]))
+    relative = np.where(active, (together & inside).sum(2), np.nan)
+    return gap, rank, relative
+
+
+def policy_lanes(kind, relative):
+    """遷移表の lane_start は始点が角のときだけ併走群内の内外を持つ。"""
+    if any(part.startswith('c') for part in kind.split('+')):
+        return relative
+    return np.full_like(relative, np.nan, dtype=float)
 
 
 def _nearest(cost, mask, nums):
@@ -400,7 +427,7 @@ class Motion:
         self.extra = np.zeros(shape)
         self.restart = np.zeros(shape)
 
-    def step(self, target, urge, habit, curvature):
+    def step(self, target, urge, aim_lane, curvature):
         x, v, lane, energy = self.x, self.v, self.lane, self.reserve
         active = x < self.distance
         dx = x[:, None, :] - x[:, :, None]
@@ -426,7 +453,7 @@ class Motion:
         wanted_v = v + np.clip(aim - v, -2., np.where(x < 20., 6., .35 + .85 * energy))
         close = (front >= 0) & (_at(x, front) - x < 6. + np.maximum(wanted_v - _at(v, front), 0.))
         pass_out = close & (wanted_v > _at(v, front)) & (energy > .3) & ~wait
-        inward = (lane > habit) & ~pass_out & ~follow & ~early
+        inward = (lane > aim_lane) & ~pass_out & ~follow & ~early
         wanted = lane + np.where(pass_out, 1, np.where(inward, -1, 0))
         wanted = np.where(active, np.clip(wanted, 0, len(self.nums) - 1), lane)
         priority = pass_out + urge * .5 + .1 * energy
@@ -618,6 +645,8 @@ class Sim:
                 raise ValueError('介入は発走後の整数秒・出走馬番・希望速度の増減（絶対値 0 超 3 m/s 以下）を指定')
         intent = np.zeros(n)
         if regime is not None:
+            if getattr(regime, 'conditional_s0', False):
+                raise ValueError('旧研究用の conditional_s0 による先頭馬の固定は非対応です')
             if not sample or not any(p.startswith('c') for p in pts[1][0].split('+')):
                 raise ValueError('展開別予想には標本と最初の観測点の角が必要です')
             rf = regime.field.set_index('UMABAN').loc[nums]
@@ -716,11 +745,10 @@ class Sim:
             nominal = cruise[post]
             target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
             target += (seg == 0) * (urge - .5) * 1.8
+            gap, rank, relative = moving_field(x, v, lane, active)
             if ((seg > 0) & active).any():
                 # 同じ時刻の縦位置を速度スケールで秒差に変換する。未通過の未来の値は参照しない。
-                gap = (x.max(1, keepdims=True) - x) / np.maximum(np.where(active, v, 0.).max(1, keepdims=True), 1.)
                 ga, nn, _ = relations(gap)
-                rank = norm_rank(gap)
                 for j in range(1, len(segs)):
                     k, h = np.nonzero((seg == j) & active)
                     if not len(k):
@@ -731,14 +759,14 @@ class Sim:
                     gb = np.full(len(k), np.nan)
                     if j >= 2:
                         stamps = clocks[at[bounds[j - 1]]]
-                        known = np.isfinite(stamps)
+                        known = np.isfinite(stamps) & active
                         with np.errstate(invalid='ignore'):
                             behind = relations(np.where(known, stamps, np.nan))[2]
                         gb = behind[k, h]
                     vals = {**self._seg_vals(segs[j], D, x[k, h], bounds[j + 1], len(k)),
                             'fig_mean': fig_pre[h] + (current[k] <= edge) * b_fast[h], 'perf_rho': rho[k, h],
                             'rank_start': rank[k, h], 'gap_start': gap[k, h], 'gap_ahead': ga[k, h],
-                            'n_ahead_03': nn[k, h], 'gap_behind_prev': gb, 'lane_start': lane[k, h],
+                            'n_ahead_03': nn[k, h], 'gap_behind_prev': gb, 'lane_start': policy_lanes(pts[j][0], relative[k, h]),
                             'pace_actual': pa[k], 'pace_actual_z': pz[k], 'pace_mark': pmk[k],
                             'effort_proxy': gap[k, h] - pmean[cls][h]}
                     mu = self.pol[cls].dynamic(vals) + eff[cls][k, h]
@@ -752,7 +780,10 @@ class Sim:
                     raise ValueError('介入時点で対象馬がゴールしています')
                 target[:, nums == horse] += delta
                 intervened = True
-            event = motion.step(np.clip(target, 10., 22.), urge, habits[seg, np.arange(n)], curvature[seg])
+            # past_l は絶対位置ではない。内を好む馬か、普段より群の外にいる馬が内を試みる仮説。
+            usual = habits[seg, np.arange(n)]
+            aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
+            event = motion.step(np.clip(target, 10., 22.), urge, aim_lane, curvature[seg])
             if trace_sample is not None and active[trace_sample].any():
                 trace.append(step_trace(motion, event, (x, v, lane, energy), trace_sample, tick_now))
             # 時点をまたいだ標識だけ、実際の進みから各馬の通過秒を線形補間。

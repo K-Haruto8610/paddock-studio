@@ -70,6 +70,29 @@ def fixture(distance):
     return sim, field
 
 
+def compare_clocks():
+    """両版で使う合成入力と同じ問い。先頭時計の差と、表示着順と代表の不一致頭数を返す。"""
+    result = {}
+    for d in (1600, 1700):
+        sim, f = fixture(d)
+        def run():
+            return sim.simulate(CODE, K=K, field=f, rng=np.random.default_rng(SEED))
+        before = run()
+        f.loc[1, 'past_first_rank'] = 0.
+        after = run()
+        with patch.object(sm.om, 'widths', return_value=WIDTHS):
+            shown = sm.race_json(before, h=sim.h, scale=sim.pace_scale(f.attrs['race']))
+        k = shown['v4']['runShown']
+        times = before['lead'][k, -1] + before['mark_gap'][d][k]
+        order = before['nums'][np.argsort(times, kind='stable')]
+        changed = int((abs(before['lead'] - after['lead']) > 1e-9).any(1).sum())
+        mismatches = sum(shown['horses'][str(n)]['finish']['rank'] != i
+                         for i, n in enumerate(order, 1))
+        result[d] = (changed, mismatches)
+        print(d, 'm 先頭時計が変わった本数', changed, '代表と表示の不一致頭数', mismatches)
+    return result
+
+
 def state(x, lane, velocity):
     m = sm.Motion(np.arange(1, len(x) + 1), 1, 1600., None)
     m.x[0], m.lane[0], m.v[0] = x, lane, velocity
@@ -81,6 +104,47 @@ def advance(m, wish, urge, curve):
 
 
 class Interactions(unittest.TestCase):
+    def test_clock_comparison(self):
+        self.assertEqual(compare_clocks(), {1600: (58, 0), 1700: (57, 0)})
+
+    def test_lanes_and_active_field(self):
+        # 通り道 17・5・8 が0.05秒ずつ離れて一群。4番は単独。1頭はゴール済み。
+        x = np.array([[1599., 1598., 1597., 1593., 1600.]])
+        v = np.array([[20., 20., 20., 20., 30.]])
+        lane = np.array([[17, 5, 8, 16, 0]])
+        gap, rank, relative = sm.moving_field(x, v, lane, x < 1600.)
+        np.testing.assert_allclose(gap, [[0., .05, .1, .3, np.nan]], atol=1e-9, rtol=0)
+        np.testing.assert_allclose(rank, [[0., 1/3, 2/3, 1., np.nan]], atol=1e-9, rtol=0)
+        np.testing.assert_array_equal(relative, [[2., 0., 1., 0., np.nan]])
+        ga, nn, _ = sm.relations(gap)
+        self.assertTrue(np.isnan(ga[0, 0]))
+        self.assertEqual(nn[0, 0], 0)
+        self.assertEqual(nn[0, 1], 1)
+        np.testing.assert_array_equal(sm.policy_lanes('f600+c4', relative), relative)
+        self.assertTrue(np.isnan(sm.policy_lanes('f600', relative)).all())
+        alone = np.array([[True, False, False, False, False]])
+        gap, rank, rel = sm.moving_field(x, v, lane, alone)
+        for values in (gap, rank, rel):
+            np.testing.assert_array_equal(values, [[0., np.nan, np.nan, np.nan, np.nan]])
+
+    def test_policy_sees_nan_outside_corners(self):
+        sim, f = fixture(1600)
+        course = sim.tmpl[(1, 10, 1600)]
+        course['points'][2:3] = [('f600', 1000.), ('c4', 1200.)]
+        course['seg'].insert(2, (.005, 0., 1))
+        endpoints = set()
+        original = Policy.dynamic
+        def observe(policy, values):
+            if 'lane_start' in values:
+                # 区間の終点が1200mのときだけ、始点は角と結合されていない f600。
+                end = np.rint(1600 - values['dist_remaining'] + values['seg_len']).astype(int)
+                endpoints.update(end.tolist())
+                np.testing.assert_array_equal(np.isnan(values['lane_start']), end == 1200)
+            return original(policy, values)
+        with patch.object(Policy, 'dynamic', observe):
+            sim.simulate(CODE, K=K, field=f, rng=np.random.default_rng(SEED))
+        self.assertEqual(endpoints, {1000, 1200, 1600})
+
     def test_duel_and_yield(self):
         def pair(eagerness):
             m = state([100., 100., 90.], [0, 1, 2], [16., 16., 16.])
@@ -161,16 +225,24 @@ class Interactions(unittest.TestCase):
         self.assertGreater(abs(a[6]['horses']['1']['reserve'] - b[6]['horses']['1']['reserve']), 1e-9)
         self.assertTrue(any(i['horses'][n]['toLane'] != j['horses'][n]['toLane']
                             for i, j in zip(a, b) for n in set(i['horses']) & set(j['horses']) - {'2'}))
-        self.assertTrue((abs(baseline['P'] - changed['P']) > 1e-9).any())
+        count = int((abs(baseline['lead600'] - changed['lead600']) > 1e-9).sum())
+        self.assertEqual(count, 52)
+        print('②への介入で先頭600mが変わった本数', count)
         # 反実仮想の具体例。直前の2番の動きで3番の希望進路が塞がれる。
         def example(change):
             return sim.simulate(CODE, K=K, field=f, rng=np.random.default_rng(SEED),
                                 intervention=change, trace_sample=1)
         a, b = example(None), example((5, 2, 2.))
         self.assertEqual(a['trace']['steps'][:5], b['trace']['steps'][:5])
-        for r in (a, b):
+        expected = [(16.705127, 1, 1, None, .056316, .954705, 34.869718),
+                    (17.538803, 1, 2, 2, .075009, .954638, 34.871892)]
+        for r, row in zip((a, b), expected, strict=True):
             at = r['trace']['steps']
             horse = at[6]['horses']['3']
+            observed = (round(at[5]['horses']['2']['speed'], 6), horse['wanted'], horse['toLane'],
+                        horse['denied'], round(horse['outside'], 6), round(horse['reserve'], 6),
+                        round(float(r['lead600'][1]), 6))
+            self.assertEqual(observed, row)
             print('試行1　5秒 ②速度', round(at[5]['horses']['2']['speed'], 6),
                   '6秒 ③希望・実現・競合相手', horse['wanted'], horse['toLane'], horse['denied'],
                   '外の距離', round(horse['outside'], 6), '余力', round(horse['reserve'], 6),
@@ -189,8 +261,26 @@ class Interactions(unittest.TestCase):
             sim, f = fixture(d)
             def run(field):
                 return sim.simulate(CODE, K=K, field=field, rng=np.random.default_rng(SEED))
-            r = run(f)
+            r = sim.simulate(CODE, K=K, field=f, rng=np.random.default_rng(SEED), trace_sample=0)
             other = run(f.iloc[::-1])
+            # 毎秒の移動距離から独立に各通過秒を復元する。端数距離でも600mは補間元の標識と分ける。
+            def crossing(mark, n):
+                for step in r['trace']['steps']:
+                    horse = step['horses'][str(n)]
+                    if horse['endM'] >= mark:
+                        dx = horse['speed'] - horse['outside']
+                        if horse['endM'] == d:
+                            # 最終秒の outside はゴール到達までのみ加算されている。
+                            return step['second'] + (mark - horse['startM'] + horse['outside']) / horse['speed']
+                        return step['second'] + (mark - horse['startM']) / dx
+                raise AssertionError((mark, n))
+            for post in r['marks']:
+                actual = [crossing(post, n) for n in r['nums']]
+                self.assertAlmostEqual(min(actual), r['lead'][0, list(r['marks']).index(post)], delta=1e-9)
+                np.testing.assert_allclose(np.array(actual) - min(actual), r['mark_gap'][post][0], atol=1e-9, rtol=0)
+            sec600 = min(crossing(600., n) for n in r['nums'])
+            self.assertAlmostEqual(sec600, r['lead600'][0], delta=1e-9)
+            self.assertAlmostEqual(sec600 - (600. / 17. + 1.1), r['P'][0], delta=1e-9)
             np.testing.assert_array_equal(r['T'], other['T'])
             np.testing.assert_array_equal(r['motion']['reserve'], other['motion']['reserve'])
             first = r['lead'][:, :, None]
@@ -266,6 +356,9 @@ class Interactions(unittest.TestCase):
             status, raw = whatif_server.reply(dict(k=size, condition=dict(horse=2)), b'base')
             self.assertEqual(status, 422)
             self.assertIn('途中固定', json.loads(raw)['error'])
+        legacy = type('Legacy', (), {'conditional_s0': True})()
+        with self.assertRaisesRegex(ValueError, 'conditional_s0'):
+            sim.simulate(CODE, field=f, K=K, regime=legacy)
         with self.assertRaisesRegex(ValueError, '上書き'):
             sim.simulate(CODE, field=f, K=K, condition=dict(horse=1))
         with self.assertRaises(ValueError):
