@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import scripts.v4.courses as cs  # noqa: E402
 import scripts.v4.track_load as tl  # noqa: E402
 
 CODE = '2026122009050611'
@@ -174,6 +175,67 @@ class GroundTests(unittest.TestCase):
         self.assertTrue((state.loss > 0).all())
         self.assertTrue((state.debt <= 1).all())
         self.assertEqual(state.summary()['inputSHA256'], 'a'*64)
+
+
+class MotionTests(unittest.TestCase):
+    @staticmethod
+    def state(trials, first):
+        tr = dict(raceId=CODE, horses={str(i): dict(sensitivity=0.) for i in (1, 2, 3)},
+                  load=.4, moistureContrast=.5, offsetSec600=0.)
+        marks = np.arange(200, 2001, 200)
+        lead = np.tile(.06 * marks, (trials, 1))
+        return tl.LoadState(CODE, [1, 2, 3], tr, lead, marks, first, np.zeros(trials))
+
+    def test_relative_demand_and_lead_shift(self):
+        # 単独先頭、先頭交代（補正で元の先頭が再逆転）、同着、全馬が差を維持。
+        proposal = np.array([[0., .3, 1.], [.01, 0., .75], [0., 0., .8], [0., .5, 1.]])
+        demand = np.array([[0., .6, 0.], [0., 1., .75], [0., 1., .6], [0., 0., 0.]])
+        previous = np.tile([0., .5, 1.], (4, 1))
+        loss = .19 * demand * (.4 + .32) / 3
+        effect = .16 * .32 / 3 + loss
+        expected = proposal + effect
+        for offset in (0., np.array([[.4], [-.5], [1.2], [-.1]])):
+            state = self.state(4, 1600)
+            move = state.advance(previous, proposal + offset, None, 0., 1600, 1800)
+            np.testing.assert_allclose(move - offset, expected, atol=1e-12, rtol=0)
+            np.testing.assert_allclose(state.shift, expected.min(axis=1), atol=1e-12, rtol=0)
+            np.testing.assert_allclose(state.effect, effect, atol=1e-12, rtol=0)
+            np.testing.assert_allclose(state.loss, loss, atol=1e-12, rtol=0)
+            np.testing.assert_allclose(state.debt, .36 + .02 * demand, atol=1e-12, rtol=0)
+
+    def test_bend_weights_partial_cells_after_saturation(self):
+        # セル別の強さは0、1（上限）、0.5（逆向き）、0。符号を相殺しない。
+        course = cs.RaceCourse(40., 10., np.array([0., .1, -1/30, 0.]), {}, (), False)
+        curve = tl.LoadCurve(course)
+        for start, end, expected in ((7, 25, 12.5/18), (18, 24, 4/6), (12.5, 17.5, 1.),
+                                     (20, 30, .5), (0, 40, .375), (30, 40, 0.)):
+            self.assertAlmostEqual(150 * curve.mean(start, end), expected, delta=1e-12)
+        for start, end in ((-1, 2), (2, 2), (7, 1), (20, 41)):
+            with self.assertRaises(ValueError):
+                curve.mean(start, end)
+        for turns in ([0., 0.], [0., 0., np.nan, 0.]):
+            with self.assertRaises(ValueError):
+                tl.LoadCurve(cs.RaceCourse(40., 10., np.array(turns), {}, (), False))
+
+    def test_course_final_straight(self):
+        for venue, track, distance in ((9, 18, 1600), (6, 17, 2500)):
+            curve = tl.LoadCurve(cs.race_course(venue, track, distance))
+            self.assertGreater(curve.mean(distance - 600, distance), 0.)
+            self.assertEqual(curve.mean(distance - 200, distance), 0.)
+        straight = tl.LoadCurve(cs.race_course(4, 10, 1000))
+        self.assertEqual(straight.mean(0, 1000), 0.)
+
+    def test_straight_keeps_debt_without_new_lane_or_moisture_penalty(self):
+        state = self.state(1, 1400)
+        lane = np.array([[0., 2., 4.]])
+        gap = np.zeros_like(lane)
+        turn = state.advance(gap, gap, lane, .01, 1400, 1600)
+        gap = turn - turn.min()
+        before = state.debt.copy()
+        self.assertGreater(before[0, 2], before[0, 0])
+        straight = state.advance(gap, gap, lane, 0., 1600, 1800)
+        np.testing.assert_allclose(state.debt - before, .04, atol=1e-12, rtol=0)
+        np.testing.assert_allclose(straight - gap, .16 * before / 3, atol=1e-12, rtol=0)
 
 
 if __name__ == '__main__':
