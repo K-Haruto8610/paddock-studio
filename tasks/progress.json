@@ -106,9 +106,9 @@
         "A2"
       ],
       "condition": null,
-      "status": "未着手",
-      "owner": null,
-      "updated_at": null,
+      "status": "作業中",
+      "owner": "朝日杯FS点検表担当",
+      "updated_at": "2026-12-31T04:00:23+09:00",
       "confirmation": null,
       "handoff": {
         "artifact": null,
