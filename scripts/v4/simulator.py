@@ -425,6 +425,13 @@ DYNAMICS = {
     'pace': 'P', 'pack': 'G', 'curve': 'C', 'early': 'PG',
     'full': 'REPGC', 'sustain': 'REPGC',
 }
+# slow-prereg.md の順。A の追加秒の倍率、B の競りの下限、C の追走の有無。
+SLOW = {
+    'intent': (1., None, False), 'mutual': (None, .55, False), 'chase': (None, None, True),
+    'pair': (1., .55, False), 'field': (1., None, True), 'track': (None, .55, True),
+    'balanced': (1., .55, True), 'mild': (.5, .55, True),
+    'firm': (1., .70, True), 'quiet': (.5, .70, True),
+}
 BASE_EFFORT = .42
 
 
@@ -466,12 +473,27 @@ def relative_rate(trial, mu, noise, length):
     return (mu - mean + noise) / length
 
 
+def chase_adjustment(x, energy, active, turn4):
+    """1秒の始点で走行中の前方1/4の最後尾を見て、4角までの追走分を決める。"""
+    eligible = active & (x >= 100.) & (x < turn4)
+    if not eligible.any():
+        return np.zeros_like(x, dtype=float)
+    # 完走馬を除く。全馬完走の試行は参照位置も −∞ となり、加算はない。
+    order = np.sort(np.where(active, x, -np.inf), axis=1)
+    rank = (active.sum(axis=1) + 3) // 4
+    front = order[np.arange(len(x)), -rank][:, None]
+    lag = np.clip((front - x - 5.) / 15., 0., 1.)
+    effort = np.clip((energy - .20) / .50, 0., 1.)
+    return np.where(eligible, .85 * lag * effort, 0.)
+
+
 class Motion:
     """全馬のスナップショットから希望を作り、競合を解決した後にだけ次の状態を確定する。"""
 
     def __init__(self, nums, K, distance, ground):
         self.nums, self.distance, self.ground = nums, distance, ground
         self.excess_only = False
+        self.mutual_min = None
         shape = (K, len(nums))
         self.x = np.zeros(shape)
         self.v = np.zeros(shape)
@@ -492,6 +514,12 @@ class Motion:
                          & (v[:, None, :] > v[:, :, None] + .55), self.nums)
         parallel = (side >= 0) & (sweep < 0) & (x < .5 * self.distance)
         duel = parallel & (urge >= .55) & (energy > .4) & (_at(v, side) >= v - .5)
+        if self.mutual_min is not None:
+            # 横並びだけでは競らない。両馬が競れる状態で、後ろの相手なら迫っている場合に限る。
+            ready = ((x >= 20.) & (x < .5 * self.distance) & (energy > .4)
+                     & (urge >= self.mutual_min) & (sweep < 0))
+            pressing = (_at(x, side) >= x) | (_at(v, side) > v)
+            duel &= ready & _at(ready, side) & pressing
         ease = parallel & (urge < .45) & (_at(v, side) >= v - .5)
         challenge = (sweep >= 0) & (energy > .35)
         early = challenge & (urge >= .7)
@@ -654,6 +682,19 @@ class Sim:
         intervention は (発走後の整数秒, 馬番, 希望速度の増減 m/s)。trace_sample は追跡する試行番号。"""
         # 研究用の指定はこの1レースで消費し、同じ個体で次のレースに引き継がない。
         variant = vars(self).pop('dynamics', 'base')
+        missing = object()
+        slow = vars(self).pop('slow', missing)
+        slow_prior = vars(self).pop('slow_prior', missing)
+        slow_weight, mutual_min, chase = None, None, False
+        if slow is not missing:
+            if not isinstance(slow, str) or slow not in SLOW:
+                raise ValueError(f'未登録の前半・隊列候補: {slow!r}')
+            if (variant != 'sustain' or pe_override is not None
+                    or 'simulate' in vars(self) or '_rc_original' in vars(self)):
+                raise ValueError('前半・隊列候補は他の研究指定を伴わない sustain 専用です')
+            slow_weight, mutual_min, chase = SLOW[slow]
+        if (slow_weight is None) != (slow_prior is missing):
+            raise ValueError('前半の学習係数は A のある走行だけに必要です')
         if not isinstance(variant, str) or variant not in DYNAMICS:
             raise ValueError(f'未登録の走行候補: {variant!r}')
         switches = DYNAMICS[variant]
@@ -667,6 +708,11 @@ class Sim:
             return None
         tm = self.tmpl[key]
         pts, segs = list(tm['points']), tm['seg']
+        if chase:
+            corners = [pos for name, pos in pts if 'c4' in name.split('+')]
+            if len(corners) != 1 or not np.isfinite(corners[0]):
+                raise ValueError(f'{code}：追走には4角の位置が1か所必要です')
+            turn4 = corners[0]
         f = field_rows(self.t, code) if field is None else field
         # 馬番順に統一してから乱数を割り当てる。出馬表の行順によって発揮度を変えない。
         f = f.sort_values('UMABAN').reset_index(drop=True)
@@ -724,6 +770,13 @@ class Sim:
         # v2 の事前は巡航の希望速度にだけ反映。P 自体は走行後の先頭通過から読む。
         c = self.pace.c[int(race.surface)]
         pace_hint = np.full(K, c['c0'] + c['c1'] * pe, dtype=float)
+        if slow_weight is not None:
+            # 希望巡航の事前中心だけを変更し、方策に渡す pe と乱数列は保つ。
+            from slow_prior import adjustment
+            delta = adjustment(slow_prior, code, f)
+            if not np.isfinite(delta):
+                raise ValueError('前半の推定秒が不正です')
+            pace_hint += slow_weight * delta
         if sample:
             pace_hint += c['sd'] * rng.standard_normal(K)
         late_hint = np.zeros(K)
@@ -783,6 +836,7 @@ class Sim:
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
         motion.excess_only = 'E' in switches
+        motion.mutual_min = mutual_min
         # 観測点と標識が近くても統合しない。前半600m、上がりの始点は正確な距離で測る。
         posts = np.unique(np.r_[marks, bounds[1:], 600., D - 600.])
         at = {float(p): i for i, p in enumerate(posts)}
@@ -856,6 +910,8 @@ class Sim:
                         remain = bounds[j + 1] - x[k, h]
                         rate = mu / np.maximum(remain, 200.) + eps[j][k, h] / length
                     target[k, h] -= np.clip(nominal[k, h] ** 2 * rate, -1.8, 1.8)
+            if chase:
+                target += chase_adjustment(x, energy, active, turn4)
             if intervention is not None and tick_now == tick:
                 if not active[:, nums == horse].all():
                     raise ValueError('介入時点で対象馬がゴールしています')
