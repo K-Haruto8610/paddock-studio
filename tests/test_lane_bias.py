@@ -1,12 +1,18 @@
 """架空の競走で、馬番の診断の切替と試行別の記録を確かめる。"""
+from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 
 from test_spread import inputs, sm
-import regime_replay
 
+
+# 合成入力の初期化で regime_card が読み込んだ抽出処理を、提出版から直接照合する。
+regime_replay = sys.modules['regime_replay']
+if Path(regime_replay.__file__).resolve() != Path('scripts/v4/regime_replay.py').resolve():
+    raise RuntimeError('読み込み元が提出版と異なります scripts/v4/regime_replay.py')
 
 BASES = (dict(dynamics='sustain'), dict(dynamics='sustain', spread='intent'))
 MODES = ('control', 'no_outside', 'no_sweep', 'neither')
