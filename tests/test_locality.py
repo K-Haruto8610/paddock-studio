@@ -205,7 +205,8 @@ class RecordedPassage(unittest.TestCase):
         self.sim, self.frame, self.race = sim, frame_of(field), field.attrs['race']
         self.effects = {cls: pol.static(self.frame)[None, :] for cls, pol in sim.pol.items()}
 
-    def exercise(self, *, fourth_at_boundary, fourth_at_goal, change_opening, change_section):
+    def exercise(self, *, fourth_at_boundary, fourth_at_goal, change_opening, change_section,
+                 at_sixty=(990., 989., 988., 991.), extend=False):
         """4頭の合成軌跡を1秒ずつ補間・記録し、直後の Passage の判断を比較できる形で返す。"""
         sim, frame = self.sim, self.frame
         bounds = np.array([0., 600., 1000., 1600.])
@@ -232,16 +233,24 @@ class RecordedPassage(unittest.TestCase):
                                        lateral=np.zeros_like(clocks, int), lead=lead, early=early,
                                        std600=sim.pace._std(self.race)[at[600.]], pa=pa, pmk=pmk, pz=pz,
                                        pace=sim.pace, race=self.race)
-        # 4番だけ600mの通過が同じ秒の後着か1秒後。1000mでは4番が先頭に交代。
+        # 4番だけ600mの通過が同じ秒の後着か1秒後。1000mの先着有無は60秒の位置で指定。
         ticks = [0, 7, 35, 36, 37, 60, 61, 95, 96]
         positions = np.array([[0.] * 4, [100.] * 4, [590., 589., 588., 585.],
                               [606., 605., 604., fourth_at_boundary], [622., 621., 620., 617.],
-                              [990., 989., 988., 991.], [1006., 1005., 1004., 1007.],
+                              at_sixty, [1006., 1005., 1004., 1007.],
                               [1574., 1570., 1562., 1584.], [1590., 1586., 1578., fourth_at_goal]])
-        trajectory = np.array([np.interp(np.arange(97), ticks, col) for col in positions.T]).T
+        if extend:
+            # 1～3番は99秒まで走行。4番だけが96秒で完走する組と、全頭が走行中の組。
+            last = positions[-1].copy()
+            positions[-2:, :3] -= 48.
+            if fourth_at_goal < 1600.:
+                positions[-2:, 3] -= 48.
+            positions = np.vstack([positions, last])
+            ticks.append(99)
+        trajectory = np.array([np.interp(np.arange(ticks[-1] + 1), ticks, col) for col in positions.T]).T
         motion = inputs.state([0.] * 4, [0, 1, 2, 3], [16.] * 4)
         results = []
-        for tick in range(1, 97):
+        for tick in range(1, len(trajectory)):
             x = motion.x
             motion.x = trajectory[tick][None, :]
             record(tick - 1, x, x < 1600., motion, {'advance': motion.x - x})
@@ -280,8 +289,78 @@ class RecordedPassage(unittest.TestCase):
         self.assertNotEqual(new[6, 2, 3], base[6, 2, 3])
         np.testing.assert_array_equal(new[:, :, :3], base[:, :, :3])
 
+    def test_others_leave_one_horse_in_section(self):
+        params = dict(fourth_at_boundary=599., fourth_at_goal=1599.99, change_opening=False)
+        controls, _, original = self.exercise(**params, change_section=True)
+        self.assertTrue((original[4] > 60.).all())
+        for at_sixty, remain in (((990., 989., 988., 1001.), 3), ((990., 1001., 1002., 1003.), 1)):
+            # 60秒の判断時に4番だけが既に通過、次に1番だけが区間に残る場面を別々に作る。
+            baseline, _, _ = self.exercise(**params, at_sixty=at_sixty, change_section=False)
+            changed, _, stamps = self.exercise(**params, at_sixty=at_sixty, change_section=True)
+            np.testing.assert_array_equal(stamps[4] > 60., np.arange(4) < remain)
+            self.assertTrue((stamps[2] < 60.).all())
+            np.testing.assert_array_equal(changed[35:60, :, :remain], controls[35:60, :, :remain])
+            np.testing.assert_array_equal(changed[:, :, 1:], baseline[:, :, 1:])
+            np.testing.assert_allclose(changed[35:60, 1, 0] - baseline[35:60, 1, 0], -.256, rtol=0., atol=1e-10)
+
+    def test_later_seconds_after_first_finish(self):
+        params = dict(fourth_at_boundary=599., change_opening=False, change_section=False, extend=True)
+        moving, _, before = self.exercise(**params, fourth_at_goal=1599.99)
+        after, _, stamps = self.exercise(**params, fourth_at_goal=1600.)
+        self.assertTrue(np.isinf(before[-1]).all() and np.isinf(stamps[-1, :3]).all())
+        self.assertEqual(stamps[-1, 3], 96.)
+        np.testing.assert_array_equal(before[4], stamps[4])
+        self.assertEqual(after[95:].shape[0], 4)
+        # 96、97、98、99秒の各判断でも始点での先行馬を分母から外さない。
+        np.testing.assert_array_equal(after[95:, :, :3], moving[95:, :, :3])
+        np.testing.assert_array_equal(after[95:, 4, 0], 1. / 3.)
+        np.testing.assert_array_equal(after[95:, 3, 0], stamps[4, 0] - stamps[4, 3])
+
 
 class Movement(unittest.TestCase):
+    def test_every_corner_and_backstretch(self):
+        corners, straight, curved = [], [], []
+        for (venue, track), lengths in COURSES.items():
+            for distance in lengths:
+                key = (venue, track, distance)
+                path = sm.local_course(*key)
+                with self.subTest(course=key):
+                    # 各競走に存在する角だけを対象にする。1、2角も含む。
+                    pos = np.array(list(path.corner_x.values())) - 50.
+                    self.assertTrue((pos >= 0.).all())
+                    angle = lc.signed_turn(path, pos)
+                    self.assertTrue((angle > .010).all())
+                    np.testing.assert_array_equal(lc.inward_target(np.full(len(pos), 2), angle), 1)
+                    corners.extend(path.corner_x)
+                    # 2角（なければ発走）と3角の中点の前方100m。既に3角の曲がりが入る場合もある。
+                    start, end = path.corner_x.get(2, 0.), path.corner_x[3]
+                    left = np.arange(len(path.turn)) * 10.
+                    mid = (start + end) / 2.
+                    overlap = np.maximum(0., np.minimum(left + 10., mid + 100.) - np.maximum(left, mid))
+                    expected = float((path.turn * overlap / 10.).sum())
+                    theta = lc.signed_turn(path, np.array([mid]))
+                    self.assertAlmostEqual(theta[0], expected, delta=1e-10)
+                    self.assertEqual(lc.inward_target(np.array([2]), theta)[0], 1 if expected > .010 else 2)
+                    # 向正面で実際に直線が続く最長区間の中央100mも別に照合する。
+                    flat = (left >= start) & (left + 10. <= end) & (path.turn == 0.)
+                    limits = np.flatnonzero(np.diff(np.r_[0, flat, 0])).reshape(-1, 2)
+                    ranges = [(a, b) for a, b in limits if b - a >= 10]
+                    if ranges:
+                        a, b = max(ranges, key=lambda pair: pair[1] - pair[0])
+                        middle = (a + b) * 5. - 50.
+                        theta = lc.signed_turn(path, np.array([middle]))
+                        self.assertAlmostEqual(theta[0], 0., delta=1e-10)
+                        self.assertEqual(lc.inward_target(np.array([2]), theta)[0], 2)
+                        straight.append(key)
+                    else:
+                        # 中山外はこの範囲全体が曲線。各セル始まりの100mで正の角度が続く。
+                        grid = left[(left >= start) & (left + 100. <= end)]
+                        self.assertTrue(len(grid) and (lc.signed_turn(path, grid) > .010).all())
+                        curved.append(key)
+        self.assertEqual([corners.count(c) for c in range(1, 5)], [19, 23, 56, 56])
+        self.assertEqual(len(straight), 54)
+        self.assertEqual(curved, [(6, 18, 1200), (6, 18, 1600)])
+
     def test_real_course_turn_signs(self):
         keys = {(v, t, d) for (v, t), lengths in COURSES.items() for d in lengths}
         self.assertEqual(len(keys), 56)
@@ -460,6 +539,13 @@ class Race(unittest.TestCase):
                 if cls == 'S3':
                     independent += sim.m2_k * current * (rank - .5)
                 np.testing.assert_allclose(s['policy']['mu'][k, h], independent, rtol=0., atol=1e-10)
+                if first_switch.any():
+                    # 区分が変わるだけでなく、fig_mean を据え置いたときのμとの差も必要。
+                    old_fig = s['fig_pre'][h] + (s['pace_hint'][k] <= s['edge']) * s['b_fast'][h]
+                    stale = sim.pol[cls].dynamic(dict(values, fig_mean=old_fig), passage=True) + s['eff'][cls][k, h]
+                    if cls == 'S3':
+                        stale += sim.m2_k * current * (rank - .5)
+                    self.assertTrue((np.abs(stale[first_switch] - independent[first_switch]) > 1e-6).all())
 
         simulate(sim, field, dict(**PASSAGE, observer=inspect), K=32)
         self.assertTrue(switched, '区間の途中で速い流れの区分まで変わる例が必要')
