@@ -433,6 +433,14 @@ SLOW = {
     'balanced': (1., .55, True), 'mild': (.5, .55, True),
     'firm': (1., .70, True), 'quiet': (.5, .70, True),
 }
+# spread-prereg.md の順。S0 の短縮、相手への反応の減衰、方策と余力の重複除去。
+SPREAD = {
+    'speed': (True, False, False),
+    'intent': (True, True, False),
+    'overlap': (False, False, True),
+    'speed_overlap': (True, False, True),
+    'intent_overlap': (True, True, True),
+}
 BASE_EFFORT = .42
 
 
@@ -503,7 +511,7 @@ class Motion:
         self.extra = np.zeros(shape)
         self.restart = np.zeros(shape)
 
-    def step(self, target, urge, aim_lane, curvature):
+    def step(self, target, urge, aim_lane, curvature, *, policy_brake=None):
         x, v, lane, energy = self.x, self.v, self.lane, self.reserve
         active = x < self.distance
         dx = x[:, None, :] - x[:, :, None]
@@ -532,7 +540,11 @@ class Motion:
         if self.excess_only:
             # 標準ラップが含むと仮定した基礎消耗を、速度の減点でだけ除く。
             excess = np.maximum(0., 1 - energy - BASE_EFFORT * x / self.distance)
-            aim = aim - 1.4 * excess ** 2
+            penalty = 1.4 * excess ** 2
+            if policy_brake is not None:
+                # 方策で既に下げた分までを除く。相手への反応と実現した消耗は対象外。
+                penalty -= np.minimum(policy_brake, penalty)
+            aim = aim - penalty
         else:
             aim = aim - 1.4 * (1 - energy) ** 2
         if self.ground is not None:
@@ -686,6 +698,15 @@ class Sim:
         missing = object()
         slow = vars(self).pop('slow', missing)
         slow_prior = vars(self).pop('slow_prior', missing)
+        spread = vars(self).pop('spread', missing)
+        short_opening, fade_urge, overlap = False, False, False
+        if spread is not missing:
+            if not isinstance(spread, str) or spread not in SPREAD:
+                raise ValueError(f'未登録の残り600m候補: {spread!r}')
+            if (variant != 'sustain' or slow is not missing or slow_prior is not missing
+                    or pe_override is not None or 'simulate' in vars(self) or '_rc_original' in vars(self)):
+                raise ValueError('残り600m候補は他の研究指定を伴わない sustain 専用です')
+            short_opening, fade_urge, overlap = SPREAD[spread]
         slow_weight, mutual_min, chase = None, None, False
         if slow is not missing:
             if not isinstance(slow, str) or slow not in SLOW:
@@ -824,9 +845,11 @@ class Sim:
         urge = np.clip(.5 + tendency + intent_shift, 0., 1.)
         if 'G' in switches or 'P' in switches:
             if 'G' in switches:
-                # 周囲に反応する urge は変えず、発馬時の速度差だけを滑らかにする。
+                # 発馬時の速度差を滑らかにする。相手への反応は各秒の開始時に決める。
                 opening_speed = .9 * np.tanh(2. * (tendency + intent_shift))
                 half_distance = 400. if variant == 'sustain' else 200.
+                if short_opening:
+                    half_distance = 100.
             else:
                 opening_speed = (urge - .5) * 1.8
             # S0 を抜けた馬も含む発馬時の基準。実際の先頭馬や通過時刻は固定しない。
@@ -878,11 +901,18 @@ class Sim:
             shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
             nominal = cruise[post]
             target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
+            step_urge = urge
             if 'G' in switches or 'P' in switches:
                 weight = 1. / (1. + (x / half_distance) ** 2) if 'G' in switches else 1.
                 target += opening_adjustment(seg, x, opening_speed, opening_peak, weight)
+                if fade_urge:
+                    # S0 後も、前の秒からの累積ではなく発馬時の意向と現在地から決める。
+                    step_urge = .5 + (urge - .5) * weight
             else:
                 target += (seg == 0) * (urge - .5) * 1.8
+            if overlap:
+                # S0 の希望はこの後の区間方策で変わらないので、減速の重なりは常に0。
+                before_policy = target.copy()
             gap, rank, relative = moving_field(x, v, lane, active)
             if ((seg > 0) & active).any():
                 # 同じ時刻の縦位置を速度スケールで秒差に変換する。未通過の未来の値は参照しない。
@@ -919,12 +949,19 @@ class Sim:
                 if not active[:, nums == horse].all():
                     raise ValueError('介入時点で対象馬がゴールしています')
                 target[:, nums == horse] += delta
+                if overlap:
+                    before_policy[:, nums == horse] += delta
                 intervened = True
             # past_l は絶対位置ではない。内を好む馬か、普段より群の外にいる馬が内を試みる仮説。
             usual = habits[seg, np.arange(n)]
             aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
             bend = local_curvature(course, x) if course is not None else curvature[seg]
-            event = motion.step(np.clip(target, 10., 22.), urge, aim_lane, bend)
+            wish = np.clip(target, 10., 22.)
+            if overlap:
+                policy_brake = np.maximum(0., np.clip(before_policy, 10., 22.) - wish)
+                event = motion.step(wish, step_urge, aim_lane, bend, policy_brake=policy_brake)
+            else:
+                event = motion.step(wish, step_urge, aim_lane, bend)
             if trace_sample is not None and active[trace_sample].any():
                 trace.append(step_trace(motion, event, (x, v, lane, energy), trace_sample, tick_now))
             record(tick_now, x, active, motion, event)
