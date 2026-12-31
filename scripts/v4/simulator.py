@@ -447,6 +447,13 @@ R1_VARIANTS = {
     'r1_remove': (False, True),
     'r1': (True, True),
 }
+# docs/lane-bias-prereg.md の診断用。外回りの距離倍率、外からの捲り検出の有無。
+LANE_BIAS = {
+    'control': (True, True),
+    'no_outside': (False, True),
+    'no_sweep': (True, False),
+    'neither': (False, False),
+}
 BASE_EFFORT = .42
 
 
@@ -517,10 +524,20 @@ class Motion:
         self.extra = np.zeros(shape)
         self.restart = np.zeros(shape)
         self.load = None
+        self.use_outside = self.use_sweep = True
+        self.lane_bias = None
+
+    def start_lane_bias(self, variant):
+        """馬番の診断だけで、残り600mまでの外回りと、内への移動を拒否された回数を記録する。"""
+        if self.ground is not None or self.load is not None or self.lane_bias is not None or self.x.any():
+            raise ValueError('馬番の診断は当日馬場補正・R1 のない発走前に一度だけ指定します')
+        self.use_outside, self.use_sweep = LANE_BIAS[variant]
+        self.lane_bias = dict(outside600=np.zeros_like(self.x),
+                              denied600=np.zeros_like(self.lane), denied=np.zeros_like(self.lane))
 
     def start_r1(self):
         """研究用。発走前に全試行・全馬の実走距離、巡航超過、追加負荷を初期化する。"""
-        if self.ground is not None or self.load is not None or self.x.any():
+        if self.ground is not None or self.load is not None or self.lane_bias is not None or self.x.any():
             raise ValueError('R1 は当日馬場補正のない発走前に一度だけ指定します')
         self.traveled = np.zeros_like(self.x)
         self.excess = np.zeros_like(self.x)
@@ -540,8 +557,12 @@ class Motion:
         pair = active[:, None, :] & active[:, :, None]
         side = _nearest(abs(dx), pair & (abs(dl) == 1) & (abs(dx) < 2.5), self.nums)
         front = _nearest(dx, pair & (dl == 0) & (dx > 0), self.nums)
-        sweep = _nearest(abs(dx), pair & (dl > 0) & (dl <= 2) & (dx >= -5.) & (dx <= 2.)
-                         & (v[:, None, :] > v[:, :, None] + .55), self.nums)
+        if self.use_sweep:
+            sweep = _nearest(abs(dx), pair & (dl > 0) & (dl <= 2) & (dx >= -5.) & (dx <= 2.)
+                             & (v[:, None, :] > v[:, :, None] + .55), self.nums)
+        else:
+            # 捲りの不在から競り・控えと進路選択も決め直す。
+            sweep = np.full_like(side, -1)
         parallel = (side >= 0) & (sweep < 0) & (x < .5 * self.distance)
         duel = parallel & (urge >= .55) & (energy > .4) & (_at(v, side) >= v - .5)
         if self.mutual_min is not None:
@@ -584,7 +605,7 @@ class Motion:
         taken, denied = resolve_lanes(x, lane, wanted, active, priority, self.nums)
 
         # 曲率×外側への距離だけ弧長が延びる。前後制約は内柵沿いに進んだ距離で解く。
-        ratio = 1. + abs(curvature) * SLOT_M * (lane + taken) / 2.
+        ratio = 1. + abs(curvature) * SLOT_M * (lane + taken) / 2. if self.use_outside else 1.
         free = np.where(active, wanted_v / ratio, 0.)
         advance, brake = follow_limits(x, taken, free, active, self.nums)
         if not np.isfinite(advance).all() or (advance[active] <= 0).any():
@@ -593,6 +614,13 @@ class Motion:
         duration = np.divide(move, advance, out=np.zeros_like(x), where=active)
         speed = np.where(active, advance * ratio, v)
         outside = move * (ratio - 1.)
+        if self.lane_bias is not None:
+            # 境界をまたぐ秒は距離だけを按分する。進路を希望する時点は秒の始め。
+            remaining = self.distance - 600. - x
+            refused = (wanted < lane) & (denied >= 0)
+            self.lane_bias['outside600'] += np.minimum(move, np.maximum(remaining, 0.)) * (ratio - 1.)
+            self.lane_bias['denied600'] += refused & (remaining > 0.)
+            self.lane_bias['denied'] += refused
         # 発馬の加速は踏み直しに含めない。競り合い・外回り・加速を使った後の余力を保持する。
         restart = np.where(x >= 20., np.maximum(speed - v, 0.) * duration, 0.)
         self.extra += outside
@@ -741,6 +769,18 @@ class Sim:
         slow_prior = vars(self).pop('slow_prior', missing)
         spread = vars(self).pop('spread', missing)
         load = vars(self).pop('load', missing)
+        lane_bias = vars(self).pop('lane_bias', missing)
+        if lane_bias is not missing:
+            if not isinstance(lane_bias, str) or lane_bias not in LANE_BIAS:
+                raise ValueError(f'未登録の馬番の診断: {lane_bias!r}')
+            if (not isinstance(variant, str) or variant != 'sustain'
+                    or (spread is not missing and (not isinstance(spread, str) or spread != 'intent'))
+                    or load is not missing or slow is not missing or slow_prior is not missing
+                    or intervention is not None or pe_override is not None
+                    or 'simulate' in vars(self) or '_rc_original' in vars(self)):
+                raise ValueError('馬番の診断は sustain または sustain と intent の組合せ専用です')
+            if field is not None and 'track' in field.attrs:
+                raise ValueError('馬番の診断と当日馬場補正は併用できません')
         realized_load, remove_late = False, False
         if load is not missing:
             if not isinstance(load, str) or load not in R1_VARIANTS:
@@ -807,6 +847,8 @@ class Sim:
         if pe_override is None and (f.pace_expected.isna().any() or not f.pace_expected.eq(pe).all()):
             raise ValueError(f'{code}：ペース事前の欠測または不一致があります')
         late = float(self.late_prior.get(code, np.nan))
+        if lane_bias is not missing and (self.pace.late is None or not np.isfinite(late)):
+            raise ValueError(f'{code}：馬番の診断には P2 の発走前の上がり予想が必要です')
         if load is not missing and (self.pace.late is None or not np.isfinite(late)):
             raise ValueError(f'{code}：R1 には P2 の発走前の上がり予想が必要です')
         if self.window == 'pub' and self.pace.late is not None and np.isnan(late):
@@ -912,6 +954,8 @@ class Sim:
             from track_load import LoadState
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
+        if lane_bias is not missing:
+            motion.start_lane_bias(lane_bias)
         if realized_load:
             motion.start_r1()
         motion.excess_only = 'E' in switches and not realized_load
@@ -1037,6 +1081,8 @@ class Sim:
                'lead': lead, 'P': early, 'lead600': clocks[at[600.]].min(1), 'marks': marks, 'mark_gap': {p: gaps[at[p]] for p in marks},
                'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')}, 'field_avg': nums[field_avg].tolist(),
                'motion': dict(reserve=motion.reserve, outside=motion.extra, restart=motion.restart)}
+        if motion.lane_bias is not None:
+            res['lane_bias'] = motion.lane_bias
         if realized_load:
             res['motion'].update(traveled=motion.traveled, excess=motion.excess, load=motion.load)
         if trace_sample is not None:
