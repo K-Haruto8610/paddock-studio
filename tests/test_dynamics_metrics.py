@@ -74,7 +74,10 @@ class TestDynamicsMetrics(unittest.TestCase):
         self.assertEqual(result["selected"], "full")
         best = result["variants"]["full"]
         self.assertTrue(best["passed"])
-        self.assertEqual((best["p"], best["last3_p"]), (.0001, .0001))
+        # 選外の relative は毎日1.9秒改善、他案は毎日1秒改善。日ごとの符号を全案で共有する。
+        signs = np.random.default_rng(27182).choice([-1, 1], size=(9999, 16)).mean(1)
+        expected = (1 + (np.maximum(1.9 * signs, signs) >= 1).sum()) / 10000
+        self.assertEqual((best["p"], best["last3_p"]), (.0001, expected))
         self.assertEqual((best["crps_ci95"], best["last3_crps_ci95"]), ([-.5, -.5], [-1., -1.]))
         display["full"]["top3"].update(failed_shapes=1, failed_races=1)
         for row in scores["sustain"].values():
