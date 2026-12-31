@@ -7,10 +7,12 @@
 従来の学習済み方策を使う。運動と余力の係数は仮説。docs/interaction.md を参照。
 """
 import argparse
+from copy import copy
 import json
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -26,6 +28,8 @@ import obs_model as om  # noqa: E402
 import courses as cs  # noqa: E402
 import crossings  # noqa: E402
 import elevation as el  # noqa: E402
+import locality as lc  # noqa: E402
+from locality import vars_of  # noqa: E402
 
 ps.ABILITY = list(cc.ABILITY_C)
 NEAR_S = tr.NEAR_S
@@ -38,11 +42,6 @@ STATIC = ['waku', 'field', 'past_first_rank', 'past_lead_rate', 'past_first_n', 
 # 走りの中で動く列（200m ごとに作り直す）と、サンプルごとに変わる能力の列
 DYN = {'rank_start', 'gap_start', 'dist_remaining', 'pace_actual_z', 'gap_ahead', 'n_ahead_03', 'gap_behind_prev', 'lane_start', 'seg_len',
        'pace_actual', 'pace_mark', 'effort_proxy', 'fig_mean', 'perf_rho', 'seg_max_curv', 'seg_grad', 'seg_grad_avail'}
-
-
-def vars_of(name):
-    body = name.split(':', 1)[1]
-    return [p.split('[')[0].split('=')[0] for p in body.split('*')]
 
 
 # ------------------------------------------------------------------------------------------------ 方策
@@ -86,7 +85,7 @@ class Policy:
         st = ~self.dyn
         return ((raw[:, st] - self.cm[st]) * self.wf[st]).sum(1) + self.b0
 
-    def dynamic(self, vals):
+    def dynamic(self, vals, *, passage=False):
         """動く列（vals：変数 → 配列）の寄与。ps._raw と同じ列の作り方（標準化・スプライン・欠損の指示・スプライン同士の積）。"""
         S, k = self.scales, ps.key_of(self.cls)
         out, z = {}, {}
@@ -111,7 +110,11 @@ class Policy:
             if a in z and b in z:
                 out[f'f:{a}*{b}'] = z[a] * z[b]
         want = {nm for nm, d in zip(self.idx, self.dyn) if d}
-        assert want == set(out), (self.cls, sorted(want ^ set(out)))
+        if type(passage) is not bool:
+            raise ValueError('方策の除外列を任意に指定することはできません')
+        excluded = lc.exclusions(self.idx) if passage else set()
+        if not excluded <= want or set(out) != want - excluded:
+            raise ValueError(f'{self.cls} の動的列が不一致です {sorted((want - excluded) ^ set(out))}')
         mu = 0.0
         for nm, col in out.items():
             j = self.idx[nm]
@@ -488,11 +491,14 @@ def local_curvature(course, x):
     return result
 
 
+def _relative_reference(trial, mu):
+    total = np.bincount(trial, weights=mu)
+    return total[trial] / np.bincount(trial)[trial]
+
+
 def relative_rate(trial, mu, noise, length):
     """同じ時刻・区間の走行馬だけが対象。試行ごとに共通する方策の変化を取り除く。"""
-    total = np.bincount(trial, weights=mu)
-    mean = total[trial] / np.bincount(trial)[trial]
-    return (mu - mean + noise) / length
+    return (mu - _relative_reference(trial, mu) + noise) / length
 
 
 def chase_adjustment(x, energy, active, turn4):
@@ -526,6 +532,7 @@ class Motion:
         self.load = None
         self.use_outside = self.use_sweep = True
         self.lane_bias = None
+        self._observe = False
 
     def start_lane_bias(self, variant):
         """馬番の診断だけで、残り600mまでの外回りと、内への移動を拒否された回数を記録する。"""
@@ -647,6 +654,10 @@ class Motion:
         if self.load is not None:
             event.update(cruise=cruise, duration=duration, traveled=traveled, excess=excess,
                          load=self.load, penalty=penalty)
+        if self._observe:
+            event.update(side=side, sweep=sweep, aim=aim, priority=priority, free=free, taken=taken,
+                         move=move, ratio=ratio, duration=duration, pass_out=pass_out, inward=inward,
+                         penalty=penalty if self.excess_only else 1.4 * (1 - energy) ** 2)
         return event
 
 
@@ -761,7 +772,9 @@ class Sim:
                  *, intervention=None, trace_sample=None):
         """1 レースを K 本走らせる。sample=False は決定的モード（雑音・発揮度・γ の幅・ペースの残差なし）。
         field：発走前の列の表（既定は遷移表のそのレースの行。公開する将来のレースは出馬表から作ったもの）。
-        intervention は (発走後の整数秒, 馬番, 希望速度の増減 m/s)。trace_sample は追跡する試行番号。"""
+        intervention は (発走後の整数秒, 馬番, 希望速度の増減 m/s)。trace_sample は追跡する試行番号。
+        研究専用の locality と、記録用の observer・observe_passage・intervention_sample は毎走消費する。
+        後者3つは sustain + intent とその passage 条件に限る。公開データには加えない。"""
         # 研究用の指定はこの1レースで消費し、同じ個体で次のレースに引き継がない。
         variant = vars(self).pop('dynamics', 'base')
         missing = object()
@@ -770,6 +783,28 @@ class Sim:
         spread = vars(self).pop('spread', missing)
         load = vars(self).pop('load', missing)
         lane_bias = vars(self).pop('lane_bias', missing)
+        locality = vars(self).pop('locality', missing)
+        observer = vars(self).pop('observer', missing)
+        shadow = vars(self).pop('observe_passage', missing)
+        probe = vars(self).pop('intervention_sample', missing)
+        passage = locality is not missing
+        observe = observer is not missing
+        if passage or observe or shadow is not missing or probe is not missing:
+            if (not isinstance(variant, str) or variant != 'sustain'
+                    or not isinstance(spread, str) or spread != 'intent'
+                    or (passage and (not isinstance(locality, str) or locality != 'passage'))
+                    or any(v is not missing for v in (slow, slow_prior, lane_bias, load))
+                    or pe_override is not None or 'simulate' in vars(self) or '_rc_original' in vars(self)):
+                raise ValueError('部分展開の研究指定は sustain と intent の対照・passage 専用です')
+            if field is not None and 'track' in field.attrs:
+                raise ValueError('部分展開の研究指定と当日馬場補正は併用できません')
+            if (observe and not callable(observer)) or (shadow is not missing and
+                    (shadow is not True or passage or not observe or intervention is not None)):
+                raise ValueError('候補の同時計測には無介入の対照と記録先が必要です')
+            if ((probe is not missing and (type(probe) is not int or not 0 <= probe < K or intervention is None))
+                    or (intervention is not None and probe is missing)):
+                raise ValueError('部分展開の介入には範囲内の試行番号と介入内容が必要です')
+        shadow = shadow is True
         if lane_bias is not missing:
             if not isinstance(lane_bias, str) or lane_bias not in LANE_BIAS:
                 raise ValueError(f'未登録の馬番の診断: {lane_bias!r}')
@@ -847,6 +882,8 @@ class Sim:
         if pe_override is None and (f.pace_expected.isna().any() or not f.pace_expected.eq(pe).all()):
             raise ValueError(f'{code}：ペース事前の欠測または不一致があります')
         late = float(self.late_prior.get(code, np.nan))
+        if (passage or shadow or observe or probe is not missing) and (self.pace.late is None or not np.isfinite(late)):
+            raise ValueError(f'{code}：部分展開の研究には P2 の発走前の上がり予想が必要です')
         if lane_bias is not missing and (self.pace.late is None or not np.isfinite(late)):
             raise ValueError(f'{code}：馬番の診断には P2 の発走前の上がり予想が必要です')
         if load is not missing and (self.pace.late is None or not np.isfinite(late)):
@@ -923,8 +960,9 @@ class Sim:
         for c in DYN:
             base[c] = 0.0
         stat = {c: self.pol[c].static(base) for c in cc.CLASSES}
-        habit = {c: f[f'past_l{c}'].fillna(f[f'past_l{c}'].median() if f[f'past_l{c}'].notna().any() else 0).to_numpy() + 1e-3 * nums
-                 for c in (1, 2, 3, 4)}
+        if not passage:
+            habit = {c: f[f'past_l{c}'].fillna(f[f'past_l{c}'].median() if f[f'past_l{c}'].notna().any() else 0).to_numpy() + 1e-3 * nums
+                     for c in (1, 2, 3, 4)}
         eff = {c: self.pol[c].effects(jockeys, horses, K, rng, sample) + stat[c][None, :] for c in cc.CLASSES}
         # 区間の誤差と発走前の意向は先に引く。時刻やゴール時の差は引かない。
         bounds = np.array([p for _, p in pts])
@@ -935,10 +973,17 @@ class Sim:
                     **self._seg_vals(segs[0], D, 0., bounds[1], K * n))
         opening = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + eps[0]
         # S0 は予め達成される秒差ではない。併走相手への反応と発馬の速度差に使う。
-        tendency = -.65 * (opening - np.median(opening, axis=1, keepdims=True))
-        intent_shift = .13 * intent[None, :]
-        urge = np.clip(.5 + tendency + intent_shift, 0., 1.)
-        if 'G' in switches or 'P' in switches:
+        if passage or shadow:
+            plan = lc.Passage(self, race, base, bounds, classes, segs, eff, eps, rho, pmean,
+                              opening, intent, fig_pre, b_fast, edge, pace_hint, late_hint)
+        if passage:
+            urge, opening_speed = plan.urge, plan.speed
+        else:
+            center = np.median(opening, axis=1, keepdims=True)
+            tendency = -.65 * (opening - center)
+            intent_shift = .13 * intent[None, :]
+            urge = np.clip(.5 + tendency + intent_shift, 0., 1.)
+        if not passage and ('G' in switches or 'P' in switches):
             if 'G' in switches:
                 # 発馬時の速度差を滑らかにする。相手への反応は各秒の開始時に決める。
                 opening_speed = .9 * np.tanh(2. * (tendency + intent_shift))
@@ -954,6 +999,7 @@ class Sim:
             from track_load import LoadState
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
+        motion._observe = observe
         if lane_bias is not missing:
             motion.start_lane_bias(lane_bias)
         if realized_load:
@@ -979,11 +1025,21 @@ class Sim:
                                     early=early, std600=std600, pa=pa, pmk=pmk, pz=pz, pace=self.pace, race=race)
         curvature = np.array([s[0] for s in segs])
         course = local_course(race.venue, race.track, D) if 'C' in switches else None
-        habits = np.zeros((len(segs), n))
-        for j, (kd, _) in enumerate(pts[1:]):
-            corner = [int(p[1]) for p in kd.split('+') if p.startswith('c')]
-            if corner:
-                habits[j] = np.rint(np.clip(habit[corner[0]], 0., n - 1))
+        if not passage:
+            habits = np.zeros((len(segs), n))
+            for j, (kd, _) in enumerate(pts[1:]):
+                corner = [int(p[1]) for p in kd.split('+') if p.startswith('c')]
+                if corner:
+                    habits[j] = np.rint(np.clip(habit[corner[0]], 0., n - 1))
+        if observe:
+            # 対照と候補専用。乱数器・方策・Sim 本体や書き込み可能な内部状態は渡さない。
+            fixed = lc.snapshot(dict(nums=nums, posts=posts, marks=marks, bounds=bounds, at=at, D=D, K=K,
+                                     n=n, classes=classes, pts=pts, pace_hint=pace_hint, late_hint=late_hint,
+                                     std600=std600, opening=opening, opening_speed=opening_speed, urge=urge,
+                                     intent=intent, eps=eps, rho=rho, eff=eff, stat=stat, fig_pre=fig_pre,
+                                     b_fast=b_fast, edge=edge, pmean=pmean, code=code, segs=segs,
+                                     m2_k=self.m2_k, d2=p2['d2'], habits=None if passage else habits,
+                                     course=SimpleNamespace(distance=D, step=course.step, turn=course.turn)))
         trace = []
         intervened = False
         for tick_now in range(int(D) + 1):
@@ -993,69 +1049,109 @@ class Sim:
                 break
             seg = np.minimum(np.searchsorted(bounds[1:], x, side='right'), len(segs) - 1)
             post = np.minimum(np.searchsorted(marks, x, side='right'), len(marks) - 1)
-            current = np.where(np.isfinite(early), early, pace_hint)
-            final_hint = late_hint
-            # 前半の流れへの反応を外しても、P2 のレース共通の水準と抽選は残す。
-            if not remove_late and p2 is not None and np.isfinite(late):
-                final_hint = final_hint + p2['d2'] * current
-            shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
             nominal = cruise[post]
-            target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
-            step_urge = urge
-            if 'G' in switches or 'P' in switches:
-                weight = 1. / (1. + (x / half_distance) ** 2) if 'G' in switches else 1.
-                target += opening_adjustment(seg, x, opening_speed, opening_peak, weight)
-                if fade_urge:
-                    # S0 後も、前の秒からの累積ではなく発馬時の意向と現在地から決める。
-                    step_urge = .5 + (urge - .5) * weight
+            bend = local_curvature(course, x) if course is not None else curvature[seg]
+            if passage or observe:
+                theta = lc.signed_turn(course, x)
+            if passage or shadow:
+                local_current = plan.update(seg, active, clocks, at, marks, lead, early)
+                local_step = plan.choose(x, lane, seg, nominal, theta, local_current, opening_adjustment, observe=observe)
+            if passage:
+                target, step_urge, aim_lane, policy = local_step
             else:
-                target += (seg == 0) * (urge - .5) * 1.8
-            if overlap:
-                # S0 の希望はこの後の区間方策で変わらないので、減速の重なりは常に0。
-                before_policy = target.copy()
-            gap, rank, relative = moving_field(x, v, lane, active)
-            if ((seg > 0) & active).any():
-                # 同じ時刻の縦位置を速度スケールで秒差に変換する。未通過の未来の値は参照しない。
-                ga, nn, _ = relations(gap)
-                for j in range(1, len(segs)):
-                    k, h = np.nonzero((seg == j) & active)
-                    if not len(k):
-                        continue
-                    cls = classes[j]
-                    # R の距離列は学習と同じ区間始点を使う。順位や前後差は毎秒更新する。
-                    start = bounds[j] if 'R' in switches else x[k, h]
-                    gb = np.full(len(k), np.nan)
-                    if j >= 2:
-                        gb = previous_gap_behind(clocks[at[bounds[j - 1]]])[k, h]
-                    vals = {**self._seg_vals(segs[j], D, start, bounds[j + 1], len(k)),
-                            'fig_mean': fig_pre[h] + (current[k] <= edge) * b_fast[h], 'perf_rho': rho[k, h],
-                            'rank_start': rank[k, h], 'gap_start': gap[k, h], 'gap_ahead': ga[k, h],
-                            'n_ahead_03': nn[k, h], 'gap_behind_prev': gb, 'lane_start': policy_lanes(pts[j][0], relative[k, h]),
-                            'pace_actual': pa[k], 'pace_actual_z': pz[k], 'pace_mark': pmk[k],
-                            'effort_proxy': gap[k, h] - pmean[cls][h]}
-                    mu = self.pol[cls].dynamic(vals) + eff[cls][k, h]
-                    if cls == 'S3' and not remove_late:
-                        mu += self.m2_k * current[k] * (rank[k, h] - .5)
-                    length = bounds[j + 1] - bounds[j]
-                    if 'R' in switches:
-                        rate = relative_rate(k, mu, eps[j][k, h], length)
-                    else:
-                        remain = bounds[j + 1] - x[k, h]
-                        rate = mu / np.maximum(remain, 200.) + eps[j][k, h] / length
-                    target[k, h] -= np.clip(nominal[k, h] ** 2 * rate, -1.8, 1.8)
-            if chase:
-                target += chase_adjustment(x, energy, active, turn4)
+                current = np.where(np.isfinite(early), early, pace_hint)
+                final_hint = late_hint
+                # 前半の流れへの反応を外しても、P2 のレース共通の水準と抽選は残す。
+                if not remove_late and p2 is not None and np.isfinite(late):
+                    final_hint = final_hint + p2['d2'] * current
+                shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
+                target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
+                step_urge = urge
+                if 'G' in switches or 'P' in switches:
+                    weight = 1. / (1. + (x / half_distance) ** 2) if 'G' in switches else 1.
+                    addition = opening_adjustment(seg, x, opening_speed, opening_peak, weight)
+                    target += addition
+                    if fade_urge:
+                        # S0 後も、前の秒からの累積ではなく発馬時の意向と現在地から決める。
+                        step_urge = .5 + (urge - .5) * weight
+                else:
+                    target += (seg == 0) * (urge - .5) * 1.8
+                if overlap:
+                    # S0 の希望はこの後の区間方策で変わらないので、減速の重なりは常に0。
+                    before_policy = target.copy()
+                gap, rank, relative = moving_field(x, v, lane, active)
+                if observe:
+                    ga, nn, _ = relations(gap)
+                    policy = dict(gap=gap, rank=rank, mu=opening - eps[0], noise=eps[0].copy(), m2=np.zeros_like(x),
+                                  rate=np.zeros_like(x), reference=np.broadcast_to(center, x.shape).copy(),
+                                  adjustment=np.zeros_like(x), current=np.broadcast_to(current[:, None], x.shape),
+                                  final_hint=np.broadcast_to(final_hint[:, None], x.shape), opening_adjustment=addition,
+                                  theta=theta, pa=np.broadcast_to(pa[:, None], x.shape), pmk=np.broadcast_to(pmk[:, None], x.shape),
+                                  pz=np.broadcast_to(pz[:, None], x.shape), gb=np.full_like(x, np.nan), ga=ga, nn=nn, relative=relative)
+                if ((seg > 0) & active).any():
+                    # 同じ時刻の縦位置を速度スケールで秒差に変換する。未通過の未来の値は参照しない。
+                    if not observe:
+                        ga, nn, _ = relations(gap)
+                    for j in range(1, len(segs)):
+                        k, h = np.nonzero((seg == j) & active)
+                        if not len(k):
+                            continue
+                        cls = classes[j]
+                        # R の距離列は学習と同じ区間始点を使う。順位や前後差は毎秒更新する。
+                        start = bounds[j] if 'R' in switches else x[k, h]
+                        gb = np.full(len(k), np.nan)
+                        if j >= 2:
+                            gb = previous_gap_behind(clocks[at[bounds[j - 1]]])[k, h]
+                        vals = {**self._seg_vals(segs[j], D, start, bounds[j + 1], len(k)),
+                                'fig_mean': fig_pre[h] + (current[k] <= edge) * b_fast[h], 'perf_rho': rho[k, h],
+                                'rank_start': rank[k, h], 'gap_start': gap[k, h], 'gap_ahead': ga[k, h],
+                                'n_ahead_03': nn[k, h], 'gap_behind_prev': gb, 'lane_start': policy_lanes(pts[j][0], relative[k, h]),
+                                'pace_actual': pa[k], 'pace_actual_z': pz[k], 'pace_mark': pmk[k],
+                                'effort_proxy': gap[k, h] - pmean[cls][h]}
+                        mu = self.pol[cls].dynamic(vals) + eff[cls][k, h]
+                        if cls == 'S3' and not remove_late:
+                            m2 = self.m2_k * current[k] * (rank[k, h] - .5)
+                            mu += m2
+                            if observe:
+                                policy['m2'][k, h] = m2
+                        length = bounds[j + 1] - bounds[j]
+                        if 'R' in switches:
+                            rate = relative_rate(k, mu, eps[j][k, h], length)
+                        else:
+                            remain = bounds[j + 1] - x[k, h]
+                            rate = mu / np.maximum(remain, 200.) + eps[j][k, h] / length
+                        correction = np.clip(nominal[k, h] ** 2 * rate, -1.8, 1.8)
+                        target[k, h] -= correction
+                        if observe:
+                            policy['gb'][k, h] = gb
+                            policy['mu'][k, h] = mu
+                            policy['noise'][k, h] = eps[j][k, h]
+                            policy['reference'][k, h] = _relative_reference(k, mu)
+                            policy['rate'][k, h] = rate
+                            policy['adjustment'][k, h] = -correction
+                if chase:
+                    target += chase_adjustment(x, energy, active, turn4)
+                # past_l は絶対位置ではない。内を好む馬か、普段より群の外にいる馬が内を試みる仮説。
+                usual = habits[seg, np.arange(n)]
+                aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
+            if observe:
+                target_before = target.copy()
             if intervention is not None and tick_now == tick:
-                if not active[:, nums == horse].all():
+                trial = slice(None) if probe is missing else probe
+                if not active[trial, nums == horse].all():
                     raise ValueError('介入時点で対象馬がゴールしています')
-                target[:, nums == horse] += delta
+                target[trial, nums == horse] += delta
                 if overlap:
                     before_policy[:, nums == horse] += delta
                 intervened = True
-            # past_l は絶対位置ではない。内を好む馬か、普段より群の外にいる馬が内を試みる仮説。
-            usual = habits[seg, np.arange(n)]
-            aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
-            bend = local_curvature(course, x) if course is not None else curvature[seg]
+            if shadow:
+                # その秒の開始状態を共有し、累積量への加算だけ複製した領域に閉じ込める。
+                mirror = copy(motion)
+                mirror.extra, mirror.restart = motion.extra.copy(), motion.restart.copy()
+                raw, motive, desired, details = local_step
+                clipped = np.clip(raw, 10., 22.)
+                alternative = dict(target=raw, wish=clipped, step_urge=motive, aim_lane=desired, policy=details,
+                                   event=mirror.step(clipped, motive, desired, bend))
             wish = np.clip(target, 10., 22.)
             if realized_load:
                 event = motion.step(wish, step_urge, aim_lane, bend, cruise=nominal)
@@ -1066,6 +1162,17 @@ class Sim:
                 event = motion.step(wish, step_urge, aim_lane, bend)
             if trace_sample is not None and active[trace_sample].any():
                 trace.append(step_trace(motion, event, (x, v, lane, energy), trace_sample, tick_now))
+            if observe:
+                moved = SimpleNamespace(x=motion.x, v=motion.v, lane=motion.lane, reserve=motion.reserve,
+                                        extra=motion.extra, restart=motion.restart,
+                                        excess_only=motion.excess_only, mutual_min=motion.mutual_min)
+                step = dict(tick_now=tick_now, x=x, v=v, lane=lane, energy=energy, active=active, seg=seg, post=post,
+                            nominal=nominal, bend=bend, target_before=target_before, target=target, wish=wish,
+                            step_urge=step_urge, aim_lane=aim_lane, motion=moved, event=event, policy=policy,
+                            clocks=clocks, lead=lead, early=early)
+                if shadow:
+                    step['shadow'] = alternative
+                observer({**fixed, **lc.snapshot(step)})
             record(tick_now, x, active, motion, event)
         else:
             raise ValueError(f'{code}：全馬のゴールを確認できません')
