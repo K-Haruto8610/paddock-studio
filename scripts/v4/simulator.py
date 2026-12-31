@@ -441,6 +441,12 @@ SPREAD = {
     'speed_overlap': (True, False, True),
     'intent_overlap': (True, True, True),
 }
+# docs/r1-split-prereg.md の診断用。実走負荷への変更、P2 の前半連動と M2 の除去。
+R1_VARIANTS = {
+    'r1_load': (True, False),
+    'r1_remove': (False, True),
+    'r1': (True, True),
+}
 BASE_EFFORT = .42
 
 
@@ -735,14 +741,15 @@ class Sim:
         slow_prior = vars(self).pop('slow_prior', missing)
         spread = vars(self).pop('spread', missing)
         load = vars(self).pop('load', missing)
-        r1 = load is not missing
-        if r1:
-            if not isinstance(load, str) or load != 'r1':
+        realized_load, remove_late = False, False
+        if load is not missing:
+            if not isinstance(load, str) or load not in R1_VARIANTS:
                 raise ValueError(f'未登録の共通負荷式: {load!r}')
             if not isinstance(spread, str) or spread != 'intent':
                 raise ValueError('R1 は sustain と intent の組合せ専用です')
             if field is not None and 'track' in field.attrs:
                 raise ValueError('R1 と当日馬場補正は併用できません')
+            realized_load, remove_late = R1_VARIANTS[load]
         short_opening, fade_urge, overlap = False, False, False
         if spread is not missing:
             if not isinstance(spread, str) or spread not in SPREAD:
@@ -800,7 +807,7 @@ class Sim:
         if pe_override is None and (f.pace_expected.isna().any() or not f.pace_expected.eq(pe).all()):
             raise ValueError(f'{code}：ペース事前の欠測または不一致があります')
         late = float(self.late_prior.get(code, np.nan))
-        if r1 and (self.pace.late is None or not np.isfinite(late)):
+        if load is not missing and (self.pace.late is None or not np.isfinite(late)):
             raise ValueError(f'{code}：R1 には P2 の発走前の上がり予想が必要です')
         if self.window == 'pub' and self.pace.late is not None and np.isnan(late):
             raise ValueError(f'{code}：v2.0 の上がりの事前（P2）が無い。sim.late_prior に足す')     # sel・rep は v2.0 の対象外のレースがあるので P2 なしで走る
@@ -905,9 +912,9 @@ class Sim:
             from track_load import LoadState
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
-        if r1:
+        if realized_load:
             motion.start_r1()
-        motion.excess_only = 'E' in switches and not r1
+        motion.excess_only = 'E' in switches and not realized_load
         motion.mutual_min = mutual_min
         # 観測点と標識が近くても統合しない。前半600m、上がりの始点は正確な距離で測る。
         posts = np.unique(np.r_[marks, bounds[1:], 600., D - 600.])
@@ -944,8 +951,8 @@ class Sim:
             post = np.minimum(np.searchsorted(marks, x, side='right'), len(marks) - 1)
             current = np.where(np.isfinite(early), early, pace_hint)
             final_hint = late_hint
-            # R1 は P2 のレース共通の水準と抽選を残し、前半の流れの効果を実走負荷に置き換える。
-            if not r1 and p2 is not None and np.isfinite(late):
+            # 前半の流れへの反応を外しても、P2 のレース共通の水準と抽選は残す。
+            if not remove_late and p2 is not None and np.isfinite(late):
                 final_hint = final_hint + p2['d2'] * current
             shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
             nominal = cruise[post]
@@ -983,7 +990,7 @@ class Sim:
                             'pace_actual': pa[k], 'pace_actual_z': pz[k], 'pace_mark': pmk[k],
                             'effort_proxy': gap[k, h] - pmean[cls][h]}
                     mu = self.pol[cls].dynamic(vals) + eff[cls][k, h]
-                    if cls == 'S3' and not r1:
+                    if cls == 'S3' and not remove_late:
                         mu += self.m2_k * current[k] * (rank[k, h] - .5)
                     length = bounds[j + 1] - bounds[j]
                     if 'R' in switches:
@@ -1006,7 +1013,7 @@ class Sim:
             aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
             bend = local_curvature(course, x) if course is not None else curvature[seg]
             wish = np.clip(target, 10., 22.)
-            if r1:
+            if realized_load:
                 event = motion.step(wish, step_urge, aim_lane, bend, cruise=nominal)
             elif overlap:
                 policy_brake = np.maximum(0., np.clip(before_policy, 10., 22.) - wish)
@@ -1030,7 +1037,7 @@ class Sim:
                'lead': lead, 'P': early, 'lead600': clocks[at[600.]].min(1), 'marks': marks, 'mark_gap': {p: gaps[at[p]] for p in marks},
                'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')}, 'field_avg': nums[field_avg].tolist(),
                'motion': dict(reserve=motion.reserve, outside=motion.extra, restart=motion.restart)}
-        if r1:
+        if realized_load:
             res['motion'].update(traveled=motion.traveled, excess=motion.excess, load=motion.load)
         if trace_sample is not None:
             res['trace'] = dict(sample=trace_sample, steps=trace)
