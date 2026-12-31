@@ -425,6 +425,13 @@ DYNAMICS = {
     'pace': 'P', 'pack': 'G', 'curve': 'C', 'early': 'PG',
     'full': 'REPGC', 'sustain': 'REPGC',
 }
+# slow-prereg.md の順。A の追加秒の倍率、B の競りの下限、C の追走の有無。
+SLOW = {
+    'intent': (1., None, False), 'mutual': (None, .55, False), 'chase': (None, None, True),
+    'pair': (1., .55, False), 'field': (1., None, True), 'track': (None, .55, True),
+    'balanced': (1., .55, True), 'mild': (.5, .55, True),
+    'firm': (1., .70, True), 'quiet': (.5, .70, True),
+}
 BASE_EFFORT = .42
 
 
@@ -654,6 +661,19 @@ class Sim:
         intervention は (発走後の整数秒, 馬番, 希望速度の増減 m/s)。trace_sample は追跡する試行番号。"""
         # 研究用の指定はこの1レースで消費し、同じ個体で次のレースに引き継がない。
         variant = vars(self).pop('dynamics', 'base')
+        missing = object()
+        slow = vars(self).pop('slow', missing)
+        slow_prior = vars(self).pop('slow_prior', missing)
+        slow_weight, mutual_min, chase = None, None, False
+        if slow is not missing:
+            if not isinstance(slow, str) or slow not in SLOW:
+                raise ValueError(f'未登録の前半・隊列候補: {slow!r}')
+            if (variant != 'sustain' or pe_override is not None
+                    or 'simulate' in vars(self) or '_rc_original' in vars(self)):
+                raise ValueError('前半・隊列候補は他の研究指定を伴わない sustain 専用です')
+            slow_weight, mutual_min, chase = SLOW[slow]
+        if (slow_weight is None) != (slow_prior is missing):
+            raise ValueError('前半の学習係数は A のある走行だけに必要です')
         if not isinstance(variant, str) or variant not in DYNAMICS:
             raise ValueError(f'未登録の走行候補: {variant!r}')
         switches = DYNAMICS[variant]
@@ -724,6 +744,13 @@ class Sim:
         # v2 の事前は巡航の希望速度にだけ反映。P 自体は走行後の先頭通過から読む。
         c = self.pace.c[int(race.surface)]
         pace_hint = np.full(K, c['c0'] + c['c1'] * pe, dtype=float)
+        if slow_weight is not None:
+            # 希望巡航の事前中心だけを変更し、方策に渡す pe と乱数列は保つ。
+            from slow_prior import adjustment
+            delta = adjustment(slow_prior, code, f)
+            if not np.isfinite(delta):
+                raise ValueError('前半の推定秒が不正です')
+            pace_hint += slow_weight * delta
         if sample:
             pace_hint += c['sd'] * rng.standard_normal(K)
         late_hint = np.zeros(K)
