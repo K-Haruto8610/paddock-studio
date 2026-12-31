@@ -6,7 +6,9 @@ import unittest
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/v4"))
+if Path.cwd().resolve() != Path(__file__).resolve().parents[1]:
+    raise RuntimeError("提出版のルートで実行してください")
+sys.path.insert(0, "scripts/v4")
 import readpace_signal as rs
 
 
