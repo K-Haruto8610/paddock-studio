@@ -1,4 +1,4 @@
-# 同時更新版の再較正　先頭ラップは改善、隊列と展開確率は悪化
+# 同時更新版の再較正　先頭ラップは改善、順位相関と展開確率は悪化
 
 2026年12月31日（Issue #7、#15）。**不採用・測って信号なし。** 発馬時の希望速度に加える `urge − 0.5` の係数を 1.8 から 0.9 m/s へ下げる案を選んだ。今回の選定に使わなかった9～12月の128戦で、先頭ラップ分布の誤差は平均0.05833秒縮んだ。一方、初角・4角の順位相関と、初角先頭馬とペースの同時確率の対数損失は、両期間で悪化の許容幅を超えた。全条件を満たす改善を確認できず、この仮説での再試行はしない。
 
@@ -86,7 +86,7 @@ CRPS は各200m区間で先頭の所要時間の予測分布と実測を比べ�
 
 ## ペースと展開確率
 
-表示用 H/M/S は前半600mとコース標準の差を `Sim.pace_scale` で区分する。報告期間で H の割合は実測47.7%に対して94.5%から82.8%へ下がったが、なお速い側に偏る。区分の閾値は変えていない。
+前半600mの実測は `early3` を用い、先頭の第3標識の累積秒との差が 1e-9 秒未満であることを確認した。表示用 H/M/S は前半600mの時計とコース標準の差を `Sim.pace_scale` で区分する。報告期間で H の割合は実測47.7%に対して94.5%から82.8%へ下がったが、なお速い側に偏る。区分の閾値は変えていない。
 
 | 期間・組 | H 速い | M 中間 | S 遅い |
 |---|---:|---:|---:|
@@ -203,10 +203,11 @@ H/M/S は予測比率（%）。横位置は全馬・全試行での仮想進路�
 <details>
 <summary>版、保存先、再現コマンド</summary>
 
-| 工程 | 版 |
+| 工程 | 登録・実測時の版 |
 |---|---|
 | [同時更新版](interaction.md) | `881528562156cc92fc903a6fa846967332228761` |
 | [初回登録](recalibration-prereg.md) | `fa237c692c06208e1a15c0f518829a77bc9d1658` |
+| 再登録時点の基準の検査実装 | `c2ac125dafbb09bdb746e1cf136875a5649c0420` |
 | [再登録](recalibration-diagnostic-prereg.md) | `a79dd43a3fbabc61b8763d9c127afea55e1f6ae8` |
 | [基準の生成](../scripts/v4/recalibration_base.py) | `514dee2cd1c3b4382cf561a277c33d236263da44` |
 | [測定式](../scripts/v4/recalibration_metrics.py) | `6168c0fe9cb45c6052bd0c378a34955066f72dfc` |
@@ -215,6 +216,8 @@ H/M/S は予測比率（%）。横位置は全馬・全試行での仮想進路�
 | [全組の再検査](../tests/check_recalibration_archive.py) | `51b8dc02e9bc48f59a0021ea8c3ed1ee18527288` |
 | [本数の点検](../tests/check_recalibration_volume.py) | `3818686725b7f47df242ffe58f04edd8fffff53d` |
 | [展開事前](../models/regime/regime-model.json) | blob `514ee26b599faa8d212a9e2c6aa63d0d3190690d` |
+
+`git diff c2ac125 514dee2` の対象は再登録文書と `recalibration_base.py`。再登録前は上位3枠に未成立があると停止した。実測版ではその枠の確率が事前確率÷129と一致することを確認し、0本・代表なしで保存した。表示監査に各形の確率、`baseline.json` に初回と再登録の版を加えた。入力・対象・係数・乱数・走行条件・実現形の代表選択・測定式は不変。`simulator.py` は `8815285`、`recalibration_metrics.py` は `6168c0f` から差分がない。
 
 制作機の `work/recalibration/run` に保存。`manifest.json` は学習資産別のハッシュ・時点・対象・列の由来、`baseline.json` は基準予測、`sel/predictions.json` と `rep/predictions.json` は採点前の固定記録。`selection.json` と `comparison.json` の `variants.<組>` 以下に `metrics`、`delta`、`crps_ci95`、`p`、`hms`、`calibration`、`lanes`、`display.all` と `display.top3`、`sanity` がある。`volume.json` は `windows.<期間>.<本数>` を参照。
 
@@ -227,6 +230,14 @@ H/M/S は予測比率（%）。横位置は全馬・全試行での仮想進路�
 | `rep/predictions.json` | `38f909eb92fbe18cf5b27415eb84a3019150f40c635b19e0b8aed44a479538ae` |
 | `comparison.json` | `cc5e27e022ee3beb151db55b49957b72be298393d153c4052b8caf62cbc883b8` |
 | `volume.json` | `27064bd50d9e6c4355ccaddd6fff3bd6e3ce1a25bbd4c52ae05ed2bcffdb80f0` |
+
+#### 査読後の再現手順
+
+以下は検査を強化した提出版で再現する手順。上表の実測時に保存した予測・採点値は変更していない。
+
+- `4e1b48814e907ecb712ba586008501b2200def09` で `clip_race` が示した範囲外の項目（角の差・上がり・ゴールの差・前半ペース差）が表示監査の検出項目に含まれなければ停止するようにした。実測版は既知の例外かどうかと監査の検出有無までを照合していた。
+- `60455d19d8506562ea36baf36423e1eb97441fa4` の変更は、新規出力時に `run_window` がコードを照合する `BASE_SHA` を `514dee2` から `4e1b488` に更新したことだけ。
+- `170bcf64166f24873761072b0b6e71cd0f76aefe` で隔離検査に全戦の表示監査を追加した。保存した試行から同じ方法で全実現形の代表を再構成し、上位の未成立枠を含め、形の順位・先頭馬・代表番号・本数・確率・範囲外の項目を保存記録と照合する。
 
 制作機の Windows、Python 3.14.3、NumPy 2.4.4、pandas 3.0.2、SciPy 1.17.1、PyTorch 2.15.0+cu132。生成に CPU 12プロセス、数値計算は各1スレッド。制作機の仮想環境で研究用ツリーを起点とする。以下はまだ存在しない出力先での手順。各工程で固定結果を照合し、検収後に次の工程へ進む。コード版や起動引数も記録するため再生成ファイルのハッシュは変わり得る。実測時は `../run` に保存済みの入力から `--resume-manifest` と上記の入力記録の SHA-256 を指定して基準予測を再開した。
 
@@ -250,12 +261,16 @@ python -I -B -X utf8 tests/check_recalibration_volume.py --baseline-sha256 $base
 
 ### 提出版の隔離検査
 
-制作機の保存値に対し、次の3件を提出版から実行する。合成データの単体試験9件、各組で抽出順の先頭と末尾の計2戦の予測再生成と保存した全試行の再採点、基準の表示障害の本数別照合を分けた。
+制作機で提出版から次の3件を実行する。入力一覧の JSON から `manifest.json`、各期間の `predictions.json`、保存入力・予測まで SHA-256 をたどって照合する。
+
+1. `rc-test` で合成データの単体試験9件を実行する。
+2. `rc-archive` で全組・全戦の表示監査を再構成し、強化した項目別の検査で全実現形と上位3枠の保存記録を照合する。各組で抽出順の先頭と末尾の計2戦の予測を再生成し、保存した全試行を再採点する。
+3. `rc-volume` で基準の表示障害を試行数別に照合する。
 
 ```powershell
 $env:RC_RUN_DIR=(Resolve-Path ../run).Path
 $env:RC_ASSETS_DIR=(Resolve-Path ../../../paddock-studio/outputs).Path
-python -B -X utf8 scripts/rerun_checks.py worktree --sha (git rev-parse HEAD) --report docs/recalibration.md --inputs-root $env:RC_RUN_DIR
+python -I -B -X utf8 scripts/rerun_checks.py worktree --sha (git rev-parse HEAD) --report docs/recalibration.md --inputs-root $env:RC_RUN_DIR
 ```
 
 ```paddock-checks
