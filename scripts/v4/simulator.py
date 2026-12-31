@@ -419,11 +419,28 @@ def follow_limits(x, lanes, distance, active, nums):
     return result, np.where(result < distance - 1e-9, front, -1)
 
 
+# docs/dynamics-prereg.md の研究用切替。未指定の予想と既存の保存版は base。
+DYNAMICS = {
+    'base': '', 'relative': 'R', 'reserve': 'E', 'late': 'RE',
+    'pace': 'P', 'pack': 'G', 'curve': 'C', 'early': 'PG',
+    'full': 'REPGC', 'sustain': 'REPGC',
+}
+BASE_EFFORT = .42
+
+
+def relative_rate(trial, mu, noise, length):
+    """同じ時刻・区間の走行馬だけが対象。試行ごとに共通する方策の変化を取り除く。"""
+    total = np.bincount(trial, weights=mu)
+    mean = total[trial] / np.bincount(trial)[trial]
+    return (mu - mean + noise) / length
+
+
 class Motion:
     """全馬のスナップショットから希望を作り、競合を解決した後にだけ次の状態を確定する。"""
 
     def __init__(self, nums, K, distance, ground):
         self.nums, self.distance, self.ground = nums, distance, ground
+        self.excess_only = False
         shape = (K, len(nums))
         self.x = np.zeros(shape)
         self.v = np.zeros(shape)
@@ -452,7 +469,12 @@ class Motion:
 
         aim = target + .45 * duel - .35 * ease + .85 * early + .5 * follow - .25 * wait
         # 直前の余力と当日の馬場負荷で、踏み直せる量を制限する。
-        aim = aim - 1.4 * (1 - energy) ** 2
+        if self.excess_only:
+            # 標準ラップが含むと仮定した基礎消耗を、速度の減点でだけ除く。
+            excess = np.maximum(0., 1 - energy - BASE_EFFORT * x / self.distance)
+            aim = aim - 1.4 * excess ** 2
+        else:
+            aim = aim - 1.4 * (1 - energy) ** 2
         if self.ground is not None:
             aim = self.ground.adjust(aim, v, lane, curvature, x)
         wanted_v = v + np.clip(aim - v, -2., np.where(x < 20., 6., .35 + .85 * energy))
@@ -476,7 +498,7 @@ class Motion:
         outside = move * (ratio - 1.)
         # 発馬の加速は踏み直しに含めない。競り合い・外回り・加速を使った後の余力を保持する。
         restart = np.where(x >= 20., np.maximum(speed - v, 0.) * duration, 0.)
-        effort = move * (.42 + .23 * duel + .18 * (follow | early)) / self.distance
+        effort = move * (BASE_EFFORT + .23 * duel + .18 * (follow | early)) / self.distance
         spent = effort + .004 * outside + .013 * restart
         if self.ground is not None:
             spent += self.ground.record(move, restart)
@@ -599,6 +621,11 @@ class Sim:
         """1 レースを K 本走らせる。sample=False は決定的モード（雑音・発揮度・γ の幅・ペースの残差なし）。
         field：発走前の列の表（既定は遷移表のそのレースの行。公開する将来のレースは出馬表から作ったもの）。
         intervention は (発走後の整数秒, 馬番, 希望速度の増減 m/s)。trace_sample は追跡する試行番号。"""
+        # 研究用の指定はこの1レースで消費し、同じ個体で次のレースに引き継がない。
+        variant = vars(self).pop('dynamics', 'base')
+        if not isinstance(variant, str) or variant not in DYNAMICS:
+            raise ValueError(f'未登録の走行候補: {variant!r}')
+        switches = DYNAMICS[variant]
         rng = rng or np.random.default_rng(self.seed)
         race = self.races.loc[code] if field is None else field.attrs['race']
         D = float(race.distance)
@@ -712,6 +739,7 @@ class Sim:
             from track_load import LoadState
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
+        motion.excess_only = 'E' in switches
         # 観測点と標識が近くても統合しない。前半600m、上がりの始点は正確な距離で測る。
         posts = np.unique(np.r_[marks, bounds[1:], 600., D - 600.])
         at = {float(p): i for i, p in enumerate(posts)}
@@ -759,11 +787,12 @@ class Sim:
                     if not len(k):
                         continue
                     cls = classes[j]
-                    remain = bounds[j + 1] - x[k, h]
+                    # R の距離列は学習と同じ区間始点を使う。順位や前後差は毎秒更新する。
+                    start = bounds[j] if 'R' in switches else x[k, h]
                     gb = np.full(len(k), np.nan)
                     if j >= 2:
                         gb = previous_gap_behind(clocks[at[bounds[j - 1]]])[k, h]
-                    vals = {**self._seg_vals(segs[j], D, x[k, h], bounds[j + 1], len(k)),
+                    vals = {**self._seg_vals(segs[j], D, start, bounds[j + 1], len(k)),
                             'fig_mean': fig_pre[h] + (current[k] <= edge) * b_fast[h], 'perf_rho': rho[k, h],
                             'rank_start': rank[k, h], 'gap_start': gap[k, h], 'gap_ahead': ga[k, h],
                             'n_ahead_03': nn[k, h], 'gap_behind_prev': gb, 'lane_start': policy_lanes(pts[j][0], relative[k, h]),
@@ -772,8 +801,12 @@ class Sim:
                     mu = self.pol[cls].dynamic(vals) + eff[cls][k, h]
                     if cls == 'S3':
                         mu += self.m2_k * current[k] * (rank[k, h] - .5)
-                    # Δ秒差を区間の希望速度差へ一次換算。末端の短い残距離では発散させない。
-                    rate = mu / np.maximum(remain, 200.) + eps[j][k, h] / (bounds[j + 1] - bounds[j])
+                    length = bounds[j + 1] - bounds[j]
+                    if 'R' in switches:
+                        rate = relative_rate(k, mu, eps[j][k, h], length)
+                    else:
+                        remain = bounds[j + 1] - x[k, h]
+                        rate = mu / np.maximum(remain, 200.) + eps[j][k, h] / length
                     target[k, h] -= np.clip(nominal[k, h] ** 2 * rate, -1.8, 1.8)
             if intervention is not None and tick_now == tick:
                 if not active[:, nums == horse].all():
