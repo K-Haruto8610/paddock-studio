@@ -36,6 +36,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 設計の理由と方針 | [design-guideline.md](docs/design-guideline.md) |
 | v2.0 と公開 JSON の形式、出馬表 | [pace-model.md](docs/pace-model.md) |
 | v4 の設計と今の形 | [design](docs/race-simulator-v4-design.md)、[a](docs/race-simulator-v4-a.md)、[b](docs/race-simulator-v4-b.md)、[c](docs/race-simulator-v4-c.md) |
+| v4 の速度と隊列の検証 | [上がり600mの遅れの内訳](docs/dynamics-diagnosis.md) ／ [改修の比較と研究上の判定](docs/dynamics.md) |
 | v4 の診断（隊列長、季節、学習の上限） | [cohesion](docs/race-simulator-v4-cohesion.md)、[P10](docs/race-simulator-v4-p10.md)・[季節](docs/race-simulator-v4-p10-season.md)・[散らばり](docs/race-simulator-v4-p10-spread.md)、[P7](docs/race-simulator-v4-p7.md)、[採用方針](docs/approved-review.md)、[続き](docs/followups-2026-12-13.md) |
 | 展開別予想、What-If | [regime-design.md](docs/regime-design.md)、[jf-regime-release.md](docs/jf-regime-release.md)、[スプリンターズS 2026（全体適用の初回）](docs/sprinters-2026-regime-video.md)、[whatif-results.md](docs/whatif-results.md) |
 | 過去の実験と不採用の理由 | [model-history.md](docs/model-history.md)、[F1〜F3](docs/feature-results-f1-f3.md)、[調教](docs/training-signal-t2.md)、[標高・気象・休養](docs/queue-results.md) |
