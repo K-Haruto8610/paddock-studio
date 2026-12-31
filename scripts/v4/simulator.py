@@ -428,6 +428,12 @@ DYNAMICS = {
 BASE_EFFORT = .42
 
 
+def opening_adjustment(seg, x, speed, peak, weight):
+    """先頭時計の事前値を使う間だけ、発馬時の最大意向からの差を希望速度に加える。"""
+    delta = np.where(x < 600., speed - peak, speed)
+    return np.where(seg == 0, weight * delta, 0.)
+
+
 def relative_rate(trial, mu, noise, length):
     """同じ時刻・区間の走行馬だけが対象。試行ごとに共通する方策の変化を取り除く。"""
     total = np.bincount(trial, weights=mu)
@@ -734,6 +740,10 @@ class Sim:
         # S0 は予め達成される秒差ではない。併走相手への反応と発馬の速度差に使う。
         urge = np.clip(.5 - .65 * (opening - np.median(opening, axis=1, keepdims=True))
                        + .13 * intent[None, :], 0., 1.)
+        if 'P' in switches:
+            opening_speed = (urge - .5) * 1.8
+            # S0 を抜けた馬も含む発馬時の基準。実際の先頭馬や通過時刻は固定しない。
+            opening_peak = opening_speed.max(axis=1, keepdims=True)
         ground = None
         if field is not None and 'track' in field.attrs:
             from track_load import LoadState
@@ -777,7 +787,10 @@ class Sim:
             shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
             nominal = cruise[post]
             target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
-            target += (seg == 0) * (urge - .5) * 1.8
+            if 'P' in switches:
+                target += opening_adjustment(seg, x, opening_speed, opening_peak, 1.)
+            else:
+                target += (seg == 0) * (urge - .5) * 1.8
             gap, rank, relative = moving_field(x, v, lane, active)
             if ((seg > 0) & active).any():
                 # 同じ時刻の縦位置を速度スケールで秒差に変換する。未通過の未来の値は参照しない。
