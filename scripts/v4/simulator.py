@@ -434,6 +434,31 @@ def opening_adjustment(seg, x, speed, peak, weight):
     return np.where(seg == 0, weight * delta, 0.)
 
 
+def local_course(venue, track, distance):
+    """学習列とは別に、既存のコースモデルの10mごとの旋回角を使う。"""
+    if (f'{int(venue):02d}' not in cs.SPECS or int(track) not in range(10, 30)
+            or not np.isfinite(distance) or distance <= 0.):
+        raise ValueError('競馬場・平地コース・距離が不正です')
+    course = cs.race_course(venue, track, distance)
+    if (course.step != 10. or course.distance != distance or course.turn.ndim != 1
+            or len(course.turn) * course.step != distance or not np.isfinite(course.turn).all()):
+        raise ValueError('コースの位置別曲率が不正です')
+    return course
+
+
+def local_curvature(course, x):
+    """刻みの開始位置で参照し、到着済みの馬は表の末尾より先を読まない。"""
+    if not np.isfinite(x).all() or (x < 0.).any():
+        raise ValueError('曲率の参照位置が不正です')
+    active = x < course.distance
+    index = np.floor(x[active] / course.step).astype(int)
+    if (index >= len(course.turn)).any():
+        raise ValueError('曲率の参照位置がコース範囲外です')
+    result = np.zeros_like(x, dtype=float)
+    result[active] = np.abs(course.turn[index]) / course.step
+    return result
+
+
 def relative_rate(trial, mu, noise, length):
     """同じ時刻・区間の走行馬だけが対象。試行ごとに共通する方策の変化を取り除く。"""
     total = np.bincount(trial, weights=mu)
@@ -637,6 +662,8 @@ class Sim:
         D = float(race.distance)
         key = (race.venue, race.track, race.distance)
         if key not in self.tmpl:
+            if 'C' in switches:
+                raise ValueError(f'{code}：コースの観測点がありません')
             return None
         tm = self.tmpl[key]
         pts, segs = list(tm['points']), tm['seg']
@@ -738,12 +765,18 @@ class Sim:
                     **self._seg_vals(segs[0], D, 0., bounds[1], K * n))
         opening = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + eps[0]
         # S0 は予め達成される秒差ではない。併走相手への反応と発馬の速度差に使う。
-        urge = np.clip(.5 - .65 * (opening - np.median(opening, axis=1, keepdims=True))
-                       + .13 * intent[None, :], 0., 1.)
-        if 'P' in switches:
-            opening_speed = (urge - .5) * 1.8
+        tendency = -.65 * (opening - np.median(opening, axis=1, keepdims=True))
+        intent_shift = .13 * intent[None, :]
+        urge = np.clip(.5 + tendency + intent_shift, 0., 1.)
+        if 'G' in switches or 'P' in switches:
+            if 'G' in switches:
+                # 周囲に反応する urge は変えず、発馬時の速度差だけを滑らかにする。
+                opening_speed = .9 * np.tanh(2. * (tendency + intent_shift))
+                half_distance = 400. if variant == 'sustain' else 200.
+            else:
+                opening_speed = (urge - .5) * 1.8
             # S0 を抜けた馬も含む発馬時の基準。実際の先頭馬や通過時刻は固定しない。
-            opening_peak = opening_speed.max(axis=1, keepdims=True)
+            opening_peak = opening_speed.max(axis=1, keepdims=True) if 'P' in switches else 0.
         ground = None
         if field is not None and 'track' in field.attrs:
             from track_load import LoadState
@@ -766,6 +799,7 @@ class Sim:
         cruise = lengths / seconds
         std600 = time_at(std, D, 600.)
         curvature = np.array([s[0] for s in segs])
+        course = local_course(race.venue, race.track, D) if 'C' in switches else None
         habits = np.zeros((len(segs), n))
         for j, (kd, _) in enumerate(pts[1:]):
             corner = [int(p[1]) for p in kd.split('+') if p.startswith('c')]
@@ -787,8 +821,9 @@ class Sim:
             shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
             nominal = cruise[post]
             target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
-            if 'P' in switches:
-                target += opening_adjustment(seg, x, opening_speed, opening_peak, 1.)
+            if 'G' in switches or 'P' in switches:
+                weight = 1. / (1. + (x / half_distance) ** 2) if 'G' in switches else 1.
+                target += opening_adjustment(seg, x, opening_speed, opening_peak, weight)
             else:
                 target += (seg == 0) * (urge - .5) * 1.8
             gap, rank, relative = moving_field(x, v, lane, active)
@@ -829,7 +864,8 @@ class Sim:
             # past_l は絶対位置ではない。内を好む馬か、普段より群の外にいる馬が内を試みる仮説。
             usual = habits[seg, np.arange(n)]
             aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
-            event = motion.step(np.clip(target, 10., 22.), urge, aim_lane, curvature[seg])
+            bend = local_curvature(course, x) if course is not None else curvature[seg]
+            event = motion.step(np.clip(target, 10., 22.), urge, aim_lane, bend)
             if trace_sample is not None and active[trace_sample].any():
                 trace.append(step_trace(motion, event, (x, v, lane, energy), trace_sample, tick_now))
             # 時点をまたいだ標識だけ、実際の進みから各馬の通過秒を線形補間。
