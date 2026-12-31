@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import hashlib
+import importlib
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,10 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "scripts/v4"), str(ROOT / "tests")]
+if Path.cwd().resolve() != ROOT:
+    raise RuntimeError("提出版のルートから実行してください")
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, "scripts/v4")
 import slow_prior as sp
 from slow_prior import START, SPLIT, END, require
 import check_recalibration_archive as archive
@@ -163,7 +167,11 @@ def score(y, predictions):
 
 
 def study(assets, out):
-    import transitions as tr
+    # transitions は DB 接続を拒む設定を準備した後で読み込む。参照先も提出版に限定する。
+    tracked = archive.submitted_files()
+    tr = importlib.import_module("transitions")
+    for module, rel in ((tr, "scripts/v4/transitions.py"), (tr.pm, "scripts/pace_model.py")):
+        require(rel in tracked and Path(module.__file__).resolve() == ROOT / rel, f"参照先が不一致 {rel}")
     r, frame, cohort = prepare(assets)
     out.mkdir(exist_ok=False)
     files = {"cohort.json": save(out / "cohort.json", cohort)}
