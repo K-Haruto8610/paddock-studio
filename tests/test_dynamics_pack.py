@@ -89,9 +89,17 @@ class Pack(unittest.TestCase):
             self.assertTrue(any(i['horses'][n][key] != j['horses'][n][key]
                                 for i, j in zip(a, b) for n in (set(i['horses']) & set(j['horses'])) - {'2'}))
         self.assertTrue(np.any(before['lead600'] != after['lead600']))
+        sim, _ = fixture(1600)
         for r in (before, after):
             finish = r['lead'][:, -1, None] + r['mark_gap'][1600.]
             start = r['lead'][:, -4, None] + r['mark_gap'][1000.]
             np.testing.assert_array_equal(r['last3'], finish - start)
             np.testing.assert_array_equal(r['T'], finish)
-            np.testing.assert_array_equal(sm.point_finish(r), finish[sm.medoid(r)])
+            with patch.object(sm.om, 'widths', return_value=WIDTHS):
+                shown = sm.race_json(r, h=sim.h,
+                                     scale=sim.pace_scale(r['race']))
+            run = shown['v4']['runShown']
+            self.assertEqual(run, sm.medoid(r))
+            order = r['nums'][np.argsort(finish[run], kind='stable')]
+            for rank, horse in enumerate(order, 1):
+                self.assertEqual(shown['horses'][str(horse)]['finish']['rank'], rank)
