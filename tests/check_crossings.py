@@ -2,6 +2,7 @@
 import argparse
 from base64 import b64encode
 from hashlib import sha256
+from importlib import import_module
 from io import BytesIO
 import json
 import os
@@ -24,7 +25,10 @@ CASES = [(d, v, mode) for d in (1600, 1700) for v in ("base", "sustain") for mod
 def run_case(distance, variant, mode):
     import numpy as np
     import pandas as pd
-    from test_interaction import CODE, WIDTHS, fixture, regime_card, regime_trials, sm
+    # 各版のアーカイブ内の合成入力を実行時に読み、終了時に出どころを照合する。
+    inputs = import_module("test_interaction")
+    CODE, WIDTHS, fixture = inputs.CODE, inputs.WIDTHS, inputs.fixture
+    regime_card, regime_trials, sm = inputs.regime_card, inputs.regime_trials, inputs.sm
 
     sim, field = fixture(distance)
     if distance == 1600:
@@ -102,7 +106,39 @@ def run_case(distance, variant, mode):
     return json.dumps(record, default=encode, allow_nan=False, separators=(",", ":")).encode()
 
 
+def check_sources(tracked):
+    """一時展開した実装・入力とPython環境以外からの読み込みを拒否する。"""
+    root = Path.cwd().resolve()
+    env = (Path(sys.base_prefix).resolve(), Path(sys.prefix).resolve())
+    local = set()
+    for module in tuple(sys.modules.values()):
+        name = getattr(module, "__file__", None)
+        if not name or name.startswith("<"):
+            continue
+        path = Path(name).resolve()
+        if path == Path(__file__).resolve():
+            continue
+        if path.is_relative_to(root):
+            # PyTorch の仮想モジュールは存在しない相対パスを返す。
+            if (module.__name__, name) in {("torch.ops", "_ops.py"), ("torch.classes", "_classes.py")} and not path.exists():
+                continue
+            rel = path.relative_to(root).as_posix()
+            if rel not in tracked:
+                raise RuntimeError(f"展開した版にないモジュール {rel}")
+            local.add(rel)
+        elif not any(path.is_relative_to(prefix) for prefix in env):
+            raise RuntimeError(f"実行環境外のモジュール {path}")
+    required = {"tests/check_interaction.py", "tests/test_interaction.py", "scripts/v4/simulator.py",
+                "scripts/v4/regime_card.py", "scripts/v4/regime_trials.py", "scripts/v4/regime_replay.py"}
+    if "scripts/v4/crossings.py" in tracked:
+        required.add("scripts/v4/crossings.py")
+    if required - local:
+        raise RuntimeError(f"読み込み漏れ {sorted(required - local)}")
+    print("一時展開から読み込んだモジュール数", len(local))
+
+
 def collect(directory):
+    tracked = {p.as_posix() for d in ("tests", "scripts") for p in Path(d).rglob("*.py")}
     sys.path.insert(0, "tests")
     from check_interaction import NoDatabase, no_network
     sys.addaudithook(no_network)
@@ -113,6 +149,7 @@ def collect(directory):
     for case in CASES:
         name = "-".join(map(str, case)) + ".json"
         (directory / name).write_bytes(run_case(*case))
+    check_sources(tracked)
 
 
 def compare(out):
