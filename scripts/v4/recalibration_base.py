@@ -270,11 +270,15 @@ def display_issues(rj, sub, m):
     try:
         sm.clip_race(rj)
     except ValueError as exc:
-        if not issues or str(exc) not in {
-            "代表走の角の馬身差が表示範囲外です", "代表走の上がりが表示範囲外です",
-            "代表走の着差が表示範囲外です", "前半ペースの中央値が表示範囲外です",
-        }:
+        key = {
+            "代表走の角の馬身差が表示範囲外です": "corner_gap",
+            "代表走の上がりが表示範囲外です": "last3",
+            "代表走の着差が表示範囲外です": "finish_gap",
+            "前半ペースの中央値が表示範囲外です": "pace",
+        }.get(str(exc))
+        if key is None:
             raise
+        require(any(issue["key"] == key for issue in issues), f"clip_race and display audit disagree: {key}")
     else:
         require(not issues, "clip_race and display audit disagree")
     return issues
