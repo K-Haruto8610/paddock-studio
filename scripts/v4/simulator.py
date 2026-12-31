@@ -24,6 +24,7 @@ import policy_signal as ps  # noqa: E402
 import transitions as tr  # noqa: E402
 import obs_model as om  # noqa: E402
 import courses as cs  # noqa: E402
+import crossings  # noqa: E402
 import elevation as el  # noqa: E402
 
 ps.ABILITY = list(cc.ABILITY_C)
@@ -852,6 +853,8 @@ class Sim:
             raise ValueError('最初の標識の基準秒が不正です')
         cruise = lengths / seconds
         std600 = time_at(std, D, 600.)
+        record = crossings.recorder(posts=posts, mark_ix=mark_ix, clocks=clocks, lateral=lateral, lead=lead,
+                                    early=early, std600=std600, pa=pa, pmk=pmk, pz=pz, pace=self.pace, race=race)
         curvature = np.array([s[0] for s in segs])
         course = local_course(race.venue, race.track, D) if 'C' in switches else None
         habits = np.zeros((len(segs), n))
@@ -924,26 +927,7 @@ class Sim:
             event = motion.step(np.clip(target, 10., 22.), urge, aim_lane, bend)
             if trace_sample is not None and active[trace_sample].any():
                 trace.append(step_trace(motion, event, (x, v, lane, energy), trace_sample, tick_now))
-            # 時点をまたいだ標識だけ、実際の進みから各馬の通過秒を線形補間。
-            lo = np.searchsorted(posts, x[active].min(), side='right')
-            hi = np.searchsorted(posts, motion.x[active].max(), side='right')
-            for z in range(lo, hi):
-                k, h = np.nonzero((x < posts[z]) & (motion.x >= posts[z]))
-                if not len(k):
-                    continue
-                clocks[z, k, h] = tick_now + (posts[z] - x[k, h]) / event['advance'][k, h]
-                lateral[z, k, h] = motion.lane[k, h]
-                rows = np.unique(k)
-                first = clocks[z, rows].min(1)
-                if posts[z] == 600.:
-                    early[rows] = first - std600
-                if z in mark_ix:
-                    m = int(np.searchsorted(mark_ix, z))
-                    new = ~np.isfinite(lead[rows, m])
-                    lead[rows, m] = first
-                    if new.any():
-                        seen = rows[new]
-                        pa[seen], pmk[seen], pz[seen] = self.pace.actual(race, lead[seen], posts[z])
+            record(tick_now, x, active, motion, event)
         else:
             raise ValueError(f'{code}：全馬のゴールを確認できません')
         if intervention is not None and not intervened:
@@ -984,16 +968,7 @@ class Sim:
                 'seg_grad': np.full(N, np.nan if seg[1] == -999 else seg[1]), 'seg_grad_avail': np.full(N, float(seg[2]))}
 
     def _finish(self, res):
-        """時刻・上がり・ゴールを読む。"""
-        lead, marks = res['lead'], res['marks']
-        if marks[-1] - marks[-4] != 600.:
-            raise ValueError('上がりの始点が一致しません')
-        t_goal = lead[:, -1, None] + res['mark_gap'][marks[-1]]
-        t600 = lead[:, -4, None] + res['mark_gap'][marks[-4]]
-        res['T'] = t_goal
-        res['last3'] = t_goal - t600
-        res['t600'] = t600
-        return res
+        return crossings.finish(res)
 
 
 # ------------------------------------------------------------------------------------------------ 読み出し

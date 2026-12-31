@@ -26,6 +26,7 @@
 | 政策層：騎手 α（S0・S2・S3、β なし） | A1 の Student-t 階層モデルをそのまま使い、能力の列だけ置き換えて推定し直す。S1 は騎手の項なし。β は全行のセルを −1 にして尤度から外す。α は測れたまま使う（割り引かない） | `c_policy.py` |
 | 馬のスタイル分布の幅 = τ_γ の平均場の値 | 同じ推定の τ_γ（平均場の変分推定）。既知の馬は γ の事後から 1 本ごとに引き、未知の馬は N(0, τ_γ) | `Policy.effects` |
 | 移動と消耗 | 周囲の馬との位置・速度差を毎秒調べ、進路を調整。捲りと競り合い、前の減速に応答し、外回り・踏み直しと馬場負荷から余力を更新する。S3 の方策には従来の M2 項を残す | [Motion](../scripts/v4/simulator.py)・[LoadState](../scripts/v4/track_load.py) |
+| 通過の記録 | 全馬の更新後に通過秒と横位置を記録し、同じ試行のゴール秒と残り600mの通過秒から上がりを求める | [crossings.recorder と finish](../scripts/v4/crossings.py)・[分離前後の照合](crossings.md) |
 | v2.0 のペースと終盤の予想 | コース標準と合わせて希望速度の目安に使う。発走直後は事前値、前半600m通過後は実現した先頭秒と標準との差 P を方策に使う | PaceModel・Sim.simulate |
 | 序盤の出方 | S0 の方策で枠、頭数、過去走のスタイル、予想ペース、能力、騎手と馬の傾向を参照。展開別予想では初角先頭・時計の事前分布を加味する | Sim.simulate |
 | 出力：forecasts.json と同じ形式 | `pace_forecasts.json`（`paddock.pace-forecast/v1` rev 1.1）と、`forecasts.json` の写し（positions・last3 を v4 に置き換え） | `publish`、`scripts/check_pace.mjs` |

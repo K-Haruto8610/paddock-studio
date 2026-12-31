@@ -36,6 +36,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 設計の理由と方針 | [design-guideline.md](docs/design-guideline.md) |
 | v2.0 と公開 JSON の形式、出馬表 | [pace-model.md](docs/pace-model.md) |
 | v4 の設計と今の形 | [design](docs/race-simulator-v4-design.md)、[a](docs/race-simulator-v4-a.md)、[b](docs/race-simulator-v4-b.md)、[c](docs/race-simulator-v4-c.md) |
+| v4 の通過記録 | [標識の補間と上がりの分離、全試行の照合](docs/crossings.md) |
 | v4 の速度と隊列の検証 | [上がり600mの遅れの内訳](docs/dynamics-diagnosis.md) ／ [改修の比較と研究上の判定](docs/dynamics.md) |
 | v4 のスロー予測と4角 | [見逃しの診断](docs/slow-diagnosis.md) ／ [行動の改修と別年での判定](docs/slow.md) |
 | 発走前のスロー予告 | [確率と予告の比較、過去走の履歴照合](docs/readpace.md) |
