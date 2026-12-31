@@ -1,4 +1,8 @@
-"""部分展開の伝わり方を、合成した学習列・競走・通過記録で照合する。"""
+"""部分展開の伝わり方を、合成した学習列・競走・通過記録で照合する。
+
+リポジトリのルートで python -I -B -X utf8 -m unittest discover -s tests -p test_locality.py
+test_spread の隔離した合成入力が読み込んだモジュールを、同じ提出版のパスと照合する。
+"""
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -19,6 +23,18 @@ for module, name in ((lc, 'locality'), (replay, 'regime_replay')):
 
 CONTROL = dict(dynamics='sustain', spread='intent')
 PASSAGE = dict(**CONTROL, locality='passage')
+
+# 発走前の548戦の入力から場・コース・距離だけを一意化。レースのID・時刻・成績は不要。
+COURSES = {
+    (1, 17): (1200, 1800, 2000), (2, 17): (1200, 1800, 2000), (3, 17): (1200, 1800, 2000),
+    (4, 11): (1200, 1400), (4, 12): (1600, 1800, 2000), (4, 23): (1200, 1800),
+    (5, 11): (1400, 1600, 1800, 2000), (5, 23): (1400, 1600),
+    (6, 17): (1800, 2000), (6, 18): (1200, 1600), (6, 24): (1200, 1800),
+    (7, 11): (1200, 1400, 1600, 2000), (7, 23): (1200, 1400, 1800),
+    (8, 17): (1200, 1600, 2000), (8, 18): (1400, 1600, 1800), (8, 24): (1200, 1400, 1800),
+    (9, 17): (1200, 1400, 2000), (9, 18): (1600, 1800), (9, 24): (1200, 1400, 1800, 2000),
+    (10, 17): (1200, 1800, 2000),
+}
 
 
 def fake_policy(cls, weights):
@@ -179,7 +195,126 @@ class Policy(unittest.TestCase):
             np.testing.assert_array_equal(x[1:], y[1:])
 
 
+class RecordedPassage(unittest.TestCase):
+    def setUp(self):
+        sim, field = fixture(1600)
+        # 区間長400m、巡航16m/s、S1のμは切片だけ。S3には通常の合成係数を残す。
+        sim.pol['S1'] = fake_policy('S1', {})
+        field = field.iloc[:4].copy()
+        field['field'] = 4
+        self.sim, self.frame, self.race = sim, frame_of(field), field.attrs['race']
+        self.effects = {cls: pol.static(self.frame)[None, :] for cls, pol in sim.pol.items()}
+
+    def exercise(self, *, fourth_at_boundary, fourth_at_goal, change_opening, change_section):
+        """4頭の合成軌跡を1秒ずつ補間・記録し、直後の Passage の判断を比較できる形で返す。"""
+        sim, frame = self.sim, self.frame
+        bounds = np.array([0., 600., 1000., 1600.])
+        segs = [(0., 0., 1)] * 3
+        zeros = np.zeros((1, 4))
+        eff = {cls: arr.copy() for cls, arr in self.effects.items()}
+        if change_opening:
+            eff['S0'][0, 3] -= 1.
+        if change_section:
+            eff['S1'][0, 0] += .4
+        rho, fig = zeros.copy(), np.zeros(4)
+        vals = sim._seg_vals(segs[0], 1600., 0., 600., 4)
+        vals.update(fig_mean=fig, perf_rho=rho.ravel())
+        opening = sim.pol['S0'].dynamic(vals) + eff['S0']
+        plan = lc.Passage(sim, self.race, frame, bounds, ['S0', 'S1', 'S3'], segs, eff, [zeros] * 3, rho,
+                          {cls: np.zeros(4) for cls in sim.pol}, opening, np.zeros(4), fig, np.zeros(4), -.25,
+                          np.zeros(1), np.zeros(1))
+        marks = sm.lead_marks(1600.)
+        clocks = np.full((len(marks), 1, 4), np.inf)
+        at = {p: i for i, p in enumerate(marks)}
+        lead = np.full((1, len(marks)), np.inf)
+        early, pa, pmk, pz = (np.full(1, np.nan) for _ in range(4))
+        record = sm.crossings.recorder(posts=marks, mark_ix=np.arange(len(marks)), clocks=clocks,
+                                       lateral=np.zeros_like(clocks, int), lead=lead, early=early,
+                                       std600=sim.pace._std(self.race)[at[600.]], pa=pa, pmk=pmk, pz=pz,
+                                       pace=sim.pace, race=self.race)
+        # 4番だけ600mの通過が同じ秒の後着か1秒後。1000mでは4番が先頭に交代。
+        ticks = [0, 7, 35, 36, 37, 60, 61, 95, 96]
+        positions = np.array([[0.] * 4, [100.] * 4, [590., 589., 588., 585.],
+                              [606., 605., 604., fourth_at_boundary], [622., 621., 620., 617.],
+                              [990., 989., 988., 991.], [1006., 1005., 1004., 1007.],
+                              [1574., 1570., 1562., 1584.], [1590., 1586., 1578., fourth_at_goal]])
+        trajectory = np.array([np.interp(np.arange(97), ticks, col) for col in positions.T]).T
+        motion = inputs.state([0.] * 4, [0, 1, 2, 3], [16.] * 4)
+        results = []
+        for tick in range(1, 97):
+            x = motion.x
+            motion.x = trajectory[tick][None, :]
+            record(tick - 1, x, x < 1600., motion, {'advance': motion.x - x})
+            seg = np.minimum(np.searchsorted(bounds[1:], motion.x, side='right'), 2)
+            current = plan.update(seg, motion.x < 1600., clocks, at, marks, lead, early)
+            _, urge, _, policy = plan.choose(motion.x, motion.lane, seg, np.full_like(zeros, 16.), zeros,
+                                             current, sm.opening_adjustment, observe=True)
+            results.append(np.stack([urge, policy['adjustment'], policy['opening_adjustment'], policy['gap'],
+                                     policy['rank'], policy['reference'], policy['mu']])[:, 0])
+        return np.array(results), opening, clocks[:, 0]
+
+    def test_d_e_f_through_updates(self):
+        params = dict(fourth_at_boundary=599., fourth_at_goal=1599.99, change_opening=False, change_section=False)
+        base, opening, stamps = self.exercise(**params)
+        self.assertTrue(stamps[2, 3] > 36. and np.isinf(stamps[-1, 3]))
+        # 600mに入った1番のμだけ変更。4番が入る前後で、他馬の速度加算に差が出ない。
+        adjusted, _, _ = self.exercise(**dict(params, change_section=True))
+        np.testing.assert_array_equal(base[:, :, 1:], adjusted[:, :, 1:])
+        np.testing.assert_allclose(adjusted[35:60, 1, 0] - base[35:60, 1, 0], -.256, atol=1e-10, rtol=0.)
+        # 同じ秒の後着を含む4頭の場合と、3頭が先に入り1秒後に4頭になる場合。
+        four, _, times = self.exercise(**dict(params, change_section=True, fourth_at_boundary=601.))
+        self.assertTrue(times[2, 2] < times[2, 3] < 36.)
+        np.testing.assert_array_equal(four[:, :, :3], adjusted[:, :, :3])
+        # 先頭交代後、4番のゴールだけが変わる。1番の記録済み始点順位1/3も保つ。
+        finished, _, times = self.exercise(**dict(params, fourth_at_goal=1600.))
+        self.assertEqual(times[-1, 3], 96.)
+        np.testing.assert_array_equal(times[:-1], stamps[:-1])
+        np.testing.assert_array_equal(finished[:, :, :3], base[:, :, :3])
+        self.assertEqual(finished[-1, 4, 0], 1. / 3.)
+        self.assertEqual(finished[-1, 3, 0], stamps[4, 0] - stamps[4, 3])
+        # 4番だけの発馬効果を変更。中央値と本人の意向・発馬分は変わる。
+        new, other, _ = self.exercise(**dict(params, change_opening=True))
+        self.assertNotEqual(np.median(other), np.median(opening))
+        np.testing.assert_array_equal(other[0, :3], opening[0, :3])
+        self.assertNotEqual(new[6, 0, 3], base[6, 0, 3])
+        self.assertNotEqual(new[6, 2, 3], base[6, 2, 3])
+        np.testing.assert_array_equal(new[:, :, :3], base[:, :, :3])
+
+
 class Movement(unittest.TestCase):
+    def test_real_course_turn_signs(self):
+        keys = {(v, t, d) for (v, t), lengths in COURSES.items() for d in lengths}
+        self.assertEqual(len(keys), 56)
+        self.assertEqual({v for v, _, _ in keys}, set(range(1, 11)))
+        for venue, track, distance in sorted(keys):
+            with self.subTest(venue=venue, track=track, distance=distance):
+                path = sm.local_course(venue, track, distance)
+                self.assertFalse(path.straight)
+                kyoto_outer = (venue, track) == (8, 18)
+                # 京都外はゴール近くのS字を直線に含めない。両角は対応する角の50m手前を使う。
+                straight = distance - (350. if kyoto_outer else 200.)
+                self.assertTrue((path.turn[int(straight / 10):int(straight / 10) + 10] == 0.).all())
+                pos = np.array([path.corner_x[3] - 50., path.corner_x[4] - 50., straight])
+                angle = lc.signed_turn(path, pos)
+                self.assertTrue((angle[:2] > .010).all())
+                self.assertAlmostEqual(angle[2], 0., delta=1e-10)
+                np.testing.assert_array_equal(lc.inward_target(np.full(3, 2), angle), [1, 1, 2])
+                # 開始位置をセルの内側にも置き、全セルを直接按分した結果と照合。
+                left = 10. * np.arange(len(path.turn))
+                x = left[:, None] + 3.75
+                overlap = np.maximum(0., np.minimum(x + 100., left + 10.) - np.maximum(x, left))
+                direct = (overlap * path.turn / 10.).sum(1)
+                np.testing.assert_allclose(lc.signed_turn(path, x[:, 0]), direct, rtol=0., atol=1e-10)
+                if kyoto_outer:
+                    reverse = lc.signed_turn(path, np.array([distance - 130.]))
+                    self.assertLess(reverse[0], 0.)
+                    self.assertEqual(lc.inward_target(np.array([2]), reverse)[0], 2)
+        # 対象56組にはない新潟の直線のみのコース。
+        straight = sm.local_course(4, 10, 1000.)
+        self.assertTrue(straight.straight)
+        self.assertEqual(straight.corner_x, {})
+        np.testing.assert_array_equal(lc.signed_turn(straight, np.arange(1001.)), 0.)
+
     def test_a_c_distant_group(self):
         for angle, expected in ((0., 8), (.02, 7)):
             results = []
@@ -289,6 +424,68 @@ class Movement(unittest.TestCase):
 
 
 class Race(unittest.TestCase):
+    def test_mid_segment_recomputed_from_full_policy(self):
+        """600m前後で同じ区間に残る馬のμを、差分更新を使わず全項から再計算する。"""
+        sim, field = fixture(1700)
+        race = field.attrs['race']
+        tm = sim.tmpl[5, 11, 1700]
+        tm['points'][1] = ('c3', 450.)
+        switched = []
+
+        def inspect(s):
+            stamps = s['clocks'][s['at'][600.]]
+            # 前の秒に本人が600mを通過し、この秒の判断で初めて切り替える。
+            first = np.isfinite(stamps) & (stamps > s['tick_now'] - 1)
+            for j, cls in enumerate(s['classes'][1:], 1):
+                b, end = s['bounds'][j:j + 2]
+                at_b = s['clocks'][s['at'][b]]
+                mask = (s['seg'] == j) & s['active'] & np.isfinite(stamps)
+                k, h = np.nonzero(mask)
+                if not len(k):
+                    continue
+                current = stamps[k].min(1) - s['std600']
+                changed = (s['pace_hint'][k] <= s['edge']) != (current <= s['edge'])
+                first_switch = first[k, h] & (at_b[k, h] <= s['tick_now'] - 1) & changed
+                switched.extend(zip(k[first_switch], h[first_switch]))
+                own = at_b[k, h]
+                gap = own - at_b[k].min(1)
+                rank = ((at_b[k] < own[:, None]).sum(1) + .5 * ((at_b[k] == own[:, None]).sum(1) - 1)) / (s['n'] - 1)
+                pa, pmk, pz = sim.pace.actual(race, s['lead'][k], b)
+                values = sim._seg_vals(tm['seg'][j], 1700., b, end, len(k))
+                values.update(gap_start=gap, rank_start=rank, effort_proxy=gap - s['pmean'][cls][h],
+                              pace_actual=pa, pace_mark=np.full(len(k), pmk), pace_actual_z=pz,
+                              fig_mean=s['fig_pre'][h] + (current <= s['edge']) * s['b_fast'][h],
+                              perf_rho=s['rho'][k, h])
+                independent = sim.pol[cls].dynamic(values, passage=True) + s['eff'][cls][k, h]
+                if cls == 'S3':
+                    independent += sim.m2_k * current * (rank - .5)
+                np.testing.assert_allclose(s['policy']['mu'][k, h], independent, rtol=0., atol=1e-10)
+
+        simulate(sim, field, dict(**PASSAGE, observer=inspect), K=32)
+        self.assertTrue(switched, '区間の途中で速い流れの区分まで変わる例が必要')
+
+    def test_opening_draw_fixed_within_long_s0(self):
+        """S0が650mまで続くとき、発走時の意向は固定し、600mで控除だけを外す。"""
+        sim, field = fixture(1600)
+        checked = set()
+
+        def inspect(s):
+            p = s['policy']
+            k, h = np.nonzero((s['seg'] == 0) & (s['x'] >= 600.))
+            if not len(k):
+                return
+            changed = (s['pace_hint'][k] <= s['edge']) != (p['current'][k, h] <= s['edge'])
+            checked.update(zip(k[changed], h[changed]))
+            u = -.65 * (s['opening'][k, h] - p['reference'][k, h]) + .13 * s['intent'][h]
+            weight = 1. / (1. + (s['x'][k, h] / 100.) ** 2)
+            urge = .5 + (np.clip(.5 + u, 0., 1.) - .5) * weight
+            np.testing.assert_array_equal(s['step_urge'][k, h], urge)
+            np.testing.assert_allclose(p['opening_adjustment'][k, h], weight * .9 * np.tanh(2. * u),
+                                       rtol=0., atol=1e-10)
+
+        simulate(sim, field, dict(**PASSAGE, observer=inspect), K=32)
+        self.assertTrue(checked)
+
     def test_observation_and_control(self):
         sim, field = fixture(1600)
         original, end = simulate(sim, field, CONTROL, K=8)
