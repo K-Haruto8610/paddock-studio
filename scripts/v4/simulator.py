@@ -479,6 +479,7 @@ class Motion:
     def __init__(self, nums, K, distance, ground):
         self.nums, self.distance, self.ground = nums, distance, ground
         self.excess_only = False
+        self.mutual_min = None
         shape = (K, len(nums))
         self.x = np.zeros(shape)
         self.v = np.zeros(shape)
@@ -499,6 +500,12 @@ class Motion:
                          & (v[:, None, :] > v[:, :, None] + .55), self.nums)
         parallel = (side >= 0) & (sweep < 0) & (x < .5 * self.distance)
         duel = parallel & (urge >= .55) & (energy > .4) & (_at(v, side) >= v - .5)
+        if self.mutual_min is not None:
+            # 横並びだけでは競らない。両馬が競れる状態で、後ろの相手なら迫っている場合に限る。
+            ready = ((x >= 20.) & (x < .5 * self.distance) & (energy > .4)
+                     & (urge >= self.mutual_min) & (sweep < 0))
+            pressing = (_at(x, side) >= x) | (_at(v, side) > v)
+            duel &= ready & _at(ready, side) & pressing
         ease = parallel & (urge < .45) & (_at(v, side) >= v - .5)
         challenge = (sweep >= 0) & (energy > .35)
         early = challenge & (urge >= .7)
@@ -810,6 +817,7 @@ class Sim:
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
         motion.excess_only = 'E' in switches
+        motion.mutual_min = mutual_min
         # 観測点と標識が近くても統合しない。前半600m、上がりの始点は正確な距離で測る。
         posts = np.unique(np.r_[marks, bounds[1:], 600., D - 600.])
         at = {float(p): i for i, p in enumerate(posts)}
