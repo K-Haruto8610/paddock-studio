@@ -473,6 +473,20 @@ def relative_rate(trial, mu, noise, length):
     return (mu - mean + noise) / length
 
 
+def chase_adjustment(x, energy, active, turn4):
+    """1秒の始点で走行中の前方1/4の最後尾を見て、4角までの追走分を決める。"""
+    eligible = active & (x >= 100.) & (x < turn4)
+    if not eligible.any():
+        return np.zeros_like(x, dtype=float)
+    # 完走馬を除く。全馬完走の試行は参照位置も −∞ となり、加算はない。
+    order = np.sort(np.where(active, x, -np.inf), axis=1)
+    rank = (active.sum(axis=1) + 3) // 4
+    front = order[np.arange(len(x)), -rank][:, None]
+    lag = np.clip((front - x - 5.) / 15., 0., 1.)
+    effort = np.clip((energy - .20) / .50, 0., 1.)
+    return np.where(eligible, .85 * lag * effort, 0.)
+
+
 class Motion:
     """全馬のスナップショットから希望を作り、競合を解決した後にだけ次の状態を確定する。"""
 
@@ -694,6 +708,11 @@ class Sim:
             return None
         tm = self.tmpl[key]
         pts, segs = list(tm['points']), tm['seg']
+        if chase:
+            corners = [pos for name, pos in pts if 'c4' in name.split('+')]
+            if len(corners) != 1 or not np.isfinite(corners[0]):
+                raise ValueError(f'{code}：追走には4角の位置が1か所必要です')
+            turn4 = corners[0]
         f = field_rows(self.t, code) if field is None else field
         # 馬番順に統一してから乱数を割り当てる。出馬表の行順によって発揮度を変えない。
         f = f.sort_values('UMABAN').reset_index(drop=True)
@@ -891,6 +910,8 @@ class Sim:
                         remain = bounds[j + 1] - x[k, h]
                         rate = mu / np.maximum(remain, 200.) + eps[j][k, h] / length
                     target[k, h] -= np.clip(nominal[k, h] ** 2 * rate, -1.8, 1.8)
+            if chase:
+                target += chase_adjustment(x, energy, active, turn4)
             if intervention is not None and tick_now == tick:
                 if not active[:, nums == horse].all():
                     raise ValueError('介入時点で対象馬がゴールしています')
