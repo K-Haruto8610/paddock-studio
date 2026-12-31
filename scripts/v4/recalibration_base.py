@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import simulator as sm
 import regime_card as rc
-from regime_replay import Draw, summarize
+from regime_replay import Draw, subset
 
 PLAN = "fa237c692c06208e1a15c0f518829a77bc9d1658"
 WINDOWS = ("sel", "rep")
@@ -243,6 +243,42 @@ def prepare(assets, out, expected):
     return manifest
 
 
+def display_issues(rj, sub, m):
+    """公開用形式で拒否される全値を記録。判定は clip_race の丸め後、値は丸め前も保持。"""
+    issues = []
+
+    def inspect(key, value, raw, lo, hi, num=None, corner=None):
+        require(np.isfinite(raw) and np.isfinite(value), f"{sub['code']}: display {key}")
+        if not lo <= value <= hi:
+            issues.append(dict(key=key, horse=num, corner=corner, raw=float(raw), display=value))
+
+    corners = sm.corner_of(sub)
+    lengths = {c: sm.om.seconds_to_lengths(sub["gap"][kind][m], c, rule="nearest")
+               for c, kind in corners.items()}
+    finish = sub["T"][m]
+    gaps = sm.om.finish_seconds_to_lengths(finish - finish.min())
+    for i, num in enumerate(sub["nums"].tolist()):
+        row = rj["horses"][str(num)]
+        for pos in row["positions"]:
+            c = pos["corner"]
+            inspect("corner_gap", pos["gap"], lengths[c][i], 0., 60., num, c)
+        require(row["last3"] == row["last3Free"], "last3 mismatch")
+        inspect("last3", row["last3"], sub["last3"][m, i], 28., 50., num)
+        inspect("finish_gap", row["finish"]["gap"], gaps[i], 0., 80., num)
+    inspect("pace", rj["pace"]["early"], np.median(sub["P"]), -10., 10.)
+    try:
+        sm.clip_race(rj)
+    except ValueError as exc:
+        if not issues or str(exc) not in {
+            "代表走の角の馬身差が表示範囲外です", "代表走の上がりが表示範囲外です",
+            "代表走の着差が表示範囲外です", "前半ペースの中央値が表示範囲外です",
+        }:
+            raise
+    else:
+        require(not issues, "clip_race and display audit disagree")
+    return issues
+
+
 def check_prediction(code, res, draw, scale, h, std600):
     """全標識・全試行、実現した形とその代表を独立に再構成する。"""
     nums = draw.field.UMABAN.to_numpy()
@@ -267,17 +303,27 @@ def check_prediction(code, res, draw, scale, h, std600):
     require(np.array_equal(ids, draw.ids) and count.sum() == K and abs(draw.prob.sum() - 1) <= 1e-9
             and np.allclose(draw.prob, (count + prior) / (K + 1), rtol=0, atol=1e-12),
             f"{code}: shape probabilities or counts")
-    items, files = summarize(res, draw, scale=scale, h=h, K=K)
-    require(len(files) == 3 and sum(i["samples"] for i in items) == K, f"{code}: empty representative")
-    top = []
-    for item in items[:3]:
-        i = item["sample"]
-        leader = item["horse"]
-        rank = files[item["file"]]["horses"][str(leader)]["positions"][0]["rank"]
-        require(rank == 1 and nums[ids[i] // 3] == leader
-                and ("fast", "medium", "slow")[ids[i] % 3] == item["pace"], f"{code}: representative")
-        top.append(int(i))
-    return top
+    # regime_replay.summarize と同じ確率順・同じ群内代表。公開用範囲の監査だけは
+    # 全実現形で独立に行う。範囲外でも元の標本は変更せず、公開可能とは扱わない。
+    top, audit = [], []
+    for rank, idx in enumerate(np.argsort(-draw.prob.ravel(), kind="stable"), 1):
+        ix = np.flatnonzero(ids == idx)
+        if not len(ix):
+            require(rank > 3, f"{code}: empty top-three representative")
+            continue
+        sub = subset(res, ix)
+        m = sm.medoid(sub)
+        sample = int(ix[m])
+        rj = sm.race_json(sub, k=m, h=h, scale=scale)
+        leader = int(nums[idx // 3])
+        require(ids[sample] == idx and rj["horses"][str(leader)]["positions"][0]["rank"] == 1
+                and rj["v4"]["runShown"] == m, f"{code}: representative")
+        if rank <= 3:
+            top.append(sample)
+        audit.append(dict(rank=rank, cell=int(idx), leader=leader, sample=sample, count=len(ix),
+                          issues=display_issues(rj, sub, m)))
+    require(len(top) == 3 and sum(row["count"] for row in audit) == K, f"{code}: representative counts")
+    return top, audit
 
 
 def predict(sim, code, card_data, model):
@@ -297,9 +343,9 @@ def predict(sim, code, card_data, model):
     rng = np.random.default_rng([SEED, int(code)])
     res = sim.simulate(code, K=K, field=field, rng=rng, regime=draw)
     scale, std600 = card_data["scale"], card_data["std600"]
-    representatives = check_prediction(code, res, draw, scale, sim.h, std600)
+    representatives, audit = check_prediction(code, res, draw, scale, sim.h, std600)
     return dict(res=res, prob=draw.prob, ids=draw.ids, cuts=card_data["cuts"], scale=scale,
-                std600=std600, h=sim.h, representatives=representatives)
+                std600=std600, h=sim.h, representatives=representatives, display=audit)
 
 
 def _init(path, configure):
@@ -341,6 +387,8 @@ def generate(out, window, variants, workers, configure):
                 if len(records) % 32 == 0:
                     print(window, variant, len(records), "/", N, flush=True)
             result[variant] = save(dest, records)
+            write_json(out / window / f"{variant}-display.json",
+                       {code: record["display"] for code, record in records.items()})
             del records
     return result
 
@@ -350,13 +398,26 @@ def main():
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, required=True)
+    parser.add_argument("--resume-manifest", help="未生成の両窓の入力を確認してから予測を開始する場合の SHA256")
     for window in WINDOWS:
         parser.add_argument(f"--{window}-ids", required=True, help="SHA256 of concatenated IDs in selection order")
     args = parser.parse_args()
     assets, out = args.assets.resolve(), args.out.resolve()
     require(args.workers >= 1 and not out.is_relative_to(assets), "worker count or output path")
-    out.mkdir(parents=True, exist_ok=False)
-    m = prepare(assets, out, dict(sel=args.sel_ids, rep=args.rep_ids))
+    expected = dict(sel=args.sel_ids, rep=args.rep_ids)
+    if args.resume_manifest:
+        set_assets(assets)
+        require(digest(out / "manifest.json") == args.resume_manifest, "changed manifest")
+        m = json.loads((out / "manifest.json").read_bytes())
+        require(m["plan"] == PLAN and m["K"] == K and m["seed"] == SEED, "different plan")
+        require(assets_hashes(assets) == m["assets"] and digest(MODEL) == m["regime_sha256"], "assets changed")
+        for w in WINDOWS:
+            row = m["windows"][w]
+            require(ids_hash(row["codes"]) == expected[w] and digest(out / w / "inputs.pkl") == row["inputs_sha256"]
+                    and not (out / w / "base.pkl").exists(), f"{w}: cannot restart")
+    else:
+        out.mkdir(parents=True, exist_ok=False)
+        m = prepare(assets, out, expected)
     hashes = {w: generate(out, w, ("base",), args.workers, None) for w in WINDOWS}
     require(assets_hashes(assets) == m["assets"] and digest(MODEL) == m["regime_sha256"], "assets changed")
     write_json(out / "baseline.json", dict(manifest_sha256=digest(out / "manifest.json"), predictions=hashes))
