@@ -22,6 +22,7 @@ import regime_card as rc
 from regime_replay import Draw, subset
 
 PLAN = "fa237c692c06208e1a15c0f518829a77bc9d1658"
+DIAGNOSTIC_PLAN = "a79dd43a3fbabc61b8763d9c127afea55e1f6ae8"
 WINDOWS = ("sel", "rep")
 N, K, SEED = 128, 128, 42
 DISTANCES = (1200, 1400, 1600, 1800, 2000)
@@ -308,20 +309,27 @@ def check_prediction(code, res, draw, scale, h, std600):
     top, audit = [], []
     for rank, idx in enumerate(np.argsort(-draw.prob.ravel(), kind="stable"), 1):
         ix = np.flatnonzero(ids == idx)
+        leader = int(nums[idx // 3])
+        probability = float(draw.prob.flat[idx])
         if not len(ix):
-            require(rank > 3, f"{code}: empty top-three representative")
+            if rank <= 3:
+                # 再登録した表示診断。推定確率に残った事前の分と実現本数を区別し、
+                # 代表が存在しない表示枠はそのまま保存する。別の形で補わない。
+                require(probability == prior.flat[idx] / (K + 1), f"{code}: non-prior empty shape")
+                top.append(None)
+                audit.append(dict(rank=rank, cell=int(idx), leader=leader, sample=None, count=0,
+                                  probability=probability, issues=[]))
             continue
         sub = subset(res, ix)
         m = sm.medoid(sub)
         sample = int(ix[m])
         rj = sm.race_json(sub, k=m, h=h, scale=scale)
-        leader = int(nums[idx // 3])
         require(ids[sample] == idx and rj["horses"][str(leader)]["positions"][0]["rank"] == 1
                 and rj["v4"]["runShown"] == m, f"{code}: representative")
         if rank <= 3:
             top.append(sample)
         audit.append(dict(rank=rank, cell=int(idx), leader=leader, sample=sample, count=len(ix),
-                          issues=display_issues(rj, sub, m)))
+                          probability=probability, issues=display_issues(rj, sub, m)))
     require(len(top) == 3 and sum(row["count"] for row in audit) == K, f"{code}: representative counts")
     return top, audit
 
@@ -420,7 +428,8 @@ def main():
         m = prepare(assets, out, expected)
     hashes = {w: generate(out, w, ("base",), args.workers, None) for w in WINDOWS}
     require(assets_hashes(assets) == m["assets"] and digest(MODEL) == m["regime_sha256"], "assets changed")
-    write_json(out / "baseline.json", dict(manifest_sha256=digest(out / "manifest.json"), predictions=hashes))
+    write_json(out / "baseline.json", dict(plan=PLAN, diagnostic_plan=DIAGNOSTIC_PLAN,
+                                          manifest_sha256=digest(out / "manifest.json"), predictions=hashes))
     print("Unscored baseline saved", json.dumps(hashes), flush=True)
 
 
