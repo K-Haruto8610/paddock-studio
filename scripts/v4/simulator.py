@@ -442,6 +442,14 @@ SPREAD = {
     'intent_overlap': (True, True, True),
 }
 BASE_EFFORT = .42
+# 負荷式の指定。(減速を新式, 余力を新式, P2 の d2 を残す, M2 を残す)。r1 以外は悪化の切り分け専用（r1-causes-prereg.md）。
+LOAD = {
+    'r1': (True, True, False, False),
+    'load': (True, True, True, True), 'late': (False, False, False, False),
+    'p2': (False, False, False, True), 'm2': (False, False, True, False),
+    'load_p2': (True, True, False, True), 'load_m2': (True, True, True, False),
+    'brake': (True, False, True, True), 'reserve': (False, True, True, True),
+}
 
 
 def opening_adjustment(seg, x, speed, peak, weight):
@@ -511,6 +519,7 @@ class Motion:
         self.extra = np.zeros(shape)
         self.restart = np.zeros(shape)
         self.load = None
+        self.load_brake = self.load_reserve = False
 
     def start_r1(self):
         """研究用。発走前に全試行・全馬の実走距離、巡航超過、追加負荷を初期化する。"""
@@ -519,6 +528,8 @@ class Motion:
         self.traveled = np.zeros_like(self.x)
         self.excess = np.zeros_like(self.x)
         self.load = np.zeros_like(self.x)
+        self.load_brake = self.load_reserve = True
+        self.former = np.ones_like(self.x)      # 旧式の余力。減速か余力の片方だけを新式にするときに使う
 
     def step(self, target, urge, aim_lane, curvature, *, policy_brake=None, cruise=None):
         x, v, lane, energy = self.x, self.v, self.lane, self.reserve
@@ -552,13 +563,14 @@ class Motion:
 
         aim = target + .45 * duel - .35 * ease + .85 * early + .5 * follow - .25 * wait
         # 直前の余力と当日の馬場負荷で、踏み直せる量を制限する。
-        if self.load is not None:
+        if self.load_brake:
             # 前秒までの超過と踏み直しだけを使う。旧余力による二乗減速は併用しない。
             penalty = 1.4 * np.minimum(self.load, 1.)
             aim = aim - penalty
         elif self.excess_only:
             # 標準ラップが含むと仮定した基礎消耗を、速度の減点でだけ除く。
-            excess = np.maximum(0., 1 - energy - BASE_EFFORT * x / self.distance)
+            kept = self.former if self.load_reserve else energy
+            excess = np.maximum(0., 1 - kept - BASE_EFFORT * x / self.distance)
             penalty = 1.4 * excess ** 2
             if policy_brake is not None:
                 # 方策で既に下げた分までを除く。相手への反応と実現した消耗は対象外。
@@ -598,13 +610,17 @@ class Motion:
             self.traveled += traveled
             self.excess += excess
             self.load = .004 * self.excess + .013 * self.restart
+        if self.load_reserve:
             self.reserve = np.maximum(0., 1. - BASE_EFFORT * self.traveled / self.distance - self.load)
-        else:
+        if not (self.load_brake and self.load_reserve):
             effort = move * (BASE_EFFORT + .23 * duel + .18 * (follow | early)) / self.distance
             spent = effort + .004 * outside + .013 * restart
             if self.ground is not None:
                 spent += self.ground.record(move, restart)
-            self.reserve = np.maximum(energy - spent, 0.)
+            if self.load_reserve:
+                self.former = np.maximum(self.former - spent, 0.)
+            else:
+                self.reserve = np.maximum(energy - spent, 0.)
         self.x, self.v, self.lane = np.minimum(x + advance, self.distance), speed, taken
         action = np.select([duel, ease, early, follow, wait], [1, 2, 3, 4, 5], default=0)
         event = dict(advance=advance, action=action, rival=np.where(sweep >= 0, sweep, side),
@@ -736,13 +752,16 @@ class Sim:
         spread = vars(self).pop('spread', missing)
         load = vars(self).pop('load', missing)
         r1 = load is not missing
+        new_brake, new_reserve, keep_d2, keep_m2 = False, False, True, True
         if r1:
-            if not isinstance(load, str) or load != 'r1':
+            if not isinstance(load, str) or load not in LOAD:
                 raise ValueError(f'未登録の共通負荷式: {load!r}')
             if not isinstance(spread, str) or spread != 'intent':
                 raise ValueError('R1 は sustain と intent の組合せ専用です')
             if field is not None and 'track' in field.attrs:
                 raise ValueError('R1 と当日馬場補正は併用できません')
+            new_brake, new_reserve, keep_d2, keep_m2 = LOAD[load]
+        ledger = new_brake or new_reserve
         short_opening, fade_urge, overlap = False, False, False
         if spread is not missing:
             if not isinstance(spread, str) or spread not in SPREAD:
@@ -905,9 +924,10 @@ class Sim:
             from track_load import LoadState
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
-        if r1:
+        if ledger:
             motion.start_r1()
-        motion.excess_only = 'E' in switches and not r1
+            motion.load_brake, motion.load_reserve = new_brake, new_reserve
+        motion.excess_only = 'E' in switches and not new_brake
         motion.mutual_min = mutual_min
         # 観測点と標識が近くても統合しない。前半600m、上がりの始点は正確な距離で測る。
         posts = np.unique(np.r_[marks, bounds[1:], 600., D - 600.])
@@ -945,7 +965,7 @@ class Sim:
             current = np.where(np.isfinite(early), early, pace_hint)
             final_hint = late_hint
             # R1 は P2 のレース共通の水準と抽選を残し、前半の流れの効果を実走負荷に置き換える。
-            if not r1 and p2 is not None and np.isfinite(late):
+            if keep_d2 and p2 is not None and np.isfinite(late):
                 final_hint = final_hint + p2['d2'] * current
             shift = np.where(x < 600., pace_hint[:, None], np.where(x >= D - 600., final_hint[:, None], 0.))
             nominal = cruise[post]
@@ -983,7 +1003,7 @@ class Sim:
                             'pace_actual': pa[k], 'pace_actual_z': pz[k], 'pace_mark': pmk[k],
                             'effort_proxy': gap[k, h] - pmean[cls][h]}
                     mu = self.pol[cls].dynamic(vals) + eff[cls][k, h]
-                    if cls == 'S3' and not r1:
+                    if cls == 'S3' and keep_m2:
                         mu += self.m2_k * current[k] * (rank[k, h] - .5)
                     length = bounds[j + 1] - bounds[j]
                     if 'R' in switches:
@@ -1006,7 +1026,7 @@ class Sim:
             aim_lane = np.where((usual == 0) | (relative > usual), 0, lane)
             bend = local_curvature(course, x) if course is not None else curvature[seg]
             wish = np.clip(target, 10., 22.)
-            if r1:
+            if ledger:
                 event = motion.step(wish, step_urge, aim_lane, bend, cruise=nominal)
             elif overlap:
                 policy_brake = np.maximum(0., np.clip(before_policy, 10., 22.) - wish)
@@ -1030,7 +1050,7 @@ class Sim:
                'lead': lead, 'P': early, 'lead600': clocks[at[600.]].min(1), 'marks': marks, 'mark_gap': {p: gaps[at[p]] for p in marks},
                'pe': pe, 'template': {k: tm[k] for k in ('races', 'share')}, 'field_avg': nums[field_avg].tolist(),
                'motion': dict(reserve=motion.reserve, outside=motion.extra, restart=motion.restart)}
-        if r1:
+        if ledger:
             res['motion'].update(traveled=motion.traveled, excess=motion.excess, load=motion.load)
         if trace_sample is not None:
             res['trace'] = dict(sample=trace_sample, steps=trace)
