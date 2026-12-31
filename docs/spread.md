@@ -153,15 +153,23 @@ sim.spread = "intent"
 
 登録した2件を含め、以下の各 `argv` をリポジトリ直下で実行する。新規の合成試験6件は、5案の切替、距離による影響の変化、介入を含む速度上下限、余力減速の扱い、同じ一走からの通過・上がり・着順、乱数の終了状態を確認した。発走5秒後に架空の②だけが1秒間2m/s高い速度を希望すると、ほかの馬の余力と残り600mの通過時刻も変わった。
 
-[順2の全数比較](../tests/check_crossings.py)は変更を有効にしない `base` と `sustain` を、順2の分離前 `12be83ad02bbfaf3c3ba9fcaef22ed37e6d41bf3` と比較する。1,600mと1,700m、通常と展開別の全8条件・512試行でバイト単位の差は0件。既存の速度と隊列17件、スロー28件、再較正9件の合成試験も失敗0件。全数比較には分離前の履歴が必要。引き渡し時には `git diff --exit-code 5f17f4078455abcc200c5d201050a770033839f3 HEAD -- scripts/v4` で測定版との一致も照合する。
+[順2の全数比較](../tests/check_crossings.py)は変更を有効にしない `base` と `sustain` を、順2の分離前 `12be83ad02bbfaf3c3ba9fcaef22ed37e6d41bf3` と比較する。1,600mと1,700m、通常と展開別の全8条件・512試行でバイト単位の差は0件。既存の速度と隊列17件、スロー28件、再較正9件の合成試験も失敗0件。
+
+全数比較と版の照合には分離前を含む完全なGit履歴が必要。下の最初の3件で事前登録、測定に使った実装、合成試験、提出版の順に祖先関係を確認する。次の3件で提出版の事前登録書、走行コード一式、合成試験がそれぞれの固定版と一致することを確認する。登録の検収記録は制作側の委任票と [Draft PR #58 の本文](https://github.com/K-Haruto8610/paddock-studio/pull/58) に残す。
 
 ```paddock-checks
+{"id":"spread-plan-before-code","env":"machine","argv":["git","merge-base","--is-ancestor","806fe06701c076fe35c86b2078db4d84b119c558","5f17f4078455abcc200c5d201050a770033839f3"],"inputs":[]}
+{"id":"spread-code-before-tests","env":"machine","argv":["git","merge-base","--is-ancestor","5f17f4078455abcc200c5d201050a770033839f3","edd07ac1df7e40e737fc0c8cb19fb831037771d1"],"inputs":[]}
+{"id":"spread-tests-before-head","env":"machine","argv":["git","merge-base","--is-ancestor","edd07ac1df7e40e737fc0c8cb19fb831037771d1","HEAD"],"inputs":[]}
+{"id":"spread-plan-unchanged","env":"machine","argv":["git","diff","--exit-code","806fe06701c076fe35c86b2078db4d84b119c558","HEAD","--","docs/spread-prereg.md"],"inputs":[]}
+{"id":"spread-code-unchanged","env":"machine","argv":["git","diff","--exit-code","5f17f4078455abcc200c5d201050a770033839f3","HEAD","--","scripts/v4"],"inputs":[]}
+{"id":"spread-tests-unchanged","env":"machine","argv":["git","diff","--exit-code","edd07ac1df7e40e737fc0c8cb19fb831037771d1","HEAD","--","tests/test_spread.py"],"inputs":[]}
 {"id":"spread-unit","env":"machine","argv":["python","-B","-X","utf8","-m","unittest","discover","-s","tests","-p","test_spread*.py"],"inputs":[]}
 {"id":"spread-crossings","env":"machine","argv":["python","-I","-B","-X","utf8","tests/check_crossings.py"],"inputs":[]}
 {"id":"spread-dynamics","env":"machine","argv":["python","-I","-B","-X","utf8","tests/check_dynamics.py"],"inputs":[]}
 {"id":"spread-slow","env":"machine","argv":["python","-I","-B","-X","utf8","tests/check_slow.py"],"inputs":[]}
 {"id":"spread-recalibration","env":"machine","argv":["python","-I","-B","-X","utf8","tests/check_recalibration.py"],"inputs":[]}
-{"id":"spread-contracts","env":"ci","argv":["python","-B","-X","utf8","scripts/check_contracts.py"]}
+{"id":"spread-contracts","env":"ci","argv":["python","-B","-X","utf8","scripts/check_contracts.py"],"inputs":[]}
 ```
 
 ### 制作機に保存した4群の検査
@@ -181,7 +189,9 @@ sim.spread = "intent"
 1. 制作側の担当が保存済み目録から4群を照合し、各版を一時領域に展開。対照の再走は548戦・70,144試行で保存記録と一致。旧方式の初回は入力を復元したオブジェクトに旧版専用の `substeps` がなく停止した。旧版のコンストラクタが直接代入する値が `True` であることをソースで照合し、同版だけ初期化を補って全件再実行した。入力や個票の手作業での補完はない。
 2. 制作側の `run.py`（対照の初回は保存版 `run-first.py`）で `base`、`old`、`select` の各予測を固定し、`score.py select` で選定した。固定した1案を `run.py compare` で再走し、`score.py compare` で再比較した。実行引数は各目録の `command`、走行・採点処理の識別子は `script`・`scorer` に残した。対照の初回は旧版専用の初期化を加える前の処理を保存している。
 3. 研究版の全試行・全実現形の所属と代表は [check_prediction](../scripts/v4/recalibration_base.py) で検査し、旧方式は同版の抽選と時計区分を照合した。全16組で各版の `per_horse` と保存した較正幅を使い、`python -I scripts/v4/c_eval.py sanity --name <保存名>` を実行。競走・頭数は全組で一致し、`nan_rows` と `negative_gap` は0件。
-4. 独立検査の初回、参考の展開損失で選定1戦の時計区分に差が出た。独立検査側が実績欄 `early3` に代えて前半3標識の累積時計を使ったためである。全548戦を点検し、浮動小数点の丸めにより区分が変わり得たのは sel の下限1戦と year の上限1戦と特定した。実績欄の値はそれぞれ境界と一致し、どちらも中央の区分に入る。[登録した処理](../scripts/v4/recalibration_metrics.py)は両者の差が10⁻⁹秒未満であることを確かめてから `early3` で区分する。独立検査もその定義に合わせ、全件を再検査した。走行、採点側の処理、判定基準は変更していない。
+4. 独立検査の初回、参考の展開損失で選定1戦の時計区分に差が出た。独立検査側が実績欄 `early3` に代えて前半3標識の累積時計を使ったためである。全548戦を点検し、浮動小数点の丸めにより区分が変わり得たのは sel の下限1戦と year の上限1戦と特定した。実績欄の値はそれぞれ境界と一致し、どちらも中央の区分に入る。独立検査も下記の事前登録時点の定義に合わせ、全件を再検査した。走行、採点側の処理、判定基準は変更していない。
+
+事前登録版の [slow_metrics.py 19行](https://github.com/K-Haruto8610/paddock-studio/blob/806fe06701c076fe35c86b2078db4d84b119c558/scripts/v4/slow_metrics.py#L19) は [dynamics_metrics.py 16行](https://github.com/K-Haruto8610/paddock-studio/blob/806fe06701c076fe35c86b2078db4d84b119c558/scripts/v4/dynamics_metrics.py#L16) 経由で `recalibration_metrics.measure` を呼ぶ。同関数は [117行](https://github.com/K-Haruto8610/paddock-studio/blob/806fe06701c076fe35c86b2078db4d84b119c558/scripts/v4/recalibration_metrics.py#L117) で `early3` を読み、[120行](https://github.com/K-Haruto8610/paddock-studio/blob/806fe06701c076fe35c86b2078db4d84b119c558/scripts/v4/recalibration_metrics.py#L120) で累積時計との差が10⁻⁹秒未満であることを確認する。[139行](https://github.com/K-Haruto8610/paddock-studio/blob/806fe06701c076fe35c86b2078db4d84b119c558/scripts/v4/recalibration_metrics.py#L139) で `early3` の値を `_regime` に渡し、[84行](https://github.com/K-Haruto8610/paddock-studio/blob/806fe06701c076fe35c86b2078db4d84b119c558/scripts/v4/recalibration_metrics.py#L84) の厳密な大小比較で上下限と同値の場合は中央に分類する。
 
 独立担当が初回の定義を訂正して全件を計算し直した結果、登録上限の絶対差10⁻¹⁰に対し、競走別74,696点の最大差は7.11×10⁻¹⁵、集計654点は1.78×10⁻¹⁵、対応差133点は1.11×10⁻¹⁵、区間端266点は8.88×10⁻¹⁶。件数98点と判定36点は完全一致し、`intent` の選定と研究継続の4条件も一致した。別の合成入力で7条件・2距離・介入の有無を組み合わせた28組、392試行・延べ3,108頭も独立検査の対象とした。
 
