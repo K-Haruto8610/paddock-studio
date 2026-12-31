@@ -116,22 +116,56 @@ def same_sample(fit, actual, saved, field):
         require(actual == saved, f"{field} の値が不一致")
 
 
+def replay_display(fit, record):
+    """保存した試行を形別にまとめ直し、代表の番号と公開時に拒否される項目を全件照合する。"""
+    res, ids, prob = record["res"], record["ids"], record["prob"]
+    require(len(ids) == res["K"] == fit.rb.K, "表示監査の試行数が不一致")
+    top, audit = [], []
+    for rank, cell in enumerate(fit.np.argsort(-prob.ravel(), kind="stable"), 1):
+        ix = fit.np.flatnonzero(ids == cell)
+        if not len(ix) and rank > 3:
+            continue
+        leader = int(res["nums"][cell // 3])
+        sample, issues = None, []
+        if len(ix):
+            sub = fit.rb.subset(res, ix)
+            m = fit.sm.medoid(sub)
+            sample = int(ix[m])
+            rj = fit.sm.race_json(sub, k=m, h=record["h"], scale=record["scale"])
+            require(rj["v4"]["runShown"] == m and rj["horses"][str(leader)]["positions"][0]["rank"] == 1,
+                    "群内代表と表示の先頭が不一致")
+            issues = fit.rb.display_issues(rj, sub, m)
+        if rank <= 3:
+            top.append(sample)
+        audit.append(dict(rank=rank, cell=int(cell), leader=leader, sample=sample, count=len(ix),
+                          probability=float(prob.flat[cell]), issues=issues))
+    require(len(top) == 3 and sum(row["count"] for row in audit) == fit.rb.K, "形の本数が不一致")
+    same_sample(fit, top, record["representatives"], "上位3枠")
+    same_sample(fit, audit, record["display"], "全形の表示監査")
+    return sum(row["count"] > 0 for row in audit)
+
+
 def replay_examples(fit, out, window, manifest, lock, variants):
-    """抽出順の先頭・末尾の2戦を各係数で再生成。再採点には保存標本しか使わない。"""
+    """全戦の代表を検査し、抽出順の先頭・末尾の2戦は各係数で走行自体も再生成する。"""
     directory = out / window
     bundle = checked_pickle(directory / "inputs.pkl", manifest["inputs_sha256"])
     sim, codes = bundle["sim"], manifest["codes"]
     require(list(bundle["cards"]) == codes and len(codes) == fit.rb.N, "再生成の対象不一致")
     require(bundle["widths"] == fit.sm.om.widths(), "馬身換算の尺度が不一致")
+    realized = 0
     for name in variants:
         if name != "base":
             fit.configure(sim, name)
         filename = name + ".pkl"
         records = checked_pickle(directory / filename, lock["sha256"][filename])
+        require(list(records) == codes, "表示監査の対象不一致")
+        realized += sum(replay_display(fit, records[code]) for code in codes)
         for code in (codes[0], codes[-1]):
             fresh = fit.rb.predict(sim, code, bundle["cards"][code], bundle["model"])
             same_sample(fit, fresh, records[code], f"{window}.{name}")
         del records
+    print(window, "表示監査", len(codes) * len(variants), "戦分", realized, "実現形",
+          3 * len(codes) * len(variants), "上位枠", flush=True)
 
 
 def verify_window(fit, args, out, assets, tmp, manifest, window, report, variants):
