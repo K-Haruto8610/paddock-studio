@@ -28,8 +28,9 @@ def subset(r,ix):
         sub[key]=r[key][ix]
     if "lead600" in r:
         sub["lead600"]=r["lead600"][ix]
-    if "motion" in r:
-        sub["motion"]={name:values[ix] for name,values in r["motion"].items()}
+    for key in ("motion","lane_bias"):
+        if key in r:
+            sub[key]={name:values[ix] for name,values in r[key].items()}
     return sub
 
 
