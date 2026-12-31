@@ -90,9 +90,9 @@ def freeze(*, assets, out, group, baseline_sha256, selection_sha256, workers):
     variants = _settings(out, group, baseline_sha256, selection_sha256)
     revision = rc._git("rev-parse", "HEAD").decode().strip()
     _check_revision(revision)
-    for sha, path in ((PLAN, "docs/slow-prereg.md"), (db.METHOD, "docs/slow-method-prereg.md")):
+    for sha, document in ((PLAN, "docs/slow-prereg.md"), (db.METHOD, "docs/slow-method-prereg.md")):
         rc._git("merge-base", "--is-ancestor", sha, revision)
-        rc._git("diff", "--quiet", sha, "--", path)
+        rc._git("diff", "--quiet", sha, "--", document)
     w = _inputs(assets, out, group, baseline_sha256)
     generated = db.generate(out, group, variants, workers, configure)
     hashes = _hashes(out, group, (dm.CONTROL, *variants))

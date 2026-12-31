@@ -38,6 +38,31 @@ class Selection(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sf.configure(SimpleNamespace(**{key: None}), "mutual")
 
+    def test_freeze_all_selection_files(self):
+        def generate(out, group, variants, workers, configure):
+            self.assertEqual(variants, sf.dm.CANDIDATES)
+            self.assertIs(configure, sf.configure)
+            for f in sf.rc._paths(out, group, variants).values():
+                f.write_bytes(b"mock")
+            return {v: sf.digest(out / group / (v + ".pkl")) for v in variants}
+
+        with (TemporaryDirectory() as tmp, patch.object(sf.rc, "_git", return_value=b"0" * 40),
+              patch.object(sf, "_inputs", return_value={"ids_sha256": sf.db.GROUPS["sel"][3]}),
+              patch.object(sf.db, "generate", side_effect=generate)):
+            out = Path(tmp)
+            (out / "sel").mkdir()
+            for f in sf.rc._paths(out, "sel", ("sustain",)).values():
+                f.write_bytes(b"mock")
+            args = dict(assets=None, out=out, group="sel", baseline_sha256=sf.BASELINE,
+                        selection_sha256=None, workers=1)
+            sha = sf.freeze(**args)
+            self.assertEqual(sha, sf.digest(out / "sel/predictions.json"))
+            lock, names = sf._locked(out, "sel", {"sel": sha})
+            self.assertEqual(len(lock["sha256"]), 22)
+            self.assertEqual(names, ("sustain", *sf.dm.CANDIDATES))
+            with self.assertRaises(ValueError):
+                sf.freeze(**args)
+
     def test_require_all_groups(self):
         for group in sf.REPORTING:
             with self.assertRaises(ValueError):
