@@ -39,6 +39,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | v4 の通過記録 | [標識の補間と上がりの分離、全試行の照合](docs/crossings.md) |
 | 残り600mの隊列の広がり | [発馬意向と減速の重なりを分けた5案の比較](docs/spread.md) ／ [事前登録](docs/spread-prereg.md) |
 | 共通負荷式 R1 | [巡航超過と踏み直しを使った上がり差・ゴール差の検証（不採用）](docs/r1.md) ／ [事前登録](docs/r1-prereg.md) |
+| R1 の悪化要因 | [負荷式と終盤補正を別々に変えた比較](docs/r1-split.md) ／ [事前登録](docs/r1-split-prereg.md) |
 | v4 の速度と隊列の検証 | [上がり600mの遅れの内訳](docs/dynamics-diagnosis.md) ／ [改修の比較と研究上の判定](docs/dynamics.md) |
 | v4 のスロー予測と4角 | [見逃しの診断](docs/slow-diagnosis.md) ／ [行動の改修と別年での判定](docs/slow.md) |
 | 発走前のスロー予告 | [確率と予告の比較、過去走の履歴照合](docs/readpace.md) |
