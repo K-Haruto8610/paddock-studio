@@ -145,7 +145,10 @@ def card(sim, code, starts, runs):
     for col in sm.tr.RACE_COLS:
         require(f[col].eq(r[col]).all(), f"{code}: race {col}")
     for col, key in sm.tr.RUN_COLS.items():
-        require(np.array_equal(f[col].to_numpy(), actual[key].to_numpy()), f"{code}: field {col}")
+        raw = actual[key].to_numpy()
+        # transitions.assemble は float64 列を float32 に変換して保存する。
+        saved = raw.astype(np.float32) if raw.dtype == np.float64 else raw
+        require(np.array_equal(f[col].to_numpy(), saved), f"{code}: field {col}")
     key = pd.MultiIndex.from_arrays([f.RACE_CODE, f.UMABAN])
     ab = sim.ab.loc[key]
     require(ab.date.eq(r.date).all(), f"{code}: B2 date")
