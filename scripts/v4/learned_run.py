@@ -90,14 +90,19 @@ def _control(bundle, card, code, seed, book):
     return res, source["ids"], source["prob"]
 
 
+def _start_values(prep, draws):
+    """保存と識別子で列順・配列順を共用。スカラー H も shape (1,) で残す。"""
+    values = (prep["std"], prep["M"], prep["F"], prep["I"], prep["f"], prep["rating_pre"],
+              prep["H"], draws["P"], draws["u"], draws["noise"])
+    return tuple(np.ascontiguousarray(v, dtype=np.float64) for v in values)
+
+
 def _start_key(code, seed, prep, draws):
     """実際に呼んだ推論の共通入力、発馬式と全標本を B/C 間で対応付ける。"""
     f = prep["field"]
     h = sha256(repr((code, seed, f.attrs["race"].to_dict(), f.to_dict("list"))).encode("utf-8"))
-    for key in ("std", "M", "F", "I", "f", "rating_pre", "H"):
-        h.update(np.ascontiguousarray(prep[key], dtype=np.float64).tobytes())
-    for key in ("P", "u", "noise"):
-        h.update(np.ascontiguousarray(draws[key], dtype=np.float64).tobytes())
+    for value in _start_values(prep, draws):
+        h.update(value.tobytes("C"))
     return h.hexdigest()
 
 
@@ -153,6 +158,7 @@ def _learned(bundle, code, models, arm, seed, template, marks, nums, sample):
         state = fresh
     book.finish(state)
     require(_start_key(code, seed, prep, draws) == key, "発走後に入力または抽選が変化")
+    book.data["start_values"] = _start_values(prep, draws)
     return _as_result(code, prep, book, state, template, std600), book, key
 
 
@@ -378,6 +384,8 @@ def _aggregate(items, arm):
         r = item[arm]
         delta, err = _check_targets(r)
         violations = max(violations, err)
+        # 診断の制動ありは区間制動量が正なら含む。#58 の回数は前進速度の低下が
+        # 1e-9 m/s を超えた刻みだけなので、丸め程度の制動では件数が0でも量が残り得る。
         data.append((delta.ravel(), (r["brake_m"][:, 1:] > 0.).ravel(),
                      (r["outside_m"][:, 1:] > 0.).ravel(), *(r["parts"][p][:, 1:].ravel() for p in PARTS)))
     delta, brake, outer, *parts = [np.concatenate(v) for v in zip(*data, strict=True)]
@@ -398,6 +406,13 @@ def _aggregate(items, arm):
     return dict(max_error_s=violations, groups=groups)
 
 
+def _check_start(b, c):
+    require(b["start_key"] == c["start_key"] and b["times"].shape == c["times"].shape
+            and b["times"].shape[0] == K, "B/C の発馬・抽選表")
+    # 先頭が200mを通過した次の秒からは、後続馬への物理的な影響が変わり得る。
+    match(b["times"][:, 0].min(1), c["times"][:, 0].min(1), "B/C の各試行の最早200m")
+
+
 def check_training(records):
     upper = len(records) == 111
     if upper:
@@ -414,8 +429,7 @@ def check_training(records):
         for s in seeds:
             item = records[c if upper else (c, s)]
             b, other = item["B"], item["C"]
-            require(b["start_key"] == other["start_key"] and b["times"].shape == other["times"].shape
-                    and b["times"].shape[0] == K, "B/C の発馬・抽選表")
+            _check_start(b, other)
             for arm, run in (("B", b), ("C", other)):
                 require((run["code"], run["seed"], run["arm"]) == (c, s, arm), "整合検査の走行鍵")
             items.append(item)
@@ -428,7 +442,7 @@ def check_training(records):
 
 
 def check_sample(bundle, code, models):
-    """実績ファイルなしでの通し、出馬表順、初動、将来の通過を隠した推論の不変性。"""
+    """入口の馬番整列を含む順序不変性・共通初動と、将来の通過を隠した推論を検査。"""
     require(code == min(bundle["cards"]) and code[:8] < "20260701", "検査対象の先頭1戦")
     card = bundle["cards"][code]
     field = card["field"].sort_values("UMABAN").reset_index(drop=True)
@@ -438,7 +452,7 @@ def check_sample(bundle, code, models):
     for arm in ("A", "B", "C"):
         r = records[arm] = simulate(normal, code, models, 42, arm)
         _equal(r, simulate(reverse, code, models, 42, arm), arm + " 出馬表順")
-    require(records["B"]["start_key"] == records["C"]["start_key"], "初動と抽選表")
+    _check_start(records["B"], records["C"])
     prep = lm.prepare(normal, code)
     draws = lm.draws(normal, code, prep, 42)
     # 各走りの全馬・全始点を、後の時刻も含む記録から再計算して逐次判断と比べる。

@@ -1,4 +1,6 @@
 """移管研究の固定・隔離・段階間の規則の合成例。制作機の保存物は開かない。"""
+from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 import os
@@ -17,6 +19,24 @@ import numpy as np
 
 def fake_manifest():
     return {"codes": [f"20260104{i:08d}" for i in range(111)] + [f"20260702{i:08d}" for i in range(94)]}
+
+
+def conditional_example():
+    code = "2026070201010101"
+    nums, horses = [1, 3, 4], ["0000000001", "0000000003", "0000000004"]
+    rank = np.tile(np.array([1., 2., 3.]), (5, 1))
+    rank[3:, 2] = np.nan
+    starts = np.isfinite(rank)
+    record = {"rank": rank}
+    for arm, value in (("B", 12.), ("C", 12.3)):
+        samples = np.full((ledger.K, 5, 3), value)
+        samples[:, ~starts] = np.nan
+        record[arm] = samples
+    record["identity"] = checks._condition_identity(record, code, 42, nums, horses, starts)
+    meta = dict(before=code[:8], distance=1200, nums=nums.copy(), identity_sha256=checks.data._ids(nums, horses))
+    inputs = {"races": {code: meta, "2026070201010102": meta}}
+    book = SimpleNamespace(out=Path("artificial"), unpickle=lambda name: record, json=lambda name: inputs)
+    return code, book, record
 
 
 class TestFixedFiles(unittest.TestCase):
@@ -105,9 +125,25 @@ class TestFixedFiles(unittest.TestCase):
         target = self.out / "run"
         checks._guard_open(source[0] / "test.py", "r", target, source)
         checks._guard_open(target / "test.pkl", "x", target, source)
+        path = ledger.TREE / "app/alignmentData.ts"
+        checks._guard_open(path, "r", target, source)
+        for mode in ("r+", "rb+", "w", "a", "x", None):
+            with self.assertRaises(PermissionError):
+                checks._guard_open(path, mode, target, source)
+        for name in ("app/alignmentData.ts.bak", "app/dataSchema.ts", "app/other/alignmentData.ts",
+                     "public/data/forecasts.json", "alignmentData.ts"):
+            with self.assertRaises(PermissionError):
+                checks._guard_open(ledger.TREE / name, "r", target, source)
         for name in ("run/test.pkl", "actual/outputs/v4/runs.pkl", "work/netkeiba/records/lap.json"):
             with self.assertRaises(PermissionError):
                 checks._guard_open(self.out / name, "r", target, source)
+
+    def test_sanity_startup_without_external_settings(self):
+        task = checks._sanity_tree(self.out)
+        with patch.dict(os.environ, KEIBA_SOURCE="missing", V4_C_OUT="other", LS_ROOT="private", LS_OUT="run"):
+            argv = checks._sanity_job(self.out, ["--probe"])
+        self.assertEqual(argv[-3:], ["scripts/v4/learned_sanity.py", "sanity", "--probe"])
+        self.assertFalse(any(task.iterdir()))
 
     def test_json(self):
         for value in [b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}', b'{"x":1e1000}']:
@@ -143,15 +179,51 @@ class TestSequence(unittest.TestCase):
         self.assertEqual(cli._can_score(book, 2), entries["stage1.json"])
 
     def test_no_through_in_conditional(self):
-        out = Path("artificial")
-        book = SimpleNamespace(out=out, unpickle=lambda name: name)
+        code, book, record = conditional_example()
         for phase in ("stage1", "audit1"):
             with patch.object(checks, "_ACTIVE", (book, phase)):
-                code = "2026070201010101"
-                self.assertEqual(checks.load_trial(out, code, 42, "conditional"),
-                                 f"conditional/{code}-42.pkl")
+                self.assertIs(checks.load_trial(book.out, code, 42, "conditional"), record)
                 with self.assertRaises(ValueError):
-                    checks.load_trial(out, code, 42, "A")
+                    checks.load_trial(book.out, code, 42, "A")
+
+    def test_conditional_rows_do_not_use_teacher_availability(self):
+        code, _, record = conditional_example()
+        # 4番の600mは観測済み。次の800mが欠測でもキーに残す。
+        rows = [[code, 42, num, f"{num:010d}", end] for end in (400, 600, 800, 1000, 1200)
+                for num in (1, 3, 4) if num != 4 or end <= 800]
+        expected = sha256(ledger.encoded(rows)).hexdigest()
+        self.assertEqual(record["identity"]["rows_sha256"], expected)
+        bad = deepcopy(record)
+        bad["C"][:, 2, 2] = np.nan
+        with self.assertRaises(ValueError):
+            checks._condition_identity(bad, code, 42, [1, 3, 4], record["identity"]["horses"],
+                                       np.isfinite(record["rank"]))
+
+    def test_conditional_identity_even_after_file_hash_check(self):
+        # unpickle の後、誤った系列・開催ID・方式・馬順・標本・行キーのいずれも拒否する。
+        code, book, original = conditional_example()
+        with patch.object(checks, "_ACTIVE", (book, "stage1")):
+            for other, seed in ((code, 43), ("2026070201010102", 42)):
+                with self.assertRaises(ValueError):
+                    checks.load_trial(book.out, other, seed, "conditional")
+            for key in ("arms", "nums", "horses", "series", "samples", "rows", "swap", "hashes"):
+                record = deepcopy(original)
+                identity = record["identity"]
+                if key in ("arms", "nums", "horses"):
+                    identity[key].reverse()
+                elif key == "series":
+                    identity["seed"] = 43
+                elif key == "samples":
+                    record["B"][2, 0, 1] += .01
+                elif key == "rows":
+                    identity["rows_sha256"] = "0" * 64
+                else:
+                    if key == "hashes":
+                        hashes = identity["sha256"]
+                        hashes["B"], hashes["C"] = hashes["C"], hashes["B"]
+                    record["B"], record["C"] = record["C"], record["B"]
+                with patch.object(book, "unpickle", return_value=record), self.assertRaises(ValueError):
+                    checks.load_trial(book.out, code, 42, "conditional")
 
     def test_no_diagnostic_upgrade(self):
         row = dict(stage=2, point={}, interval={}, verdict="diagnostic")

@@ -138,6 +138,7 @@ def audit2(root, out):
     verdict = _compare_stage(out, 2, table, first == "advance", evidence)
     result = evidence.result(2, [
         "毎秒の運動の再走・入出力全ファイルの再生成は提出版の全再実行で別に照合",
+        "代表の正規化順位は全馬の対比較で再計算し、#58の配列配置に合わせた浮動小数点のargminを採用",
         "各秒の判断の因果の再推定は対象外。保存された標識・目標・時計の内訳・事象件数から照合",
         "凍結した基礎推定は共用。確定馬場区分の当時の発表時刻や保存前の履歴は独立に保証できない",
     ], train_races=len(train), train_trials=len(train) * 2 * K, races=len(test), series=len(SEEDS),

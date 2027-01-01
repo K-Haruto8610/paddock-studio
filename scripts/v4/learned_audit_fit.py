@@ -1,5 +1,6 @@
 """回帰の独立再計算。S0 と展開事前の凍結した変換だけを共有する。"""
 from hashlib import sha256
+import json
 from types import SimpleNamespace
 
 from learned_env import sm, rb
@@ -65,8 +66,11 @@ def noise(a, seed):
     return np.swapaxes(between * .5 + np.sqrt(.75) * within, 1, 2)
 
 
-def start_key(b, a, seed, z):
-    """発馬と区間乱数の対応。保存された入力と標本のバイト列を順に照合する。"""
+START_FIELDS = ("std", "M", "F", "I", "f", "rating_pre", "H", "P", "u", "noise")
+
+
+def start_values(b, a, seed, z):
+    """記録とは別に発馬の初期値・抽選を復元する。"""
     sim = b["sim"]
     rng = np.random.default_rng([seed, int(a.code), 1])
     _, mu, _, intent, _, _, hint = a.start
@@ -76,9 +80,14 @@ def start_key(b, a, seed, z):
     turn = -.65 * (initial - np.median(initial, axis=1, keepdims=True))
     u = .9 * np.tanh(2 * (turn + .13 * intent))
     require(np.all(3 * (a.step[0] - 1) + pace.clip(-4, 4) > 0), "発馬の分母")
+    return tuple(np.ascontiguousarray(v, dtype=np.float64) for v in (*a.start, pace, u, z))
+
+
+def start_key(a, seed, values):
+    """識別子は保存値から復元する。別計算した連続値との一致は絶対差で測る。"""
     h = sha256(repr((a.code, seed, a.r.to_dict(), a.f.to_dict("list"))).encode("utf-8"))
-    for value in (*a.start, pace, u, z):
-        h.update(np.asarray(value, np.float64).tobytes())
+    for value in values:
+        h.update(value.tobytes("C"))
     return h.hexdigest()
 
 
@@ -184,10 +193,30 @@ def sample(events, model, z):
     return data[:, len(FIELDS) + 5] * np.exp(center + spread * z), counts
 
 
+def conditional_identity(a, seed, rank, saved):
+    """照合用の列を再構成。数値の識別には保存済み標本のバイト列を使う。"""
+    def encode(x):
+        return (json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                           allow_nan=False) + "\n").encode("utf-8")
+
+    rows = [[a.code, seed, a.nums[i], a.horses[i], 200 * (j + 2)]
+            for j, line in enumerate(rank) for i, v in enumerate(line) if np.isfinite(v)]
+    row_sha = sha256(encode(rows)).hexdigest()
+    digests = {}
+    for arm in ("B", "C"):
+        data = np.asarray(saved[arm], dtype="<f8")
+        h = sha256(encode([a.code, seed, arm, row_sha]))
+        h.update(data.tobytes(order="C"))
+        digests[arm] = h.hexdigest()
+    return dict(code=a.code, seed=seed, arms=["B", "C"], nums=a.nums, horses=a.horses,
+                rows_sha256=row_sha, sha256=digests)
+
+
 def conditional(a, events, models, seed, saved, evidence):
     _, j, i = events.where
     z = noise(a, seed)[:, j, i]
     rank = events.rank[0]
+    evidence.equal("conditional_identity", conditional_identity(a, seed, rank, saved), saved["identity"])
     affected = np.broadcast_to(np.isnan(rank).any(axis=1, keepdims=True), rank.shape)
     require(np.array_equal(rank, saved["rank"], equal_nan=True), "厳密先着順位")
     evidence.equal("strict_order", rank, saved["rank"])

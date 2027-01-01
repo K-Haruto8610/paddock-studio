@@ -65,8 +65,9 @@ def corner_metrics(a, trials, rec, b, evidence):
     def add(key, arm, value):
         values.setdefault(key, {})[arm] = float(value)
 
-    true_c = cells(np.array([0]), np.array([a.lead[2]]), a.card["cuts"])[0]
-    leaders = np.flatnonzero(a.symbols[f].sum(axis=1) == 0)
+    true_c = cells(np.array([0]), np.array([a.early3]), a.card["cuts"])[0]
+    # #58 c_eval.lead_sets の集合は、併走の群ではなく先頭までの記号数と表記の有無で決まる。
+    leaders = np.flatnonzero((a.symbols[f].sum(axis=1) == 0) & np.isfinite(a.orders[f]))
     require(len(leaders), "初角先頭が空")
     for arm in ARMS:
         r = trials[arm]
@@ -158,13 +159,15 @@ def finish(a, trials, rec, evidence):
 def pace(a, trials, rec):
     lead = {arm: r["times"].min(2) for arm, r in trials.items()}
     upper = a.card["scale"]["bands"][1]
-    threshold = lambda t: t - a.std[2] >= upper
-    actual = bool(threshold(a.lead[2]))
+    def threshold(t):
+        return t - a.std[2] >= upper
+
+    actual = bool(threshold(a.early3))
     freq, errors = {}, {}
     for arm, t in lead.items():
         early = t[:, 2]
         freq[arm] = float(threshold(early).mean())
-        errors[arm] = abs(middle(early) - a.lead[2])
+        errors[arm] = abs(middle(early) - a.early3)
         med_slow = bool(threshold(middle(early)))
         rec["counts"]["slow"][arm] = dict(miss=int(actual and not med_slow),
                                            false_alarm=int(not actual and med_slow))

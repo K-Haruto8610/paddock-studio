@@ -1,5 +1,6 @@
 """移管研究の予測と照合。走行プロセスには発走前の入力と係数だけをロードする。"""
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from hashlib import sha256
 from importlib import import_module
 import multiprocessing as mp
 import os
@@ -15,7 +16,8 @@ from learned_env import sm, ce
 import learned_data as data
 import learned_model as model
 import learned_run as run
-from learned_ledger import (HERE, TREE, K, SEEDS, child_frames, decode, digest, jobs, locked_bytes,
+from learned_sanity import SCRIPT as SANITY_SCRIPT
+from learned_ledger import (HERE, TREE, K, SEEDS, child_frames, decode, digest, encoded, jobs, locked_bytes,
                             require, save_pickle, trial_name)
 import numpy as np
 import pandas as pd
@@ -48,7 +50,9 @@ def load_trial(out, code, seed, arm):
     if _ACTIVE[1] in ("stage1", "audit1"):
         require(name.startswith("conditional/"), "段階1での通しの参照")
     record = book.unpickle(name)
-    if arm != "conditional":
+    if arm == "conditional":
+        _verify_condition_identity(record, book, code, seed)
+    else:
         require((record["code"], record["seed"], record["arm"]) == (code, seed, arm), "走行と保存名")
     return record
 
@@ -95,11 +99,13 @@ def _guard_open(path, mode, allowed, source):
     if isinstance(path, int):
         return
     file = Path(os.fsdecode(path)).resolve()
-    # 読めるのは Python 自身・パッケージと提出版のソースのみ。入力は既にメモリ上。
-    if mode and "x" in mode and file.parent == allowed and file.suffix == ".pkl":
+    # #58 の courses._alignments が読むコース線形だけを app 内の例外にする。
+    # 実績・表示データの読込や追記・更新モードは認めない。
+    if mode in ("x", "xb") and file.parent == allowed and file.suffix == ".pkl":
         return
-    if mode and "r" in mode and (any(file.is_relative_to(p) for p in source)
-                                 or file == Path(os.devnull).resolve()):
+    if mode in ("r", "rb", "rt") and (file == TREE / "app/alignmentData.ts"
+                                     or any(file.is_relative_to(p) for p in source)
+                                     or file == Path(os.devnull).resolve()):
         return
     raise PermissionError("通しの走行中に許可されていないファイルを要求")
 
@@ -209,7 +215,40 @@ def verify_runs(root, book, phase, bundle, files):
     return run.check_training(records)
 
 
-def _check_condition(record, obs, bundle, code, seed, models, common_key):
+def _condition_identity(record, code, seed, nums, horses, starts):
+    """両方式に共通の次区間のキー。教師が欠けても始点の観測があれば残す。"""
+    require(starts.ndim == 2 and starts.shape[1] == len(nums) == len(horses)
+            and starts.dtype == bool and starts.any(), "条件付きの馬と始点")
+    rows = [[code, seed, nums[i], horses[i], 200 * (int(j) + 2)] for j, i in zip(*np.nonzero(starts), strict=True)]
+    row_sha = sha256(encoded(rows)).hexdigest()
+    hashes = {}
+    for arm in ("B", "C"):
+        x = record[arm]
+        require(x.shape == (K, *starts.shape) and x.dtype == np.float64 and np.isnan(x[:, ~starts]).all()
+                and np.isfinite(x[:, starts]).all() and (x[:, starts] > 0).all(), "条件付きの標本と共通行")
+        digest_value = sha256(encoded([code, seed, arm, row_sha]))
+        digest_value.update(np.asarray(x, dtype="<f8").tobytes(order="C"))
+        hashes[arm] = digest_value.hexdigest()
+    return dict(code=code, seed=seed, arms=["B", "C"], nums=nums, horses=horses,
+                rows_sha256=row_sha, sha256=hashes)
+
+
+def _verify_condition_identity(record, book, code, seed):
+    """ファイルの SHA-256 に加え、内容を指定キー・固定した発走前目録と照合する。"""
+    meta = book.json("inputs.json")["races"][code]
+    identity = record["identity"]
+    nums, horses = identity["nums"], identity["horses"]
+    rank = record["rank"]
+    require(type(identity["seed"]) is int and all(type(num) is int for num in nums)
+            and meta["before"] == code[:8] and nums == meta["nums"]
+            and data._ids(nums, horses) == meta["identity_sha256"]
+            and rank.shape == (meta["distance"] // 200 - 1, len(nums)) and not np.isinf(rank).any(),
+            "条件付きの発走前目録と馬順")
+    expected = _condition_identity(record, code, seed, nums, horses, np.isfinite(rank))
+    require(identity == expected, "条件付きの競走・系列・方式・次区間の対応または標本の改変")
+
+
+def _check_condition(record, obs, bundle, code, seed, models, common_keys):
     """標識までの観測と時点・系列・相手・標本の対応を全件検査。次の教師に触れない。"""
     lap = obs["lap"]
     m, n = lap.shape
@@ -226,21 +265,29 @@ def _check_condition(record, obs, bundle, code, seed, models, common_key):
             "観測済み始点・同時通過群")
     prep = model.prepare(bundle, code)
     draws = model.draws(bundle, code, prep, seed)
-    require(run._start_key(code, seed, prep, draws) == common_key, "条件付きと通しの共通抽選")
+    f = prep["field"]
+    require(prep["code"] == code and f.RACE_CODE.eq(code).all() and f.attrs["race"].date == code[:8]
+            and f.attrs["race"].distance == m * 200 and f.equals(bundle["cards"][code]["field"])
+            and models["B"]["columns"] == models["C"]["columns"][:-2] == model.COMMON
+            and models["C"]["columns"][-2:] == model.RIVAL, "条件付きの入力・共通列")
+    require(run._start_key(code, seed, prep, draws) == common_keys["B"] == common_keys["C"],
+            "条件付きと両通しの共通抽選")
+    nums = f.UMABAN.astype(int).tolist()
+    horses = f.horse.astype(str).tolist()
+    identity = _condition_identity(record, code, seed, nums, horses, known)
     # 各行に同じ初期の抽選表を当て、通しと共通の predict_at でも復元する。
     times = np.full((K, m, n), np.inf)
     times[:, :-1] = np.where(known, tick / 10, np.inf)
     k, j, i = np.nonzero(np.broadcast_to(known, (K, m - 1, n)))
     for arm in ("B", "C"):
         a = record[arm]
-        require(a.shape == (K, m - 1, n) and a.dtype == np.float64 and np.isnan(a[:, ~known]).all()
-                and np.isfinite(a[:, known]).all() and (a[:, known] > 0).all(), "条件付きの標本")
         check = model.predict_at(prep, models, arm, times, draws["noise"], k, j, i)
         require(np.allclose(a[k, j, i], check["target"], rtol=0, atol=1e-10)
                 and np.array_equal(check["rank"], rank[j, i])
                 and np.array_equal(check["rivals"], peers[j, i]), "条件付きと通しの同一抽選・観測")
         for name in ("outside", "clipped"):
             require(int(check[name].sum()) == K * record["ranges"][arm][name], "条件付きの件数")
+    return identity
 
 
 def conditions(book, bundle, obs):
@@ -249,8 +296,9 @@ def conditions(book, bundle, obs):
     (book.out / "conditional").mkdir()
     for code, seed, arm in jobs(book.train, book.run, "conditional"):
         rec = model.conditional(bundle, code, dict(lap=obs[code]["lap"]), models, seed)
-        key = load_trial(book.out, code, seed, "B")["start_key"]
-        _check_condition(rec, obs[code], bundle, code, seed, models, key)
+        keys = {a: load_trial(book.out, code, seed, a)["start_key"] for a in ("B", "C")}
+        rec["identity"] = _check_condition(rec, obs[code], bundle, code, seed, models, keys)
+        _verify_condition_identity(rec, book, code, seed)
         name = trial_name(code, seed, arm)
         files[name] = save_pickle(book.out / name, rec)
     return files
@@ -276,6 +324,7 @@ def ranges(book, files):
             path = trial_name(*job)
             if arm == "conditional":
                 rec = pickle.loads(locked_bytes(book.out / path, files[path]))
+                _verify_condition_identity(rec, book, job[0], job[1])
                 for a in ("B", "C"):
                     _add(counts[name][a], rec["ranges"][a])
             else:
@@ -308,17 +357,39 @@ def _sanity_inputs(book, task, name, seed, arm):
     pd.to_pickle(dist, task / f"{name}_dist.pkl", protocol=5)
 
 
+def _sanity_tree(base):
+    """check の起動検査と本番で同じ最小構成を使う。設定や既存の出力を複製しない。"""
+    task = base / "outputs/v4/c"
+    task.mkdir(parents=True)
+    for p in (TREE / "scripts").rglob("*.py"):
+        dest = base / p.relative_to(TREE)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(p, dest)
+        require(digest(p) == digest(dest), "sanity の実行元")
+    return task
+
+
+def _sanity_job(base, args):
+    argv = ["-I", "-B", "-X", "utf8", SANITY_SCRIPT, "sanity", *args]
+    # OS・ライブラリの起動に使う値に限定し、研究の場所と外部 DB の設定を渡さない。
+    allowed = {"PATH", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "TMPDIR",
+               "USERPROFILE", "APPDATA", "LOCALAPPDATA", "HOME", "LANG", "LC_ALL"}
+    env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
+    child = subprocess.run([sys.executable, *argv], cwd=base, env=env, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if child.returncode != 0:
+        error = RuntimeError("sanity の実行失敗")
+        error.source_frames = child_frames(child.stderr.decode("utf-8", errors="replace"))
+        raise error
+    return argv
+
+
 def sanity(root, book, races, runs):
     """隔離した同版のスクリプトだけで12群を検査。付随する成績は返さず一時領域と共に破棄。"""
     with TemporaryDirectory(dir=book.out.parent, prefix="sanity-") as tmp:
         base = Path(tmp).resolve()
-        task = base / "outputs/v4/c"
+        task = _sanity_tree(base)
         shared = task.parent
-        task.mkdir(parents=True)
-        # 既存の outputs を作成・上書きせず、空の場所に提出版のコードだけを複製する。
-        shutil.copytree(TREE / "scripts", base / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
-        for p in (TREE / "scripts").rglob("*.py"):
-            require(digest(p) == digest(base / p.relative_to(TREE)), "sanity の実行元")
         schema = root / data.JV_DIR / "schema.json"
         (shared / "schema.json").write_bytes(locked_bytes(schema, data.SCHEMA_SHA))
         races[(races.date < "20250601") | races.index.isin(book.run)].to_pickle(shared / "races.pkl", protocol=5)
@@ -331,15 +402,7 @@ def sanity(root, book, races, runs):
                 names.append(name)
 
         def execute(name):
-            argv = ["-I", "-B", "-X", "utf8", "scripts/v4/c_eval.py", "sanity", "--name", name]
-            env = {k: v for k, v in os.environ.items() if k not in ("LS_ROOT", "LS_OUT")}
-            env["V4_C_OUT"] = str(task)
-            child = subprocess.run([sys.executable, *argv], cwd=base, env=env, stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-            if child.returncode != 0:
-                error = RuntimeError("sanity の実行失敗")
-                error.source_frames = child_frames(child.stderr.decode("utf-8", errors="replace"))
-                raise error
+            argv = _sanity_job(base, ["--name", name])
             report = (task / f"sanity_{name}.json").read_bytes()
             return dict(argv=argv, **sanity_values(report, name))
 
@@ -382,7 +445,14 @@ def compare_books(previous, fresh):
             and tuple(previous.locks) == tuple(fresh.locks) and "audit2" in fresh.locks, "再現対象")
     for name in sorted(previous.files):
         if name.endswith(".pkl"):
-            same(previous.unpickle(name), fresh.unpickle(name))
+            left, right = previous.unpickle(name), fresh.unpickle(name)
+            if name.startswith("conditional/"):
+                # 標本の指紋は各固定版の中で照合。再現時の連続値には登録通りの許容差を使う。
+                code, seed = Path(name).stem.split("-")
+                for book, record in ((previous, left), (fresh, right)):
+                    _verify_condition_identity(record, book, code, int(seed))
+                    del record["identity"]["sha256"]
+            same(left, right)
         elif name.endswith(".json"):
             same(previous.json(name), fresh.json(name))
         else:

@@ -101,16 +101,21 @@ def source():
         r"A\tscripts/v4/(?:test_)?learned_[a-z0-9_]+\.py", d) for d in diff), "研究以外の変更")
     require(not git("status", "--porcelain", "--untracked-files=all"), "未固定の作業差分")
     modules = {d.split("\t")[1] for d in diff if d.endswith(".py")}
-    required = {"learned_" + n for n in ("env", "data", "model", "motion", "run", "check", "ledger",
+    required = {"learned_" + n for n in ("env", "data", "model", "motion", "run", "check", "ledger", "sanity",
                                           "transfer", "score", "report", "independent")}
-    tests = {"test_learned_" + n for n in ("model", "run", "transfer", "score", "report", "independent")}
+    tests = {"test_learned_" + n for n in ("model", "run", "transfer", "score", "report", "independent", "tables")}
     require({"scripts/v4/" + n + ".py" for n in required | tests} <= modules, "実装または検査不足")
     # Git 管理外の、同じ名前の Python モジュールが先に解決されるのを拒む。
     local = git("ls-files", "-z", "--", "scripts", "models").split("\0")
     tracked = set(local)
     for p in (TREE / "scripts").rglob("*.py"):
         require(p.relative_to(TREE).as_posix() in tracked and p.resolve() == p, "提出外のモジュール")
+    alignment = "app/alignmentData.ts"
+    require((TREE / alignment).resolve(strict=True) == TREE / alignment
+            and git("rev-parse", head + ":" + alignment) == git("rev-parse", BASE + ":" + alignment),
+            "コース線形の由来")
     return dict(head=head, plan=PLAN, base=BASE, prereg=git("rev-parse", PLAN + ":" + PREREG),
+                alignment=git("rev-parse", head + ":" + alignment),
                 scripts=git("rev-parse", head + ":scripts"), models=git("rev-parse", head + ":models"),
                 requirements=git("rev-parse", head + ":requirements.txt"))
 

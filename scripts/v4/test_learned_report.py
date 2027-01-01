@@ -154,6 +154,23 @@ class TestLearnedReport(unittest.TestCase):
                 self.assertGreaterEqual(len(lines), 3)
                 self.assertEqual(len({line.count("|") for line in lines}), 1)
 
+    def test_group_definitions_and_registered_feature_denominators(self):
+        text = render(*_inputs())
+        self.assertIn("始点で自馬より先に通過していた全頭数", text)
+        self.assertIn("自馬と同時に通過した馬は含めない", text)
+        self.assertNotIn("始点で直前にいた馬の頭数", text)
+        self.assertIn("次の2表の「600mまで」で、条件付きは400m・600m終点の2区間、"
+                      "通しは発馬から最初の200mも含む3区間を集計した。\n\n| 条件付き CRPS", text)
+        self.assertIn("1秒分の前進距離が10⁻⁹mを超えて短くなった刻み", text)
+        self.assertIn("区間の制動量が0mを超えれば「制動あり」", text)
+        self.assertIn("採点した9,171行に、始点まで観測できて次のラップが欠測の1行", text)
+        self.assertIn("B全要素数（30列） | C全要素数（32列）", text)
+        for label, rows in (("上半期の回帰 | 11,261行", 11_261),
+                            ("上半期の通し | 11,261行×128本", 11_261 * 128),
+                            ("下半期の条件付き | 9,172行×4系列", (9_171 + 1) * 4),
+                            ("下半期の通し | 9,174行×4系列×128本", (10_512 - 1_338) * 4 * 128)):
+            self.assertIn(f"| {label} | {rows * 30:,} | {rows * 32:,} |", text)
+
     def test_ineligible_through_is_diagnostic_even_with_good_scores(self):
         for verdict in ("hold", "reject"):
             data = _inputs()

@@ -16,6 +16,7 @@ RACES = "56d45dc5717278858c606b9dfd5337a006ac4efbe3e23c78daba1191345a9f16"
 RUNS = "c07136c951ee93cbb1aa47aa10d1ae83f57ff98864110fa07ebe518dfdb4d17c"
 WIDTHS = "0692bccd7f399f5483f23cf0bfb91113eedf7355fd71e718368245e4433fb54c"
 IDS = "8803ab659978bd52a3221386891fb015628fbdaac615131ee262f371fd7fa5eb"
+SYMBOL_COLUMNS = ("ab", "none", "comma", "dash", "eq")
 CONTROL = {
     42: "76e0c8d622f6eb29b08b911a29f83867c8c2579fc939cb6070c47ec6bfd188cd",
     43: "deb6db566cfd095a3a51e825ee13fdf4c55b432fb7ebb01f2c4ee718c26bef22",
@@ -28,6 +29,23 @@ def frozen(path, expected):
     blob = path.read_bytes()
     require(sha256(blob).hexdigest() == expected, "登録した原表の版")
     return blob
+
+
+def check_widths(schema, saved):
+    """版を確認済みの定義ファイルから、実際に使用する角別の幅まで対応させる。"""
+    require(tuple(sm.om.SEP_COL[s] for s in sm.om.SEPS) == SYMBOL_COLUMNS, "角通過表の記号の列順")
+    meta = schema["transitions_meta"]
+    values = {int(c): {key: float(v) for key, v in row["seconds"].items()}
+              for c, row in meta["widths"].items()}
+    require(str(meta["fit_end"]) == "20250601" and set(values) == {1, 2, 3, 4}
+            and values == saved and all(np.isfinite(row[key]) for row in values.values() for key in sm.om.SEPS),
+            "定義と入力の角別・記号別の秒幅")
+
+
+def official_early(lead, early3):
+    """累積との整合を確かめる。境界では公式の前半600mを丸めずに使う。"""
+    require(abs(lead[2] - early3) <= TOL, "先頭累積と前半600mの不一致")
+    return float(early3)
 
 
 def control(root, seed, codes):
@@ -89,23 +107,30 @@ def _read_card(root, code, bundle, meta, source):
                            std=std, step=np.diff(std, prepend=0.), runners=rows)
 
 
+def first_observed(observed, corners, points):
+    require(bool(observed), "表記順のある角")
+    first = observed[0]
+    require(first < 4 and 4 in observed and set(observed) == set(corners)
+            and corners[first] != corners[4] and corners[first] == points[1][0], "初角と観測点")
+    return first
+
+
 def _attach_jv(a, race, row, refs, stage):
     x = row.sort_values("UMABAN")
     require(race.date == a.code[:8] and x.date.eq(race.date).all() and x.normal.all()
             and x.UMABAN.tolist() == a.nums and x.horse.astype(str).tolist() == a.horses
             and all(race[k] == a.r[k] for k in a.r.index), "JVの競走と馬")
     observed = [c for c in range(1, 5) if x[f"c{c}_order"].notna().any()]
-    first = observed[0]
-    require(first < 4 and 4 in observed and set(observed) == set(a.corners)
-            and a.corners[first] == a.template["points"][1][0], "初角と観測点")
+    first = first_observed(observed, a.corners, a.template["points"])
     a.first = first
     a.orders = {c: x[f"c{c}_order"].to_numpy(float) for c in observed}
     require(all(sorted(o) == list(range(a.n)) for o in a.orders.values()), "角の全頭表記順")
     if stage == 1:
         return
     a.lead = np.asarray(race.lead, float)
-    require(a.lead.shape == (a.m,) and np.all(np.diff(a.lead, prepend=0.) > 0)
-            and abs(a.lead[2] - race.early3) <= TOL, "公式先頭時計")
+    require(a.lead.shape == (a.m,) and np.isfinite(a.lead).all()
+            and np.all(np.diff(a.lead, prepend=0.) > 0), "公式先頭時計")
+    a.early3 = official_early(a.lead, race.early3)
     a.fin, a.goal, a.last = (x[k].to_numpy(float) for k in ("fin", "soha", "last3"))
     a.passage = a.goal - a.last
     require((a.fin == 1).sum() == 1 and ((1 <= a.fin) & (a.fin <= a.n)).all()
@@ -116,7 +141,7 @@ def _attach_jv(a, race, row, refs, stage):
     a.groups, a.symbols = {}, {}
     for c in (first, 4):
         a.groups[c] = a.orders[c] - x[f"l{c}"].to_numpy(float)
-        a.symbols[c] = x[[f"c{c}_{k}" for k in ("ab", "none", "comma", "dash", "eq")]].to_numpy(float)
+        a.symbols[c] = x[[f"c{c}_{k}" for k in SYMBOL_COLUMNS]].to_numpy(float)
         require(np.isfinite(a.groups[c]).all() and np.array_equal(a.symbols[c].sum(1), a.orders[c]),
                 "通過表の併走と記号")
     same = refs[(refs.surface == race.surface) & (refs.distance == race.distance)]
@@ -155,7 +180,7 @@ def source(root, stage):
     jv = path / "actual/outputs/v4"
     races = pickle.loads(frozen(jv / "races.pkl", RACES))
     runs = pickle.loads(frozen(jv / "runs.pkl", RUNS))
-    frozen(jv / "schema.json", WIDTHS)
+    check_widths(json.loads(frozen(jv / "schema.json", WIDTHS)), b["widths"])
     by_code = dict(iter(runs.groupby("RACE_CODE")))
     require(set(by_code) == set(annual) and races.index.is_unique, "JV対象の集合")
     refs = races[races.date < "20250101"]

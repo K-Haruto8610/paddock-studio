@@ -106,6 +106,75 @@ def example():
 
 
 class TestAuditRecords(unittest.TestCase):
+    def test_initial_and_fourth_corners_must_be_distinct(self):
+        from learned_audit_source import first_observed
+        self.assertEqual(first_observed([3, 4], {3: "c3", 4: "c4"},
+                                        [("start", 0), ("c3", 400), ("c4", 800)]), 3)
+        with self.assertRaises(ValueError):
+            first_observed([3, 4], {3: "c3+c4", 4: "c3+c4"}, [("start", 0), ("c3+c4", 600)])
+
+    def test_widths_match_the_saved_schema(self):
+        from learned_audit_source import check_widths
+        from learned_env import sm
+        saved = {i: dict(zip(sm.om.SEPS, (0., .1, .2, .3, .4), strict=True)) for i in range(1, 5)}
+        schema = dict(transitions_meta=dict(fit_end="20250601", widths={
+            str(i): dict(seconds=dict(row)) for i, row in saved.items()}))
+        check_widths(schema, saved)
+        saved[4]["-"] += .01
+        with self.assertRaises(ValueError):
+            check_widths(schema, saved)
+
+    def test_conditional_identity_includes_the_start_before_missing_teacher(self):
+        from learned_audit_fit import conditional_identity
+        a = example()
+        a.code = "2026070100000000"
+        positions = np.ones((5, a.n))
+        positions[-2:, 0] = np.nan
+        stored = {key: np.zeros((K, 5, a.n)) for key in ("B", "C")}
+        first = conditional_identity(a, 42, positions, stored)
+        self.assertNotEqual(first["sha256"]["B"], first["sha256"]["C"])
+        stored["C"][1, 2, 0] = 12.
+        revised = conditional_identity(a, 42, positions, stored)
+        self.assertNotEqual(first["sha256"]["C"], revised["sha256"]["C"])
+        self.assertEqual(first["rows_sha256"], revised["rows_sha256"])
+        positions[2, 0] = np.nan
+        self.assertNotEqual(first["rows_sha256"], conditional_identity(a, 42, positions, stored)["rows_sha256"])
+
+    def test_start_bytes_and_continuous_tolerance_are_separate(self):
+        from learned_audit_fit import start_key, START_FIELDS
+        from learned_audit_trials import check_start
+        a = example()
+        a.code = "2026070100000000"
+        a.r = SimpleNamespace(to_dict=lambda: dict(distance=1200))
+        a.f = SimpleNamespace(to_dict=lambda kind: dict(horse=a.horses))
+        values = tuple(np.array([float(i)]) for i, _ in enumerate(START_FIELDS))
+        expected = tuple(x + 5.e-11 for x in values)
+        key = start_key(a, 42, values)
+        trials = {arm: dict(start_key=key, start_values=values, times=np.full((K, 1, 4), 12.))
+                  for arm in ("B", "C")}
+        trials["C"]["times"][0, 0, 1] = 12.1  # 最早ではない通過時刻は同一でなくてよい。
+        check_start(a, 42, trials, expected, Evidence())
+        trials["C"]["times"][1, 0, 2] -= .01
+        with self.assertRaises(ValueError):
+            check_start(a, 42, trials, expected, Evidence())
+        trials["C"]["times"][1, 0, 2] = 12.
+        with self.assertRaises(ValueError):
+            check_start(a, 42, trials, tuple(x + 2.e-10 for x in values), Evidence())
+        trials["C"]["start_key"] = start_key(a, 42, expected)
+        with self.assertRaises(ValueError):
+            check_start(a, 42, trials, expected, Evidence())
+
+    def test_reference_medoid_reduction(self):
+        from learned_env import sm
+        from learned_audit_trials import ranks_for_medoid
+        # 2本は数学上同距離。丸め後の #58 の番号を要求する。
+        for n in (4, 12, 18):
+            x = np.arange(n, dtype=float)
+            gaps = {"c1": np.stack((x, x[::-1])), "c4": np.stack((np.roll(x, 2), x))}
+            block = np.stack([ranks_for_medoid(v) for v in gaps.values()])
+            costs = np.square(block - block.mean(1, keepdims=True)).sum(axis=(0, 2))
+            self.assertEqual(int(np.argmin(costs)), sm.medoid({"gap": gaps}))
+
     def test_simultaneous_group_and_hidden_finish(self):
         from learned_audit_fit import observed
         a = example()
@@ -137,14 +206,19 @@ class TestAuditRecords(unittest.TestCase):
     def test_full_diagnostics_on_one_trial_pattern(self):
         from learned_env import sm
         from learned_audit_result import race2
+        from learned_audit_source import official_early
         from learned_audit_trials import cells, membership
         np.testing.assert_equal(cells(np.zeros(4, int), np.array([35, 36, 38, 39]), [36, 38]),
                                 [0, 1, 1, 2])
         a = example()
         a.corners = {1: "c1", 4: "c4"}
         a.template = {"points": [("start", 0), ("c1", 400), ("c4", 800), ("goal", 1200)]}
-        a.card = {"cuts": [36., 38.], "scale": {"bands": [-.35, .2]}}
+        a.card = {"cuts": [36., 38.], "scale": {"bands": [-.35, 0.]}}
         a.lead = a.std.copy()
+        a.lead[2] = np.nextafter(36., 0.)  # 先頭累積のみ境界のごく下。公式前半は下端ちょうど。
+        a.early3 = official_early(a.lead, 36.)
+        with self.assertRaises(ValueError):
+            official_early(a.lead, 36.1)
         a.orders = {1: np.arange(4), 4: np.arange(4)}
         a.groups = {1: np.arange(4), 4: np.array([0, 0, 2, 3])}
         cnt = np.zeros((4, 5))
@@ -170,6 +244,9 @@ class TestAuditRecords(unittest.TestCase):
         self.assertEqual(row["metrics"]["joint"]["all"]["value"]["copy"], 0.)
         self.assertEqual(row["counts"]["correct"]["A"]["both"], 6 * K)
         self.assertEqual(row["counts"]["first_error"]["B"]["none"], 4)
+        self.assertEqual(row["metrics"]["early_mae"]["all"]["value"]["B"], 0.)
+        self.assertEqual(row["metrics"]["slow_actual"]["all"]["value"]["obs"], 1.)
+        self.assertGreater(row["metrics"]["lead_gap"]["end600"]["value"]["A"], 0.)
         self.assertAlmostEqual(row["metrics"]["cell_log"]["all"]["value"]["C"],
                                -np.log((K + 1 / 12) / (K + 1)))
         reps[0, 1] = 1

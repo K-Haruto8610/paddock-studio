@@ -1,5 +1,6 @@
 """固定版で実行する、実際の競走や学習物を必要としない走行の機能検査。"""
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -87,6 +88,51 @@ class TestMotion(unittest.TestCase):
             return nxt.reserve[0, 0]
         equal(accelerate(16.) - accelerate(15.), .013)
 
+    def test_curve_crossing_and_saved_lengths(self):
+        # 内と外を定速で横並びに走らせる。外は 1 + 1.05 / 21 = 1.05 倍の弧長。
+        nums = np.array([1, 4])
+        state = scene([(0, 0, 16), (0, 1, 16)])
+        state = state._replace(v=np.array([[16., 16.8]]))
+
+        def choose(times, k, j, i):
+            equal(times[0, 0], [12.5, 12.5])
+            return dict(target=np.full(k.shape, 12.5), rivals=np.zeros((len(k), 2), bool),
+                        outside=np.zeros_like(k), clipped=np.zeros_like(k))
+
+        book = motion.Archive(nums, 1, [200., 400.], [("start", 0.), ("c3", 204.), ("goal", 400.)],
+                              choose=choose, sample=None)
+        for second in range(25):
+            q = np.full_like(state.x, 16.) if second < 13 else book.cruise.copy()
+            new, ev = motion.step(state, nums, 400., q, np.full_like(state.x, 1. / 21.))
+            book.observe(state, new, ev)
+            state = new
+            if second == 12:
+                # 192→208m。前後8mずつを別々の区間に計上。204mの観測点は12.75秒。
+                equal(book.data["distance"][0], [[200., 210.], [8., 8.4]])
+                equal(book.data["outside_m"][0], [[0., 10.], [0., .4]])
+                equal(book.data["point_times"]["c3"], [[12.75, 12.75]])
+        d = book.finish(state)
+        equal(d["distance"][0], [[200., 210.], [200., 210.]])
+        equal(d["outside_m"][0], [[0., 10.], [0., 10.]])
+        equal(d["reserve"][0, -1], [.58, .50])
+        equal(d["times"][0], [[12.5, 12.5], [25., 25.]])
+        equal(d["target"][0, 1], [12.5, 12.5])
+        delta, error = run._check_targets(d)
+        equal(delta, np.zeros_like(delta))
+        self.assertLessEqual(error, 1e-10)
+
+    def test_brake_count_threshold_does_not_truncate_amount(self):
+        # #58 は 1e-9 m/s を超える低下のみを発生刻みに数える。量には閾値を設けない。
+        for difference, count in ((.5e-9, 0), (2e-9, 1)):
+            s = scene([(50., 0, 15), (47.8, 0, 15 + difference), (47.8, 1, 15)])
+            nums = np.array([1, 4, 7])
+            book = motion.Archive(nums, 1, [200., 400.], [("start", 0.), ("goal", 400.)],
+                                  choose=None, sample=None)
+            new, ev = motion.step(s, nums, 400., s.prev, np.zeros_like(s.x))
+            book.observe(s, new, ev)
+            self.assertEqual(book.data["brake"][0, 0, 1], count)
+            equal(book.data["brake_m"][0, 0, 1], difference)
+
     def test_opening_and_boundary(self):
         draw = dict(P=np.array([-6., 0., 10.]), u=np.array([[.8, .2], [.1, -.7], [.4, .1]]))
         opening = motion.departure(13., draw)
@@ -151,12 +197,13 @@ class TestControl(unittest.TestCase):
             del engine.dynamics, engine.spread
             obj = sm.Motion(nums, 128, 1200., None)
             obj.excess_only = True
+            curve = np.zeros_like(obj.x)
+            curve[64:] = 1. / 21.
             for _ in range(150):
                 if (obj.x >= 1200.).all():
                     break
-                obj.step(np.full_like(obj.x, 16.), np.full_like(obj.x, .5), np.zeros_like(obj.lane),
-                         np.zeros_like(obj.x))
-            return dict(res={"motion": {"restart": obj.restart, "reserve": obj.reserve}},
+                obj.step(np.full_like(obj.x, 16.), np.full_like(obj.x, .5), np.zeros_like(obj.lane), curve)
+            return dict(res={"motion": {"restart": obj.restart, "reserve": obj.reserve, "outside": obj.extra}},
                         ids=np.ones(128, dtype=int), prob=np.full((3, 3), 1. / 9.))
 
         book = motion.Archive(nums, 128, marks, points, choose=None, sample=1)
@@ -166,7 +213,10 @@ class TestControl(unittest.TestCase):
         self.assertEqual(run.rb.SEED, saved)
         self.assertIsNone(sys.monitoring.get_tool(3))
         equal(book.data["reserve"][:, -1], res["motion"]["reserve"])
-        equal(book.data["distance"], np.full((128, 6, 3), 200.))
+        equal(book.data["distance"][:64], np.full((64, 6, 3), 200.))
+        self.assertGreater(book.data["outside_m"][64:].max(), 1e-10)
+        equal(book.data["outside_m"].sum(1), res["motion"]["outside"])
+        equal(book.data["distance"].sum(1), 1200. + res["motion"]["outside"])
         with patch.object(run.rb, "predict", side_effect=ValueError("停止")):
             with self.assertRaisesRegex(ValueError, "停止"):
                 run._control(bundle, {}, CODE, 44, book)
@@ -246,6 +296,52 @@ class TestFullRun(unittest.TestCase):
             run.simulate(self.bundle, CODE, {}, 46, "C")
         with self.assertRaises(ValueError):
             run.replay(self.bundle, {}, other, -1)
+
+    def test_saved_start_and_first_passage(self):
+        r = self.record
+        values = r["start_values"]
+        self.assertIsInstance(values, tuple)
+        self.assertEqual([v.shape for v in values],
+                         [(6,), (3,), (3,), (3,), (3,), (3,), (1,), (128,), (128, 3), (128, 5, 3)])
+        self.assertTrue(all(v.dtype == np.float64 and v.flags.c_contiguous for v in values))
+        f = self.bundle["cards"][CODE]["field"]
+        h = sha256(repr((CODE, 42, f.attrs["race"].to_dict(), f.to_dict("list"))).encode("utf-8"))
+        for v in values:
+            h.update(v.tobytes("C"))
+        self.assertEqual(h.hexdigest(), r["start_key"])
+        prep = dict(std=[1], M=[2], F=[3], I=[4], f=[5], rating_pre=[6], H=7.)
+        draws = dict(P=[8], u=[9], noise=[10])
+        equal(np.concatenate(run._start_values(prep, draws)), np.arange(1., 11.))
+        other = deepcopy(r)
+        other["arm"] = "C"
+        other["times"][0, 0, 0] += .2  # 同時先頭の1頭だけ遅れても最早時刻は同じ
+        other["times"][1, 0, :] += .5e-10
+        run._check_start(r, other)
+        other["times"][127, 0, :] += 2e-10
+        with self.assertRaisesRegex(ValueError, "最早200m"):
+            run._check_start(r, other)
+
+    def test_peers_in_full_run(self):
+        # 馬番1と4を同時先頭、7だけを後方へ。時刻の量子化と相手の選択は推論本体に任せる。
+        def draws(bundle, code, prep, seed):
+            table = fake_draws(bundle, code, prep, seed)
+            table["u"][:] = [.5, .5, -.5]
+            return table
+
+        def predict(prep, models, arm, times, noise, k, j, i):
+            _, _, _, earlier, rivals, _ = run.lm._state(times, k, j, i)
+            return dict(target=200. / np.where(i == 2, 14., 16.), rank=earlier + 1, rivals=rivals,
+                        outside=np.zeros_like(k), clipped=np.zeros_like(k))
+
+        with patch.object(run.lm, "draws", draws), patch.object(run.lm, "predict_at", predict):
+            r = run.simulate(self.bundle, CODE, {}, 42, "C")
+        equal(r["times"][:, :, 0], r["times"][:, :, 1])
+        self.assertTrue((r["times"][:, :, 2] > r["times"][:, :, 0] + .1).all())
+        expected = np.broadcast_to(np.array([0, 0, 3], dtype=np.uint32), (128, 5, 3))
+        np.testing.assert_array_equal(r["rivals"], expected)
+        r["rivals"][0, 1, 2] = 1
+        with self.assertRaisesRegex(ValueError, "判断時"):
+            run.verify_record(r)
 
     def test_tampering(self):
         for key, index, value in (

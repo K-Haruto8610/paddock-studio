@@ -1,6 +1,7 @@
 """全試行で先頭時計、各展開の所属、代表、時計の恒等式を復元する。"""
 from learned_audit_common import K, TOL, require, order, quantiles
-from learned_audit_fit import noise, start_key, target
+from learned_audit_fit import noise, start_key, start_values, target, START_FIELDS
+from learned_env import sm
 import numpy as np
 
 
@@ -17,7 +18,14 @@ def ranks_for_medoid(t):
     """全馬を対比較。自馬より早い頭数と、同秒の他馬の半数を足す。"""
     d = t[..., None] - t[:, None, :]
     average = (d > 0).sum(-1) + .5 * ((d == 0).sum(-1) - 1)
-    return average / (t.shape[1] - 1)
+    rank = average / (t.shape[1] - 1)
+    # #58 の DataFrame 由来のメモリ順が平均との差の浮動小数点計算に影響する。
+    # 各群で順位の値そのものを照合し、同一の配列配置で独立した順位を還元する。
+    layout = sm.norm_rank(t)
+    require(np.array_equal(layout, rank), "代表選出での正規化順位")
+    aligned = np.empty_like(layout, order="K")
+    aligned[...] = rank
+    return aligned
 
 
 def membership(a, record, evidence):
@@ -31,13 +39,12 @@ def membership(a, record, evidence):
     top = np.full((a.n, 3, a.n), np.nan)
     gaps = [pt[k] - pt[k].min(axis=1, keepdims=True) for k, _ in a.template["points"][1:]]
     # #58 と同じ観測点・試行番号・馬番の順に集計する。同点は元の番号が早い方。
-    ranks = np.stack([ranks_for_medoid(t) for t in gaps])
     for key in np.unique(ids):
         ii = np.where(ids == key)[0]
         i, j = divmod(int(key), 3)
         by_cell[i, j] = len(ii)
         top[i, j] = (fourth[ii] < 3).mean(0)
-        block = np.stack([point[ii] for point in ranks])
+        block = np.stack([ranks_for_medoid(point[ii]) for point in gaps])
         centroid = block.mean(1, keepdims=True)
         loss = np.sum(np.square(block - centroid), axis=(0, 2))
         representatives[i, j] = ii[np.argmin(loss)]
@@ -112,14 +119,28 @@ def clocks(a, seed, arm, record, evidence):
     require(np.all(np.diff(sequence, axis=0) > 0), "観測点と標識の時系列")
 
 
+def check_start(a, seed, trials, expected, evidence):
+    """識別子と保存バイトの対応、独立計算の許容差、最早通過を別々に比較する。"""
+    evidence.equal("shared_start", trials["B"]["start_key"], trials["C"]["start_key"])
+    for r in trials.values():
+        saved = r["start_values"]
+        require(isinstance(saved, tuple) and len(saved) == len(START_FIELDS)
+                and all(isinstance(v, np.ndarray) and v.dtype == np.float64 and np.isfinite(v).all()
+                        for v in saved), "発馬値と抽選の記録")
+        evidence.equal("start_key", start_key(a, seed, saved), r["start_key"])
+        for name, x, y in zip(START_FIELDS, expected, saved, strict=True):
+            evidence.equal("start_" + name, x, y)
+    # 先頭が200mを通過するまでは両版に異なる目標はない。他馬にはその後の相互作用が及び得る。
+    evidence.equal("first_200", trials["B"]["times"][:, 0].min(1), trials["C"]["times"][:, 0].min(1))
+
+
 def learned_trials(b, a, seed, trials, models, evidence, decompositions):
     """系列・馬・始点の割り当てと、目標から実現までの秒の内訳を確かめる。"""
     z = noise(a, seed)
-    expected_key = start_key(b, a, seed, z)
+    check_start(a, seed, {arm: trials[arm] for arm in ("B", "C")}, start_values(b, a, seed, z), evidence)
     ranges = {}
     for arm in ("B", "C"):
         record = trials[arm]
-        evidence.equal("start_key", expected_key, record["start_key"])
         ranges[arm] = target(a, models[arm], z, record, evidence)
         step = np.diff(record["times"], axis=1)
         goal = record["target"][:, 1:]
