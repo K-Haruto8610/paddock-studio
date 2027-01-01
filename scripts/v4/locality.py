@@ -138,7 +138,7 @@ class Passage:
     """一走専用。本人が始点を通るまで方策を作らず、その後は600m切替時の依存項だけを更新。"""
 
     def __init__(self, sim, race, frame, bounds, classes, segs, eff, eps, rho, pmean,
-                 opening, intent, fig_pre, b_fast, edge, pace_hint, late_hint):
+                 opening, intent, fig_pre, b_fast, edge, pace_hint, late_hint, *, opening_mean=None):
         self.sim, self.race = sim, race
         self.bounds, self.classes, self.eff, self.eps = bounds, classes, eff, eps
         self.rho, self.pmean = rho, pmean
@@ -156,10 +156,19 @@ class Passage:
             self.segments.append({name: value[0] for name, value in vals.items()})
         self.reference = np.asarray(references)
         self.urge, self.speed = opening_intent(opening, self.reference[0], intent[None, :])
+        self.peak = .9
         self.seg = np.zeros_like(opening, dtype=int)
         self.passed = np.zeros_like(opening, dtype=bool)
-        self.noise = eps[0].copy()
-        self.base_mu = opening - self.noise
+        self.separate_opening = opening_mean is not None
+        if not self.separate_opening:
+            self.noise = eps[0].copy()
+            self.base_mu = opening - self.noise
+        else:
+            # 分離実験。S0 の雑音は発馬専用にし、区間方策も観測記録も参照しない。
+            # S1以後は本人が入った区間の誤差を下の update で取り出す。
+            self.eps = (None, *eps[1:])
+            self.noise = np.zeros_like(opening)
+            self.base_mu = opening_mean.copy()
         self.m2 = np.zeros_like(opening)
         self.gap, self.rank, self.pa, self.pmk, self.pz = (np.full_like(opening, np.nan) for _ in range(5))
 
@@ -207,7 +216,7 @@ class Passage:
         shift = np.where(x < 600., self.pace_hint[:, None], np.where(x >= self.bounds[-1] - 600., final_hint, 0.))
         target = 600. / (600. / nominal + np.clip(shift, -4., 4.))
         weight = 1. / (1. + (x / 100.) ** 2)
-        addition = opening_adjustment(seg, x, self.speed, .9, weight)
+        addition = opening_adjustment(seg, x, self.speed, self.peak, weight)
         step_urge = .5 + (self.urge - .5) * weight
         mu = self.base_mu + self.m2
         ref = self.reference[seg]
@@ -220,6 +229,8 @@ class Passage:
                           reference=ref, adjustment=adjustment, current=current, final_hint=final_hint,
                           opening_adjustment=addition, theta=theta, pa=self.pa, pmk=self.pmk, pz=self.pz,
                           gb=unused, ga=unused, nn=unused, relative=unused)
+            if self.separate_opening:
+                policy['cruise'] = target
         return target + addition + adjustment, step_urge, inward_target(lane, theta), policy
 
 
