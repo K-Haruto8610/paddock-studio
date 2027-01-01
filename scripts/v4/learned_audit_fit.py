@@ -16,6 +16,12 @@ COLUMNS = FIELDS + ("f", "F", "I", "remaining", "s", "next_s", "first", "at_600"
                     "previous_gap", "lap_minus_previous")
 
 
+def regression_columns(f, pre):
+    """S0 に渡した列は保持し、回帰用には同じ馬番順の出馬表から既往観測数を加える。"""
+    require(f.index.equals(pre.index), "回帰の馬順")
+    return pre.assign(n_obs=f["n_obs"])[list(FIELDS)].to_numpy(float)
+
+
 def prepare(b, a):
     f, sim = a.f, b["sim"]
     pre = f[sm.STATIC].copy()
@@ -53,7 +59,7 @@ def prepare(b, a):
     require(prior.shape == (a.n, 3) and (prior > 0).all(), "事前確率")
     p = prior.sum(axis=1)
     intent = np.log(a.n * p).clip(-2., 2.) + (prior[:, 0] - prior[:, 2]) / p
-    a.static = np.column_stack((pre[list(FIELDS)].to_numpy(float), ability, fixed, intent))
+    a.static = np.column_stack((regression_columns(f, pre), ability, fixed, intent))
     require(np.isfinite(a.static).all(), "発走前変換")
     a.start = (a.std, mu, fixed, intent, ability, rating, hint)
     a.jockey = jockey

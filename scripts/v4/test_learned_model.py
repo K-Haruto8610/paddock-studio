@@ -112,6 +112,11 @@ class InputChecks(unittest.TestCase):
                 ld._read(p, rb.digest(p))
 
     def test_reject_missing_duplicate_future_extra(self):
+        def change_race(f, key, value):
+            race = f.attrs["race"].copy()
+            race.loc[key] = value
+            f.attrs["race"] = race
+
         cases = (
             lambda f: f.pop("jockey"),
             lambda f: f.__setitem__("UMABAN", [1, 1, 4, 6, 7]),
@@ -121,8 +126,8 @@ class InputChecks(unittest.TestCase):
             lambda f: f.__setitem__("rating_pre", np.nan),
             lambda f: f.__setitem__("weight", -np.inf),
             lambda f: f.__setitem__("after_start", 1.),
-            lambda f: f.attrs["race"].__setitem__("date", "20260105"),
-            lambda f: f.attrs["race"].__setitem__("lead", 36.),
+            lambda f: change_race(f, "date", "20260105"),
+            lambda f: change_race(f, "lead", 36.),
         )
         for case in cases:
             b = toy()
@@ -205,6 +210,7 @@ class OpeningChecks(unittest.TestCase):
         same(p["field"].fig_pre_ctx, [-3., 1., 2., .5, -2.])
         same(p["field"].rating_pre, [2., 4., 6., 8., 0.])
         same(p["static"][:, lm.BASE.index("rating_pre")], p["rating_pre"])
+        exact(p["static"][:, lm.BASE.index("n_obs")], [2, 3, 1, 3, 0])
         self.assertNotIn("going", lm.COMMON)
         same(p["I"], np.full(N, .5 - 1 / (1 + np.exp(1.))))
 

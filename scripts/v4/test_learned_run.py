@@ -160,8 +160,15 @@ class TestMotion(unittest.TestCase):
         # 進路確定までに生じた拒否と制動の件数は始点側、距離は両区間に按分。
         s = scene([(198., 0, 15), (195.8, 0, 17), (195.8, 1, 17)])
         nums = np.array([1, 4, 7])
+
+        def choose(times, k, j, i):
+            # B/C の通過記録を使い、次の区間だけ人工の目標秒を与える。
+            _, _, _, earlier, rivals, _ = run.lm._state(times, k, j, i)
+            return dict(target=np.full(k.shape, 12.5), rank=earlier + 1, rivals=rivals,
+                        outside=np.zeros_like(k), clipped=np.zeros_like(k))
+
         book = motion.Archive(nums, 1, [200., 400.], [("start", 0.), ("c3", 199.), ("goal", 400.)],
-                              choose=None, sample=0)
+                              choose=choose, sample=0)
         nxt, ev = motion.step(s, nums, 400., s.prev, np.zeros_like(s.x))
         book.observe(s, nxt, ev)
         d = book.data
@@ -173,6 +180,8 @@ class TestMotion(unittest.TestCase):
         np.testing.assert_array_equal(d["brake"][0, :, 1], [1, 0])
         self.assertEqual(book.trace[0]["horses"][4]["denied"], 7)
         self.assertEqual(book.trace[0]["horses"][4]["brake"], 1)
+        equal(book.trace[0]["horses"][4]["q"], 17.)
+        equal(d["target"][0, 1], [12.5, 12.5, 12.5])
         with self.assertRaisesRegex(ValueError, "上書き"):
             book.observe(s, nxt, ev)
         with self.assertRaisesRegex(ValueError, "未完走"):

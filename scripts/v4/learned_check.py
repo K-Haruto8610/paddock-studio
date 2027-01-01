@@ -361,11 +361,15 @@ def _sanity_tree(base):
     """check の起動検査と本番で同じ最小構成を使う。設定や既存の出力を複製しない。"""
     task = base / "outputs/v4/c"
     task.mkdir(parents=True)
-    for p in (TREE / "scripts").rglob("*.py"):
+    # #58 の diagnose_margins が import 時に読むモデル資料だけを同版から追加する。
+    report = TREE / "models/pace/report.json"
+    for p in [*(TREE / "scripts").rglob("*.py"), report]:
+        require(p.resolve(strict=True) == p, "sanity の複製元が提出版の外")
+        expected = digest(p)
         dest = base / p.relative_to(TREE)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(p, dest)
-        require(digest(p) == digest(dest), "sanity の実行元")
+        require(expected == digest(dest), "sanity の実行元")
     return task
 
 

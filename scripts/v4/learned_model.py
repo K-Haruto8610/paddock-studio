@@ -88,7 +88,9 @@ def prepare(bundle, code):
     M = np.asarray(policy.mu(base), float)
     F = M + _effects(policy, f, 1, None, False)[0]
     I = _intent(f, card["cuts"], bundle["model"])
-    static = np.column_stack([base[list(BASE)].to_numpy(float), fig, F, I])
+    # B2 の既往観測数は S0 の入力に含めず、回帰のときだけ同じ馬番順で加える。
+    regression = base.assign(n_obs=f["n_obs"])
+    static = np.column_stack([regression[list(BASE)].to_numpy(float), fig, F, I])
     require(static.shape == (n, len(STATIC)) and M.shape == F.shape == I.shape == (n,), "発走前列の形")
     _finite(M, "S0")
     _finite(static, "回帰の発走前列")

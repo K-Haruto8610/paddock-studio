@@ -140,6 +140,10 @@ class TestFixedFiles(unittest.TestCase):
 
     def test_sanity_startup_without_external_settings(self):
         task = checks._sanity_tree(self.out)
+        report = Path("models/pace/report.json")
+        copied = {p.relative_to(self.out) for p in (self.out / "models").rglob("*") if p.is_file()}
+        self.assertEqual(copied, {report})
+        self.assertEqual(ledger.digest(self.out / report), ledger.digest(ledger.TREE / report))
         with patch.dict(os.environ, KEIBA_SOURCE="missing", V4_C_OUT="other", LS_ROOT="private", LS_OUT="run"):
             argv = checks._sanity_job(self.out, ["--probe"])
         self.assertEqual(argv[-3:], ["scripts/v4/learned_sanity.py", "sanity", "--probe"])

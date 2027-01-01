@@ -106,6 +106,23 @@ def example():
 
 
 class TestAuditRecords(unittest.TestCase):
+    def test_observation_counts_come_from_card_without_changing_s0(self):
+        from learned_audit_fit import FIELDS, regression_columns
+        import pandas as pd
+
+        f = pd.DataFrame({k: [1., 2., 3.] for k in FIELDS})
+        f["n_obs"] = [0, 6, 2]
+        pre = f.drop(columns=["n_obs"])
+        pre["rating_pre"] = [2.5, 2., 3.]  # P11 適用後の値を保つ。
+        x = regression_columns(f, pre)
+        np.testing.assert_array_equal(x[:, FIELDS.index("n_obs")], [0., 6., 2.])
+        np.testing.assert_array_equal(x[:, FIELDS.index("rating_pre")], [2.5, 2., 3.])
+        self.assertNotIn("n_obs", pre)
+        with self.assertRaises(KeyError):
+            regression_columns(f.drop(columns=["n_obs"]), pre)
+        with self.assertRaises(ValueError):
+            regression_columns(f.iloc[::-1], pre)
+
     def test_initial_and_fourth_corners_must_be_distinct(self):
         from learned_audit_source import first_observed
         self.assertEqual(first_observed([3, 4], {3: "c3", 4: "c4"},
