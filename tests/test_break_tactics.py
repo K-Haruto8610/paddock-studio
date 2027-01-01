@@ -393,13 +393,24 @@ class Handoff(unittest.TestCase):
         med = np.median(o, axis=1, keepdims=True)
         t = -.65 * (o - med)
         shift = .13 * original['intent'][None, :]
+        fixed = np.clip(.5 + (-.65 * (o - original['policy']['reference']) + shift), 0., 1.)
         legacy = np.clip(.5 + t + shift, 0., 1.)
+        self.assertTrue((fixed != legacy).any())
         speed = .9 * np.tanh(2. * (t + shift))
         peak = speed.max(axis=1, keepdims=True)
         strategy = None
         for arm in bt.ARMS:
             steps = []
-            r, end, shape, prob = run(sim, field, arm, observe=steps.append, count=8)
+
+            def check_step(s):
+                if arm == 'A':
+                    # 動作部へ実際に渡された旧信号を検査。照合用の控えを時系列に加えない。
+                    motion = sys._getframe(1).f_locals['motion']
+                    np.testing.assert_array_equal(motion.old_urge, fixed)
+                    self.assertTrue((fixed != s['strategy']).any())
+                steps.append(s)
+
+            r, end, shape, prob = run(sim, field, arm, observe=check_step, count=8)
             self.assertEqual(rng, end)
             if arm == 'P':
                 for key in ('gap', 'T', 'lead', 'motion', 'last3', 'trace', 'lane', 'mark_gap'):
@@ -474,6 +485,7 @@ class ConnectedRace(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         steps[0]['strategy'][0, 1] = 0.
                     clocks = np.full_like(steps[0]['clocks'], np.inf)
+                    starts = 0
                     for t, s in enumerate(steps):
                         self.assertEqual(s['tick_now'], t)
                         np.testing.assert_array_equal(s['clocks'], clocks)
@@ -489,10 +501,15 @@ class ConnectedRace(unittest.TestCase):
                         if 'response' in e:
                             z = e['response']
                             active = z['duration'] > 0
+                            np.testing.assert_array_equal(z['start'], z['duration'] == 1)
+                            self.assertTrue((s['x'][active] >= s['break_end']).all())
+                            starts += int(z['start'].sum())
                             np.testing.assert_array_equal(active, np.isin(e['action'], [1, 2]))
                             np.testing.assert_array_equal(e['rival'][active], z['peer'][active])
                             np.testing.assert_array_equal(z['base'], s['wish'] - e['penalty'])
                             self.assertTrue((z['count'] <= 2).all() and (z['duration'] <= 5).all())
+                    if arm in ('B', 'T'):
+                        self.assertGreater(starts, 0)
                     self.assertTrue(np.isfinite(clocks).all())
                     lead = clocks[[at[m] for m in r['marks']]].min(2).T
                     np.testing.assert_array_equal(lead, r['lead'])

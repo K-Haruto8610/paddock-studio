@@ -595,7 +595,7 @@ class Motion:
                 # 方策で既に下げた分までを除く。相手への反応と実現した消耗は対象外。
                 penalty -= np.minimum(policy_brake, penalty)
         else:
-            penalty = 1.4 * (1 - energy) ** 2
+            penalty = None
 
         rival = side
         if self.response is not None:
@@ -619,7 +619,12 @@ class Motion:
                 duel &= ready & _at(ready, side) & pressing
             ease = parallel & (decision < .45) & (_at(v, side) >= v - .5)
             delta = .45 * duel - .35 * ease
-        aim = target + delta + .85 * early + .5 * follow - .25 * wait - penalty
+        aim = target + delta + .85 * early + .5 * follow - .25 * wait
+        if penalty is None:
+            # 旧余力の係数は recalibration_fit がこの式で切り替える。
+            aim = aim - 1.4 * (1 - energy) ** 2
+        else:
+            aim = aim - penalty
         if self.ground is not None:
             aim = self.ground.adjust(aim, v, lane, curvature, x)
         wanted_v = limit_speed(v, aim, x, energy)
