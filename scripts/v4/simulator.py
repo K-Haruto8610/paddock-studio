@@ -29,6 +29,7 @@ import courses as cs  # noqa: E402
 import crossings  # noqa: E402
 import elevation as el  # noqa: E402
 import locality as lc  # noqa: E402
+import break_tactics as bt  # noqa: E402
 from locality import vars_of  # noqa: E402
 
 ps.ABILITY = list(cc.ABILITY_C)
@@ -515,6 +516,11 @@ def chase_adjustment(x, energy, active, turn4):
     return np.where(eligible, .85 * lag * effort, 0.)
 
 
+def limit_speed(v, aim, x, energy):
+    """実際の加減速限界。隣馬に応じる前の見積もりにも同じ上限を使う。"""
+    return v + np.clip(aim - v, -2., np.where(x < 20., 6., .35 + .85 * energy))
+
+
 class Motion:
     """全馬のスナップショットから希望を作り、競合を解決した後にだけ次の状態を確定する。"""
 
@@ -533,6 +539,7 @@ class Motion:
         self.use_outside = self.use_sweep = True
         self.lane_bias = None
         self._observe = False
+        self.arm = self.response = self.old_urge = None
 
     def start_lane_bias(self, variant):
         """馬番の診断だけで、残り600mまでの外回りと、内への移動を拒否された回数を記録する。"""
@@ -562,7 +569,8 @@ class Motion:
         dx = x[:, None, :] - x[:, :, None]
         dl = lane[:, None, :] - lane[:, :, None]
         pair = active[:, None, :] & active[:, :, None]
-        side = _nearest(abs(dx), pair & (abs(dl) == 1) & (abs(dx) < 2.5), self.nums)
+        adjacent = pair & (abs(dl) == 1) & (abs(dx) < 2.5)
+        side = _nearest(abs(dx), adjacent, self.nums)
         front = _nearest(dx, pair & (dl == 0) & (dx > 0), self.nums)
         if self.use_sweep:
             sweep = _nearest(abs(dx), pair & (dl > 0) & (dl <= 2) & (dx >= -5.) & (dx <= 2.)
@@ -570,26 +578,15 @@ class Motion:
         else:
             # 捲りの不在から競り・控えと進路選択も決め直す。
             sweep = np.full_like(side, -1)
-        parallel = (side >= 0) & (sweep < 0) & (x < .5 * self.distance)
-        duel = parallel & (urge >= .55) & (energy > .4) & (_at(v, side) >= v - .5)
-        if self.mutual_min is not None:
-            # 横並びだけでは競らない。両馬が競れる状態で、後ろの相手なら迫っている場合に限る。
-            ready = ((x >= 20.) & (x < .5 * self.distance) & (energy > .4)
-                     & (urge >= self.mutual_min) & (sweep < 0))
-            pressing = (_at(x, side) >= x) | (_at(v, side) > v)
-            duel &= ready & _at(ready, side) & pressing
-        ease = parallel & (urge < .45) & (_at(v, side) >= v - .5)
         challenge = (sweep >= 0) & (energy > .35)
         early = challenge & (urge >= .7)
         follow = challenge & ~early & (urge >= .4)
         wait = (sweep >= 0) & ~(follow | early)
 
-        aim = target + .45 * duel - .35 * ease + .85 * early + .5 * follow - .25 * wait
         # 直前の余力と当日の馬場負荷で、踏み直せる量を制限する。
         if self.load is not None:
             # 前秒までの超過と踏み直しだけを使う。旧余力による二乗減速は併用しない。
             penalty = 1.4 * np.minimum(self.load, 1.)
-            aim = aim - penalty
         elif self.excess_only:
             # 標準ラップが含むと仮定した基礎消耗を、速度の減点でだけ除く。
             excess = np.maximum(0., 1 - energy - BASE_EFFORT * x / self.distance)
@@ -597,12 +594,35 @@ class Motion:
             if policy_brake is not None:
                 # 方策で既に下げた分までを除く。相手への反応と実現した消耗は対象外。
                 penalty -= np.minimum(policy_brake, penalty)
-            aim = aim - penalty
         else:
-            aim = aim - 1.4 * (1 - energy) ** 2
+            penalty = 1.4 * (1 - energy) ** 2
+
+        rival = side
+        if self.response is not None:
+            delta, rival, response = self.response.choose(
+                x=x, v=v, lane=lane, energy=energy, distance=self.distance, active=active,
+                adjacent=adjacent, dx=dx, side=side, front=front, sweep=sweep, aim_lane=aim_lane,
+                ratio=1. + abs(curvature) * SLOT_M * lane, base=target - penalty, observe=self._observe)
+            duel, ease = delta > 0., delta < 0.
+        else:
+            # A のみ旧反応に発馬用の値を渡す。捲りと進路の優先度は戦法から決める。
+            decision = urge
+            if self.arm == 'A':
+                decision = .5 + (self.old_urge - .5) * (1. / (1. + (x / 100.) ** 2))
+            parallel = (side >= 0) & (sweep < 0) & (x < .5 * self.distance) & (self.arm != 'N')
+            duel = parallel & (decision >= .55) & (energy > .4) & (_at(v, side) >= v - .5)
+            if self.mutual_min is not None:
+                # 横並びだけでは競らない。両馬が競れる状態で、後ろの相手なら迫っている場合に限る。
+                ready = ((x >= 20.) & (x < .5 * self.distance) & (energy > .4)
+                         & (urge >= self.mutual_min) & (sweep < 0))
+                pressing = (_at(x, side) >= x) | (_at(v, side) > v)
+                duel &= ready & _at(ready, side) & pressing
+            ease = parallel & (decision < .45) & (_at(v, side) >= v - .5)
+            delta = .45 * duel - .35 * ease
+        aim = target + delta + .85 * early + .5 * follow - .25 * wait - penalty
         if self.ground is not None:
             aim = self.ground.adjust(aim, v, lane, curvature, x)
-        wanted_v = v + np.clip(aim - v, -2., np.where(x < 20., 6., .35 + .85 * energy))
+        wanted_v = limit_speed(v, aim, x, energy)
         close = (front >= 0) & (_at(x, front) - x < 6. + np.maximum(wanted_v - _at(v, front), 0.))
         pass_out = close & (wanted_v > _at(v, front)) & (energy > .3) & ~wait
         inward = (lane > aim_lane) & ~pass_out & ~follow & ~early
@@ -648,7 +668,7 @@ class Motion:
             self.reserve = np.maximum(energy - spent, 0.)
         self.x, self.v, self.lane = np.minimum(x + advance, self.distance), speed, taken
         action = np.select([duel, ease, early, follow, wait], [1, 2, 3, 4, 5], default=0)
-        event = dict(advance=advance, action=action, rival=np.where(sweep >= 0, sweep, side),
+        event = dict(advance=advance, action=action, rival=np.where(sweep >= 0, sweep, rival),
                      front=front, denied=denied, brake=brake, wanted=wanted, wantedSpeed=wanted_v,
                      outside=outside, restart=restart)
         if self.load is not None:
@@ -658,6 +678,10 @@ class Motion:
             event.update(side=side, sweep=sweep, aim=aim, priority=priority, free=free, taken=taken,
                          move=move, ratio=ratio, duration=duration, pass_out=pass_out, inward=inward,
                          penalty=penalty if self.excess_only else 1.4 * (1 - energy) ** 2)
+            if self.arm is not None:
+                event['delta'] = delta
+                if self.response is not None:
+                    event['response'] = response
         return event
 
 
@@ -774,7 +798,8 @@ class Sim:
         field：発走前の列の表（既定は遷移表のそのレースの行。公開する将来のレースは出馬表から作ったもの）。
         intervention は (発走後の整数秒, 馬番, 希望速度の増減 m/s)。trace_sample は追跡する試行番号。
         研究専用の locality と、記録用の observer・observe_passage・intervention_sample は毎走消費する。
-        後者3つは sustain + intent とその passage 条件に限る。公開データには加えない。"""
+        後者3つは sustain + intent とその passage 条件に限る。公開データには加えない。
+        研究専用の break_tactics は同じく毎走消費し、passage の展開別走行に限る。"""
         # 研究用の指定はこの1レースで消費し、同じ個体で次のレースに引き継がない。
         variant = vars(self).pop('dynamics', 'base')
         missing = object()
@@ -787,8 +812,12 @@ class Sim:
         observer = vars(self).pop('observer', missing)
         shadow = vars(self).pop('observe_passage', missing)
         probe = vars(self).pop('intervention_sample', missing)
+        arm = vars(self).pop('break_tactics', missing)
+        separate = arm is not missing
         passage = locality is not missing
         observe = observer is not missing
+        if separate and (not isinstance(arm, str) or arm not in bt.ARMS or not passage or regime is None):
+            raise ValueError('発馬と道中の分離は passage の展開別走行と登録済み6条件専用です')
         if passage or observe or shadow is not missing or probe is not missing:
             if (not isinstance(variant, str) or variant != 'sustain'
                     or not isinstance(spread, str) or spread != 'intent'
@@ -971,19 +1000,22 @@ class Sim:
         eps = [self._noise(cls, K, n, rng, sample) for cls in classes]
         vals = dict(fig_mean=fig.reshape(-1), perf_rho=rho.reshape(-1),
                     **self._seg_vals(segs[0], D, 0., bounds[1], K * n))
-        opening = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0'] + eps[0]
+        opening_mean = self.pol['S0'].dynamic(vals).reshape(K, n) + eff['S0']
+        opening = opening_mean + eps[0]
         # S0 は予め達成される秒差ではない。併走相手への反応と発馬の速度差に使う。
         if passage or shadow:
             plan = lc.Passage(self, race, base, bounds, classes, segs, eff, eps, rho, pmean,
-                              opening, intent, fig_pre, b_fast, edge, pace_hint, late_hint)
-        if passage:
+                              opening, intent, fig_pre, b_fast, edge, pace_hint, late_hint,
+                              opening_mean=opening_mean if separate else None)
+        race_reference = not passage or arm in bt.RACE_REFERENCE
+        if not race_reference:
             urge, opening_speed = plan.urge, plan.speed
         else:
             center = np.median(opening, axis=1, keepdims=True)
             tendency = -.65 * (opening - center)
             intent_shift = .13 * intent[None, :]
             urge = np.clip(.5 + tendency + intent_shift, 0., 1.)
-        if not passage and ('G' in switches or 'P' in switches):
+        if race_reference and ('G' in switches or 'P' in switches):
             if 'G' in switches:
                 # 発馬時の速度差を滑らかにする。相手への反応は各秒の開始時に決める。
                 opening_speed = .9 * np.tanh(2. * (tendency + intent_shift))
@@ -1000,6 +1032,22 @@ class Sim:
             ground = LoadState(code, nums, field.attrs['track'], D, K)
         motion = Motion(nums, K, D, ground)
         motion._observe = observe
+        acceleration = opening_adjustment
+        if separate:
+            # 発馬誤差を引き戻さず、その加算前の値から全条件共通の戦法を一度だけ決める。
+            strategy, _ = lc.opening_intent(opening_mean, plan.reference[0], intent[None, :])
+            break_end = min(200., bounds[1])
+            motion.arm = arm
+            if race_reference:
+                plan.urge, plan.speed, plan.peak = urge, opening_speed, opening_peak
+            if arm in bt.SHORT:
+                # 走行用の速度分だけを本人の終了時に破棄。発走前の照合用控えとは共有しない。
+                plan.urge, plan.speed = strategy, opening_speed.copy()
+                acceleration = bt.short_adjustment
+            if arm == 'A':
+                motion.old_urge = urge
+            if arm in bt.RESPOND:
+                motion.response = bt.Response(strategy, break_end, limit_speed)
         if lane_bias is not missing:
             motion.start_lane_bias(lane_bias)
         if realized_load:
@@ -1033,10 +1081,11 @@ class Sim:
                     habits[j] = np.rint(np.clip(habit[corner[0]], 0., n - 1))
         if observe:
             # 対照と候補専用。乱数器・方策・Sim 本体や書き込み可能な内部状態は渡さない。
+            start = (dict(arm=arm, strategy=strategy, break_end=break_end, prior=prior) if separate else
+                     dict(opening=opening, opening_speed=opening_speed, urge=urge, eps=eps))
             fixed = lc.snapshot(dict(nums=nums, posts=posts, marks=marks, bounds=bounds, at=at, D=D, K=K,
                                      n=n, classes=classes, pts=pts, pace_hint=pace_hint, late_hint=late_hint,
-                                     std600=std600, opening=opening, opening_speed=opening_speed, urge=urge,
-                                     intent=intent, eps=eps, rho=rho, eff=eff, stat=stat, fig_pre=fig_pre,
+                                     std600=std600, **start, intent=intent, rho=rho, eff=eff, stat=stat, fig_pre=fig_pre,
                                      b_fast=b_fast, edge=edge, pmean=pmean, code=code, segs=segs,
                                      m2_k=self.m2_k, d2=p2['d2'], habits=None if passage else habits,
                                      course=SimpleNamespace(distance=D, step=course.step, turn=course.turn)))
@@ -1055,7 +1104,7 @@ class Sim:
                 theta = lc.signed_turn(course, x)
             if passage or shadow:
                 local_current = plan.update(seg, active, clocks, at, marks, lead, early)
-                local_step = plan.choose(x, lane, seg, nominal, theta, local_current, opening_adjustment, observe=observe)
+                local_step = plan.choose(x, lane, seg, nominal, theta, local_current, acceleration, observe=observe)
             if passage:
                 target, step_urge, aim_lane, policy = local_step
             else:
