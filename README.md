@@ -34,7 +34,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 単勝人気との差の診断 2027-01-02 | [どの情報が足りないか](docs/forecast/2027-01-02-market-gap.md) |
 | K4 能力の情報 2027-01-02 | [事前登録](docs/forecast/2027-01-02-ability-prereg.md) ／ [1 回目（該当なし）](docs/forecast/2027-01-02-ability.md) ／ [2 回目の登録](docs/forecast/2027-01-02-ability-try2-prereg.md) ／ [採点の計算式](docs/forecast/2027-01-02-ability-scoring-prereg.md) ／ [2 回目：Q3 の固定と採点（次へ進む）](docs/forecast/2027-01-02-ability-try2.md) |
 | K11 強い馬の勝率 2027-01-02 | [診断](docs/forecast/2027-01-02-sharpness-diagnosis.md) ／ [事前登録](docs/forecast/2027-01-02-sharpness-prereg.md) ／ [Q4 の固定と採点（次へ進む）](docs/forecast/2027-01-02-sharpness.md) |
-| K3 4 角の並び 2027-01-02 | [診断](docs/forecast/2027-01-02-corner4-diagnosis.md) ／ [事前登録](docs/forecast/2027-01-02-corner4-prereg.md) ／ [1 回目（該当なし）](docs/forecast/2027-01-02-corner4.md) ／ [2 回目の登録](docs/forecast/2027-01-02-corner4-try2-prereg.md) ／ [2 回目（該当なし）](docs/forecast/2027-01-02-corner4-try2.md) ／ [最後の 1 回の登録](docs/forecast/2027-01-02-corner4-try3-prereg.md) |
+| K3 4 角の並び 2027-01-02 | [診断](docs/forecast/2027-01-02-corner4-diagnosis.md) ／ [事前登録](docs/forecast/2027-01-02-corner4-prereg.md) ／ [1 回目（該当なし）](docs/forecast/2027-01-02-corner4.md) ／ [2 回目の登録](docs/forecast/2027-01-02-corner4-try2-prereg.md) ／ [2 回目（該当なし）](docs/forecast/2027-01-02-corner4-try2.md) ／ [最後の 1 回の登録](docs/forecast/2027-01-02-corner4-try3-prereg.md) ／ [Q5e の固定](docs/forecast/2027-01-02-corner4-try3.md) |
 | 馬同士の動きと展開予想 | [開発方針](NEXT_SESSION.md#展開予想の開発方針) ／ [3頭の進路と検証の例](tasks/reference.md#展開予想) |
 | 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
 | エージェントの起動前検査、機械用委任票、実行証拠と署名 | [PC からの起動と独立検収](docs/agent-discipline.md) |
