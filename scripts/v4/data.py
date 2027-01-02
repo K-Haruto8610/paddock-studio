@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 from build_forecasts import settings, number, clean  # noqa: E402
 import pace_model as pm  # noqa: E402
+from forecast_dates import card_day, year_for  # noqa: E402
 import diagnose_margins as dm  # noqa: E402
 import courses as cs  # noqa: E402
 
@@ -48,6 +49,7 @@ SEP_NAMES = {'()': 'ab', '': 'none', ',': 'comma', '-': 'dash', '=': 'eq'}
 
 # ---------------------------------------------------------------- v3（b8ec400）の移植。読む列を足した以外は変えていない
 def load(today_s):
+    year = year_for(card_day(today_s))
     c = pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
     laps = ','.join(f'r.LAP_TIME{i}' for i in range(1, 26))
     with c.cursor() as q:
@@ -60,9 +62,9 @@ def load(today_s):
           u.KISHU_CODE,u.KISHUMEI_RYAKUSHO,u.HENKOMAE_KISHU_CODE,u.KISHU_MINARAI_CODE,
           u.CHOKYOSHI_CODE,u.CHOKYOSHIMEI_RYAKUSHO,u.BATAIJU
           FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
-          WHERE r.KAISAI_NEN BETWEEN '2020' AND '2026'
+          WHERE r.KAISAI_NEN BETWEEN '2020' AND %s
           AND r.KEIBAJO_CODE BETWEEN '01' AND '10' AND r.TRACK_CODE BETWEEN '10' AND '29'
-          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""")
+          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""", (year,))
         rows = pd.DataFrame(q.fetchall())
     c.close()
     rows['date'] = rows.KAISAI_NEN + rows.KAISAI_GAPPI
@@ -368,7 +370,7 @@ def main():
     races, runs, rows = build(all_rows.copy())
     races, runs, info = extend(all_rows, rows, races, runs)
     import rating_index as ri
-    rt = ri.ratings(ri.load_runs(today_s))
+    rt = ri.ratings(ri.load_card_runs(today_s))
     runs = runs.merge(rt[['RACE_CODE', 'UMABAN', 'rating_pre']], on=['RACE_CODE', 'UMABAN'], how='left')
     runs = runs[list(RUNS_SCHEMA)]
     races.to_pickle(OUT / 'races.pkl')

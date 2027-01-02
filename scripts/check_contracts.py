@@ -12,8 +12,12 @@ REQUIRED = {      # ファイル → {関数: 必ず渡す引数}
     'v4/regime_replay.py': {'save_replays': ['scale', 'h']},
     'v4/regime_card.py': {'generate': ['K', 'seed', 'leader']},
     'v4/tahara_pair.py': {'condition': ['numbers', 'leader'], 'record': ['source_path', 'card_path', 'archive']},
-    'v4/c_card.py': {'fields': ['codes', 'going'], 'run_tables': ['blank', 'going']},
-    'pace_model.py': {'race_output': ['gi_bands', 'shown', 'margins'], 'upcoming_rows': ['rating_state']},
+    'v4/c_card.py': {'fields': ['today_s', 'codes', 'going'], 'run_tables': ['today_s', 'blank', 'going'],
+                     'age_groups': ['day'], 'ability_rows': ['day']},
+    'v4/data.py': {'load': ['today_s']},
+    'rating_index.py': {'load_runs': ['today_s'], 'load_card_runs': ['today_s']},
+    'pace_model.py': {'load_frame': ['today_s'], 'load_history': ['today_s'],
+                      'race_output': ['gi_bands', 'shown', 'margins'], 'upcoming_rows': ['rating_state']},
 }
 ONE_PLACE = {'PACE_BANDS': {'v4/simulator.py', 'pace_model.py', 'experiment_f3_stamina.py', 'retro_gi_report.py'}}      # 全レース共通の基準と明示して使うファイル（後ろの 2 つは測定の記録）
 

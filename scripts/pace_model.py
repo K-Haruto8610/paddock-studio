@@ -22,6 +22,7 @@ from lightgbm import LGBMRegressor
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_forecasts import settings, number, clean, load_upcoming_entries  # noqa: E402
 import rating_index as ri  # noqa: E402
+from forecast_dates import history_mask, race_day, year_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = 'paddock.pace-forecast/v1'
@@ -106,6 +107,7 @@ def parse_passing(text):
 
 
 def load_frame(today_s):
+    year = year_for(today_s)
     c = pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
     with c.cursor() as q:
         q.execute("""SELECT r.RACE_CODE,r.KAISAI_NEN,r.KAISAI_GAPPI,r.KEIBAJO_CODE,r.KYOSOMEI_HONDAI,
@@ -114,14 +116,14 @@ def load_frame(today_s):
           u.UMABAN,u.WAKUBAN,u.KETTO_TOROKU_BANGO,u.BAMEI,u.BLINKER_SHIYO_KUBUN,u.BAREI,u.FUTAN_JURYO,
           u.CORNER1_JUNI,u.CORNER2_JUNI,u.CORNER3_JUNI,u.CORNER4_JUNI,u.KOHAN_3F,u.IJO_KUBUN_CODE,u.SOHA_TIME,u.TIME_SA
           FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
-          WHERE r.KAISAI_NEN BETWEEN '2020' AND '2026'
+          WHERE r.KAISAI_NEN BETWEEN '2020' AND %s
           AND r.KEIBAJO_CODE BETWEEN '01' AND '10' AND r.TRACK_CODE BETWEEN '10' AND '29'
-          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""")
+          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""", (year,))
         rows = q.fetchall()
     c.close()
     d = pd.DataFrame(rows)
     d['date'] = d.KAISAI_NEN + d.KAISAI_GAPPI
-    d = d[d.date < today_s]  # pre-race cards have no results: never history or training rows
+    d = d[history_mask(d.date, today_s)]  # pre-race cards have no results: never history or training rows
     # Named races only. Adding the unnamed ordinary races (about 3.7x the rows) was tested on 2026-11-13 and
     # made the named-race validation worse (finish-order corr 0.205 -> 0.192): lower classes run differently.
     d = d[d.BAMEI.map(clean) & d.KYOSOMEI_HONDAI.map(clean)].copy()
@@ -224,18 +226,19 @@ def jockey_name(s):
 def load_history(today_s):
     """One row per run of every race (named or not) since 2020 before today_s, with jockey / class / margin /
     first-corner position / finish. Same venue, track and abnormal-result filters as load_frame."""
+    year = year_for(today_s)
     c = pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
     with c.cursor() as q:
         q.execute("""SELECT r.RACE_CODE,r.KAISAI_NEN,r.KAISAI_GAPPI,r.GRADE_CODE,r.KYOSO_JOKEN_CODE_SAIJAKUNEN,r.SHUSSO_TOSU,
           u.UMABAN,u.KETTO_TOROKU_BANGO,u.KISHUMEI_RYAKUSHO,u.CORNER1_JUNI,u.KAKUTEI_CHAKUJUN,u.TIME_SA,u.IJO_KUBUN_CODE
           FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
-          WHERE r.KAISAI_NEN BETWEEN '2020' AND '2026'
+          WHERE r.KAISAI_NEN BETWEEN '2020' AND %s
           AND r.KEIBAJO_CODE BETWEEN '01' AND '10' AND r.TRACK_CODE BETWEEN '10' AND '29'
-          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""")
+          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""", (year,))
         h = pd.DataFrame(q.fetchall())
     c.close()
     h['date'] = h.KAISAI_NEN + h.KAISAI_GAPPI
-    h = h[h.date < today_s]
+    h = h[history_mask(h.date, today_s)]
     h = h[h.IJO_KUBUN_CODE.fillna('0').str.strip().isin(['', '0', '3', '4', '5', '6', '7'])]
     h = h.drop_duplicates(['RACE_CODE', 'UMABAN']).reset_index(drop=True)
     h['UMABAN'] = h.UMABAN.map(number)  # numeric like the training frame, so the merge keys match
@@ -1419,6 +1422,7 @@ def stored_forecast(args, today_s, d, rating_state):
     snaps = [s for s in load_upcoming_entries(args.entries_dir, today_s) if s['raceId'] == args.race]
     if len(snaps) != 1:
         raise SystemExit(f'{args.race}: no declared card in {args.entries_dir}')
+    race_day(args.race, snaps[0]['race']['date'])
     report = json.loads((ROOT / 'models' / 'pace' / 'report.json').read_text(encoding='utf-8'))
     if report['version'] != VERSION:
         raise SystemExit(f"models/pace is v{report['version']}, the code is v{VERSION}")
@@ -1434,7 +1438,7 @@ def stored_forecast(args, today_s, d, rating_state):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--today', help='YYYY-MM-DD; rows on/after it are not history (default: today)')
+    ap.add_argument('--today', help='YYYY-MM-DD; rows on/after it are not history (required for --race)')
     ap.add_argument('--forecasts', default=str(ROOT / 'public' / 'data' / 'forecasts.json'))
     ap.add_argument('--entries-dir', default=str(ROOT / 'data' / 'entries'))
     ap.add_argument('--out', default=str(ROOT / 'public' / 'data' / 'pace_forecasts.json'))
@@ -1443,7 +1447,10 @@ def main():
     ap.add_argument('--raw-rows', type=int, help='with --frame: the DB rows the frame was cut from (for excludedRows)')
     ap.add_argument('--race', help='only this declared race, with the stored models (models/pace): the v2.0 prior of the v4 simulator (P2)')
     args = ap.parse_args()
-    today_s = (args.today or date.today().isoformat()).replace('-', '')
+    if args.race is not None:
+        today_s = race_day(args.race, args.today)
+    else:  # 対象走を指定しない既存の学習用 CLI
+        today_s = (args.today or date.today().isoformat()).replace('-', '')
     if args.frame:
         d = pd.read_pickle(args.frame)
         d = d[[k for k in d if not (k.startswith('past') or k in ('starts', 'rating_pre'))]]

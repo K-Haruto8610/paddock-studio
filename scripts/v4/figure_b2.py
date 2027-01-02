@@ -659,7 +659,7 @@ def checks():
     p = b1['predictive']
     b1['pass'] = bool(p['pass_literal_all_runs'] and p['pass_prior_runs_only'] and b1['truncation_a_all_identical'] and b1['truncation_b_all_identical'] and b1['leak_all_zero'])
     # ---- F-24（p vs u）
-    perf = ri.ratings(ci.load_runs())[['RACE_CODE', 'UMABAN', 'perf']].astype({'UMABAN': int})
+    perf = ri.ratings(ci.cached_runs())[['RACE_CODE', 'UMABAN', 'perf']].astype({'UMABAN': int})
     f3 = fig2.merge(perf, on=['RACE_CODE', 'UMABAN'], how='left')
     lead = np.empty(len(f3))
     lead[D.orig] = fi.lead_rate_pre(D)
