@@ -13,7 +13,7 @@ spec.loader.exec_module(cv)
 
 def good():
     rows = {k: [0.02 * s, *sorted((0.01 * s, 0.03 * s))] for k, s in cv.ROWS.items()}
-    return {"task": "K2", "kind": "採否", "verdict": "採用", "period": ["2027-01-01", "2027-12-31"],
+    return {"task": "K2", "kind": "採否", "verdict": "採用", "seeds": 5, "period": ["2027-01-01", "2027-12-31"],
             "scopes": {"all": {"races": 2000, "rows": rows}, "op": {"races": 200, "rows": copy.deepcopy(rows)}}}
 
 
@@ -82,6 +82,12 @@ class Verdict(unittest.TestCase):
         rejected = {}
         self.assertEqual([bool(cv.check_text(text, rejected)) for _ in range(3)], [False, False, True])
         self.assertEqual(cv.check_text(text.replace('"K2"', '"K3"'), rejected), [])
+
+    def test_single_seed_cannot_decide(self):
+        for seeds in (1, None, True, 4):
+            b = good()
+            b["seeds"] = seeds
+            self.assertTrue(cv.check_block(b))
 
     def test_task_number_required(self):
         b = good()

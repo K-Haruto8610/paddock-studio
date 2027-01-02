@@ -4,7 +4,7 @@ docs/forecast/ の報告（design.md と *-prereg.md を除く）は、次の書
 採否の条件はこのファイルに置き、候補の差分と同じ PR で変えない。
 
   ```paddock-verdict
-  {"task": "K2", "kind": "採否", "verdict": "不採用", "period": ["2025-06-01", "2026-11-29"],
+  {"task": "K2", "kind": "採否", "verdict": "不採用", "seeds": 5, "period": ["2025-06-01", "2026-11-29"],
    "scopes": {"all": {"races": 4212, "rows": {"first_tau:past": [差, 95%下端, 95%上端], ...}}, "op": {...}}}
   ```
 
@@ -24,6 +24,7 @@ from pathlib import Path
 ROWS = {"first_tau:past": 1, "c4_tau:past": 1, "fin_tau:ability": 1, "win_ll:ability": -1, "brier3:ability": -1,
         "win_ll:direct": -1, "fin_tau:v4": 1, "win_ll:v4": -1}
 MIN_RACES = {"all": 1000, "op": 150}
+MIN_SEEDS = 5              # 値は 5 系列以上の平均。OP 以上の τ は乱数だけで標準偏差 0.006 ほど動く
 MAX_REJECTED = 2           # 同じ作業番号の不採用がこれを超えたら、係数を変えて続けずに設計へ戻す
 DIRECT_MARGIN = 0.005      # 展開を経由したことで失ってよい勝ち馬の対数損失（95%区間の悪化側の端）
 BLOCK = re.compile(r"^```paddock-verdict\n(.*?)^```", re.S | re.M)
@@ -79,6 +80,8 @@ def check_block(block):
         return errors
     if block["kind"] == "探索":
         return [] if block.get("verdict") == "採否なし" else ["探索の verdict は「採否なし」"]
+    if type(block.get("seeds")) is not int or block["seeds"] < MIN_SEEDS:
+        return [f"seeds（乱数の系列数）は {MIN_SEEDS} 以上"]
     missed = failures(scopes)
     want = "不採用" if missed else "採用"
     if block.get("verdict") != want:
