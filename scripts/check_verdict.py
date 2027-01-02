@@ -11,6 +11,9 @@ docs/forecast/ の報告（design.md と *-prereg.md を除く）は、次の書
 行の名前は「指標:比較相手」、値は候補から比較相手を引いた差。欠けた行、直前の研究版だけとの比較は受け付けない。
 同じ task（設計書 5 節の作業番号）の不採用は 2 件まで。3 件目は受け付けない（設計に戻す）。
 kind が「段階」の報告は、最初の角の段（stage は first）だけを判定し、verdict は「次へ進む」か「不採用」。採用は名乗れない。
+展開ごとの勝率の平均を直接予測に合わせた案は "matched": true と書き、行 "win_ll_given_first:direct"（実際の最初の角を
+渡したときの勝ち馬の損失 − 直接予測）を足す。合わせた案は win_ll:direct を作り方だけで満たすため、この行の全競走の
+区間の上端が 0 より下であることを代わりに求める。合わせたのに書かない案は査読で落とす。
 kind が「探索」の報告は採否を名乗れない（verdict は「採否なし」だけ）。標準ライブラリだけで動く。
 """
 import argparse
@@ -21,9 +24,10 @@ import sys
 from pathlib import Path
 
 # 指標：大きいほどよい＝+1、小さいほどよい＝−1。比較相手：past 過去の先行順だけ、ability 能力だけ、
-# direct 展開を経由しない直接予測（同じ発走前情報）、v4 当日用の固定版。
+# direct 展開を経由しない直接予測（同じ発走前情報）、v4 当日用の固定版（対数損失は勝率を 0.6 乗してならした v4）。
 ROWS = {"first_tau:past": 1, "c4_tau:past": 1, "fin_tau:ability": 1, "win_ll:ability": -1, "brier3:ability": -1,
         "win_ll:direct": -1, "fin_tau:v4": 1, "win_ll:v4": -1}
+MATCHED_ROW = "win_ll_given_first:direct"
 MIN_RACES = {"all": 1000, "op": 150}
 MIN_SEEDS = 5              # 値は 5 系列以上の平均。OP 以上の τ は乱数だけで標準偏差 0.006 ほど動く
 MAX_REJECTED = 2           # 同じ作業番号の不採用がこれを超えたら、係数を変えて続けずに設計へ戻す
@@ -73,13 +77,17 @@ def stage_failures(scopes):
 
 def check_block(block):
     errors = []
+    matched = block.get("matched", False)
+    if type(matched) is not bool:
+        return ["matched は true か false"]
+    names = (*ROWS, MATCHED_ROW) if matched else tuple(ROWS)
     if not re.fullmatch(r"K\d+", str(block.get("task"))):
         return ["task は設計書 5 節の作業番号（K0 など）"]
     if block.get("kind") not in ("採否", "段階", "探索"):
         return ["kind は「採否」「段階」「探索」"]
     if block["kind"] == "段階" and block.get("stage") not in STAGES:
         return [f"stage は {'・'.join(STAGES)}"]
-    nullable = {"採否": (), "段階": STAGES.get(block.get("stage"), ()), "探索": tuple(ROWS)}[block["kind"]]
+    nullable = {"採否": (), "段階": STAGES.get(block.get("stage"), ()), "探索": names}[block["kind"]]
     scopes = block.get("scopes", {})
     for scope in MIN_RACES:
         part = scopes.get(scope)
@@ -87,9 +95,9 @@ def check_block(block):
             errors.append(f"{scope} の競走数がない")
             continue
         rows = part.get("rows", {})
-        if extra := sorted(set(rows) - set(ROWS)):
+        if extra := sorted(set(rows) - set(names)):
             errors.append(f"{scope} に登録外の行 {', '.join(extra)}")
-        for name in ROWS:
+        for name in names:
             value = rows.get(name)
             if value is None and name in rows and name in nullable:
                 continue                      # 未測定を null と明記すれば通す行
@@ -106,6 +114,8 @@ def check_block(block):
         return [f"seeds（乱数の系列数）は {MIN_SEEDS} 以上"]
     stage = block["kind"] == "段階"
     missed = (stage_failures if stage else failures)(scopes)
+    if matched and scopes["all"]["rows"][MATCHED_ROW][2] >= 0:
+        missed.append(f"all {MATCHED_ROW} の区間の上端が 0 以上（展開が予測に効いていない）")
     want = "不採用" if missed else "次へ進む" if stage else "採用"
     if block.get("verdict") != want:
         errors.append(f"数字から決まる判定は「{want}」：{'／'.join(missed) or '全条件を満たす'}")
