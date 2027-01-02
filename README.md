@@ -29,8 +29,12 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 作業の決まり、公開の手順 | [AGENTS.md](AGENTS.md) |
 | 1件ずつ作業を引き継ぐ | [現在の進捗](https://github.com/K-Haruto8610/paddock-studio/tree/task-progress) ／ [次のセッション](NEXT_SESSION.md) ／ [13件の手順](tasks/README.md) ／ [依存関係の図](tasks/workflow.md) ／ [更新と引き継ぎ](tasks/progress.md) |
 | 展開予想の再設計、作る順番、採否の条件 | [設計](docs/forecast/design.md) ／ [展開が着順に効く大きさの測定 2027-01-02](docs/forecast/2027-01-02-chain-probe.md) |
+<<<<<<< HEAD
 | K2 最初の角の並びの予測 2027-01-02 | [事前登録](docs/forecast/2027-01-02-first-corner-prereg.md) ／ [履歴補充の登録](docs/forecast/2027-01-02-first-corner-2-prereg.md) ／ [交差検証・固定案の採点（不採用）](docs/forecast/2027-01-02-first-corner.md) |
 | K2 2 回目　ゴールの段にも同じ情報を渡す 2027-01-02 | [事前登録](docs/forecast/2027-01-02-first-corner-try2-prereg.md) ／ [固定案 P2 の採点と展開別の勝率（次へ進む）](docs/forecast/2027-01-02-first-corner-try2.md) |
+=======
+| 単勝人気との差の診断 2027-01-02 | [どの情報が足りないか](docs/forecast/2027-01-02-market-gap.md) |
+>>>>>>> origin/claude/forecast-redesign
 | 馬同士の動きと展開予想 | [開発方針](NEXT_SESSION.md#展開予想の開発方針) ／ [3頭の進路と検証の例](tasks/reference.md#展開予想) |
 | 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
 | エージェントの起動前検査、機械用委任票、実行証拠と署名 | [PC からの起動と独立検収](docs/agent-discipline.md) |
