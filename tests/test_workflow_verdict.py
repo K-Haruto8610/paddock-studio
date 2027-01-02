@@ -108,6 +108,20 @@ class Verdict(unittest.TestCase):
             b["verdict"] = "不採用"
             self.assertEqual(cv.check_block(b), [])
 
+    def test_matched_needs_evidence_of_the_corner(self):
+        b = good()
+        b["matched"] = True
+        self.assertTrue(cv.check_block(b))                       # 行が無い
+        for part in b["scopes"].values():
+            part["rows"][cv.MATCHED_ROW] = [-0.10, -0.12, -0.08]
+        self.assertEqual(cv.check_block(b), [])
+        b["scopes"]["all"]["rows"][cv.MATCHED_ROW] = [-0.001, -0.004, 0.002]
+        self.assertTrue(cv.check_block(b))
+        b["verdict"] = "不採用"
+        self.assertEqual(cv.check_block(b), [])
+        del b["matched"]
+        self.assertTrue(cv.check_block(b))                       # 合わせた案の行だけを書いた
+
     def test_single_seed_cannot_decide(self):
         for seeds in (1, None, True, 4):
             b = good()
