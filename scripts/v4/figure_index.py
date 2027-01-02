@@ -47,8 +47,8 @@ TORCH_DT = torch.float64
 
 # ------------------------------------------------------------------------------------------------ データ
 def load_ageg():
-    """レースごとの年齢群（context_index.KEYS の ageg）とレース番号。context_index.load_runs のキャッシュ（DB は読まない）から。"""
-    c = ci.load_runs()[['RACE_CODE', 'ageg', 'RACE_BANGO']].drop_duplicates('RACE_CODE').set_index('RACE_CODE')
+    """レースごとの年齢群（context_index.KEYS の ageg）とレース番号。context_index.cached_runs のキャッシュ（DB は読まない）から。"""
+    c = ci.cached_runs()[['RACE_CODE', 'ageg', 'RACE_BANGO']].drop_duplicates('RACE_CODE').set_index('RACE_CODE')
     return c
 
 
@@ -66,7 +66,7 @@ class Data:
         t = races[['date', 'venue', 'track', 'surface', 'distance', 'cls', 'going', 'early3', 'field']].copy()
         missing = t.index.difference(ageg.index)
         if len(missing):       # 黙って「古馬」にしない（2026-12-14：11/15 で止まったキャッシュのまま、以後の 2 歳戦が古馬の基準で計算されていた）
-            raise ValueError(f'年齢群の無いレースが {len(missing)}（{missing.min()}〜{missing.max()}）。context_index.load_runs(refresh=True) でキャッシュを作り直す')
+            raise ValueError(f'年齢群の無いレースが {len(missing)}（{missing.min()}〜{missing.max()}）。context_index.load_runs(today_s, refresh=True) でキャッシュを作り直す')
         t['ageg'] = ageg.ageg.reindex(t.index).astype(int)
         t['race_no'] = ageg.RACE_BANGO.reindex(t.index)
         ok = r.normal & (r.fin == 1)
@@ -692,7 +692,7 @@ def checks(D, runs, races, ageg, models, outs, fig, out_path):
     pr['pass_prior_runs_only'] = bool(all(pass_pos_sub.values()) and all(pass_ew.values()))
     res['predictive'] = pr
     # ---- F-24（逃げ馬の脚質の漏れ）
-    perf = ri.ratings(ci.load_runs())[['RACE_CODE', 'UMABAN', 'perf']].astype({'UMABAN': int})
+    perf = ri.ratings(ci.cached_runs())[['RACE_CODE', 'UMABAN', 'perf']].astype({'UMABAN': int})
     fig = fig.merge(perf, on=['RACE_CODE', 'UMABAN'], how='left')
     lead = np.empty(len(fig))
     lead[D.orig] = lead_rate_pre(D)

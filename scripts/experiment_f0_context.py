@@ -55,7 +55,7 @@ def cmd_db(_):
     ov['time_ok'] = ov.SOHA_TIME.map(pm.soha_seconds).notna()
     ov['l3_ok'] = pd.to_numeric(ov.KOHAN_3F, errors='coerce').between(280, 500)
     ov['c4_ok'] = pd.to_numeric(ov.CORNER4_JUNI, errors='coerce').between(1, 30)
-    runs = ci.load_runs()
+    runs = ci.cached_runs()
     jra = runs[['date', 'KETTO_TOROKU_BANGO', 'RACE_CODE', 'UMABAN']].rename(columns={'KETTO_TOROKU_BANGO': 'horse'})
     ov_last = ov.sort_values('date').drop_duplicates(['horse', 'date'])
     ovd = ov_last[['date', 'horse']].assign(ov_date=lambda x: pd.to_datetime(x.date, format='%Y%m%d')).drop(columns='date').sort_values('ov_date')
@@ -108,7 +108,7 @@ def tau_by_race(df, col, target='fin_y', min_n=5):
 
 
 def cmd_indices(_):
-    runs = ci.load_runs()
+    runs = ci.cached_runs()
     runs = runs.sort_values(['date', 'RACE_CODE', 'UMABAN']).reset_index(drop=True)
     print(f'runs {len(runs)}, races {runs.RACE_CODE.nunique()}, {runs.date.min()}..{runs.date.max()}', flush=True)
     res = {}
@@ -217,7 +217,7 @@ def cmd_indices(_):
 # --------------------------------------------------------------------------------------------------- cheap checks
 def cmd_cheap(_):
     import experiment_ewm_history as e1
-    runs = ci.load_runs().sort_values(['date', 'RACE_CODE', 'UMABAN'])
+    runs = ci.cached_runs().sort_values(['date', 'RACE_CODE', 'UMABAN'])
     g = runs.groupby('KETTO_TOROKU_BANGO')
     runs['prev_date'] = g.date.shift()
     runs['prev_distance'] = g.KYORI.shift()
@@ -250,7 +250,7 @@ def cmd_cheap(_):
 # ------------------------------------------------------------------------------------------------------- frame
 def cmd_frame(_):
     d = pd.read_pickle(FRAME)
-    runs = ci.load_runs()
+    runs = ci.cached_runs()
     c = runs.drop_duplicates('RACE_CODE')
     now = sql("""SELECT KAISAI_NEN AS y, count(*) AS races FROM race_shosai WHERE KEIBAJO_CODE BETWEEN '01' AND '10' AND TRACK_CODE BETWEEN '10' AND '29'
                  AND KAISAI_NEN BETWEEN '2020' AND '2026' GROUP BY 1 ORDER BY 1""")
