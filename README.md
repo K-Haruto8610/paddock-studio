@@ -31,6 +31,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 展開予想の再設計、作る順番、採否の条件 | [設計](docs/forecast/design.md) ／ [展開が着順に効く大きさの測定 2027-01-02](docs/forecast/2027-01-02-chain-probe.md) |
 | K2 最初の角の並びの予測 2027-01-02 | [事前登録](docs/forecast/2027-01-02-first-corner-prereg.md) ／ [履歴補充の登録](docs/forecast/2027-01-02-first-corner-2-prereg.md) ／ [交差検証・固定案の採点（不採用）](docs/forecast/2027-01-02-first-corner.md) |
 | K2 2 回目　ゴールの段にも同じ情報を渡す 2027-01-02 | [事前登録](docs/forecast/2027-01-02-first-corner-try2-prereg.md) ／ [固定案 P2 の採点と展開別の勝率（次へ進む）](docs/forecast/2027-01-02-first-corner-try2.md) |
+| K10　2026 年の L・OP・重賞 270 戦の検証 2027-01-02 | [事前登録](docs/forecast/2026-stakes-review-prereg.md) ／ [新（P2）と当日用 v4 の展開・着順の比較（探索）](docs/forecast/2026-stakes-review.md) |
 | 馬同士の動きと展開予想 | [開発方針](NEXT_SESSION.md#展開予想の開発方針) ／ [3頭の進路と検証の例](tasks/reference.md#展開予想) |
 | 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
 | エージェントの起動前検査、機械用委任票、実行証拠と署名 | [PC からの起動と独立検収](docs/agent-discipline.md) |
