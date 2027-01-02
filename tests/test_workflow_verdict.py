@@ -83,6 +83,31 @@ class Verdict(unittest.TestCase):
         self.assertEqual([bool(cv.check_text(text, rejected)) for _ in range(3)], [False, False, True])
         self.assertEqual(cv.check_text(text.replace('"K2"', '"K3"'), rejected), [])
 
+    def test_first_stage(self):
+        def stage():
+            b = good()
+            b.update(kind="段階", stage="first", verdict="次へ進む")
+            for part in b["scopes"].values():
+                part["rows"].update({"c4_tau:past": None, "fin_tau:v4": None, "win_ll:v4": None})
+            return b
+        self.assertEqual(cv.check_block(stage()), [])
+        b = stage()
+        b["verdict"] = "採用"
+        self.assertTrue(cv.check_block(b))
+        b = stage()
+        b["stage"] = "last"
+        self.assertTrue(cv.check_block(b))
+        b = stage()
+        b["scopes"]["all"]["rows"]["win_ll:ability"] = None
+        self.assertTrue(cv.check_block(b))
+        for scope, name, value in (("op", "first_tau:past", [-0.006, -0.016, 0.004]), ("all", "win_ll:direct", [0.006, 0.001, 0.01]),
+                                   ("op", "win_ll:ability", [0.01, -0.01, 0.03]), ("all", "first_tau:past", [0.001, -0.001, 0.003])):
+            b = stage()
+            b["scopes"][scope]["rows"][name] = value
+            self.assertTrue(cv.check_block(b))
+            b["verdict"] = "不採用"
+            self.assertEqual(cv.check_block(b), [])
+
     def test_single_seed_cannot_decide(self):
         for seeds in (1, None, True, 4):
             b = good()
