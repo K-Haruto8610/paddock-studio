@@ -31,6 +31,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 展開予想の再設計、作る順番、採否の条件 | [設計](docs/forecast/design.md) ／ [展開が着順に効く大きさの測定 2027-01-02](docs/forecast/2027-01-02-chain-probe.md) |
 | 展開と着順の測定を独立に検算した結果 | [K1　元報告との数値差・入力時点・前後半の比較 2027-01-02](docs/forecast/2027-01-02-chain-verify.md) |
 | 乱数5系列の独立検算と固定版v4の比較計画 | [K1　2回目の検算](docs/forecast/2027-01-02-chain-verify-2.md) ／ [K7　固定版v4の事前登録](docs/forecast/2027-01-02-v4-comparator-prereg.md) |
+| D2と当日用の固定版v4を同じ競走で比較した結果 | [K7　5系列の着順と勝率の比較 2027-01-02](docs/forecast/2027-01-02-v4-comparator.md) |
 | 馬同士の動きと展開予想 | [開発方針](NEXT_SESSION.md#展開予想の開発方針) ／ [3頭の進路と検証の例](tasks/reference.md#展開予想) |
 | 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
 | エージェントの起動前検査、機械用委任票、実行証拠と署名 | [PC からの起動と独立検収](docs/agent-discipline.md) |
