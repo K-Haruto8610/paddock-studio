@@ -10,7 +10,8 @@ from unittest.mock import MagicMock, patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, 'scripts/v4')
-import check_tables as ct
+# build_forecasts の先は制作機の設定を読む。静的な追跡の対象にせず、年境界の試験と同じく動的に読み込む。
+ct = import_module('check_tables')
 
 
 class SavedTables(unittest.TestCase):
