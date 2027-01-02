@@ -21,6 +21,7 @@
 |---|---|
 | 改修の分担・検収・引き継ぎ | [docs/change-harness.md](docs/change-harness.md) |
 | 設計の理由と方針 | `docs/design-guideline.md` |
+| 展開予想の再設計、採否の条件 | `docs/forecast/design.md` |
 | v4（シミュレーター） | `docs/race-simulator-v4-c.md`（今の形）、`docs/race-simulator-v4-design.md`（設計） |
 | v2.0（学習モデル）、公開 JSON の形式、GⅠマスター、出馬表 | `docs/pace-model.md` |
 | 3D の見た目と描画 | `docs/STYLE_GUIDE.md` |
