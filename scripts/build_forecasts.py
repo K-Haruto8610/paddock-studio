@@ -15,6 +15,7 @@ sys.path.insert(0, os.environ.get('KEIBA_SOURCE', 'C:/Users/jouza/Downloads/keib
 from backend.config import settings
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g1_master
+from forecast_dates import history_mask, race_day, year_for
 from owner_silks import attach_silks
 
 COATS = {'01':'栗毛','02':'栃栗毛','03':'鹿毛','04':'黒鹿毛','05':'青鹿毛','06':'青毛','07':'芦毛','08':'栗粕毛','09':'鹿粕毛','10':'青粕毛','11':'白毛'}
@@ -89,6 +90,7 @@ def publish_upcoming(args, today_s, d, final, features, targets, report):
     snaps = [s for s in load_upcoming_entries(args.entries_dir, today_s) if s['raceId'] == args.race]
     if len(snaps) != 1:
         raise SystemExit(f'{args.race}: no declared card in {args.entries_dir}')
+    race_day(args.race, snaps[0]['race']['date'])
     races = [upcoming_race(snaps[0], history_of(d), final, features, targets)]
     with pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor) as registrations:
         attach_silks(races, registrations)
@@ -99,12 +101,16 @@ def publish_upcoming(args, today_s, d, final, features, targets, report):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--today', help='YYYY-MM-DD; rows dated on/after it are not treated as history (default: today)')
+    ap.add_argument('--today', help='YYYY-MM-DD; rows dated on/after it are not treated as history (required for --race)')
     ap.add_argument('--entries-dir', default=str(ROOT / 'data' / 'entries'))
     ap.add_argument('--out', default=str(ROOT / 'public' / 'data' / 'forecasts.json'))
     ap.add_argument('--race', help='only this declared race, with the stored models (nothing is retrained or written under models/)')
     args = ap.parse_args()
-    today_s = (args.today or date.today().isoformat()).replace('-', '')
+    if args.race is not None:
+        today_s = race_day(args.race, args.today)
+    else:  # 対象走を指定しない既存の学習用 CLI
+        today_s = (args.today or date.today().isoformat()).replace('-', '')
+    year = year_for(today_s)
     master = g1_master.load()
     c = pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
     with c.cursor() as q:
@@ -114,15 +120,15 @@ def main():
           u.BAREI,u.FUTAN_JURYO,u.KISHUMEI_RYAKUSHO,u.CORNER1_JUNI,u.CORNER2_JUNI,
           u.CORNER3_JUNI,u.CORNER4_JUNI,u.KOHAN_3F,u.IJO_KUBUN_CODE
           FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
-          WHERE r.KAISAI_NEN BETWEEN '2020' AND '2026'
+          WHERE r.KAISAI_NEN BETWEEN '2020' AND %s
           AND r.KEIBAJO_CODE BETWEEN '01' AND '10' AND r.TRACK_CODE BETWEEN '10' AND '29'
-          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""")
+          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""", (year,))
         rows = q.fetchall()
     c.close()
     d = pd.DataFrame(rows)
     d['date'] = d.KAISAI_NEN + d.KAISAI_GAPPI
     # Rows dated today or later are pre-race cards (no results): never history, never training rows.
-    d = d[d.date < today_s]
+    d = d[history_mask(d.date, today_s)]
     d = d[d.BAMEI.map(clean) & d.KYOSOMEI_HONDAI.map(clean)].copy()
     numeric = ['KYORI','TRACK_CODE','SHUSSO_TOSU','UMABAN','WAKUBAN','BAREI','FUTAN_JURYO','ZENHAN_3F','KOHAN_3F'] + [f'CORNER{i}_JUNI' for i in range(1,5)]
     for col in numeric: d[col] = d[col].map(number)

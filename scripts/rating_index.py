@@ -14,6 +14,7 @@ Exposed per run: rating_pre, rating_conf (the weight behind it), opp_mean (the o
 import numpy as np
 import pandas as pd
 
+from forecast_dates import card_day, year_for
 from build_forecasts import settings, number  # noqa: F401  (settings: the read-only DB connection)
 
 RATING_ALPHA = 0.2   # E1's history alpha
@@ -21,17 +22,28 @@ RATING_PRIOR = 1.0   # weight of the prior (rating 0) in the shrunk mean
 NORMAL_IJO = ['', '0', '3', '4', '5', '6', '7']  # same rule as pace_model.load_frame: 1 / 2 (scratched / excluded before the race) are out
 
 
-def load_runs(today_s=None):
+def load_runs(today_s):
+    """事前予想は D 未満。retro_gi の全期間指定だけは明示的な None。"""
+    return _load_runs(today_s, None if today_s is None else year_for(today_s))
+
+
+def load_card_runs(today_s):
+    """出馬表は D+1 未満。12 月 31 日も検索上限は D の年。"""
+    return _load_runs(today_s, year_for(card_day(today_s)))
+
+
+def _load_runs(today_s, year):
     """One row per run of every JRA flat race (venue 01-10, TRACK_CODE 10-29) since 2020 with a date before `today_s` (YYYYMMDD; None = all).
     Columns: RACE_CODE, date, UMABAN, KETTO_TOROKU_BANGO, normal, KAKUTEI_CHAKUJUN. Read-only."""
     import pymysql
     c = pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
     with c.cursor() as q:
-        q.execute("""SELECT r.RACE_CODE,r.KAISAI_NEN,r.KAISAI_GAPPI,u.UMABAN,u.KETTO_TOROKU_BANGO,u.IJO_KUBUN_CODE,u.KAKUTEI_CHAKUJUN
+        years = ">= '2020'" if year is None else "BETWEEN '2020' AND %s"
+        q.execute(f"""SELECT r.RACE_CODE,r.KAISAI_NEN,r.KAISAI_GAPPI,u.UMABAN,u.KETTO_TOROKU_BANGO,u.IJO_KUBUN_CODE,u.KAKUTEI_CHAKUJUN
           FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
-          WHERE r.KAISAI_NEN BETWEEN '2020' AND '2026'
+          WHERE r.KAISAI_NEN {years}
           AND r.KEIBAJO_CODE BETWEEN '01' AND '10' AND r.TRACK_CODE BETWEEN '10' AND '29'
-          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""")
+          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""", () if year is None else (year,))
         d = pd.DataFrame(q.fetchall())
     c.close()
     d['date'] = d.KAISAI_NEN + d.KAISAI_GAPPI

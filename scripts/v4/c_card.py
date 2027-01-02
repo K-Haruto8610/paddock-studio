@@ -35,6 +35,7 @@ import pace_expect as pe  # noqa: E402
 import rating_index as ri  # noqa: E402
 import simulator as sm  # noqa: E402
 import transitions as tr  # noqa: E402
+from forecast_dates import card_day, card_mask, check_card, year_for  # noqa: E402
 
 # DB の出馬表の行の値（2026112905050812 で確かめた形）
 RESULT_COLS = {'KAKUTEI_CHAKUJUN': '00', 'SOHA_TIME': '0000', 'TIME_SA': '0000', 'KOHAN_3F': '000', 'BATAIJU': '', 'ZENHAN_3F': '000',
@@ -66,10 +67,13 @@ def run_tables(today_s, targets, blank, going):
     それらは data.build と同じく落とす（足すと、その馬の過去走の窓に結果の無い走が入り、表と値がずれる。check で確かめた）。
     going：対象のレースの馬場状態。{RACE_CODE: GOING のどれか} か、DB の値をそのまま使う 'db'。DB には当日に入るので、公開では必ず前者で
     渡す（'db' だと、作る時刻で予想が変わる。2026-12-14、阪神JF で確認）。"""
+    day = card_day(today_s)
+    if going != 'db':
+        for code in targets:
+            check_card(code, code[:8], today_s)
     all_rows = dd.load(today_s)
     if going != 'db':       # 公開：レース当日の他のレースの結果は入れない（発走の後に作っても前日までの情報になる）
-        day = min(c[:8] for c in targets)
-        all_rows = all_rows[(all_rows.date < day) | all_rows.RACE_CODE.isin(list(targets))].reset_index(drop=True)
+        all_rows = all_rows[card_mask(all_rows.date, all_rows.RACE_CODE.isin(list(targets)), day)].reset_index(drop=True)
     done = all_rows[~all_rows.RACE_CODE.isin(list(targets)) & (all_rows.KAKUTEI_CHAKUJUN.map(dd.number) > 0)]
     through = str((done.KAISAI_NEN + done.KAISAI_GAPPI).max())      # 作った時点で DB にあった結果の最後の日
     if blank:
@@ -85,7 +89,7 @@ def run_tables(today_s, targets, blank, going):
         all_rows.loc[m, 'SHUSSO_TOSU'] = f'{int(m.sum()):02d}'
     races, runs, rows = dd.build(all_rows.copy())
     races, runs, _ = dd.extend(all_rows, rows, races, runs)
-    rr = ri.load_runs(today_s)
+    rr = ri.load_card_runs(today_s)
     rr = rr[rr.RACE_CODE.isin(all_rows.RACE_CODE)].reset_index(drop=True)
     if blank:
         rr.loc[rr.RACE_CODE.isin(list(blank)), 'KAKUTEI_CHAKUJUN'] = 0
@@ -99,22 +103,23 @@ def run_tables(today_s, targets, blank, going):
 AGE_GROUP = {'11': 0, '12': 1, '13': 2, '14': 2}      # KYOSO_SHUBETSU_CODE：2 歳・3 歳・3 歳以上・4 歳以上。ほかのコードは止まる
 
 
-def age_groups():
+def age_groups(day):
     """レースごとの年齢群とレース番号（figure_index.load_ageg と同じ形）。キャッシュは最近のレースを持たないので、毎回 DB から読む。"""
     import pymysql
+    year = year_for(day)
     c = pymysql.connect(**dd.settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
     with c.cursor() as q:
-        q.execute("""SELECT RACE_CODE, KYOSO_SHUBETSU_CODE s FROM race_shosai WHERE KAISAI_NEN BETWEEN '2020' AND '2026'
-          AND KEIBAJO_CODE BETWEEN '01' AND '10' AND TRACK_CODE BETWEEN '10' AND '29'""")
+        q.execute("""SELECT RACE_CODE, KYOSO_SHUBETSU_CODE s FROM race_shosai WHERE KAISAI_NEN BETWEEN '2020' AND %s
+          AND KEIBAJO_CODE BETWEEN '01' AND '10' AND TRACK_CODE BETWEEN '10' AND '29'""", (year,))
         d = pd.DataFrame(q.fetchall()).drop_duplicates('RACE_CODE').set_index('RACE_CODE')
     c.close()
     return pd.DataFrame({'ageg': [AGE_GROUP[s.strip()] for s in d.s], 'RACE_BANGO': d.index.str[-2:].astype(float)}, index=d.index)
 
 
-def ability_rows(runs, races, codes):
+def ability_rows(runs, races, codes, day):
     """公開系の B2 最終形を当てた、対象レースの能力の列（c_common.ability_table と同じ定義。fast_actual は出馬表では 0）。"""
     mdl = cc._main_pickle(cc.OUT4 / 'b2_models.pkl')['models']['public']
-    D = fi.Data(runs, races, age_groups())
+    D = fi.Data(runs, races, age_groups(day))
     o = mdl.apply(D, ('p',))
     fig = fb.to_frame(D, {'public': o}, {'public': mdl})
     q = mdl.scales.quantities(D)
@@ -171,7 +176,7 @@ def fields(today_s, codes, blank=(), *, going, track_input=None):
     missing = [c for c in codes if c not in cards]
     if missing:
         raise ValueError(f'出馬表（結果の無い行）が DB に無いレース：{missing}')
-    ab = ability_rows(runs, races, codes)
+    ab = ability_rows(runs, races, codes, card_day(today_s))
     pace = pace_rows(runs, races, codes)
     hist, _ = history_rows(runs, races, codes)
     out = {}
@@ -291,6 +296,9 @@ def main():
         sys.exit(1 if bad else 0)
     fpath = Path(a.forecasts)
     fc = json.loads(fpath.read_text(encoding='utf-8'))
+    if a.blank_results:
+        race, = fc['races']
+        check_card(race['id'], race['date'], a.today)
     ov = overseas_first(a.today)
     print('horses with overseas runs', len(ov), flush=True)
     sim = sm.Sim('pub', a.seed)
