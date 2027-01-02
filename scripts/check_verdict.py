@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # 指標：大きいほどよい＝+1、小さいほどよい＝−1。比較相手：past 過去の先行順だけ、ability 能力だけ、
-# direct 展開を経由しない直接予測（同じ発走前情報）、v4 当日用の固定版。
+# direct 展開を経由しない直接予測（同じ発走前情報）、v4 当日用の固定版（対数損失は勝率を 0.6 乗してならした v4）。
 ROWS = {"first_tau:past": 1, "c4_tau:past": 1, "fin_tau:ability": 1, "win_ll:ability": -1, "brier3:ability": -1,
         "win_ll:direct": -1, "fin_tau:v4": 1, "win_ll:v4": -1}
 MIN_RACES = {"all": 1000, "op": 150}
