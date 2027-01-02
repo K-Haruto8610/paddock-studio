@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
-sys.path.insert(0, str(SCRIPTS / 'v4'))
+sys.path.insert(0, 'scripts/v4')
 import check_tables as ct
 
 
