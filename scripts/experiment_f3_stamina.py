@@ -132,7 +132,7 @@ def uninstall_race_level():
 def build_catprior(d):
     import bisect
     import context_index as ci
-    runs = ci.load_runs()
+    runs = ci.cached_runs()
     fem = runs.groupby('RACE_CODE').SEIBETSU_CODE.apply(lambda s: bool((s.astype(str).str.strip() == '2').all()))
     r = d[d.complete].groupby('RACE_CODE').agg(date=('date', 'first'), venue=('venue', 'first'), track=('track', 'first'), distance=('distance', 'first'),
                                                 surface=('surface', 'first'), grade=('grade', 'first'), early3=('early3', 'first'), age=('age', 'max'))
@@ -178,7 +178,7 @@ def cmd_survive(args):
     import context_index as ci
     bh = xc.bh
     d = xc.v19_frame()
-    runs = ci.load_runs()[['RACE_CODE', 'UMABAN', 'KAKUTEI_CHAKUJUN']].astype({'UMABAN': int}).rename(columns={'UMABAN': '_u'})
+    runs = ci.cached_runs()[['RACE_CODE', 'UMABAN', 'KAKUTEI_CHAKUJUN']].astype({'UMABAN': int}).rename(columns={'UMABAN': '_u'})
     t = d[(d.date < '20250601') & d.complete].assign(_u=lambda x: x.UMABAN.astype(int)).merge(runs, on=['RACE_CODE', '_u'], how='left')
     t['first'] = t[[f'r{c}' for c in pm.CORNERS]].bfill(axis=1).iloc[:, 0]
     lead = t[(t['first'] == 0) & t.KAKUTEI_CHAKUJUN.between(1, 18)].drop_duplicates('RACE_CODE').copy()

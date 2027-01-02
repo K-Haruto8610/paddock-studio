@@ -28,6 +28,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pace_model as pm  # noqa: E402
 from build_forecasts import settings, number  # noqa: E402
+from forecast_dates import card_day, year_for  # noqa: E402
 
 ROOT = pm.ROOT
 CACHE = ROOT / 'outputs' / 'f0-context'
@@ -38,11 +39,20 @@ CLOCK_SHRINK = 1.5                    # pseudo-count shrinking a day's clock tow
 NORMAL_IJO = ['', '0', '3', '4', '5', '6', '7']  # same rule as pace_model.load_frame
 
 
-def load_runs(refresh=False):
-    """One row per run of every JRA flat race 2020+ (venue 01-10, TRACK_CODE 10-29). Cached (pickle) because the query is slow."""
-    f = CACHE / 'runs.pkl'
+def cached_runs():
+    """既存の実験用キャッシュを読むだけ。日付を推測して再取得しない。"""
+    return pd.read_pickle(CACHE / 'runs.pkl')
+
+
+def load_runs(today_s, *, refresh=False, cache_dir=CACHE):
+    """JRA 平地の走を today_s (YYYYMMDD) 未満に限る。年境界は v4.data.load と同じ。"""
+    year = year_for(card_day(today_s))
+    f = Path(cache_dir) / 'runs.pkl'
     if f.exists() and not refresh:
-        return pd.read_pickle(f)
+        cached = pd.read_pickle(f)
+        if cached.attrs.get('before') != today_s:
+            raise ValueError(f'{f} の締切が {today_s} と一致しません。refresh=True で再取得してください')
+        return cached
     import pymysql
     c = pymysql.connect(**settings.pymysql_kwargs, cursorclass=pymysql.cursors.DictCursor)
     with c.cursor() as q:
@@ -51,12 +61,15 @@ def load_runs(refresh=False):
           r.ZENHAN_3F,u.UMABAN,u.WAKUBAN,u.KETTO_TOROKU_BANGO,u.BAREI,u.SEIBETSU_CODE,u.KISHUMEI_RYAKUSHO,u.TOZAI_SHOZOKU_CODE,
           u.IJO_KUBUN_CODE,u.KAKUTEI_CHAKUJUN,u.SOHA_TIME,u.KOHAN_3F,u.CORNER1_JUNI,u.CORNER2_JUNI,u.CORNER3_JUNI,u.CORNER4_JUNI
           FROM race_shosai r JOIN umagoto_race_joho u USING(RACE_CODE)
-          WHERE r.KAISAI_NEN BETWEEN '2020' AND '2026'
+          WHERE r.KAISAI_NEN BETWEEN '2020' AND %s
           AND r.KEIBAJO_CODE BETWEEN '01' AND '10' AND r.TRACK_CODE BETWEEN '10' AND '29'
-          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""")
+          ORDER BY r.KAISAI_NEN,r.KAISAI_GAPPI,r.RACE_CODE,u.UMABAN""", (year,))
         d = pd.DataFrame(q.fetchall())
     c.close()
     d['date'] = d.KAISAI_NEN + d.KAISAI_GAPPI
+    d = d[d.date < today_s].copy()
+    if d.empty:
+        raise ValueError(f'{today_s} より前の平地の走がありません')
     for col in ['KYORI', 'TRACK_CODE', 'SHUSSO_TOSU', 'UMABAN', 'WAKUBAN', 'RACE_BANGO', 'BAREI', 'KAKUTEI_CHAKUJUN', 'KOHAN_3F',
                 'ZENHAN_3F', 'KEIBAJO_CODE'] + [f'CORNER{i}_JUNI' for i in pm.CORNERS]:
         d[col] = pd.to_numeric(d[col].astype(str).str.strip(), errors='coerce')
@@ -72,7 +85,8 @@ def load_runs(refresh=False):
     sh = d.KYOSO_SHUBETSU_CODE.astype(str).str.strip()
     d['ageg'] = np.where(sh == '11', 0, np.where(sh == '12', 1, 2))
     d = d.drop_duplicates(['RACE_CODE', 'UMABAN']).reset_index(drop=True)
-    CACHE.mkdir(parents=True, exist_ok=True)
+    d.attrs['before'] = today_s
+    f.parent.mkdir(parents=True, exist_ok=True)
     d.to_pickle(f)
     return d
 

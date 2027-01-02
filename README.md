@@ -35,6 +35,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | K4 能力の情報 2027-01-02 | [事前登録](docs/forecast/2027-01-02-ability-prereg.md) ／ [1 回目（該当なし）](docs/forecast/2027-01-02-ability.md) ／ [2 回目の登録](docs/forecast/2027-01-02-ability-try2-prereg.md) ／ [採点の計算式](docs/forecast/2027-01-02-ability-scoring-prereg.md) ／ [2 回目：Q3 の固定と採点（次へ進む）](docs/forecast/2027-01-02-ability-try2.md) |
 | K11 強い馬の勝率 2027-01-02 | [診断](docs/forecast/2027-01-02-sharpness-diagnosis.md) ／ [事前登録](docs/forecast/2027-01-02-sharpness-prereg.md) ／ [Q4 の固定と採点（次へ進む）](docs/forecast/2027-01-02-sharpness.md) |
 | K3 4 角の並び 2027-01-02 | [診断](docs/forecast/2027-01-02-corner4-diagnosis.md) ／ [事前登録](docs/forecast/2027-01-02-corner4-prereg.md) ／ [1 回目（該当なし）](docs/forecast/2027-01-02-corner4.md) ／ [2 回目の登録](docs/forecast/2027-01-02-corner4-try2-prereg.md) ／ [2 回目（該当なし）](docs/forecast/2027-01-02-corner4-try2.md) ／ [最後の 1 回の登録](docs/forecast/2027-01-02-corner4-try3-prereg.md) ／ [採点の補足](docs/forecast/2027-01-02-corner4-scoring-prereg.md) ／ [Q5e の固定と採点（採用）](docs/forecast/2027-01-02-corner4-try3.md) |
+| K6 2027 年の競走で確かめる | [事前登録](docs/forecast/2027-01-02-forward-prereg.md) ／ [Q5e-27 の固定](docs/forecast/2027-01-03-forward-freeze.md) ／ [予想を作る道具](docs/forecast/2027-01-03-forward-tools.md) |
 | 馬同士の動きと展開予想 | [開発方針](NEXT_SESSION.md#展開予想の開発方針) ／ [3頭の進路と検証の例](tasks/reference.md#展開予想) |
 | 改修の分担、事前登録、分野別の検収と停止条件 | [改修ハーネス](docs/change-harness.md) |
 | エージェントの起動前検査、機械用委任票、実行証拠と署名 | [PC からの起動と独立検収](docs/agent-discipline.md) |
@@ -42,6 +43,8 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 残っている作業、有効な決定 | [AGENT_TASKS.md](AGENT_TASKS.md) |
 | 設計の理由と方針 | [design-guideline.md](docs/design-guideline.md) |
 | v2.0 と公開 JSON の形式、出馬表 | [pace-model.md](docs/pace-model.md) |
+| 正式予想の年上限と対象日 | [K0 の修正、2026 年 3 戦の照合、年境界の試験と固定版の切り替え案](docs/year-rollover.md) |
+| 保存済みの過去走の表 | [K8　12/27 までの 299 戦追加、既存行の差と 5 戦の予想比較。当日用は未変更](docs/table-refresh.md) |
 | v4 の設計と今の形 | [design](docs/race-simulator-v4-design.md)、[a](docs/race-simulator-v4-a.md)、[b](docs/race-simulator-v4-b.md)、[c](docs/race-simulator-v4-c.md) |
 | v4 の診断（隊列長、季節、学習の上限） | [cohesion](docs/race-simulator-v4-cohesion.md)、[P10](docs/race-simulator-v4-p10.md)・[季節](docs/race-simulator-v4-p10-season.md)・[散らばり](docs/race-simulator-v4-p10-spread.md)、[P7](docs/race-simulator-v4-p7.md)、[採用方針](docs/approved-review.md)、[続き](docs/followups-2026-12-13.md) |
 | 展開別予想、What-If | [regime-design.md](docs/regime-design.md)、[jf-regime-release.md](docs/jf-regime-release.md)、[スプリンターズS 2026（全体適用の初回）](docs/sprinters-2026-regime-video.md)、[whatif-results.md](docs/whatif-results.md) |
