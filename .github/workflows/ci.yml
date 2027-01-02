@@ -28,4 +28,6 @@ jobs:
           python scripts/video_polish/asset_catalog.py check
           python -I -B -m unittest discover -s scripts/video_polish -p test_assets.py
       # 報告の paddock-checks で env が ci の検査を、この空の checkout で再実行する。
+      - name: Install dependencies for synthetic first-corner tests
+        run: python -m pip install -c requirements.txt numpy pandas
       - run: python scripts/rerun_checks.py ci
