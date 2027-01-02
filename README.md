@@ -36,6 +36,7 @@ JRA平地GⅠの展開を予想し、3Dの馬で再生するWeb試作。予想�
 | 設計の理由と方針 | [design-guideline.md](docs/design-guideline.md) |
 | v2.0 と公開 JSON の形式、出馬表 | [pace-model.md](docs/pace-model.md) |
 | 正式予想の年上限と対象日 | [K0 の修正、2026 年 3 戦の照合、年境界の試験と固定版の切り替え案](docs/year-rollover.md) |
+| 保存済みの過去走の表 | [K8　12/27 までの 299 戦追加、既存行の差と 5 戦の予想比較。当日用は未変更](docs/table-refresh.md) |
 | v4 の設計と今の形 | [design](docs/race-simulator-v4-design.md)、[a](docs/race-simulator-v4-a.md)、[b](docs/race-simulator-v4-b.md)、[c](docs/race-simulator-v4-c.md) |
 | v4 の診断（隊列長、季節、学習の上限） | [cohesion](docs/race-simulator-v4-cohesion.md)、[P10](docs/race-simulator-v4-p10.md)・[季節](docs/race-simulator-v4-p10-season.md)・[散らばり](docs/race-simulator-v4-p10-spread.md)、[P7](docs/race-simulator-v4-p7.md)、[採用方針](docs/approved-review.md)、[続き](docs/followups-2026-12-13.md) |
 | 展開別予想、What-If | [regime-design.md](docs/regime-design.md)、[jf-regime-release.md](docs/jf-regime-release.md)、[スプリンターズS 2026（全体適用の初回）](docs/sprinters-2026-regime-video.md)、[whatif-results.md](docs/whatif-results.md) |
